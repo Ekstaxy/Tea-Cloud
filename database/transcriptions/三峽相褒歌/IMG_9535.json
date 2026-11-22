@@ -1,0 +1,49 @@
+{
+  "photo": "IMG_9535.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 12,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 6, "title": "為君掛吊桃花痟",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "為君掛吊桃花痟", "tailo_raw": "uī kun kuà-tiàu thô-hue-siáu" },
+          { "han": "潭仔無底強欲蹽", "tailo_raw": "thâm-á bô té kiông-berh liâu" },
+          { "han": "見著朋友驚見笑", "tailo_raw": "kìnn-tio̍h pîng-iú kiann kiàn-siàu" },
+          { "han": "手中無枴徛袂牢", "tailo_raw": "tshiú-tiong bô kuái khiā buē tiâu" } ] },
+        { "type": "notes", "items": [
+          { "term": "掛吊", "gloss": "思念、牽掛。" },
+          { "term": "蹽", "gloss": "涉水走過去。" },
+          { "term": "徛袂牢", "gloss": "站不穩。" } ] },
+        { "type": "translation_own", "text": "為了思念你，我像害了桃花癲；潭水明明深不見底，我還是硬要涉水過去。偏偏碰見朋友，讓我羞得無地自容；手上又沒有拐杖可撐，腳下站也站不穩。" },
+        { "type": "analysis_own", "text": "以「為君掛吊」開頭是褒歌慣用的起句，一開口就亮出主題；桃花向來象徵愛情，用「桃花痟」來形容，把女子為情不顧一切、近乎發狂的心思寫活了。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 13,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）第二句把女子為了奔向情人、連危險都不顧的決心化成具體畫面，也回應首句的癡情。第三句是情節轉折、也是笑點：涉過深潭已經夠驚險，偏又被心裡有數的朋友撞見，女子又羞又慌、腳步不穩，手邊沒杖可撐，眼看就要栽進水裡；全首自我解嘲，詼諧卻不刻薄，讀來令人會心一笑。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 12, "where": "analysis", "kind": "book_typo", "what": "賞析引用首句作「為君吊掛」（p13 又引作「為君吊掛桃花痟」），但歌題與 p12 歌詞第 1 句都印「為君掛吊桃花痟」，註解詞條也是「掛吊」；歌詞照印「掛吊」。" }
+  ],
+  "verified": {
+    "changes": [
+      "p12 analysis_own：改寫，減少與原文「也是褒歌的常見起句」「無怨無悔、為愛癡狂」等句的字面重疊；引用改用歌詞實際印的「為君掛吊」",
+      "p13 analysis_own：改寫，減少與原文「褒歌在第三句有了敘事的轉折處，正是趣味所在」「跌成個落湯雞」等句的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 12/13、4 句歌詞漢字（痟、蹽、枴、徛）與 tailo_raw（tio̍h、kiông-berh、khiā）、註解詞條、translation_own、延續旗標；uncertain「為君吊掛」在 p12、p13 賞析都已在照片確認。「枴」(U+67B4) 與「柺」(U+67FA) 在書上字型無法區分，保留原轉錄"
+    ],
+    "confidence": "high"
+  }
+}

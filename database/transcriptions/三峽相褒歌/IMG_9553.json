@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9553.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 48,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 21, "title": "雙跤踏到仙公廟",
+          "meta": { "唸唱者": "黃芳吉（男，82歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "雙跤踏到仙公廟", "tailo_raw": "sang kha ta̍h kàu Sian-kong-biō" },
+          { "han": "欲買金紙來去燒", "tailo_raw": "berh bué kim-tsuá lâ-khìr sio" },
+          { "han": "三桮跋落兩桮笑", "tailo_raw": "sann pue pua̍h--lo̍h nn̄g pue tshiò" },
+          { "han": "毋知內容對佗著", "tailo_raw": "m̄ tsai lāi-iông tuì tó tio̍h" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "仙公廟", "gloss": "主祀八仙之一呂洞賓（呂仙祖）的廟，著名的例子是木柵的仙公廟（指南宮）。" },
+          { "term": "金紙", "gloss": "拜神明用的紙錢（拜祖先、亡魂則用銀紙，書中為銀紙標音 gîrn/gûn/gîn-tsuá）；刈金等少數金紙也可拜祖先，但往生不滿三年者只燒銀紙，金紙尺寸較大、中央貼方形小金箔，銀紙貼錫箔。" },
+          { "term": "桮", "gloss": "杯筊，兩片一組、呈新月形、一面平一面凸的占卜用具，用來請示神鬼的意思。" },
+          { "term": "笑", "gloss": "笑桮（陽筊），擲筊時兩片都是平面朝上；民間解釋為神明還沒拿定主意，所以笑而不答。" } ] },
+        { "type": "other", "text": "【釋義】、【賞析】在下一頁（第 49 頁）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 49,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "translation_own", "text": "我兩隻腳走到了仙公廟；\n想買些金紙來燒給神明；\n擲了三次筊，倒有兩次是笑筊；\n不曉得神明的意思到底怎樣才對。" },
+        { "type": "analysis_own", "text": "歌一開頭用了褒歌慣用的「雙跤踏到」，帶出敘事者走進供奉呂洞賓的仙公廟，依習俗上香、燒金紙、擲筊請示。關鍵在第三句：擲了三次就有兩次是笑筊，神意遲遲不明，讓特地遠道來求問的人更摸不著頭緒。末句把這份不知如何是好的無奈說了出來，作者還打趣說他說不定對仙公有點埋怨了。" },
+        { "type": "other", "text": "本頁其後空白，背面透過來的字（第 22 首）未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p48 notes 金紙 gloss：句構幾乎逐句照搬原註→精簡改寫",
+      "p49 analysis_own：「這回敘事者來到」「道盡敘事者的無可奈何」與原文過近→改寫"
+    ],
+    "confidence": "high"
+  }
+}

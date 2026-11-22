@@ -1,0 +1,45 @@
+{
+  "photo": "IMG_9539.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 20,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁第 8 首賞析）接著換撿柴的回話，他不提自己挑柴的勞累，只一味羨慕放牛的悠閒：隨時能在樹蔭下好好睡一覺，醒來坐在牛背上自在遊玩，什麼責任都不必扛。兩人互相羨慕、彼此對照，讀來令人會心一笑。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 21,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "other",
+          "text": "照片：一位穿紅色上衣的女士與一位背著側背包的男士站在住家鐵門前合影；圖說「范金蓮女士與採錄者林金城」"
+        },
+        {
+          "type": "other",
+          "text": "照片：女士坐在沙發上，男士坐在茶几旁與她交談，前方架著三腳架和攝影機；圖說「范金蓮女士與本書主編林金城」"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

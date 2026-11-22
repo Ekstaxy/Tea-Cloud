@@ -1,0 +1,31 @@
+{
+  "photo": "IMG_2068.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 169,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 77, "title": "頂坵滿水下坵濁",
+          "meta": { "唸唱者": "林月娥（女，57歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "頂坵滿水下坵濁", "tailo_raw": "ting2khu1 # mua2tsui2 # e7khu1 # lo5 #" },
+          { "han": "稻仔大欉草著挲", "tailo_raw": "tiu7a2 # tua7tsang5 # tshau2 # tioh8so1 #" },
+          { "han": "佮君一人一地號", "tailo_raw": "kah4kun1 # tsit8lang5 # tsit8te7ho7 #" },
+          { "han": "毋是愛錢無愛哥", "tailo_raw": "m5si7ai3tsinn5 # bo5ai3ko1 #" },
+          { "stanza_break": true },
+          { "han": "頂坵拍水下坵滿", "tailo_raw": "ting2khu1 # phah4tsui2 # e7khu1 # mua2 #" },
+          { "han": "稻仔大欉會相幔", "tailo_raw": "tiu7a2 # tua7tsang5 # e7sio1mua1 #" },
+          { "han": "佮哥分開欲按怎", "tailo_raw": "kah4ko1 # hun1khui1 # beh4an3tsuann2 #" },
+          { "han": "大聲叫哥我心肝", "tailo_raw": "tua7siann1kio3ko1 # gua2sim1kuann1 #" }
+        ] },
+        { "type": "other", "text": "照片左緣拍到前一頁（第168頁）右緣，內容見 IMG_2067，未重複轉錄；紙背透字不抄。本首註解、釋義、賞析在第170頁（IMG_2069）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

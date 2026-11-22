@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_2048.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 149,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 67, "title": "菅尾出世雙爿利",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "菅尾出世雙爿利", "tailo_raw": "kuann1ber2 # tshut4si3 # sang1ping5lai7 #" },
+          { "han": "稻仔大肚驚風颱", "tailo_raw": "tiu7a2 # tua7too7 # kiann1hong1thai1 #" },
+          { "han": "佮君一人一所在", "tailo_raw": "kah4kun1 # tsit8lang5 # tsit8soo2tsai7 #" },
+          { "han": "親像山伯離英〔兮〕台", "tailo_raw": "tshin1tshiunn7sam1phik4 # li5ing1〔e0〕tai5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "菅尾", "gloss": "即菅芒（五節芒），屬禾本科的多年生草，外觀近似茅草，根部短而堅硬。" },
+          { "term": "雙", "reading": "sang1", "gloss": "兩、兩邊；這個讀音屬泉州腔。" },
+          { "term": "風颱", "gloss": "颱風。" },
+          { "term": "山伯", "reading": "sam1phik4", "gloss": "指梁山伯；歌仔冊裡多寫成「三伯」。" }
+        ] },
+        { "type": "translation_own", "text": "五節芒一冒出來，葉子兩側就鋒利割人；稻子授粉後穗肚鼓起，最怕遇上颱風；我和你各住一方、分隔兩地；就像梁山伯離開了祝英台一樣。" },
+        { "type": "analysis_own", "text": "（第67首賞析前半）作者先介紹「菅尾」：它是禾本科芒草中的五節芒，同一株上兼有雌花與雄花，葉子邊緣長著細齒，人一碰常被劃破皮，民間又稱菅蓁或菅芒花。這首歌拿同為禾本科的五節芒與稻子託物起興：雌雄同株、兩側葉緣都鋒利的芒草，象徵男女相愛纏綿，愛情卻也像雙面刃一樣可能傷人；稻子子房受粉，則暗示女子已經懷了身孕。（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第148頁）右緣文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 149, "where": "song_header meta 地點", "kind": "glyph", "what": "地點第2字印為左「石」右「曹」，轉錄為 CJK 擴充 B 的「𥕢」（U+25562，坪林石𥕢里的用字）；若字型無法顯示，請對照原照片。" }
+  ],
+  "verified": {
+    "changes": [
+      "p149 analysis_own：首句「「菅尾」就是五節芒，是芒草的一種，雌雄同株，葉緣帶鋸齒，容易劃傷皮膚」幾乎照抄書上賞析，整段改寫（意思不變，並補上書中「雌雄同株」對應男女的意象）",
+      "p149 notes 菅尾 gloss：「根短而硬」等措辭與書上註解相同，改寫為「即菅芒（五節芒），屬禾本科的多年生草，外觀近似茅草，根部短而堅硬。」",
+      "p149 地點：放大核對，印的是左「石」右「曹」一字，維持「石𥕢」（U+25562，與 IMG_2050 等後續檔案一致），uncertain 條目保留"
+    ],
+    "confidence": "high"
+  }
+}

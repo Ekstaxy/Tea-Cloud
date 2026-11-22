@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1994.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 96,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "男子反省是自己下的功夫不夠，才一直沒能親近對方，於是決定使出渾身解數，非把心上人追到手不可。整首借釣魚、撒網說事，通篇沒有一個字提到「情愛」，實際上卻是熱烈直白的求愛，話中有話、耐人尋味。" },
+        { "type": "other", "text": "本頁只有第40首【賞析】的結尾，下半頁空白（紙背第95頁的字透過來，未抄）。左側有手指入鏡；右緣拍到第97頁的一角（只見幾個「【」符號）。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p96 analysis_own：「骨子裡卻是大膽的示愛」與書上賞析原句太接近，整段改寫；並補上本頁開頭承接的「自己功夫下得不夠、無法親近對方」一層意思"
+    ],
+    "confidence": "high"
+  }
+}

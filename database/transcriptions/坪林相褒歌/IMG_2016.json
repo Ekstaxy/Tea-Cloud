@@ -1,0 +1,21 @@
+{
+  "photo": "IMG_2016.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 117,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第50首「十莢弓蕉曲九莢」賞析）首段末字莢、橛、節、提同押入聲 ereh 韻，次段末字曲、潲、了、僥同押 iau 韻，各自一韻到底，聲韻響亮和諧。全首的主旨是「僥心」，作者指出它和「吊掛」「割吊」「咒誓」都是褒歌裡最常出現的詞，因為男負女、女負男的事屢見不鮮；在這樣的現實下，「海水會焦、石頭會爛」式的山盟海誓已經不合時宜。" },
+        { "type": "other", "text": "本頁下半為空白，透出紙背下一頁（第118頁）的文字，不抄；照片左緣拍到前一頁書邊，無可讀內容。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

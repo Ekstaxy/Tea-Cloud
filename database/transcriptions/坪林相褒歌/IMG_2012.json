@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2012.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 113,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 49, "title": "後郊一欉相思欉",
+          "meta": { "唸唱者": "翁陳珠（女，71歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "後郊一欉相思欉", "tailo_raw": "au7kau1 # tsit8tsang5siu1si1tsang5 #" },
+          { "han": "相思病落毋知人", "tailo_raw": "siu1si1 # pinn7loh8 # m5tsai1lang5 #" },
+          { "han": "醫生來看講無望", "tailo_raw": "i1sing1 # lai5khuann3 # kong2bo5bang7 #" },
+          { "han": "搭心來看好噹噹", "tailo_raw": "tah4sim1 # lai5khuann3 # ho2tang1tang1 #" },
+          { "stanza_break": true },
+          { "han": "後郊一欉相思樹", "tailo_raw": "au7kau1 # tsit8tsang5siu1si1tshiu7 #" },
+          { "han": "相思病落直溜溜", "tailo_raw": "siu1si1 # pinn7loh8 # tit8liu1liu1 #" },
+          { "han": "醫生來看講無救", "tailo_raw": "i1sing1 # lai5khuann3 # kong2bo5kiu3 #" },
+          { "han": "搭心來看好溜溜", "tailo_raw": "tah4sim1 # lai5khuann3 # ho2liu1liu1 #" }
+        ] },
+        { "type": "other", "text": "照片左緣拍到前一頁（第112頁）書邊，無可讀內容；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_2044.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 145,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "stanza_break": true },
+          { "han": "這爿看去彼爿湖", "tailo_raw": "tsit4ping5 # khuann3khir3hit4ping5oo5 #" },
+          { "han": "看見所在較生疏", "tailo_raw": "khuainn3kinn3soo2tsai7 # khah4tshinn1soo1 #" },
+          { "han": "路頭離遠僫管顧", "tailo_raw": "loo7thau5 # li5hng7 # oh4kuan2koo3 #" },
+          { "han": "袂怪哥仔做糊塗", "tailo_raw": "bue7kue3ko1a2 # tsue3hoo5too5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "僫", "gloss": "難、不容易做到。" },
+          { "term": "盤", "gloss": "翻過、越過。" },
+          { "term": "簾簷", "gloss": "屋簷。" },
+          { "term": "規暝", "gloss": "一整個晚上。" },
+          { "term": "湖", "gloss": "山谷裡的小塊盆地。" },
+          { "term": "袂怪", "gloss": "難怪。" },
+          { "term": "做糊塗", "gloss": "做出糊塗事；書中引別人的說法，指的是天下男人幾乎都會犯的那種過錯。" }
+        ] },
+        { "type": "translation_own", "text": "（第一段）從這一邊望向那一邊的山；只見山嶺高峻，難以翻越；這麼久都沒能和阿兄見上一面；眼淚就像冰冷的泉水流個不停。（第二段）從這一邊望向那一邊的山坑；看見茅草屋和屋簷；這麼久都沒能和阿兄相見；一躺下來，眼淚便流了整夜。（第三段）從這一邊望向那一邊的小盆地；看見的是個較陌生的地方；路途遙遠，難以照應；也難怪阿兄會做出糊塗事。" },
+        { "type": "analysis_own", "text": "（第65首賞析前半）全首三段，起句都用「這爿看去彼爿……，看見……」這類相似句型，抒發的卻是兩種不同的情：前兩段是女子思念情郎的苦，末段則轉為感嘆情郎在外另有情人。前兩段的起句只換末字「山」「坑」來帶起各段的韻腳。（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第144頁）右緣（採錄者欄位末字），未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 145, "where": "lyrics line 2 tailo_raw", "kind": "book_typo", "what": "「看見」的「看」印作 khuainn3，與第144頁第一段的 khuann3 不一致；照印抄。" },
+    { "page": 145, "where": "賞析", "kind": "book_typo", "what": "賞析引用起句作「這爿看過彼爿…」，歌詞則是「這爿看去彼爿」；歌詞照印抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p145 notes 做糊塗 gloss：書上是「如某人所言」，不是俗話；「書中借俗話解釋，就是犯了天下男人普遍會犯的過錯」→「書中引別人的說法，指的是天下男人幾乎都會犯的那種過錯」"
+    ],
+    "confidence": "high"
+  }
+}

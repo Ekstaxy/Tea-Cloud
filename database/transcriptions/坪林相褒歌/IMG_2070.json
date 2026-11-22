@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_2070.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 171,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 78, "title": "鴟鴞串挾雞仔囝",
+          "meta": { "唸唱者": "黃世本（男，61歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.5",
+                    "地點": "竹子易", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "鴟鴞串挾〔兮〕雞仔囝〔噢〕", "tailo_raw": "ba7hioh8 # tshuan3gueh8 # 〔e0〕kue1a2kiann2 # 〔o0〕" },
+          { "han": "娘仔串綴〔兮〕無情兄", "tailo_raw": "niu5a2 # tshuan3ter3 # 〔e0〕bo5tsing5hiann1 #" },
+          { "han": "恨來恨去〔兮〕恨阮命〔噢〕", "tailo_raw": "hun7lai5 # hun7khir3 # 〔e0〕hun7gun2mia7 # 〔oo0〕" },
+          { "han": "恨阮當時〔閣〕無探聽", "tailo_raw": "hun7gun2tong1si5 # 〔koh4〕bo5tham3thiann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "鴟鴞", "reading": "ba5hioh8", "gloss": "就是老鷹；書上另標一個讀音 ba5hioh8（歌詞裡讀 ba7hioh8）。" },
+          { "term": "串", "gloss": "老是、常常，指一再發生的情形。" },
+          { "term": "挾", "gloss": "夾住東西。" },
+          { "term": "綴", "gloss": "跟著、隨著。" }
+        ] },
+        { "type": "translation_own", "text": "老鷹老是來把小雞抓走；我這個女子偏偏總是跟上無情的男人；恨來恨去，只能怨自己命不好；恨我當初沒有把對方打聽清楚。" },
+        { "type": "analysis_own", "text": "作者先勾勒舊時農村的日常：家家養雞，母雞領著一群小雞在院子裡找吃的，一片和樂；偏偏常來抓小雞的老鷹，總是打破這份安寧。這首褒歌便以老鷹一再抓走小雞起興，寫強者仗勢欺負弱小；再用排比的應句「娘仔串綴無情兄」，說柔弱的女子偏偏總是碰上寡情的男人（賞析續見第172頁）。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第170頁）右緣，內容見 IMG_2069，未重複轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p171 notes 挾 gloss：「用爪子或夾子把東西夾住」→「夾住東西」（書上只說把東西夾住，「爪子或夾子」為自行添加）",
+    "p171 analysis_own：句子結構與書上逐句對應（和樂畫面／屢次破壞畫面），改寫"
+  ], "confidence": "high" }
+}

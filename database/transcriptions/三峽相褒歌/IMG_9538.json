@@ -1,0 +1,134 @@
+{
+  "photo": "IMG_9538.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 18,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 8,
+          "title": "看牛--ê 抾柴--ê 相褒",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在第一段歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "speaker": "看牛--ê",
+              "han": "抾柴實在好地步",
+              "tailo_raw": "khioh-tshâ si̍t-tsāi hó tē-pōo"
+            },
+            {
+              "han": "一擔賣咧欲成箍",
+              "tailo_raw": "tsi̍t tànn buē-eh berh tsiânn khoo"
+            },
+            {
+              "han": "像阮看牛是艱苦",
+              "tailo_raw": "tshiūnn gún khuànn gû sī kan-khóo"
+            },
+            {
+              "han": "天光出門日暗烏",
+              "tailo_raw": "thinn-kng tshut-mn̂g li̍t àm-oo"
+            },
+            {
+              "stanza_break": true
+            },
+            {
+              "speaker": "抾柴--ê",
+              "han": "看牛維都真閒身",
+              "tailo_raw": "khuànn gû î too tsin îng-sin"
+            },
+            {
+              "han": "倒咧樹跤好安眠",
+              "tailo_raw": "tó-eh tshiū-kha hó an-bîn"
+            },
+            {
+              "han": "精神對牛騎緊緊",
+              "tailo_raw": "tsing-sîn tuì gû khiâ kín-kín"
+            },
+            {
+              "han": "清心遊賞擔頭輕",
+              "tailo_raw": "tshing-sim iû-siúnn tànn-thâu khin"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "看牛--ê",
+              "gloss": "放牛的孩子，也就是牧童。"
+            },
+            {
+              "term": "地步",
+              "gloss": "指一個人的處境或身分地位。"
+            },
+            {
+              "term": "欲成箍",
+              "gloss": "快要到一塊錢，將近一元。"
+            }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 19,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "抾柴--ê",
+              "gloss": "上山撿柴的人，即樵夫。"
+            },
+            {
+              "term": "維都",
+              "gloss": "加強語氣的說法，意思近於「就是……又是……」。"
+            },
+            {
+              "term": "擔頭",
+              "gloss": "肩上挑的擔子，引申為身上要承擔的責任。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "（看牛的唱）\n撿柴這行差事其實很不錯，\n挑一擔柴去賣就差不多有一塊錢；\n哪像我放牛的這麼辛苦，\n天一亮就得出門，天黑了才回得了家。\n\n（抾柴的唱）\n放牛的人其實清閒得很，\n躺在樹底下就能安穩睡覺，\n一睡醒就穩穩騎上牛背，\n心情輕鬆到處遊玩，肩上沒什麼擔子。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "賞析從俗語「做一行，怨一行」和所謂的「對岸心理」談起：人常羨慕別人的處境、抱怨自己的遭遇，這首看牛與抾柴的對唱正好表現出這種趣味。先開口的看牛者覺得柴價不差、一擔就能賣近一塊錢，撿柴是好賺的工作，反過來埋怨自己放牛早出晚歸、工時長又沒什麼收入。（賞析下接次頁）"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

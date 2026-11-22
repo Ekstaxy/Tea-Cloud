@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2031.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 132,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 59, "title": "一蕊好花是金菊",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "一蕊好花是金菊", "tailo_raw": "Tsit8lui2ho2hue1 # si7kim1kiok4 #" },
+          { "han": "年冬若好米著俗", "tailo_raw": "ni5tang1 # na7ho2 # bi2 # tioh8siok8 #" },
+          { "han": "當時佮哥你斷約", "tailo_raw": "tng1si5 # kah4ko1 # lir2tuan3iok4 #" },
+          { "han": "斷約這擺無有局", "tailo_raw": "tuan3iok4tsit4pai2 # bo5iu2kiok8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "金菊", "gloss": "菊花的一個品種。" },
+          { "term": "年冬", "gloss": "一年的收成。" },
+          { "term": "俗", "gloss": "便宜。" },
+          { "term": "斷約", "gloss": "約定、立下約定。" },
+          { "term": "這擺", "gloss": "這一次。" },
+          { "term": "有局", "gloss": "有好的結果。" }
+        ] },
+        { "type": "translation_own", "text": "這一朵好花就是金菊；年成好的時候，米價就便宜；當初我和哥哥你立下約定；這一回的約定卻沒有好結果。" },
+        { "type": "analysis_own", "text": "借金菊花與稻米起興，唱的是男女之情。開頭兩句看來和主題不相干，作者解讀為金菊喻女子、稻米喻男子：女子自認是花中上品，但花期有限、美景難久，預示這段情終究難有好收場（下接次頁）。" },
+        { "type": "other", "text": "照片右緣拍到第133頁左緣幾個字，內容見下一張照片；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p132 analysis_own：改寫，減少與書上賞析相同的措辭（託物起興、看似無關主題、好花不常開好景不常在等）" ], "confidence": "high" }
+}

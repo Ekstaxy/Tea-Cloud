@@ -1,0 +1,24 @@
+{
+  "photo": "IMG_2061.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 162,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "other", "text": "本頁只有第73首【賞析】的結尾，其餘為空白。" },
+        { "type": "analysis_own", "text": "（承上頁）女子話說得這麼重，作者認為很可能是因為舊時撐船是很危險的行業：情郎一旦出海，不知哪天才能再見，甚至可能再也見不到。透過這首歌，可以看到早年男女感情路上的坎坷。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第163頁）書邊，無可讀內容；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "核對無誤，未修改：頁碼162、頁眉、延續旗標（承第73首賞析，本頁結束）；analysis_own 意思忠於書上且為自己的話"
+    ],
+    "confidence": "high"
+  }
+}

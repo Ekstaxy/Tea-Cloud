@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9531.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 4,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 2, "title": "蟼蜍煞蠓喙開開",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "蟼蜍煞蠓喙開開", "tailo_raw": "tsiong-tsîr suah-báng tshuì khui-khui" },
+          { "han": "無食五穀哪會肥", "tailo_raw": "bô tsia̍h ngóo-kok ná ē puî" },
+          { "han": "阿哥生媠無頭對", "tailo_raw": "a-ko sinn-suí bô thâu-tuì" },
+          { "han": "親像有厝無竹圍", "tailo_raw": "tshin-tshiūnn ū tshù bô tik-uî" } ] },
+        { "type": "notes", "items": [
+          { "term": "蟼蜍煞蠓", "gloss": "蟾蜍伸出舌頭捕食蚊子。" },
+          { "term": "頭對", "gloss": "婚配的對象、伴侶。" },
+          { "term": "有厝無竹圍", "gloss": "從前房屋四周多種竹子來防盜、擋颱風，有房子卻沒有竹圍，比喻還不夠完整。" } ] },
+        { "type": "translation_own", "text": "蟾蜍張大嘴巴捕蚊子吃；人不吃五穀，怎麼會長得胖？阿哥你長得俊俏，卻還沒有好對象；就好像蓋了房子，四周卻少了一圈竹圍。" },
+        { "type": "analysis_own", "text": "評者先說民歌的語言生動，最能反映一般百姓日常生活的各種面貌；像蟾蜍、青蛙這些兩棲動物在田間隨處可見，夏天滿田的蛙聲正是鄉村的代表風情之一。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 5,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）首句用蟾蜍迅速彈舌捕蚊的一瞬間起興，顯出口語的鮮活。第二句省略了主語「人」，是把俗語「人無五穀不肥」壓進七字句裡，再拿來比喻：男子光有好相貌還不夠，要成了家才算完整。末句又以「有厝無竹圍」作比；臺灣許多地名都叫「竹圍」，竹子用處多，環繞屋舍還能防護，女子借此勸對方終究得找個好伴侶。" },
+        { "type": "other", "text": "照片（唸唱者與採錄者合影），圖說：范金蓮女士與採錄者郭秀芬" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p4 analysis_own：改寫，減少與原文「兩棲類算是農間最常見到的生物」等句的字面重疊",
+      "p5 analysis_own：改寫，減少與原文「沒能娶妻成家就不圓滿」「終歸覓個佳偶才會圓滿」等句的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 4/5、4 句歌詞漢字（蟼、喙、媠）與 tailo_raw（含 tsîr、tsia̍h、tshiūnn）、註解詞條、translation_own、延續旗標、p5 圖說"
+    ],
+    "confidence": "high"
+  }
+}

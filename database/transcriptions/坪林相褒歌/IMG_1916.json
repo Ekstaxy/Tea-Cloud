@@ -1,0 +1,39 @@
+{
+  "photo": "IMG_1916.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 18,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 3, "title": "十莢弓蕉九莢曲",
+          "meta": { "唸唱者": "王進興（男，62歲）", "採錄者": "洪惟仁等", "時間": "1998.12.12",
+                    "地點": "水聳淒坑", "整理者": "朱金城、林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "十莢〔講〕弓蕉〔是〕九莢〔仔〕曲", "tailo_raw": "tsap8kueh4〔kong2〕king1tsio1 # 〔si7〕kau2kueh4〔a0〕khiau1 #" },
+          { "han": "一莢〔哪會〕無曲〔講〕遐孽潲", "tailo_raw": "tsit8kueh4 # 〔na3e7〕bo5khiau1 # 〔kong2〕hiah4giat8siau5 #" },
+          { "han": "十个夥計〔噢〕死了了", "tailo_raw": "tsap8e5her2ki3 # 〔oo0〕si2liau2 liau2 #" },
+          { "han": "一个無死〔講〕煞反僥", "tailo_raw": "tsit8ge5bo5si2 # 〔kong2〕suah4huan2hiau1 #" },
+          { "stanza_break": true },
+          { "han": "十條〔兮〕番薯〔講〕九條臭", "tailo_raw": "tsap8tiau5 # 〔e0〕han1tsir5 # 〔kong2〕kau2tiau5tshau3 #" },
+          { "han": "一條〔講〕無臭〔煞〕爛蒂頭", "tailo_raw": "tsit8tiau5 # 〔kong2〕bo5tshau3 # 〔suah4〕nua7ti3thau5 #" },
+          { "han": "十个契兄〔煞〕九个走", "tailo_raw": "tsap8e5khue3hiann1 # 〔suah4〕kau2e5tsau2 #" },
+          { "han": "一个〔講〕無走〔煞〕轉𪜶兜", "tailo_raw": "tsit8ge5〔kong2〕bo5tsau2 # 〔suah4〕tng2in1tau1 #" }
+        ] },
+        { "type": "other", "text": "右側只拍到第19頁左緣（可見【註解】【釋義】【賞析】標題），該頁完整內容見 IMG_1917。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 18, "where": "lyrics line 1 han 小字襯字（九莢之後）", "kind": "unreadable", "what": "小字印得模糊，輪廓是亻旁加「子」，對應台羅 a0，判讀為「仔」。核對者放大後：右半的直筆偏在最右側，也可能是「阿」（a），無法完全排除。" },
+    { "page": 18, "where": "lyrics line 8 han 第8字", "kind": "glyph", "what": "字形為亻旁加「因」，即「𪜶」（U+2A736，台羅 in1）。" }
+  ],
+  "verified": {
+    "changes": [
+      "p18 uncertain line 1 小字：補記也可能是「阿」（字形模糊，維持「仔」）"
+    ],
+    "confidence": "medium"
+  }
+}

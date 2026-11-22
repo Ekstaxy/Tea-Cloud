@@ -1,0 +1,79 @@
+{
+  "photo": "IMG_9573.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 88,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 40,
+          "title": "膨風阿君𠢕開講",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "膨風阿君𠢕開講", "tailo_raw": "phòng-hong a-kun gâu khai-káng" },
+            { "han": "開講𪜶兜好額人", "tailo_raw": "khai-káng in tau hó-gia̍h-lâng" },
+            { "han": "窮實𪜶兜無半項", "tailo_raw": "khîng-si̍t in tau bô-puànn-hāng" },
+            { "han": "一間草厝掛天窗", "tailo_raw": "tsi̍t king tsháu-tshù kuà thinn-thang" },
+            { "stanza_break": true },
+            { "han": "白米tsē糴一箸籠", "tailo_raw": "pe̍h-bí tsē tia̍h tsi̍t tīr-lāng" },
+            { "han": "番薯tsē買一火熥", "tailo_raw": "han-tsîr tsē bué tsi̍t hér-lang" },
+            { "han": "豬肉tsē買四兩重", "tailo_raw": "tir-bah tsē bué sì niú tāng" },
+            { "han": "欲請庄中ê頭人", "tailo_raw": "berh tshiánn tsng-tiong ê thâu-lâng" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "膨風", "gloss": "吹牛、說大話。" },
+            { "term": "𠢕", "gloss": "很會、擅長做某件事。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 89,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "𪜶兜", "gloss": "他們家。" },
+            { "term": "好額人", "gloss": "有錢人、富人。" },
+            { "term": "窮實", "gloss": "其實、實際上。" },
+            { "term": "掛天窗", "gloss": "指屋頂破了洞。" },
+            { "term": "tsē", "gloss": "「一下」（書上標 tsi̍t-ē）兩音合成的一個音，意思是一次就、一下子。" },
+            { "term": "糴", "gloss": "買進米糧、穀物。" },
+            { "term": "火熥", "gloss": "用來取暖的小火爐。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "愛吹牛的阿君很會聊天，聊起來就說他家是有錢人；其實他家什麼都沒有，只有一間屋頂破了洞的茅草屋。\n他買白米一買就是一箸籠，買番薯一買就是一火熥，買豬肉一買就是四兩重，說是要宴請村裡有頭有臉的人物。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "「膨風阿君」是褒歌常見的題材，不外是拆穿對方的吹噓、拿來取笑，本首的趣味在於語言手法。開頭先給男子冠上「膨風」之名，再揭穿他自稱富有、其實家中一無所有，連草屋都破了洞。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

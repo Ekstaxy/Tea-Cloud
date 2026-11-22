@@ -1,0 +1,31 @@
+{
+  "photo": "IMG_2029.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 130,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 58, "title": "挽茶一欉過一欉",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "挽茶一欉過一欉", "tailo_raw": "ban2te5 # tsit8tsang5 # ker3tsit8tsang5 #" },
+          { "han": "叫哥鬥挽你無通", "tailo_raw": "kio3ko1 # tau3ban2 # lir2bo5thang1 #" },
+          { "han": "挽甲一把來相送", "tailo_raw": "ban2kah4tsit8pe2 # lai5sio1sang3 #" },
+          { "han": "下昏來炒重倍芳", "tailo_raw": "ing9 # lai5tsha2 # ting5per7phang1 #" },
+          { "stanza_break": true },
+          { "han": "挽茶一篰過一篰", "tailo_raw": "ban2te5 # tsit8pho7 # ker3tsit8pho7 #" },
+          { "han": "叫哥鬥挽你都無", "tailo_raw": "kio3ko1 # tau3ban2 # lir2tio1bo5 #" },
+          { "han": "挽甲一把來予嫂", "tailo_raw": "ban2kah4tsit8pe2 # lai5hoo7so2 #" },
+          { "han": "下昏來炒芳過河", "tailo_raw": "ing9 # lai5tsha2 # phang1ker3ho5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有標題、採錄資料與兩段歌詞，【註解】【釋義】【賞析】在下一頁。第4、8句的「下昏」兩字合音唸成一個音節 ing9（下一頁註解有說明），所以這兩句漢字比台羅多一個音節。照片右緣拍到第131頁左緣的【註解】等標籤，未抄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

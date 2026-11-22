@@ -1,0 +1,597 @@
+<title>你是哪首相褒歌</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column. The quiz is a sung dialogue: the singer's lines on the left, your replies on the right. */
+:root {
+  --paper: #EBF0E8;
+  --surface: #F7FAF5;
+  --ink: #1C2A21;
+  --muted: #56675B;
+  --line: #C7D3C8;
+  --tea: #2F5E41;
+  --on-tea: #F3F8F2;
+  --tea-soft: #D9E6DA;
+  --seal: #B5381F;
+  --on-seal: #FFF4EE;
+  --font-display: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "KaiTi", serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111A14; --surface: #18241C; --ink: #E3ECE2; --muted: #9AAE9E; --line: #2C3D31;
+    --tea: #6FAF86; --on-tea: #0D1A11; --tea-soft: #213528; --seal: #E2614A; --on-seal: #1A0C08;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111A14; --surface: #18241C; --ink: #E3ECE2; --muted: #9AAE9E; --line: #2C3D31;
+  --tea: #6FAF86; --on-tea: #0D1A11; --tea-soft: #213528; --seal: #E2614A; --on-seal: #1A0C08;
+  color-scheme: dark;
+}
+
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.7; }
+.wrap {
+  max-width: 620px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+section { display: flex; flex-direction: column; gap: 24px; }
+h1, h2 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: clamp(2.1rem, 8vw, 2.8rem); }
+h2 { font-size: 1.25rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .8rem; letter-spacing: .12em; color: var(--muted); }
+
+.template-note {
+  font-size: .85rem; color: var(--muted); border: 1px dashed var(--line);
+  border-radius: 8px; padding: 8px 12px;
+}
+
+button { font: inherit; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+.btn {
+  border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 700;
+  background: var(--tea); color: var(--on-tea);
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--tea); border: 1.5px solid var(--tea); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Dialogue */
+.thread { display: flex; flex-direction: column; gap: 14px; }
+.line { display: flex; flex-direction: column; gap: 2px; max-width: 86%; animation: rise .35s ease-out; }
+.line.singer { align-self: flex-start; }
+.line.me { align-self: flex-end; align-items: flex-end; }
+.who { font-size: .75rem; letter-spacing: .1em; color: var(--muted); }
+.bubble { padding: 10px 16px; border-radius: 18px; }
+.singer .bubble {
+  background: var(--surface); border: 1px solid var(--line); border-top-left-radius: 4px;
+  font-family: var(--font-display); font-size: 1.15rem;
+}
+.me .bubble { background: var(--tea); color: var(--on-tea); border-top-right-radius: 4px; }
+@keyframes rise { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
+
+.progress { display: flex; flex-direction: column; gap: 6px; }
+.progress-track { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--seal); transition: width .3s ease; }
+.progress-text { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.choices { display: grid; gap: 8px; }
+.choice {
+  text-align: left; padding: 12px 16px; border-radius: 12px;
+  background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+}
+.choice:hover { border-color: var(--tea); background: var(--tea-soft); }
+.free { display: flex; flex-direction: column; gap: 12px; }
+.free textarea {
+  font: inherit; color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; min-height: 88px; resize: vertical;
+}
+
+/* Result */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  padding: 24px; display: flex; flex-direction: column; gap: 20px;
+}
+.card-head { display: flex; gap: 18px; align-items: center; }
+.card-head > div { min-width: 0; }
+.seal {
+  flex: none; width: 68px; height: 68px; border-radius: 6px; background: var(--seal); color: var(--on-seal);
+  font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.05;
+  display: grid; place-items: center; text-align: center; transform: rotate(-5deg);
+}
+.persona { font-size: clamp(1.8rem, 7vw, 2.3rem); }
+.song-title { font-weight: 700; color: var(--tea); }
+.lyric {
+  margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--seal);
+  font-family: var(--font-display); font-size: 1.15rem;
+}
+.ai-box { background: var(--tea-soft); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.ai-line { font-family: var(--font-display); font-size: 1.15rem; }
+
+.bars { display: grid; gap: 14px; }
+.bar-name { font-size: .8rem; letter-spacing: .1em; color: var(--muted); }
+.bar-ends { display: flex; justify-content: space-between; font-size: .85rem; }
+.bar-track { position: relative; height: 6px; background: var(--line); border-radius: 3px; margin-top: 4px; }
+.bar-track::after { content: ""; position: absolute; left: 50%; top: -3px; width: 1px; height: 12px; background: var(--muted); }
+.bar-dot {
+  position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--tea); border: 3px solid var(--surface); transform: translate(-50%, -50%); z-index: 1;
+}
+
+.loading { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-block: 24px; }
+.dots span { display: inline-block; animation: blink 1.2s infinite; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+details { border-top: 1px solid var(--line); padding-top: 16px; }
+summary { cursor: pointer; font-weight: 700; }
+.all-songs { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.all-songs li { display: flex; flex-direction: column; }
+.all-songs b { font-family: var(--font-display); font-size: 1.05rem; }
+.copy-fallback { user-select: all; background: var(--tea-soft); border-radius: 8px; padding: 8px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line, .dots span { animation: none; }
+  .progress-fill { transition: none; }
+}
+</style>
+
+<main class="wrap">
+
+  <!-- 開場 -->
+  <section id="intro">
+    <p class="template-note">範本模式：歌曲是示範資料，請換成你們挑選的相褒歌。</p>
+    <div>
+      <p class="eyebrow">相褒歌性格測驗</p>
+      <h1>你是哪首相褒歌？</h1>
+    </div>
+    <p>相褒歌是台灣傳統的男女對唱，兩人一來一往，用歌詞互相誇獎、鬥嘴、試探心意。接下來對面會唱 <span id="q-count">8</span> 句給你，選一句你會怎麼回，最後幫你配一首最像你的歌。</p>
+    <div class="thread" aria-hidden="true">
+      <div class="line singer"><span class="who">對面唱</span><div class="bubble">茶園採茶一個人，要不要我過來幫忙？</div></div>
+      <div class="line me"><span class="who">你回</span><div class="bubble">先唱一首好聽的，我再考慮。</div></div>
+    </div>
+    <div class="actions"><button class="btn" id="start" type="button">開始對歌</button></div>
+  </section>
+
+  <!-- 答題 -->
+  <section id="quiz" hidden>
+    <div class="progress">
+      <span class="progress-text" id="progress-text"></span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="thread" id="thread" aria-live="polite"></div>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" hidden>
+    <div class="loading" id="loading" hidden>
+      <h2>正在幫你對歌<span class="dots"><span>．</span><span>．</span><span>．</span></span></h2>
+      <p class="muted">AI 正在讀你的回答，從歌單裡挑一首。</p>
+      <button class="btn ghost" id="skip-ai" type="button">不等了，用內建計分</button>
+    </div>
+
+    <div id="result-body" hidden>
+      <article class="card">
+        <div class="card-head">
+          <div class="seal" aria-hidden="true">相<br>褒</div>
+          <div>
+            <p class="eyebrow">你是</p>
+            <h2 class="persona" id="r-persona"></h2>
+          </div>
+        </div>
+        <div>
+          <p>你的相褒歌：<span class="song-title" id="r-title"></span></p>
+          <p class="muted" id="r-tagline"></p>
+        </div>
+        <blockquote class="lyric" id="r-lyric"></blockquote>
+        <p id="r-desc"></p>
+        <p id="r-link" hidden><a target="_blank" rel="noopener">去聽這首歌</a></p>
+        <div class="ai-box" id="r-ai" hidden>
+          <p class="eyebrow">為什麼是這首</p>
+          <p id="r-reason"></p>
+          <p class="ai-line" id="r-line"></p>
+        </div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:12px">你的對歌性格</p>
+          <div class="bars" id="r-bars"></div>
+        </div>
+        <p class="muted" id="r-source"></p>
+      </article>
+
+      <div class="actions">
+        <button class="btn" id="again" type="button">再對一次</button>
+        <button class="btn ghost" id="copy" type="button">複製結果</button>
+      </div>
+      <p class="copy-fallback" id="copy-fallback" hidden></p>
+
+      <details>
+        <summary>看全部歌曲</summary>
+        <ul class="all-songs" id="all-songs"></ul>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================
+// 1. 性格維度：每個維度 1 和 -1 代表兩個極端
+// ============================================================
+const DIMS = [
+  { key: "wit",    name: "嘴力", hi: "伶牙俐齒", lo: "含蓄內斂" },
+  { key: "lead",   name: "主動", hi: "先出擊",   lo: "等人來追" },
+  { key: "humor",  name: "調性", hi: "逗趣互虧", lo: "深情浪漫" },
+  { key: "direct", name: "表達", hi: "直來直往", lo: "拐彎試探" },
+];
+
+// ============================================================
+// 2. 歌曲資料：換成你們的 10～20 首相褒歌
+//    dims 是這首歌在四個維度上的位置（-1 ~ 1）
+//    link 可填試聽網址，留空就不顯示
+// ============================================================
+const SONGS = [
+  { id: "s01", title: "範例歌曲 01", persona: "鬥嘴王", tagline: "嘴快心更快，對歌從來不輸人",
+    desc: "你反應快、愛鬥嘴，越被虧越來勁。適合你的是你來我往、一句頂一句的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: 1, lead: .6, humor: .7, direct: .8 } },
+  { id: "s02", title: "範例歌曲 02", persona: "嘴硬心軟", tagline: "嘴上說不要，心裡早就答應",
+    desc: "你不輕易說出真心話，常用反話掩飾在意。最懂你的歌，是表面鬥嘴、底下藏著深情的那種。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: .5, lead: -.2, humor: -.6, direct: -.8 } },
+  { id: "s03", title: "範例歌曲 03", persona: "痴心守候", tagline: "說好等你，就會一直等",
+    desc: "你重感情、話不多，願意為一個人等很久。適合你的是唱離別與思念的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: -.6, lead: -.5, humor: -1, direct: .4 } },
+  { id: "s04", title: "範例歌曲 04", persona: "開心果", tagline: "有你在，整座茶園都熱鬧",
+    desc: "你最在意大家開不開心，一開口就有笑聲。適合你的是逗趣、俏皮的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: .2, lead: .5, humor: 1, direct: .4 } },
+  { id: "s05", title: "範例歌曲 05", persona: "主動出擊", tagline: "喜歡就要先開口",
+    desc: "你不愛猜來猜去，看對眼就先唱過去。適合你的是開門見山、熱烈示好的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: .3, lead: 1, humor: .1, direct: 1 } },
+  { id: "s06", title: "範例歌曲 06", persona: "機智試探", tagline: "一句話藏三層意思",
+    desc: "你說話愛拐彎，用暗示和比喻試探對方。適合你的是處處雙關、要聽得懂才接得下去的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: .8, lead: .1, humor: 0, direct: -.9 } },
+  { id: "s07", title: "範例歌曲 07", persona: "含羞內斂", tagline: "心頭有話，唱不出口",
+    desc: "你害羞、慢熟，喜歡在一旁默默聽。適合你的是含蓄、溫柔的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: -1, lead: -1, humor: -.3, direct: -.5 } },
+  { id: "s08", title: "範例歌曲 08", persona: "浪漫告白", tagline: "把整座山都唱給你聽",
+    desc: "你浪漫又勇敢，願意把心意大聲唱出來。適合你的是深情告白型的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: 0, lead: .8, humor: -.9, direct: .8 } },
+  { id: "s09", title: "範例歌曲 09", persona: "隨和好搭檔", tagline: "你唱什麼，我都接得住",
+    desc: "你個性隨和，總能配合對方的節奏。適合你的是輕鬆自在、像聊天一樣的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: -.4, lead: -.7, humor: .5, direct: .3 } },
+  { id: "s10", title: "範例歌曲 10", persona: "戲精", tagline: "一開口就是一齣戲",
+    desc: "你愛演、愛誇張，把對歌當成上台表演。適合你的是有角色、有情節的相褒歌。",
+    lyric: "（在這裡放這首歌的兩句代表歌詞）", link: "",
+    dims: { wit: .6, lead: .8, humor: .8, direct: -.3 } },
+];
+
+// ============================================================
+// 3. 題目：sing 是對面唱給你的話，options 是你可以回的話
+//    w 是選這個選項時，各維度加減的分數
+// ============================================================
+const QUESTIONS = [
+  { sing: "茶園採茶一個人，要不要我過來幫忙？", options: [
+    { text: "好啊，你來，順便幫我挑擔。", w: { lead: 1, direct: 1, humor: .5 } },
+    { text: "先唱一首好聽的，我再考慮。", w: { wit: 1, humor: .5, direct: -.5 } },
+    { text: "（低頭繼續採茶，嘴角偷笑）", w: { wit: -1, lead: -1, direct: -1 } },
+    { text: "你家茶園那麼大，自己的都採不完吧？", w: { wit: 1, humor: 1, direct: .5 } },
+  ]},
+  { sing: "你的歌聲比黃鶯還好聽。", options: [
+    { text: "黃鶯有我這麼漂亮嗎？", w: { wit: 1, humor: 1, lead: .5 } },
+    { text: "你耳朵是不是壞掉了？", w: { wit: .5, humor: 1, direct: 1 } },
+    { text: "謝謝，你也唱得很好。", w: { wit: -1, humor: -.5, direct: .5 } },
+    { text: "黃鶯是會飛走的喔。", w: { wit: 1, humor: -.5, direct: -1 } },
+  ]},
+  { sing: "對唱到一半你忘詞了，大家都在看你。", options: [
+    { text: "隨便編一句接下去，反正押韻就好。", w: { wit: 1, lead: 1 } },
+    { text: "笑著說：「換你唱！」", w: { lead: -1, humor: 1 } },
+    { text: "用眼神求救，等對方幫我接。", w: { lead: -1, direct: -1, humor: -.5 } },
+    { text: "唱更大聲，假裝本來就是這樣。", w: { lead: 1, humor: 1, direct: .5 } },
+  ]},
+  { sing: "你心目中最好的對唱搭檔，是什麼樣的人？", options: [
+    { text: "能跟我鬥嘴鬥到天亮的人。", w: { wit: 1, humor: .5 } },
+    { text: "話不多，但每句都唱進我心裡。", w: { wit: -1, humor: -1 } },
+    { text: "很會逗我笑的開心果。", w: { humor: 1, lead: -.5 } },
+    { text: "我起頭，他就跟得上的人。", w: { lead: 1, direct: 1 } },
+  ]},
+  { sing: "明天我就要出外打拚了。", options: [
+    { text: "去吧，賺大錢回來娶我。", w: { direct: 1, lead: 1, humor: -.5 } },
+    { text: "走了就別回來。", w: { wit: .5, direct: -1, humor: -1 } },
+    { text: "我會在橋頭等你回來。", w: { humor: -1, direct: .5, lead: -1 } },
+    { text: "記得帶伴手禮。", w: { humor: 1, wit: .5 } },
+  ]},
+  { sing: "你的朋友都怎麼形容你？", options: [
+    { text: "嘴巴很利，說不贏我。", w: { wit: 1, direct: 1 } },
+    { text: "外冷內熱。", w: { direct: -1, humor: -1, lead: -.5 } },
+    { text: "大家的開心果。", w: { humor: 1, lead: .5 } },
+    { text: "想很多，講話愛拐彎。", w: { direct: -1, wit: .5 } },
+  ]},
+  { sing: "有人當著大家的面唱歌虧你。", options: [
+    { text: "馬上唱回去，絕不吃虧。", w: { wit: 1, lead: 1, direct: 1 } },
+    { text: "害羞得想跑掉。", w: { lead: -1, wit: -1 } },
+    { text: "笑一笑當沒聽到，下次再報仇。", w: { direct: -1, wit: .5 } },
+    { text: "跟大家一起笑。", w: { humor: 1, lead: -.5 } },
+  ]},
+  { sing: "談感情，你喜歡什麼節奏？", options: [
+    { text: "你來我往，慢慢試探。", w: { direct: -1, wit: .5 } },
+    { text: "喜歡就直接說。", w: { direct: 1, lead: 1 } },
+    { text: "細水長流就好。", w: { humor: -1, lead: -1 } },
+    { text: "熱熱鬧鬧，天天有梗。", w: { humor: 1, lead: .5 } },
+  ]},
+];
+
+// ============================================================
+// 4. AI 設定
+//    在 Claude 的頁面裡打開時，會請 Claude 依回答挑歌；
+//    其他地方打開（或使用者不允許）就用內建計分。
+//    若要自己架站用 AI，把 askAI() 換成呼叫你們自己的後端 API。
+// ============================================================
+const AI_SETTINGS = { enabled: true, modelTier: "quick" };
+const STEP_DELAY = 450;
+
+// ------------------------------------------------------------
+const $ = (s) => document.querySelector(s);
+const thread = $("#thread");
+const choices = $("#choices");
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+let sampleFn = null;
+(async () => {
+  try { sampleFn = (await window.claude?.use?.("sample")) ?? null; } catch { sampleFn = null; }
+})();
+
+let answers = [];
+let freeText = "";
+let aiCtl = null;
+
+function show(name) {
+  for (const v of ["intro", "quiz", "result"]) $("#" + v).hidden = v !== name;
+  window.scrollTo({ top: 0 });
+}
+
+function setProgress(i) {
+  const total = QUESTIONS.length;
+  $("#progress-text").textContent = i < total ? `第 ${i + 1} 句／共 ${total} 句` : "最後一句";
+  $("#progress-fill").style.width = (Math.min(i, total) / total * 100) + "%";
+}
+
+function addLine(side, text) {
+  const line = el("div", "line " + side);
+  line.append(el("span", "who", side === "singer" ? "對面唱" : "你回"), el("div", "bubble", text));
+  thread.append(line);
+}
+
+function focusChoices() {
+  choices.querySelector("button, textarea")?.focus({ preventScroll: true });
+  choices.scrollIntoView({ block: "nearest" });
+}
+
+function startQuiz() {
+  answers = [];
+  freeText = "";
+  thread.replaceChildren();
+  choices.replaceChildren();
+  show("quiz");
+  askQuestion(0);
+}
+
+function askQuestion(i) {
+  setProgress(i);
+  const q = QUESTIONS[i];
+  addLine("singer", q.sing);
+  choices.replaceChildren(...q.options.map((o, j) => {
+    const b = el("button", "choice", o.text);
+    b.type = "button";
+    b.onclick = () => pick(i, j);
+    return b;
+  }));
+  focusChoices();
+}
+
+function pick(i, j) {
+  answers[i] = j;
+  choices.replaceChildren();
+  addLine("me", QUESTIONS[i].options[j].text);
+  setTimeout(() => (i + 1 < QUESTIONS.length ? askQuestion(i + 1) : afterQuestions()), STEP_DELAY);
+}
+
+function afterQuestions() {
+  setProgress(QUESTIONS.length);
+  if (aiAvailable()) askFreeText();
+  else finish();
+}
+
+function askFreeText() {
+  addLine("singer", "最後換你自己唱：用一兩句話介紹你自己，AI 會一起參考。");
+  const form = el("form", "free");
+  const ta = el("textarea");
+  ta.id = "free-text";
+  ta.maxLength = 200;
+  ta.placeholder = "例如：朋友都說我很會吐槽，但其實很念舊。";
+  ta.setAttribute("aria-label", "介紹你自己");
+  const send = el("button", "btn", "送出，看結果");
+  send.type = "submit";
+  const skip = el("button", "btn ghost", "略過");
+  skip.type = "button";
+  const row = el("div", "actions");
+  row.append(send, skip);
+  form.append(ta, row);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    freeText = ta.value.trim();
+    if (freeText) addLine("me", freeText);
+    choices.replaceChildren();
+    setTimeout(finish, freeText ? STEP_DELAY : 0);
+  };
+  skip.onclick = () => { choices.replaceChildren(); finish(); };
+  choices.replaceChildren(form);
+  focusChoices();
+}
+
+// ---------- 計分 ----------
+function computeScores() {
+  const sum = {}, max = {};
+  for (const d of DIMS) { sum[d.key] = 0; max[d.key] = 0; }
+  QUESTIONS.forEach((q, i) => {
+    for (const d of DIMS) max[d.key] += Math.max(...q.options.map((o) => Math.abs(o.w[d.key] || 0)));
+    const w = q.options[answers[i]].w;
+    for (const k in w) sum[k] += w[k];
+  });
+  const out = {};
+  for (const d of DIMS) out[d.key] = max[d.key] ? Math.max(-1, Math.min(1, sum[d.key] / max[d.key])) : 0;
+  return out;
+}
+
+function localMatch(scores) {
+  let best = SONGS[0], bestDist = Infinity;
+  for (const s of SONGS) {
+    let dist = 0;
+    for (const d of DIMS) dist += (scores[d.key] - s.dims[d.key]) ** 2;
+    if (dist < bestDist) { bestDist = dist; best = s; }
+  }
+  return best;
+}
+
+// ---------- AI ----------
+function aiAvailable() {
+  return AI_SETTINGS.enabled && !!sampleFn;
+}
+
+function buildPrompt(scores) {
+  const songs = SONGS.map(({ id, title, persona, desc, dims }) => ({ id, title, persona, desc, dims }));
+  const dimText = DIMS.map((d) => `${d.key}（${d.name}）：1 = ${d.hi}，-1 = ${d.lo}`).join("\n");
+  const qa = QUESTIONS.map((q, i) => `${i + 1}. 對方唱「${q.sing}」→ 使用者回「${q.options[answers[i]].text}」`).join("\n");
+  const sc = DIMS.map((d) => `${d.key} ${scores[d.key].toFixed(2)}`).join("、");
+  return [
+    "你是台灣傳統相褒歌的配對助手。請根據使用者在對歌測驗中的回答，從歌單挑出最適合他的一首。",
+    "性格維度（數值 -1 到 1）：\n" + dimText,
+    "歌單（JSON）：\n" + JSON.stringify(songs),
+    "使用者的回答：\n" + qa,
+    "內建計分結果（僅供參考）：" + sc,
+    "使用者的自我介紹：" + (freeText ? `「${freeText}」` : "未填"),
+    '只回覆一個 JSON 物件，不要其他文字，格式：{"songId": "歌單中的 id", "reason": "用繁體中文、對使用者說「你」，2～3 句說明為什麼這首適合，要提到他具體的回答", "line": "一句相褒歌口吻、約七個字一句的俏皮話送給他"}',
+  ].join("\n\n");
+}
+
+async function askAI(scores, signal) {
+  const r = await sampleFn.json(buildPrompt(scores), { modelTier: AI_SETTINGS.modelTier, signal });
+  const song = SONGS.find((s) => s.id === String(r?.songId));
+  if (!song) throw { code: "unknown_song" };
+  return { song, reason: String(r.reason || ""), line: String(r.line || "") };
+}
+
+function fallbackNote(code) {
+  if (code === "cancelled") return "";
+  if (code === "not_granted") return "因為沒有允許 AI，這次用內建計分幫你挑。";
+  if (code === "rate_limited") return "AI 目前太忙，這次用內建計分幫你挑。";
+  return "AI 暫時沒有回應，這次用內建計分幫你挑。";
+}
+
+// ---------- 結果 ----------
+async function finish() {
+  const scores = computeScores();
+  const local = localMatch(scores);
+  show("result");
+  if (!aiAvailable()) { renderResult(local, scores, null, "依你的回答，用內建計分挑選。"); return; }
+
+  $("#result-body").hidden = true;
+  $("#loading").hidden = false;
+  aiCtl = new AbortController();
+  try {
+    const ai = await askAI(scores, aiCtl.signal);
+    renderResult(ai.song, scores, ai, "由 AI 依你的回答挑選。");
+  } catch (e) {
+    renderResult(local, scores, null, fallbackNote(e?.code) || "依你的回答，用內建計分挑選。");
+  } finally {
+    aiCtl = null;
+  }
+}
+
+function renderResult(song, scores, ai, source) {
+  $("#loading").hidden = true;
+  $("#result-body").hidden = false;
+  $("#r-persona").textContent = song.persona;
+  $("#r-title").textContent = `〈${song.title}〉`;
+  $("#r-tagline").textContent = song.tagline;
+  $("#r-lyric").textContent = song.lyric;
+  $("#r-desc").textContent = song.desc;
+
+  const link = $("#r-link");
+  link.hidden = !song.link;
+  if (song.link) link.querySelector("a").href = song.link;
+
+  $("#r-ai").hidden = !ai;
+  if (ai) {
+    $("#r-reason").textContent = ai.reason;
+    $("#r-line").textContent = ai.line ? `送你一句：${ai.line}` : "";
+  }
+
+  $("#r-bars").replaceChildren(...DIMS.map((d) => {
+    const row = el("div");
+    const ends = el("div", "bar-ends");
+    ends.append(el("span", null, d.lo), el("span", null, d.hi));
+    const track = el("div", "bar-track");
+    const dot = el("span", "bar-dot");
+    dot.style.left = ((scores[d.key] + 1) / 2 * 100) + "%";
+    track.append(dot);
+    row.append(el("span", "bar-name", d.name), ends, track);
+    return row;
+  }));
+
+  $("#r-source").textContent = source;
+  $("#copy-fallback").hidden = true;
+  $("#copy").dataset.text = `我在「你是哪首相褒歌？」測出來是「${song.persona}」，我的相褒歌是〈${song.title}〉！`;
+  window.scrollTo({ top: 0 });
+}
+
+function renderSongList() {
+  $("#all-songs").replaceChildren(...SONGS.map((s) => {
+    const li = el("li");
+    li.append(el("b", null, `${s.persona}｜${s.title}`), el("span", "muted", s.tagline));
+    return li;
+  }));
+}
+
+// ---------- 事件 ----------
+$("#q-count").textContent = QUESTIONS.length;
+renderSongList();
+$("#start").onclick = startQuiz;
+$("#again").onclick = startQuiz;
+$("#skip-ai").onclick = () => aiCtl?.abort();
+$("#copy").onclick = (e) => {
+  const btn = e.currentTarget;
+  const text = btn.dataset.text || "";
+  const fallback = () => {
+    const box = $("#copy-fallback");
+    box.textContent = text;
+    box.hidden = false;
+  };
+  try {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = "已複製";
+      setTimeout(() => (btn.textContent = "複製結果"), 1600);
+    }, fallback);
+  } catch { fallback(); }
+};
+</script>

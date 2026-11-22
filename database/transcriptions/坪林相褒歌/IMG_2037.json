@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_2037.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 138,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 62, "title": "韭菜開花直溜溜",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "韭菜開花直溜溜", "tailo_raw": "ku2tshai3 # khui1hue1 # tit8liu1liu1 #" },
+          { "han": "芹菜開花結規毬", "tailo_raw": "khun5tshai3 # khui1hue1 # kiat4kui1kiu5 #" },
+          { "han": "想欲嫁君做牽手", "tailo_raw": "siunn7berh4ke3kun1 # tso3khan1tshiu2 #" },
+          { "han": "爸母主婚袂自由", "tailo_raw": "pe7bu2 # tsu2hun1 # bue7tsir7iu5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "結規毬", "gloss": "纏成一團、糾結在一起。" },
+          { "term": "牽手", "gloss": "妻子、老婆。" },
+          { "term": "袂自由", "reading": "bue7tsir7iu5", "gloss": "不能自己作主、不自由；書上說這個讀音是泉州腔。" }
+        ] },
+        { "type": "translation_own", "text": "韭菜開了花，花莖直直挺立；芹菜開了花，一簇簇纏在一起；我很想嫁給情郎當他的妻子；可是婚事由父母作主，由不得我自己。" },
+        { "type": "analysis_own", "text": "韭菜、芹菜是農家菜園常見的作物：韭菜開的是一枝直挺的白花，芹菜花則一叢叢開、彼此糾纏，這首就拿兩種花的樣子起興。作者認為這兩句可能只是借來押韻、讓聲音順口的套語，也可能另有比喻：兩種菜爭著開花結籽，就像女子正值青春，也盼望和心上人結為夫妻。第三句「想欲嫁君做牽手」順著起興往下說（賞析續見第139頁）。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第139頁）左緣，只見紙背透字，無可讀內容；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p138 analysis_own：改寫首句「韭菜和芹菜都是農家常種的菜」等貼近原文的字句"
+    ],
+    "confidence": "high"
+  }
+}

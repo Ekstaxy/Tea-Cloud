@@ -1,0 +1,21 @@
+{
+  "photo": "IMG_1942.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 44,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第17首「兩欉柴仔平平懸」賞析）兩人在女子心中不分上下、難以取捨。第二句用「一欉…一欉…」的類字句法，以一直一彎的木頭比喻情郎一個挺拔、一個不夠挺，並再次用「欉」呼應首句，把情郎看作有生命的植物；第三句說兩人都好，句法與首句相同，屬正興。末句說其中一人眼角會看人，但用眼尾看人也可能帶有斜眼輕視、不服氣或暗中品評的意味；全首末字懸、彎、款、觀押 uan 韻，一韻到底。" },
+        { "type": "other", "text": "本頁下半為空白；照片右緣拍到下一頁（第45頁）一角，未轉錄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 44, "where": "page number", "kind": "unreadable", "what": "照片沒拍到頁碼；依前後照片（第43頁、第45頁）推定為第44頁。" },
+    { "page": 44, "where": "賞析引用第3句", "kind": "book_typo", "what": "賞析引作「兩个君子平好款」，第43頁歌詞印「兩个君仔〔噢〕平好款」；歌詞照第43頁所印。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

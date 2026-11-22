@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_2052.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 153,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 69, "title": "風鼓鼓粟颺颺飛",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "風鼓鼓粟〔兮〕颺颺飛", "tailo_raw": "hong1koo2 # koo2tshik4 # 〔e0〕iann7iann7per1 #" },
+          { "han": "塗礱挨米〔噢〕玲瓏踅", "tailo_raw": "thoo5lang5 # ere1bi2 # 〔oo0〕lin1long1serh8 #" },
+          { "han": "君仔〔咧〕嘐潲話亂說", "tailo_raw": "kun1a2 # 〔lerh4〕hau1siau5 # ue7 # luan7serh4 #" },
+          { "han": "害阮娘仔〔是〕等規半月", "tailo_raw": "hai7gun2niu5a2 # 〔si7〕tan2kui1puann3gerh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "風鼓", "gloss": "鼓風機（風車），用木板做成，靠風力把曬乾稻穀裡的塵土、雜物和不飽滿的空殼穀吹走，飽滿的穀粒則落進袋中。" },
+          { "term": "粟", "gloss": "稻穀。" },
+          { "term": "颺颺飛", "gloss": "四處亂飛、飛揚。" },
+          { "term": "塗礱", "gloss": "礱穀用的器具，用來去掉稻殼。" },
+          { "term": "挨米", "reading": "ere1", "gloss": "碾米，把稻穀的外殼去掉；其中「挨」讀 ere1，是安溪腔。" },
+          { "term": "玲瓏踅", "gloss": "不停地打轉、團團轉。" },
+          { "term": "嘐潲", "gloss": "吹牛、說大話。" }
+        ] },
+        { "type": "translation_own", "text": "鼓風機一吹，稻穀裡的塵土、雜物和空殼穀到處亂飛；土礱碾米時一圈接一圈轉不停；你這郎君滿嘴大話、胡亂說一通；害我這姑娘白白等了半個多月。" },
+        { "type": "analysis_own", "text": "「風鼓」是鼓風機、「塗礱」是礱穀機，這首褒歌借這兩種農具託物起興，唱出男女交往的情形。起興兩句乍看和主題沒有關係，（下頁續）" },
+        { "type": "other", "text": "照片左側拍到第152頁的右緣（第68首註解、釋義、賞析），內容完整見 IMG_2051；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p153 translation_own 第2句：「礱穀機碾米時轉個不停」與書上釋義逐字相同，改寫為「土礱碾米時一圈接一圈轉不停」",
+      "p153 translation_own 第4句：「整整半個月」→「半個多月」（書上釋義作「半個多月」）"
+    ],
+    "confidence": "high"
+  }
+}

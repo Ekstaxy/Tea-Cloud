@@ -1,0 +1,73 @@
+{
+  "photo": "IMG_9596.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 134,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 60,
+          "title": "含笑開花滿欉芳",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "含笑開花滿欉芳", "tailo_raw": "hâm-siàu khui-hue muá tsâng phang" },
+            { "han": "弓蕉吐囝害母欉", "tailo_raw": "kin-tsio thòo-kánn hāi bú-tsâng" },
+            { "han": "窮實提君無幾項", "tailo_raw": "khîng-si̍t the̍h kun bô kuí hāng" },
+            { "han": "拍歹名聲規世人", "tailo_raw": "phah-phái miâ-siann kui-sì-lâng" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "含笑", "gloss": "木蘭科的花木，屬名 Michelia（又稱烏心石屬）；花香近似熟透的香蕉，小孩叫它香蕉花，英文名也叫 Banana Shrub。" },
+            { "term": "窮實", "gloss": "其實、實際上。" },
+            { "term": "規世人", "gloss": "一輩子、終身。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "含笑花開了，整棵樹都是香氣；香蕉抽穗結了果，卻害得母株被砍掉。其實我拿你的東西沒幾樣，（你到處說我壞話，）把我的名聲弄壞，可是一輩子的事。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "這首和前一首一樣由含笑花開場，只是句子寫得平常，不怎麼引人注意。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 135,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "含笑有香蕉花的別名，第二句便讓香蕉本身登場：香蕉結果採收後，母株就失去用處被砍倒，借來比喻做母親的犧牲與辛苦。第三句一轉進入主題，作者推想是女子曾受男子贈送或接濟，兩人分手後男方不甘心，到處加油添醋地張揚，女子覺得委屈，強調自己沒拿多少，怕名節因此受損。拿東西的「沒幾樣」去襯托名聲的「一輩子」，對比含蓄自然，作者認為這正是民歌值得稱道的地方。"
+        },
+        { "type": "other", "text": "照片兩張：一朵含笑花，圖說「含笑」；香蕉樹抽出紫紅色花穗，圖說「弓蕉吐囝害母欉」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p135 analysis_own 末句：改寫與書上「用物事的『沒幾樣』映襯名聲的『一輩子』，不著痕跡的修辭技巧」過於相近的句子"
+    ],
+    "confidence": "high"
+  }
+}

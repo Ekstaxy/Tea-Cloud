@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1966.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 68,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第29首賞析續）這些話把姑娘說什麼也不肯當農家媳婦的心意表露得一清二楚。作者引用俗語「男怕入錯行，女怕嫁錯郎」，強調女性本來就有權為自己的終身幸福把關，別人不該奪走；這首歌正好把姑娘爭取好歸宿時的膽量和聰明表現得淋漓盡致。" },
+        { "type": "other", "text": "頁面下半空白，紙背透字（第67頁內容）不抄；照片右緣拍到下一頁（第69頁）一小角，無可讀內容。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p68 analysis_own：改寫全段，原稿「女子追求幸福是天經地義、不容剝奪的權利」「女子追求幸福的勇氣和機智」幾乎照抄書上句子"
+    ],
+    "confidence": "high"
+  }
+}

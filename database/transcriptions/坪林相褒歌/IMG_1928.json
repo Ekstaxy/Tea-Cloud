@@ -1,0 +1,32 @@
+{
+  "photo": "IMG_1928.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 30,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 10, "title": "我身歲食八十九",
+          "meta": { "唸唱者": "翁灶（男，89歲）", "採錄者": "朱金城、沈明達", "時間": "2000.4.29",
+                    "地點": "大林村", "整理": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "我身歲食八十九", "tailo_raw": "gua2sin1 # her3 # tsiah8pueh4tsap8kau2 #" },
+          { "han": "面皮攝襉十外溝", "tailo_raw": "bin7pher5 # liap4king2 # tsap8gua7kau1 #" },
+          { "han": "胡蠅知死毋知走", "tailo_raw": "hoo5sin5 # tsai1si2 # m5tsai1tsau2 #" },
+          { "han": "一工鋏死〔噢〕規碗頭", "tailo_raw": "tsit8kang1 # giap4si2〔o0〕kui1uann2thau5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "攝襉", "gloss": "臉上一道道長長的皺摺紋路。" },
+          { "term": "胡蠅", "gloss": "蒼蠅。" }
+        ] },
+        { "type": "translation_own", "text": "我這副身子已經活到八十九歲了；臉上的皺紋擠出十幾道溝。蒼蠅只曉得怕死，卻不懂得趕快飛走；一天下來，被我的皺紋夾死的蒼蠅多到能裝滿一整碗。" },
+        { "type": "analysis_own", "text": "歌者用直接敘述（賦）的手法自述年紀大、滿臉皺紋，並把層層皺紋想像成會夾死蒼蠅的陷阱。全首以「九、溝、走、頭」押 au 韻，一韻到底。八十九歲的男歌者以豁達幽默的口吻自嘲老態，結尾用「夾死一整碗蒼蠅」的誇張說法收尾，詼諧逗趣。" },
+        { "type": "other", "text": "右側只拍到第31頁左緣（可見【註解】【釋義】【賞析】標題的括號），該頁完整內容見 IMG_1929。頁面中央右側淡灰字為紙背透字，未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

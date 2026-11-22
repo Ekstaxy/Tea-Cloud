@@ -1,0 +1,50 @@
+{
+  "photo": "IMG_9552.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 46,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 20, "title": "牛仔無牽燒火炭",
+          "meta": { "唸唱者": "黃芳吉（男，82歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "牛仔無牽燒火炭", "tailo_raw": "" },
+          { "han": "三工火薰成水泉", "tailo_raw": "sann kang hér-hun sîng tsuí-tsuânn" },
+          { "han": "十工八工就見炭", "tailo_raw": "tsa̍p kang pueh kang tio̍h kìnn thuànn" },
+          { "han": "袂輸頂港掘金山", "tailo_raw": "buē-su tíng-káng ku̍t kim-suann" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "牽", "gloss": "指當牧童、牽牛去放。" },
+          { "term": "燒火炭", "gloss": "燒製木炭。" },
+          { "term": "火薰", "gloss": "東西燃燒時冒出的煙。" },
+          { "term": "成", "gloss": "像、好比。" },
+          { "term": "袂輸", "gloss": "不輸給、比得上。" } ] },
+        { "type": "translation_own", "text": "不再去放牛，改行燒木炭；\n悶燒三天，冒出的白煙像泉水一樣湧出；\n十天八天，木炭就燒成了；\n這收入不比到北部挖金礦差。" },
+        { "type": "analysis_own", "text": "作者把這首接在前面「看牛」與「抾柴」兩人互相羨慕對方差事的歌之後來讀：放牛的人終於受不了天天早出晚歸、賺得又少，乾脆轉行燒木炭，用的大概是相思木、龍眼木這類木柴。第二、三句交代燒炭的步驟：悶燒三天後木材裡的水氣大量蒸發，白煙像泉水般湧出，十天上下炭就燒成了。從前沒有瓦斯，炭是每戶人家少不了的燃料，賣炭收入頗豐，所以末句拿「到北部掘金山」來比，可見他對這份新差事很滿意。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 47,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 20 首【賞析】續文（重點已併入第 46 頁的 analysis_own）。" },
+        { "type": "other", "text": "照片（兩位男士並坐在紅磚牆前的沙發上），圖說：黃芳吉先生（右）與林金城" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 46, "where": "lyrics line 1 tailo_raw", "kind": "book_typo", "what": "書上第 1 句「牛仔無牽燒火炭」上方沒有印台羅（其他三句都有），tailo_raw 留空。" }
+  ],
+  "verified": {
+    "changes": [
+      "p46 analysis_own：「厭倦了早出晚歸」「家家戶戶的必需品」「相當滿意」等與原文過近→改寫"
+    ],
+    "confidence": "high"
+  }
+}

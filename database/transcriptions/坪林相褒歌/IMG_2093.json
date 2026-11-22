@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2093.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 194,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 91, "title": "人種塗豆粒粒有",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "人種塗豆粒粒有", "tailo_raw": "lang5tsing3 # thoo5tau7 # liap8liap8ting7 #" },
+          { "han": "阮種塗豆空厝間", "tailo_raw": "gun2tsing3 # thoo5tau7 # khang1tshu3king1 #" },
+          { "han": "〔你〕也無共阮〔兮〕包食穿", "tailo_raw": "〔lir2〕ia7bo5ka7gun2〔e0〕pau1tsiah8tshing7 #" },
+          { "han": "〔你〕煩惱〔兮〕阮娘〔講〕無正經", "tailo_raw": "〔lir2〕huan5ho2〔e0〕gun2niu5 # 〔kong2〕bo5tsing3king1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "塗豆", "gloss": "花生。" },
+          { "term": "有", "gloss": "硬而結實，這裡指果仁長得飽滿。" },
+          { "term": "包食穿", "gloss": "一手負擔吃的和穿的。" },
+          { "term": "煩惱", "reading": "huan5ho2", "gloss": "擔心；這個讀音屬泉州腔。" }
+        ] },
+        { "type": "translation_own", "text": "別人種的花生，每一顆都結實飽滿；我種的花生，殼裡卻空空蕩蕩；你又沒有負擔過我的吃穿；何必操心我這個女子正不正經。" },
+        { "type": "analysis_own", "text": "（第91首賞析前半）作者指出此歌以鄉下常見的花生託物起興，用排比把別人家顆顆飽滿的花生和自家只有空殼的花生對照。這暗指別人的情郎有才幹又有錢，自己的情郎卻兩樣都沒有、徒具空殼，也替後文寫情郎一事無成先埋下伏筆。第三句順著起興句，開始敘述情郎（下頁續）" },
+        { "type": "other", "text": "照片右側拍到下一頁（第195頁）左緣，可見賞析續文片段，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

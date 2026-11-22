@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2056.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 157,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 71, "title": "新買雨傘毋甘展",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "新買〔咧〕雨傘毋甘展", "tailo_raw": "sin1bue2〔lerh4〕hoo7suann3 # m5kam1thian2 #" },
+          { "han": "大日〔兮〕一下來據伊煎", "tailo_raw": "tua7jit8 # 〔e0〕tse7lai5 # kir3i1tsian1 #" },
+          { "han": "煎甲〔咧〕一身〔兮〕臭日〔啊〕羶", "tailo_raw": "tsian1kah4〔lerh4〕tsit8sin1 # 〔e0〕tshau3jit8〔a0〕hian3 #" },
+          { "han": "無彩君仔遐少年", "tailo_raw": "bo5tshai2kun1a2 # hiah4siau3lian5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "毋甘", "gloss": "捨不得。" },
+          { "term": "一下", "reading": "tse7", "gloss": "本是 tsit8 e7 兩個音節，這裡合音唸成一個音 tse7。" },
+          { "term": "據", "gloss": "任由、任憑。" },
+          { "term": "臭日羶", "gloss": "身上的體臭味。" },
+          { "term": "無彩", "gloss": "白白地、枉然。" },
+          { "term": "遐", "gloss": "那麼、那樣。" }
+        ] },
+        { "type": "translation_own", "text": "新買的雨傘捨不得撐開來用；大太陽一出來，就任憑太陽曬他；曬得滿身都是汗臭味；真可惜了郎君這麼年輕。" },
+        { "type": "analysis_own", "text": "這首是男女間互相逗弄的歌，女子用說笑的口氣挖苦一個特意打扮、想要耍帥的男子。開頭就借物起興，出口毫不留情：用「新買雨傘毋甘展，大日一下來據伊煎」取笑這個愛漂亮的男人拿著新傘裝帥，卻小氣到捨不得撐開，寧可讓烈日烤著自己。（下頁續）" },
+        { "type": "other", "text": "照片左側拍到第156頁的右緣（第70首賞析末段），內容完整見 IMG_2055；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p157 notes「無彩」gloss：刪去書上沒有的「可惜」，改為「白白地、枉然。」",
+      "p157 analysis_own 第1–2句：「打情罵俏的歌」「刻意打扮、裝瀟灑的男子」「語氣犀利地借物起興」與書上原句太接近，改寫（意思不變）"
+    ],
+    "confidence": "high"
+  }
+}

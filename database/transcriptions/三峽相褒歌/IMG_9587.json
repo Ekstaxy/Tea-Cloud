@@ -1,0 +1,66 @@
+{
+  "photo": "IMG_9587.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 116,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 51,
+          "title": "一隻死貓頭勾勾",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "一隻死貓頭勾勾", "tailo_raw": "tsit tsiah sí niau thâu kau-kau" },
+            { "han": "三頓食飽顧灶頭", "tailo_raw": "sann tǹg tsia̍h-pá kòo tsàu-thâu" },
+            { "han": "五間草厝全無到", "tailo_raw": "gōo king tsháu-tshù tsuân bô-kàu" },
+            { "han": "才予鳥鼠拍拳頭", "tailo_raw": "tsiah hōo niáu-tshír phah kûn-thâu" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "五間草厝", "gloss": "像五座院落那麼大的草屋，是說笑的誇大講法。" },
+            { "term": "鳥鼠", "gloss": "老鼠。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "有隻沒精打采的貓，頭總是低低垂著；一天三頓吃飽了，就只守在灶邊。家裡五間草屋，牠一間也不去巡；難怪連老鼠都敢掄起拳頭揍牠。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者引俗諺說明家裡沒貓、老鼠就會作亂，抓老鼠本是貓的本分；這首歌則是在挖苦一隻只顧吃、什麼事都不做的懶貓。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 117,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "歌一開頭就描繪家貓縮成一團、懶洋洋的樣子，抱怨牠吃飽了還整天待在廚房等吃，不去巡邏讓老鼠知道誰說了算，結果老鼠橫行、根本不怕牠。前三句開頭依序嵌入一、三、五，節奏輕快；簡陋的「草厝」偏說有「五間」，是層層推進又自相矛盾的玩笑；末句用老鼠揮拳打貓作比喻，把懶貓被看扁的窘況寫得很生動。作者認為全篇幽默有趣，是相當成熟的作品。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2086.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 187,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 86, "title": "田嬰經著蜘蛛網",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "田嬰經著蜘蛛網", "tailo_raw": "tshan5inn1 # kinn1tioh8ti1tu1bang7 #" },
+          { "han": "會入袂出苦叮噹", "tailo_raw": "e7jip8 # bue7tshut4 # khoo2tin1tang1 #" },
+          { "han": "啥人好心〔兮〕共阮放", "tailo_raw": "sia2lang5 # ho2sim1 # 〔e0〕ka7gun2pang3 #" },
+          { "han": "我會感激〔伊〕一世人", "tailo_raw": "gua2e7kam2kik4〔i1〕tsit8si3lang5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "田嬰", "gloss": "蜻蜓。" },
+          { "term": "經", "gloss": "被東西纏住、絆住，意思接近「纏」。" },
+          { "term": "苦叮噹", "gloss": "形容痛苦得不得了。" },
+          { "term": "一世人", "gloss": "一輩子。" }
+        ] },
+        { "type": "translation_own", "text": "蜻蜓讓蜘蛛網給黏住了；飛得進去卻掙不出來，苦得不得了；誰肯發發善心把我放走；這份恩情我這輩子都會記著。" },
+        { "type": "analysis_own", "text": "（第86首賞析前半）這是一首獨唱的褒歌，用蜻蜓黏在蜘蛛網上、掙脫不了的處境起興，暗喻歌者陷進糾纏不清的情網，痛苦難以自拔；次句「會入袂出」在一句之中自成對偶。後兩句以設問的方式，盼望有好心人來放她自由，並引出「好心人究竟是誰」的問題。（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第186頁）右緣文字片段，未轉錄；紙背透出第188頁文字，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p187 translation_own：改寫，去掉與書上釋義相同的「蜻蜓被蜘蛛網纏住了」「我會感激他一輩子」；歌詞四句漢字、台羅、襯字〔〕、欄位、註解逐字核對無誤" ], "confidence": "high" }
+}

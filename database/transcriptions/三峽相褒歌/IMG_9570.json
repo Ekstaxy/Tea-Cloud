@@ -1,0 +1,68 @@
+{
+  "photo": "IMG_9570.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 82,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 38,
+          "title": "一尾好魚是紅鰱",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "一尾好魚是紅鰱", "tailo_raw": "tsi̍t bér hó hîr sī âng-tāi" },
+            { "han": "也欲放種分東西", "tailo_raw": "iā berh pàng-tsíng hun tang-sai" },
+            { "han": "阿君毋是娘翁婿", "tailo_raw": "a-kun m̄ sī niû ang-sài" },
+            { "han": "桶枋袂做神主牌", "tailo_raw": "tháng-pang buē tserè sîn-tsú-pâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "紅鰱", "gloss": "就是錦鯉。" },
+            { "term": "放種", "gloss": "讓魚繁殖、生養下一代。" },
+            { "term": "桶枋", "gloss": "「屎桶枋」的簡稱，指挑糞木桶上的木板；整句用來比喻朽木不能雕琢、不成材。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "要說好魚，就數紅鰱（錦鯉）；牠也得繁衍後代，把魚苗分放到各處。阿君你並不是我的丈夫，糞桶上的木板終究不能拿來當祖先的神主牌。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "「一尾好魚是……」與「一欉好花是……」同屬褒歌常用的起句套式，句型簡單、意思清楚；這裡的紅鰱即觀賞價值很高的錦鯉。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 83,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "名貴的錦鯉要另放魚池繁殖，「分東西」既寫此事，也暗示兩人終究不會在一起。第三句女子直接表明對方不是她的夫婿，末句更以糞桶木板做不成神主牌作比，尖刻地說對方不成材，乾脆回絕了男子的示好。"
+        },
+        { "type": "other", "text": "照片圖說：洪惟仁教授採訪王秦玉燕女士（2001 林金城攝）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

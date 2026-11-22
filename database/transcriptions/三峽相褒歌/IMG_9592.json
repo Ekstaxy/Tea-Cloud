@@ -1,0 +1,72 @@
+{
+  "photo": "IMG_9592.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 126,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 56,
+          "title": "七粒孤星做一排",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "七粒孤星做一排", "tailo_raw": "tshit lia̍p koo-tshinn tserè tsit pâi" },
+            { "han": "牛郎織女分東西", "tailo_raw": "Gû-nn̂g Tsit-lír hun tang-sai" },
+            { "han": "七月初七見一擺", "tailo_raw": "tshit-ge̍rh tshere-tshit kìnn tsit pái" },
+            { "han": "親像山伯探英臺", "tailo_raw": "tshin-tshiūnn San-phik thàm Ing-tâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "七粒孤星", "gloss": "指北斗七星。" },
+            { "term": "山伯", "gloss": "梁山伯；台語文獻裡多半寫成「三伯」。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "七顆孤零零的星星排成一列，牛郎和織女被分隔在東西兩頭；一年只有七月初七能見上一面，就像梁山伯去探望祝英台一樣。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者指出，北斗七星位在大熊座，牛郎星和織女星卻是天鷹座、天琴座的星，三者在天文上毫不相干。歌以北斗七星開頭，就像唐詩〈哥舒歌〉的首句，借它把聽者的目光帶上星空，再轉到銀河兩岸的牛郎、織女星，歌的主題便呼之欲出。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 127,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "作者也坦言，星星為何稱「孤」、又為何說「排成一排」都不好解釋，但即景起興的句子本來就不必用科學眼光考究。牛郎織女因沉溺愛情被天帝懲罰，只能在七夕短暫相聚，這個神話向來讓無法長相廝守的有情人感傷；人間能與之相比的就是梁祝的悲劇愛情，三伯英台也成了歌仔冊與各種戲曲裡最受歡迎的主角。歌裡拿梁祝來比喻牛郎織女，讓天上與人間互相映照，很有趣味。"
+        },
+        { "type": "other", "text": "照片：紅磚洋樓立面的老街街景，圖說「三峽風光」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p126 analysis_own：改寫首句，原句「北斗七星屬大熊座，牛郎、織女則分屬天鷹座與天琴座」幾乎照搬書上原句"
+    ],
+    "confidence": "high"
+  }
+}

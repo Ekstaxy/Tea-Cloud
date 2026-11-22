@@ -1,0 +1,39 @@
+{
+  "photo": "IMG_2105.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 206,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 98, "title": "初一寫批甲十五",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.10.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "初一寫批甲十五", "tailo_raw": "tshue1it4 # sia2phue1 # kah4tsap8goo7 #" },
+          { "han": "毋知提批遐糊塗", "tailo_raw": "m5tsai1thueh8phue1 # hiah4hoo5too5 #" },
+          { "han": "來去公所該報告", "tailo_raw": "la5khir3kong1soo2 # kai1po3koo3 #" },
+          { "han": "報告提批〔咧〕無頭路", "tailo_raw": "po3koo3thueh8phue1 # 〔lerh4〕bo5thau5loo7 #" }
+        ] },
+        { "type": "other", "text": "【註解】第一條說明：第97、98首的錄音合併收在CD第97音軌。" },
+        { "type": "notes", "items": [
+          { "term": "甲", "gloss": "到，指拖到某個時候。" },
+          { "term": "提批", "gloss": "送信的人，也就是郵差。" },
+          { "term": "該", "gloss": "是「共伊」（ka7i1，把他）兩個字合讀成一個音。" },
+          { "term": "告", "reading": "koo3", "gloss": "這裡讀 koo3；古泉腔的 o 和 oo 兩個母音不分。" },
+          { "term": "頭路", "gloss": "工作、職業，也就是飯碗。" }
+        ] },
+        { "type": "translation_own", "text": "月初一就寫好的信，拖到十五才送到；不曉得這個郵差怎麼會迷糊成這樣；我要到公所去把他告上一狀；這一告，郵差就要丟掉飯碗了。" },
+        { "type": "analysis_own", "text": "從前和遠方聯絡只能靠書信，熱戀中的人總是引頸等著郵差上門，偏偏信常常晚到，甚至拖上十幾天。歌者不加修飾，直接把信件遲送、氣得要去告郵差的經過說出來，敘事清楚，用語平實，感情很真實。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第207頁）的左半（第99首〈有心拍石石成磚〉開頭），內容不完整，完整內容見 IMG_2106；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

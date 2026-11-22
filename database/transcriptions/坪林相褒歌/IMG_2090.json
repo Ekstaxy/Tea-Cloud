@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2090.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 191,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 89, "title": "樹梅好食酸佮澀",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "樹梅〔咧〕好食酸佮澀", "tailo_raw": "tshiu7m5 # 〔lerh4〕ho2tsiah8 # sng1 # kah4siap4 #" },
+          { "han": "較無李仔〔是〕遮大粒", "tailo_raw": "khah4bo5li2a2 # 〔si7〕tsiah4tua7liap8 #" },
+          { "han": "〔我〕煩惱君仔〔是〕幾若劫", "tailo_raw": "〔gua2〕huan5ho2kun1a2 # 〔si7〕ku2lo7kiap4 #" },
+          { "han": "〔予阮的〕心肝〔咧〕親像〔兮〕水車葉", "tailo_raw": "〔hoo7gun2e5〕sim1kuann1 # 〔lerh4〕tshin1tshiunn7〔e0〕tsui2tshia1iap8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "樹梅", "gloss": "就是楊梅。" },
+          { "term": "煩惱", "reading": "huan5ho2", "gloss": "擔心、掛念；這個讀音屬泉州腔。" },
+          { "term": "幾若", "reading": "ku2lo7", "gloss": "好幾個、若干。" },
+          { "term": "劫", "gloss": "災難、禍事。" }
+        ] },
+        { "type": "translation_own", "text": "楊梅好吃歸好吃，滋味卻又酸又澀；也比不上李子結得那麼大顆；我為情郎操心，已經熬過好幾回災難；弄得我的心像水車上的葉片，一直翻來轉去，靜不下來。" },
+        { "type": "analysis_own", "text": "（第89首賞析前半）作者指出這首褒歌先拿楊梅起興，再用同是水果的李子作比：楊梅吃來可口，味道卻酸澀，個頭也輸給李子。楊梅象徵女子和情郎的戀情，看似甜美、內裡多是酸澀；拿李子來比，則透露女子察覺這段感情結出的果實小得可憐，連一顆尋常李子都不如。接著轉入第三句，寫女子為情郎（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第190頁）右緣文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 191, "where": "賞析第三段引用的歌詞", "kind": "book_typo", "what": "賞析引第三句作「我煩惱君子是幾若劫」，歌詞與台羅（kun1a2）印作「君仔」；歌詞照印「君仔」。" }
+  ],
+  "verified": { "changes": [ "p191 analysis_own：改寫與書上賞析字面過近的兩處（「楊梅雖然好吃，其實…」「連普通的李子都比不上」），意思不變" ], "confidence": "high" }
+}

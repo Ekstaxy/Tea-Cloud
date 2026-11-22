@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_1987.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 89,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "han": "予哥心頭挐氅氅", "tailo_raw": "hoo7ko1 # sim1thau5 # lir5tshang2tshang2 #" },
+          { "han": "驚了娘倒〔兮〕允別人", "tailo_raw": "kiann1liau2niu5 # to3 # 〔e0〕un2pat8lang5 #" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "春茶挽透透夏茶", "tailo_raw": "tshun1te5 # ban2thau3 # thau3he7te5 #" },
+          { "han": "〔阮〕夏茶挽透〔著〕六月白", "tailo_raw": "〔gun2〕he7te5 # ban2thau3 # 〔tioh8〕lak8gerh8peh8 #" },
+          { "han": "明年〔咧〕若有這款價", "tailo_raw": "ma5ni5 # 〔lerh4〕na7u7tsit4khuan2ke3 #" },
+          { "han": "叫君〔你〕毋通倩別个", "tailo_raw": "kio3kun1 # 〔lir2〕m5thang1tshiann3pat8ge5 #" },
+          { "stanza_break": true },
+          { "speaker": "男", "han": "阿娘〔你〕講話若有影", "tailo_raw": "a1niu5 # 〔lir2〕kong2ue7 # na7u7iann2 #" },
+          { "han": "我哥〔著〕放心毋免驚", "tailo_raw": "gua2ko1 # 〔tioh8〕hong3sim1 # m5bian2kiann1 #" },
+          { "han": "明年的確共你倩", "tailo_raw": "mua5ni5 # tik4khak4kang7lir2tshiann3 #" },
+          { "han": "〔你〕毋通誤哥〔咧〕來空行", "tailo_raw": "〔lir2〕m5thang1goo7ko1 # 〔terh4〕lai5khang1kiann5 #" }
+        ] },
+        { "type": "other", "text": "頁首兩句接第88頁男「春茶」段的後半；本頁為這首歌詞的最後三段，【註解】等續見第90頁。左側只見前一頁的頁緣；右半可見紙背透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 89, "where": "lyrics 男段（阿娘你講話若有影）line 3 tailo_raw 首詞", "kind": "book_typo", "what": "「明年」在同頁女段印 ma5ni5，第90頁註解也說「明年」音 ma5ni5（同安腔），此句卻印 mua5ni5；前後不一致，照印。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

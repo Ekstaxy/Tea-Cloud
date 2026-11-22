@@ -1,0 +1,20 @@
+{
+  "photo": "IMG_1959.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 61,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌。本頁為第25首〈風鼓好食搖鈴瑯〉賞析的後半，下半頁空白（下一頁內容從紙背透過來，不抄）。" },
+        { "type": "analysis_own", "text": "起興兩句看似和主題無關，但像鈴鐺一樣搖晃招搖的蒲桃、花穗蓬鬆的茅草，正好影射郎君浮誇愛自誇、能說會道卻油嘴滑舌，形象鮮明。應句先褒後貶，先稱讚郎君口才好，再借颱風過後轉吹南風的天氣變化，比喻他前一刻兇巴巴、惡言相向，轉眼又斯文有禮、滿口甜話，顯示歌者對氣候觀察入微。全首以「瑯、long、講、風」押 ong 韻，一韻到底，音韻和諧。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

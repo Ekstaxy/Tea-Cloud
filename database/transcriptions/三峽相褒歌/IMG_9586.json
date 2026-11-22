@@ -1,0 +1,31 @@
+{
+  "photo": "IMG_9586.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 114,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁前一首歌的賞析）作者指出歌中寫到女子白嫩的胸脯，已不只是含蓄的性暗示。歌裡的女子熱情大膽、愛恨分明，願意把自己交給對方，卻絕不容許男人變心；一旦被辜負，連要對方性命的狠話都說得出口。作者據此提醒：感情不能輕率對待，只圖一時痛快、不懂珍惜的人要多想想後果。"
+        },
+        { "type": "other", "text": "照片：寺廟建築與廣場的風景照，圖說「三峽風光」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 115,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "照片：兩位女士坐在沙發上交談，圖說「王秦玉燕女士與黃易換女士」" },
+        { "type": "other", "text": "照片：一位戴眼鏡的老婦人坐在沙發上，圖說「王秦玉燕女士」" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

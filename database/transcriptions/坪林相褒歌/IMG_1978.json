@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_1978.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 80,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 36, "title": "無衫無褲通好穿",
+          "meta": { "唸唱者": "黃王菊英（女，70歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "無衫無褲通好穿", "tailo_raw": "bo5sann1 # bo5khoo3 # thang1ho2tshing7 #" },
+          { "han": "〔啊〕一領換洗〔講〕披灶前", "tailo_raw": "〔ah4〕tsit8nia2uann7sue2 # 〔kong2〕phi1tsau3tsing5 #" },
+          { "han": "阮娘挽茶家己整", "tailo_raw": "gun2niu5 # ban2te5 # ka1ki7tsing2 #" },
+          { "han": "〔啊〕叫哥你整〔講〕無才情", "tailo_raw": "〔ah4〕kio3ko1 # lir2tsing2 # 〔kong2〕bo5tsai5tsing5 #" },
+          { "stanza_break": true },
+          { "han": "〔講〕無衫〔閣〕無褲通好換", "tailo_raw": "〔kong2〕bo5sann1 # 〔koh4〕bo5khoo3 # thang1ho2uann7 #" },
+          { "han": "〔啊〕一領換洗〔講〕幔被單", "tailo_raw": "〔ah4〕tsit8nia2uann7sue2 # 〔kong2〕mua1pher7tuann1 #" },
+          { "han": "行出〔講〕行入〔嘛〕予哥看", "tailo_raw": "kiann5tshut4 # 〔kong2〕kiann5jip8 # 〔ma7〕hoo7ko1 # khuann3 #" },
+          { "han": "〔啊〕咁會改哥你的心肝", "tailo_raw": "〔ah4〕kam2e7kue2ko1 # lir2e5sim1kuann1 #" }
+        ] },
+        { "type": "other", "text": "照片右側拍到第81頁的左半（註解、釋義、賞析開頭），文字被切掉，完整內容見 IMG_1979，未在此抄錄。紙背透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 80, "where": "lyrics line 2、4、6、8 句首襯字（台羅 ah4）", "kind": "glyph", "what": "小字襯字極小。放大後可見左口、中間一道往下伸的長豎（阝）、右可的鉤，共兩道下伸的豎，與「啊」的字形相符（「呵」只有右邊一道）。判讀為〔啊〕，與第77頁及全書一致。" }
+  ],
+  "verified": {
+    "changes": [
+      "p80 lyrics line 2、4、6、8 han 句首襯字：〔呵〕→〔啊〕（放大比對：口＋阝＋可，有兩道下伸豎畫；與第77頁及全書一致）"
+    ],
+    "confidence": "high"
+  }
+}

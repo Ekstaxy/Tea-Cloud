@@ -1,0 +1,75 @@
+{
+  "photo": "IMG_9605.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 152,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 67,
+          "title": "竹筍離塗直溜溜",
+          "meta": {
+            "唸唱者": "黃易換（女，74歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "竹筍離塗直溜溜", "tailo_raw": "tik-sún lī thôo ti̍t-liu-liu" },
+            { "han": "芹菜開花尾虯虯", "tailo_raw": "khîrn-tshài khui-hue bér khiû-khiû" },
+            { "han": "我娘毋是君牽手", "tailo_raw": "guá niû m̄ sī kun khan-tshiú" },
+            { "han": "下日有頭無尾溜", "tailo_raw": "ē-ji̍t ū thâu bô bér-liu" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "離塗", "gloss": "從地面冒出來。" },
+            { "term": "芹", "reading": "khîrn", "gloss": "芹菜的芹，這裡的讀音屬老泉山腔。" },
+            { "term": "虯虯", "gloss": "捲曲、彎曲的樣子。" },
+            { "term": "牽手", "gloss": "妻子。" },
+            { "term": "尾溜", "gloss": "事情或東西的末端、結尾。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "竹筍一冒出地面就長得筆直挺拔，\n芹菜開了花，枝梢卻彎彎曲曲；\n我這姑娘又不是你的妻子，\n往後只怕有始無終、沒有好結果。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者指出，流行歌〈臺東人〉開頭的「竹筍離塗目目柯……」，句式顯然承自民間的七字仔調與褒歌。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 153,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）「竹筍離塗……」是各地褒歌常見的起手式：竹筍破土後竄得飛快，所以說「直溜溜」；芹菜通常不等開花就收成，花開後末梢微捲，所以說「尾虯虯」，一直一曲兩句只是即景起興，與主題無關。後兩句才是正題：女子沒有名分，眼下雖然情投意合，卻擔心日久生變、終究沒有結果；作者也指出另一種可能，男方已有家室，她清醒地不讓這段不當的關係繼續下去。"
+        },
+        { "type": "other", "text": "照片圖說：三峽風光" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p153 analysis_own：原文逐句跟隨書上賞析（起手式、竹筍長速、芹菜繖形花、名分、日久生變、男方已婚），改寫為較精簡的 2 句摘要"
+    ],
+    "confidence": "high"
+  }
+}

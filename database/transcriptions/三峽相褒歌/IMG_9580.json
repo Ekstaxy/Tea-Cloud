@@ -1,0 +1,87 @@
+{
+  "photo": "IMG_9580.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 102,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 46,
+          "title": "阿君行到戶橂頂",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "阿君行到戶橂頂", "tailo_raw": "a-kun kiânn kàu hōo-tīng-tíng" },
+            { "han": "觀君面色驚某形", "tailo_raw": "kuan kun bīn-sik kiann bóo hîng" },
+            { "han": "阿君驚某無路用", "tailo_raw": "a-kun kiann bóo bô-lōo-īng" },
+            { "han": "我娘驚翁是正經", "tailo_raw": "guá niû kiann ang sī tsìng-king" },
+            { "stanza_break": true },
+            { "han": "雙跤行到戶橂內", "tailo_raw": "sang kha kiânn kàu hōo-tīng-lāi" },
+            { "han": "觀君面色驚某才", "tailo_raw": "kuan kun bīn-sik kiann bóo tsâi" },
+            { "han": "咱若驚某咱就汰", "tailo_raw": "lán nā kiann bóo lán tio̍h thài" },
+            { "han": "咱若轉去就毋通來", "tailo_raw": "lán nā tńg--khìr tio̍h m̄-thang lâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "戶橂", "gloss": "門檻，也就是門底下橫擺的那根木頭。" },
+            { "term": "驚某", "gloss": "怕老婆。" },
+            { "term": "無路用", "gloss": "沒用處、不中用。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 103,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "汰", "gloss": "算了、別、不要。" },
+            { "term": "轉去", "gloss": "回去。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "情郎走到了門檻上，看他的神色，就是一副怕老婆的模樣；情郎怕老婆真是沒出息，我這女子怕丈夫才是理所當然。／兩腳跨進了門檻裡，看他的臉色，依舊是個怕老婆的料；我們要是怕老婆，那就算了吧，你這一回去，就別再來了。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者說，熟悉褒歌的人都認得「……行到……」這種開頭：主詞可以隨意換，唱自己時就說「雙跤」，接著把聽眾帶進故事發生的地點，製造出空間感。這兩段可以看作同一首的前後段，主題反覆加強，場景從門檻上移進門檻內，也帶出時間的先後。唱歌的女子本來盼著和男子親近，對方到了卻畏畏縮縮，她便取笑他怕老婆、沒出息；「我娘驚翁是正經」點出她自己才是有丈夫的人，照理該害怕的是她，她都不怕了，他卻這般膽小，實在不成樣子（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 102,
+      "where": "song_header title; lyrics line 1、5; notes term 1",
+      "kind": "glyph",
+      "what": "「戶」後一字印作「木」旁加「奠」，即 橂（U+6A42，讀 tīng），不是外形相近的「模」；已照印抄作「戶橂」，請核對。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "p103 analysis_own：改寫，原稿逐句貼著賞析原文的句構（如「表明她自己也是有夫之婦」），換成自己的說法"
+    ],
+    "confidence": "high"
+  }
+}

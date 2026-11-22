@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_1991.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 93,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 39, "title": "細漢無食孔子飯",
+          "meta": { "唸唱者": "方陳對（女，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "細漢無食〔咧〕孔子飯", "tailo_raw": "sue3han3 # bo5tsiah8〔lerh4〕khong2tsir2png7 #" },
+          { "han": "〔阮〕大漢無入孔子〔兮〕門", "tailo_raw": "〔gun2〕tua7han3 # bo5jip8khong2tsir2〔e0〕mng5 #" },
+          { "han": "〔講〕是阮〔啊〕爸母失拍算", "tailo_raw": "〔kong2〕si7gun2〔a0〕pe7bu2 # sit4phah4sng3 #" },
+          { "han": "〔我〕才無讀書〔咧〕入學堂", "tailo_raw": "〔gua2〕tsiah4bo5thak8tsir1 # 〔lerh4〕jip8oh8tng5 #" },
+          { "stanza_break": true },
+          { "han": "細漢無入〔咧〕孔子廟", "tailo_raw": "sue3han3 # bo5jip8〔lerh4〕khong2tsir2bio7 #" },
+          { "han": "〔阮〕孔子詩詞學無著", "tailo_raw": "〔gun2〕khong2tsir2 # si1sir5 # oh8bo5tioh8 #" },
+          { "han": "別人〔咧〕學加我學少", "tailo_raw": "pat8lang5 # 〔lerh4〕oh8ke1 # gua2oh8tsio2 #" },
+          { "han": "〔我〕親像有溪〔咧〕無造橋", "tailo_raw": "〔gua2〕tshin1tshiunn7u7khue1 # 〔lerh4〕bo5tso7kio5 #" }
+        ] },
+        { "type": "other", "text": "左側只見前一頁的頁緣；右半可見紙背透過來的字，未抄。本頁只有歌名、採錄資料與兩段歌詞，【註解】等應在下一頁。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 93, "where": "lyrics line 3 han 第 4 字（小字襯字）", "kind": "unreadable", "what": "「阮」後的小字襯字印得極小、照片模糊，台羅印 a0，字形看似「口」旁加「阿」，暫寫〔啊〕，請核對（與第88頁男段首句的小字同形）。核對者放大後可見左「口」、中間一豎（像「阝」）、右邊帶鉤的「可」形，較像「啊」而不是「呵」，故維持〔啊〕，但筆畫仍糊，保留此條。" }
+  ],
+  "verified": { "changes": [
+    "p93 uncertain 第1條：補記核對者放大後的觀察，〔啊〕維持不變"
+  ], "confidence": "high" }
+}

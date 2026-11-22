@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_2088.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 189,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 87, "title": "阮娘蹛佇苦瓜園",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "阮娘蹛佇苦瓜園", "tailo_raw": "gun2niu5 # tua3tir7khoo2kue1hng5 #" },
+          { "han": "無食苦瓜〔講〕嘛啉湯", "tailo_raw": "bo5tsiah8khoo2kue1 # 〔kong2〕ma7lim1thng1 #" },
+          { "han": "人來苦一〔兮〕阮苦兩", "tailo_raw": "lang5lai5khoo2tsit8 # 〔e0〕gun2khoo2nng7 #" },
+          { "han": "無人阮苦〔是〕遮十全", "tailo_raw": "bo5lang5gun2khoo2 # 〔si7〕tsiah4tsap8tsng5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "蹛", "gloss": "住、居住。" },
+          { "term": "啉", "gloss": "喝。" },
+          { "term": "十全", "gloss": "樣樣齊全、完備。" }
+        ] },
+        { "type": "translation_own", "text": "我家就住在苦瓜園；就算不吃苦瓜，也免不了喝到苦瓜湯；別人只苦一份，我偏偏苦上兩份；論苦，誰也比不上我苦得這樣十足。" },
+        { "type": "analysis_own", "text": "作者先介紹苦瓜又稱涼瓜、半生瓜，原產熱帶，味苦性寒。這首獨唱的褒歌用比的手法，以歌者住在苦瓜園、吃苦瓜又喝苦瓜湯起興，借苦瓜的苦味把處境之苦襯托得更強烈鮮明；整首說的是女子在困頓的日子裡，把各種苦頭都嘗遍了。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第188頁）右緣文字片段，未轉錄；紙背透出第190頁文字，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p189 translation_own：改寫，去掉與書上釋義相近的「沒有人像我這樣苦」", "p189 analysis_own：末句改寫，減少與書上「身處艱困的環境」的字面重疊；欄位（2012.9.26、九芎林）、歌詞四句漢字、台羅、襯字〔〕、註解逐字核對無誤" ], "confidence": "high" }
+}

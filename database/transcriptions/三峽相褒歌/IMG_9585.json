@@ -1,0 +1,81 @@
+{
+  "photo": "IMG_9585.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 112,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 50,
+          "title": "一欉好花在湖底",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "一欉好花在湖底", "tailo_raw": "tsi̍t tsâng hó hue tsāi ôo-té" },
+            { "han": "開甲兩蕊平平白", "tailo_raw": "khui kah nn̄g luí pînn-pînn pe̍h" },
+            { "han": "阿君欲僥看詳細", "tailo_raw": "a-kun berh hiau khuànn siông-sè" },
+            { "han": "性命佇娘指甲紗", "tailo_raw": "sì-miā tī niû tsńg-kah-se" },
+            { "stanza_break": true },
+            { "han": "一欉好花在湖內", "tailo_raw": "tsi̍t tsâng hó hue tsāi ôo-lāi" },
+            { "han": "開甲兩蕊向落來", "tailo_raw": "khui kah nn̄g luí hiòng lo̍h-lâi" },
+            { "han": "阿君欲僥看所在", "tailo_raw": "a-kun berh hiau khuànn sóo-tsāi" },
+            { "han": "性命佇娘指甲眉", "tailo_raw": "sì-miā tī niû tsńg-kah-bâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "湖", "gloss": "山間的谷地。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 113,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "僥", "gloss": "違背約定、變心。" },
+            { "term": "指甲紗", "gloss": "指甲根部連著肉的地方，一受傷就痛得要命；這句是說男子的命就握在女子手掌之間。" },
+            { "term": "指甲眉", "gloss": "指甲下端呈眉月形、顏色偏白的那一塊。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "一叢好花長在山坳裡，開了兩朵，一樣潔白；情郎要是想變心，可得先仔細看清楚，你的性命就捏在我的指掌之間。／一叢好花長在山谷中，開了兩朵，往下低垂；情郎要是想變心，先看看這是什麼地方，你的性命就在我的指甲邊上。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者認為這兩段句式和主題完全相同，只是換了韻腳再唱一遍，可以合起來看。「一欉好花在某地」是常見的起興句，比較值得留意的是「湖」字：台語指山坳、谷地之類的地形，作者任教的新北金山就有倒照湖、南勢湖、葵扇湖等地名，有的依方位、有的依地形命名，阿里山的奮起湖也是因地形像畚箕而得名，後來官方嫌原名俗氣才改得文雅。第二句接著首句，寫兩朵花一樣雪白、又大又下垂，作者說其中的比喻再明白不過（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p112 lyrics line 1 tailo_raw：tsit → tsi̍t（i 上的記號約 8 像素高，同頁 khui 的 i 點約 4 像素，是第 8 調直線標記）",
+      "p112 lyrics line 5 tailo_raw：tsit → tsi̍t（同上）",
+      "p113 translation_own：「看詳細」改譯「仔細看清楚」（原稿作「想清楚」）；「指甲眉」原稿譯成「指甲底下」，書上指指甲下端眉月形的白色部分，改為「指甲邊上」；「指尖」改為書上釋義的「指掌之間」"
+    ],
+    "confidence": "high"
+  }
+}

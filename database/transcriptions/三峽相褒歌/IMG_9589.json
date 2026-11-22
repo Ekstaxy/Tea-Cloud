@@ -1,0 +1,67 @@
+{
+  "photo": "IMG_9589.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 120,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 53,
+          "title": "兩條菜瓜平平大",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "兩條菜瓜平平大", "tailo_raw": "nn̄g tiâu tshài-kue pînn-pînn tuā" },
+            { "han": "一條先大代先柯", "tailo_raw": "tsit tiâu sing tuā tāi-sing kua" },
+            { "han": "我無罵恁恁罵我", "tailo_raw": "guá bô mā lín lín mā guá" },
+            { "han": "若死予狗共恁拖", "tailo_raw": "nā sí hōo káu kā lín thua" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "代先", "gloss": "最先、頭一個。" },
+            { "term": "柯", "gloss": "蔬菜或瓜類熟過頭，纖維變得又老又粗。" },
+            { "term": "恁", "gloss": "你們。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "兩條絲瓜本來長得一樣大，其中一條先長大，也最先老掉變粗。我沒去罵你們，你們倒罵起我來；哪天死了，就讓狗把你們拖去吃掉。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先說冤家吵架時沒有好話，人會把腦中所有貶低、羞辱人的字眼都搬出來，只求傷到對方，哪還顧得上禮貌；咒對方不得好死就是其中一招。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 121,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "咒人死在路邊、餓死荒郊，意思都是要對方沒有好下場；歌裡說讓狗把人拖走，不是去埋而是去飽餐一頓，話說得極難聽。作者認為唱者其實是無端被罵、心有不甘才反擊：我沒罵你們，你們竟敢罵我？可見她早就不滿、一直隱忍，被罵後便全力回嘴。不過同樣是罵人，用褒歌唱出來卻顯得溫和文雅；前兩句以絲瓜起興，寫一樣大的瓜因生長條件不同，熟得快的沒及時採就老成菜瓜布，也可看成暗喻先開罵的一方下場反而不好，但作者提醒民歌多即景即情、起興句常為了押韻，主題多在後兩句，解得太深反而牽強。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

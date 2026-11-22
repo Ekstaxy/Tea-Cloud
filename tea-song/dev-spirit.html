@@ -1,0 +1,2002 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="回答幾個問題，茶山精靈會從坪林、三峽老歌手唱過的歌裡找靈感，替你寫一首自己的台語相褒歌。">
+<meta property="og:title" content="茶山精靈的相褒歌">
+<meta property="og:description" content="回答幾個問題，茶山精靈會從坪林、三峽老歌手唱過的歌裡找靈感，替你寫一首自己的台語相褒歌。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21c0-9 6-16 18-18-1 12-8 18-18 18z' fill='%2358893F'/%3E%3Cpath d='M3 21 19 5' stroke='%233B5C2D' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>茶山精靈的相褒歌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+</head>
+<body>
+<style>
+/* 手機端「茶山精靈」：開場 → 15 題 → 召喚 → 結果，同一頁，畫面全由 state → render() 決定。 */
+/* 夜晚茶山（深茶綠＋金）是整頁的底；結果是米白紙張卡片。只有這一套配色。 */
+:root {
+  --paper: #F4EFE3;
+  --paper-2: #EAE2D0;
+  --card: #FBF8F0;
+  --ink: #2A2821;
+  --muted: #5F5A4C;
+  --line: #D9D1BE;
+  --tea-1: #B5CC97;
+  --tea-2: #86A964;
+  --tea-3: #5B8243;
+  --tea-4: #3B5C2D;
+  --seal: #B9402F;
+  --on-seal: #FFF6EE;
+  --warn-bg: #FBE9E4;
+  --warn-ink: #7A2A1E;
+  --night-0: #08180f;
+  --night: #0f2a1c;
+  --night-2: #163a27;
+  --gold: #f2cf8a;
+  --gold-2: #d9ae5f;
+  --on-night: #F4EFE3;
+  --on-night-2: #c6d2bd;
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--on-night);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 { margin: 0; line-height: 1.3; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.paper :focus-visible { outline-color: var(--seal); }
+[tabindex="-1"]:focus { outline: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.fine { font-size: 0.85rem; color: var(--on-night-2); }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.2em; color: var(--gold); font-weight: 600; }
+
+/* ---------- 夜晚茶山（固定在後面） ---------- */
+.scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: linear-gradient(180deg, var(--night-0) 0%, #0d2518 38%, var(--night) 62%, #133322 100%);
+}
+.stars {
+  position: absolute; left: 0; right: 0; top: 0; height: 55%;
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 14%, rgba(255, 246, 220, 0.9), transparent 70%),
+    radial-gradient(1.2px 1.2px at 19% 31%, rgba(255, 246, 220, 0.7), transparent 70%),
+    radial-gradient(1.8px 1.8px at 31% 9%, rgba(255, 246, 220, 0.85), transparent 70%),
+    radial-gradient(1.1px 1.1px at 43% 24%, rgba(255, 246, 220, 0.6), transparent 70%),
+    radial-gradient(1.5px 1.5px at 54% 6%, rgba(255, 246, 220, 0.8), transparent 70%),
+    radial-gradient(1.2px 1.2px at 63% 36%, rgba(255, 246, 220, 0.55), transparent 70%),
+    radial-gradient(1.7px 1.7px at 88% 27%, rgba(255, 246, 220, 0.8), transparent 70%),
+    radial-gradient(1.1px 1.1px at 94% 8%, rgba(255, 246, 220, 0.65), transparent 70%),
+    radial-gradient(1.3px 1.3px at 3% 44%, rgba(255, 246, 220, 0.5), transparent 70%),
+    radial-gradient(1.4px 1.4px at 37% 47%, rgba(255, 246, 220, 0.45), transparent 70%),
+    radial-gradient(1.2px 1.2px at 71% 18%, rgba(255, 246, 220, 0.7), transparent 70%),
+    radial-gradient(1.5px 1.5px at 25% 58%, rgba(255, 246, 220, 0.4), transparent 70%);
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+.moon {
+  position: absolute; top: max(7vh, 40px); right: 11%; width: 46px; height: 46px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fff7de 0%, var(--gold) 58%, var(--gold-2) 100%);
+  box-shadow: 0 0 36px 12px rgba(242, 207, 138, 0.2), 0 0 90px 40px rgba(242, 207, 138, 0.07);
+  opacity: 0.92;
+}
+.ridges { position: absolute; left: 0; bottom: 0; width: 100%; height: 42vh; min-height: 220px; display: block; }
+.mist {
+  position: absolute; left: -20%; right: -20%; bottom: 20vh; height: 16vh;
+  background: radial-gradient(ellipse at 50% 50%, rgba(214, 232, 214, 0.1), transparent 70%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.scene::after {
+  content: ""; position: absolute; left: 50%; top: 30%; width: 120vmax; height: 120vmax; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(242, 207, 138, 0.16), transparent 45%);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+body[data-screen="summon"] .scene::after { opacity: 1; }
+.leaves i {
+  position: absolute; top: 0; left: var(--x); width: var(--size); height: calc(var(--size) * 1.6);
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #c7d9a6, #5b8243);
+  opacity: 0;
+  animation: fall var(--dur) linear var(--delay) infinite;
+}
+body[data-screen="question"] .leaves, body[data-screen="result"] .leaves { opacity: 0.45; }
+@keyframes fall {
+  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o); }
+  50% { transform: translate3d(var(--sway), 48vh, 0) rotate(200deg); }
+  88% { opacity: var(--o); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(380deg); opacity: 0; }
+}
+@keyframes twinkle { from { opacity: 0.55; } to { opacity: 1; } }
+@keyframes drift { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+
+/* ---------- 版面 ---------- */
+.wrap {
+  position: relative; z-index: 1; box-sizing: border-box; max-width: 560px; margin: 0 auto; min-height: 100vh;
+  overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(56px, env(safe-area-inset-bottom, 0px));
+}
+.screen { display: flex; flex-direction: column; gap: 22px; }
+/* 示範模式的標籤固定 36px 高（26px＋上方 10px），下面的最小高度扣掉它，頁面才不會多出一截可以捲 */
+:root { --flag-h: 36px; }
+.demo-flag {
+  position: relative; z-index: 2; box-sizing: border-box; margin: 10px auto 0; width: fit-content; max-width: calc(100% - 32px);
+  height: 26px; line-height: 26px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.8rem; color: var(--night); background: var(--gold); border-radius: 999px; text-align: center;
+}
+body.has-flag .wrap { min-height: calc(100vh - var(--flag-h)); }
+.banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; margin-top: 16px; }
+
+.btn {
+  border: 1.5px solid transparent; border-radius: 999px; padding: 11px 24px; min-height: 48px;
+  font-weight: 700; font-size: 1rem; line-height: 1.3;
+}
+.btn.gold { background: var(--gold); color: var(--night); box-shadow: 0 0 26px rgba(242, 207, 138, 0.3); }
+.btn.line { background: transparent; color: var(--gold); border-color: rgba(242, 207, 138, 0.6); }
+.btn.tea { background: var(--tea-4); color: #fff; }
+.btn.tea-line { background: transparent; color: var(--tea-4); border-color: var(--tea-3); }
+.btn.big { font-size: 1.15rem; padding: 14px 40px; min-height: 58px; letter-spacing: 0.14em; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; box-shadow: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.link-btn {
+  background: none; border: 0; padding: 8px 4px; min-height: 44px; color: var(--gold);
+  font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .btn.gold:not([disabled]):hover { background: #f7dca5; }
+  .btn.line:hover { background: rgba(242, 207, 138, 0.12); }
+  .btn.tea:not([disabled]):not([aria-disabled="true"]):hover { background: #2F4A24; }
+  .btn.tea-line:hover { background: rgba(134, 169, 100, 0.15); }
+}
+
+/* ---------- 精靈（茶葉形的小光靈） ---------- */
+.spirit { position: relative; width: var(--sp, 120px); aspect-ratio: 120 / 140; margin-inline: auto; }
+.spirit.sp-intro { --sp: 118px; }
+.spirit.sp-big { --sp: 150px; animation: grow 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.spirit.sp-small { --sp: 58px; }
+.sp-halo {
+  position: absolute; left: 50%; top: 50%; width: 200%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(242, 207, 138, 0.5) 0%, rgba(242, 207, 138, 0.15) 38%, rgba(242, 207, 138, 0) 68%);
+  animation: halo 4.2s ease-in-out infinite;
+}
+.spirit.sp-big .sp-halo {
+  width: 240%;
+  background: radial-gradient(circle, rgba(255, 236, 190, 0.75) 0%, rgba(242, 207, 138, 0.25) 36%, rgba(242, 207, 138, 0) 66%);
+  animation-duration: 2s;
+}
+.spirit.dim .sp-halo { opacity: 0.35; animation: none; }
+.spirit.dim .sp-orbit { opacity: 0.25; }
+.sp-body {
+  position: relative; display: block; width: 100%; height: 100%; overflow: visible;
+  filter: drop-shadow(0 0 10px rgba(242, 207, 138, 0.6));
+  animation: bob 4.2s ease-in-out infinite;
+}
+.spirit.sp-big .sp-body { filter: drop-shadow(0 0 18px rgba(255, 230, 170, 0.9)); }
+.sp-leaf { transform-box: fill-box; transform-origin: 50% 70%; transform: rotate(-12deg); animation: sway 6s ease-in-out infinite; }
+.sp-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.5s infinite; }
+.sp-orbit {
+  display: none; position: absolute; left: 50%; top: 50%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); transition: opacity 0.6s;
+}
+.spirit.sp-big .sp-orbit { display: block; }
+.sp-orbit.a { width: 150%; --r: calc(var(--sp) * 0.75); animation: spin 8s linear infinite; }
+.sp-orbit.b { width: 194%; --r: calc(var(--sp) * 0.97); animation: spin 13s linear infinite reverse; }
+.sp-orbit i {
+  position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%;
+  background: #ffe7ad; box-shadow: 0 0 8px 2px rgba(242, 207, 138, 0.85);
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+  animation: twinkle 1.4s ease-in-out infinite alternate; animation-delay: var(--t, 0s);
+}
+.sp-orbit.b i { width: 5px; height: 5px; margin: -2.5px; }
+@keyframes halo {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.92); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-5deg); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+@keyframes spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes grow { from { transform: scale(0.6); filter: brightness(0.8); } 60% { filter: brightness(1.35); } to { transform: none; filter: none; } }
+
+/* ---------- 開場 ---------- */
+/* 開場只有精靈、標題、一句說明和按鈕，放在畫面中間偏上 */
+.intro {
+  box-sizing: border-box; min-height: calc(100vh - 56px); min-height: calc(100svh - 56px);
+  justify-content: center; padding-top: max(36px, env(safe-area-inset-top, 0px)); padding-bottom: 6vh; text-align: center;
+}
+body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-height: calc(100svh - 56px - var(--flag-h)); }
+.hero { display: grid; justify-items: center; gap: 14px; }
+.hero .spirit { margin-bottom: 18px; }
+.hero h1 {
+  font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.06em;
+  font-size: clamp(2rem, 9vw, 2.7rem); color: var(--on-night);
+  text-shadow: 0 0 24px rgba(242, 207, 138, 0.25);
+}
+.lead { font-size: 1.05rem; color: var(--on-night); max-width: 26em; }
+.hero .btn { margin-top: 8px; }
+
+/* ---------- 題目 ---------- */
+.q-bar {
+  position: sticky; top: 0; z-index: 5; margin-inline: -16px; padding: 0 16px 10px;
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  background: rgba(8, 24, 15, 0.86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.q-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.q-count { font-size: 0.9rem; color: var(--on-night-2); font-variant-numeric: tabular-nums; }
+.q-track { height: 4px; border-radius: 2px; background: rgba(244, 239, 227, 0.14); overflow: hidden; }
+.q-fill {
+  height: 100%; width: 0; border-radius: 2px; background: var(--gold);
+  box-shadow: 0 0 10px rgba(242, 207, 138, 0.7); transition: width 0.35s ease;
+}
+.q-stage { position: relative; overflow-x: hidden; overflow-x: clip; padding: 6px; margin: -6px; }
+.q-pane { display: flex; flex-direction: column; gap: 22px; padding-top: 18px; }
+.q-pane.leaving { position: absolute; top: 6px; left: 6px; right: 6px; pointer-events: none; }
+/* 比 .in-* 多一層選擇器：離開的那頁一定播滑出，不會被它進場時的動畫蓋掉 */
+.q-pane.leaving.out-left { animation: outLeft 0.34s ease-in forwards; }
+.q-pane.leaving.out-right { animation: outRight 0.34s ease-in forwards; }
+.q-pane.in-right { animation: inRight 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.q-pane.in-left { animation: inLeft 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.q-pane.in-fade { animation: fadeUp 0.45s ease-out both; }
+@keyframes outLeft { to { transform: translateX(-42%); opacity: 0; } }
+@keyframes outRight { to { transform: translateX(42%); opacity: 0; } }
+@keyframes inRight { from { transform: translateX(42%); opacity: 0; } }
+@keyframes inLeft { from { transform: translateX(-42%); opacity: 0; } }
+@keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } }
+.q-head { display: grid; gap: 10px; justify-items: start; }
+.tag {
+  font-size: 0.78rem; letter-spacing: 0.08em; color: var(--gold); border: 1px solid rgba(242, 207, 138, 0.55);
+  border-radius: 999px; padding: 0 10px;
+}
+.q-text {
+  font-family: var(--font-kai); font-weight: 700; color: var(--on-night);
+  font-size: clamp(1.55rem, 6.6vw, 2.05rem); line-height: 1.4; letter-spacing: 0.02em;
+}
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chip {
+  min-height: 58px; padding: 12px 12px; border-radius: 18px; text-align: center;
+  background: rgba(244, 239, 227, 0.07); color: var(--on-night); border: 1.5px solid rgba(242, 207, 138, 0.38);
+  font-size: 1.05rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] {
+  background: var(--gold); color: var(--night); border-color: var(--gold); font-weight: 700;
+  box-shadow: 0 0 0 4px rgba(242, 207, 138, 0.16), 0 0 20px rgba(242, 207, 138, 0.35);
+}
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+@media (hover: hover) {
+  .chip:hover { border-color: var(--gold); background: rgba(242, 207, 138, 0.14); }
+  .chip[aria-pressed="true"]:hover { background: var(--gold); }
+}
+.free { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.free label { font-size: 0.95rem; color: var(--on-night-2); }
+.free-row { display: flex; gap: 8px; }
+.free-row input {
+  flex: 1; width: 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px;
+  font: inherit; font-size: 1rem; color: var(--on-night);
+  background: rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(242, 207, 138, 0.38);
+}
+.free-row input::placeholder { color: rgba(198, 210, 189, 0.7); }
+.free-row input:focus-visible { border-color: var(--gold); outline-offset: 1px; }
+.free-row .btn { flex: none; padding-inline: 18px; }
+.free-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.82rem; color: var(--on-night-2); min-height: 1.4em; }
+.free-meta .hint { color: var(--gold); }
+.free-meta .count { flex: none; font-variant-numeric: tabular-nums; }
+.free-meta .count.over { color: #ffb4a3; font-weight: 700; }
+.q-more { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+
+/* ---------- 召喚 ---------- */
+.summon { align-items: center; text-align: center; padding-top: max(28px, env(safe-area-inset-top, 0px)); gap: 18px; }
+.spirit-stage { display: grid; place-items: center; width: 100%; height: 312px; overflow: hidden; }
+.s-msg {
+  font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.3rem, 5.6vw, 1.65rem); line-height: 1.45;
+  min-height: 2.9em; display: grid; place-items: center; max-width: 22em;
+}
+.s-msg.is-error { color: #ffd9cf; }
+.s-meter { width: min(100%, 360px); height: 6px; border-radius: 3px; background: rgba(244, 239, 227, 0.13); overflow: hidden; }
+.s-meter-fill {
+  height: 100%; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--gold-2), #ffe9b8); box-shadow: 0 0 12px rgba(242, 207, 138, 0.8);
+}
+.s-meter.stopped .s-meter-fill { background: rgba(198, 210, 189, 0.5); box-shadow: none; }
+.s-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 400px); }
+.s-steps li { display: grid; justify-items: center; gap: 6px; font-size: 0.82rem; color: rgba(198, 210, 189, 0.75); line-height: 1.35; }
+.s-steps .dot {
+  width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(242, 207, 138, 0.45); box-sizing: border-box;
+  display: grid; place-items: center; font-size: 9px; color: var(--night);
+}
+.s-steps li.done { color: var(--on-night-2); }
+.s-steps li.done .dot { background: var(--gold); border-color: var(--gold); }
+.s-steps li.done .dot::after { content: "✓"; font-weight: 700; }
+.s-steps li.now { color: var(--gold); font-weight: 700; }
+.s-steps li.now .dot { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(242, 207, 138, 0.18); animation: pulse 1.2s ease-in-out infinite; }
+.s-steps li.stuck .dot { border-color: #ffb4a3; box-shadow: none; animation: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(242, 207, 138, 0.05); background: rgba(242, 207, 138, 0.4); } }
+.s-time { font-size: 0.85rem; color: var(--on-night-2); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.s-fact-box {
+  width: min(100%, 420px); box-sizing: border-box; border-radius: 16px; padding: 12px 16px; display: grid; gap: 4px;
+  background: rgba(8, 24, 15, 0.55); border: 1px solid rgba(242, 207, 138, 0.2);
+}
+.s-fact-label { font-size: 0.75rem; letter-spacing: 0.16em; color: var(--gold); }
+.s-fact { font-size: 0.95rem; min-height: 3.2em; display: grid; place-items: center; }
+.s-fact.swap { animation: fadeUp 0.6s ease-out both; }
+.s-error { display: grid; justify-items: center; gap: 10px; }
+
+/* ---------- 結果（米白紙張） ---------- */
+.result { padding-top: max(20px, env(safe-area-inset-top, 0px)); gap: 18px; }
+.result-light { position: relative; display: grid; justify-items: center; height: 92px; margin-bottom: -30px; z-index: 0; }
+.result-light::after {
+  content: ""; position: absolute; top: 58px; left: 50%; width: 82%; height: 90px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(242, 207, 138, 0.5), transparent 70%);
+}
+.paper {
+  position: relative; z-index: 1; background: var(--card); color: var(--ink); border-radius: 20px;
+  padding: clamp(16px, 4.5vw, 26px); display: flex; flex-direction: column; gap: 20px; min-width: 0;
+  background-image:
+    radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.85), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(134, 169, 100, 0.1), transparent 50%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(242, 207, 138, 0.18);
+}
+.paper .eyebrow { color: var(--tea-4); }
+.paper h3 { font-size: 0.8rem; letter-spacing: 0.16em; color: var(--tea-4); font-weight: 700; }
+.paper.unfold { transform-origin: 50% 0; animation: unfold 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.paper.unfold::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 233, 180, 0.95), rgba(242, 207, 138, 0.35) 45%, transparent 80%);
+  animation: glowOut 1.6s ease-out 0.2s both;
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-36px) scale(0.6, 0.2); filter: brightness(1.6); }
+  55% { opacity: 1; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes glowOut { from { opacity: 1; } to { opacity: 0; } }
+.later { animation: fadeUp 0.7s ease-out both; animation-delay: var(--later, 0s); }
+.card-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; }
+.card-head > div { min-width: 0; display: grid; gap: 4px; }
+.song-title { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.1rem); color: var(--ink); letter-spacing: 0.04em; }
+.seal {
+  flex: none; width: 54px; height: 54px; border-radius: 7px; background: var(--seal); color: var(--on-seal);
+  font-family: var(--font-kai); font-weight: 700; font-size: 1.12rem; line-height: 1.05;
+  display: grid; place-items: center; text-align: center; transform: rotate(-6deg);
+}
+/* 歌詞往紙張的留白多借一點寬度（--bleed），每個字底下的台羅才放得大 */
+.song { --bleed: clamp(8px, 3vw, 16px); container-type: inline-size; display: grid; gap: 10px; margin-inline: calc(-1 * var(--bleed)); }
+.song .legend { padding-inline: var(--bleed); }
+.song-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.song-line { animation: lineIn 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(0.6s + var(--i) * 0.6s); }
+@keyframes lineIn { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.cells { --gap: 4px; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); column-gap: var(--gap); }
+.cell { position: relative; min-width: 0; display: grid; justify-items: center; gap: 1px; padding: 2px 0 13px; }
+.cell .han {
+  font-family: var(--font-kai); font-weight: 700; line-height: 1.15; color: var(--ink);
+  font-size: clamp(1.3rem, 6.6vw, 2.05rem); font-size: min(2.05rem, 8.4cqi);
+}
+.cell .tl {
+  font-family: var(--font-latin); color: var(--muted); white-space: nowrap; line-height: 1.3; max-width: 100%; overflow: hidden;
+  font-size: clamp(0.68rem, 3vw, 0.9rem);
+}
+/*
+ * 台羅的字級由音節的寬度決定：--sw 是這個音節、--lw 是整首最長的音節，都是 JS 估的寬度（em）。
+ * 一格寬 ÷ --lw 就是整首共用的字級（11px～0.9rem）；最長的那幾個音節在最窄的手機上還放不下時，
+ * 只有它自己再縮到 10.5px、字距收一點，不拖著整首一起變小。
+ */
+@supports (width: 1cqi) {
+  .cells { --gap: clamp(2px, 1.2cqi, 8px); }
+  .cell .tl {
+    --cw: calc((100cqi - (var(--n, 7) - 1) * var(--gap)) / var(--n, 7));
+    --fit: calc(var(--cw) / var(--sw, 3));
+    font-size: max(10.5px, min(var(--fit), clamp(11px, calc(var(--cw) / var(--lw, 3)), 0.9rem)));
+    letter-spacing: clamp(-0.03em, calc(var(--fit) - 11px), 0px);
+  }
+}
+@media (max-width: 399.98px) { .cells { --gap: 2px; } }
+.cell.rhyme::after {
+  content: ""; position: absolute; left: 50%; bottom: 3px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--seal);
+}
+/* 前二後二（AABB）的第二組韻：綠圈，和第一組的紅點用形狀也分得出來 */
+.cell.rhyme.rhyme-b::after {
+  box-sizing: border-box; width: 8px; height: 8px; margin-left: -4px; bottom: 2px;
+  background: transparent; border: 2px solid var(--tea-3);
+}
+.tl-line { display: block; font-family: var(--font-latin); color: var(--muted); font-size: 0.85rem; text-align: center; }
+.legend { font-size: 0.82rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.legend .mark { flex: none; box-sizing: border-box; width: 6px; height: 6px; border-radius: 50%; background: var(--seal); }
+.legend .mark.b { width: 8px; height: 8px; background: transparent; border: 2px solid var(--tea-3); }
+.legend .text { min-width: 0; }
+.block { display: grid; gap: 6px; }
+.block p { overflow-wrap: anywhere; }
+.why-box { background: rgba(181, 204, 151, 0.32); border-radius: 14px; padding: 14px 16px; display: grid; gap: 8px; }
+
+.ref-title { font-family: var(--font-kai); font-weight: 700; font-size: 1.45rem; color: var(--ink); }
+.meta { margin: 0; display: grid; gap: 2px; font-size: 0.92rem; }
+.meta div { display: flex; gap: 10px; }
+.meta dt { flex: none; color: var(--muted); min-width: 3.6em; }
+.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ref-lines {
+  margin: 0; padding: 12px 14px; display: grid; gap: 18px;
+  background: var(--paper-2); border-radius: 12px; border-left: 3px solid var(--tea-2);
+}
+.ref-stanza { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ref-stanza + .ref-stanza { padding-top: 16px; border-top: 1px dashed var(--line); }
+.ref-lines li { display: grid; gap: 0; min-width: 0; }
+.ref-part { font-size: 0.85rem; color: var(--muted); margin-top: -12px; }
+.ref-lines .han { font-family: var(--font-kai); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.ref-lines .tl { font-family: var(--font-latin); font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+.note { background: rgba(185, 64, 47, 0.07); border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; }
+.note b { color: var(--seal); font-weight: 700; }
+
+.wcards { display: grid; gap: 10px; }
+.wcard {
+  position: relative; display: grid; grid-template-columns: minmax(4.6em, auto) 1fr; column-gap: 14px; align-items: center;
+  text-align: left; padding: 12px 14px; border-radius: 16px; color: var(--ink);
+  background: var(--card); border: 1.5px solid var(--line); min-height: 64px;
+  transition: border-color 0.15s, background 0.15s, opacity 0.4s;
+}
+.wcard .w-word { display: grid; justify-items: center; gap: 0; }
+.wcard .w-han { font-family: var(--font-kai); font-weight: 700; font-size: 1.75rem; line-height: 1.2; color: var(--tea-4); }
+.wcard .w-tl { font-family: var(--font-latin); font-size: 0.82rem; color: var(--ink); }
+.wcard .w-text { display: grid; gap: 2px; min-width: 0; }
+.wcard .w-md { font-size: 0.85rem; color: var(--muted); }
+.wcard .w-why { font-size: 0.92rem; overflow-wrap: anywhere; }
+.wcard[aria-checked="true"] { border-color: var(--tea-4); background: rgba(181, 204, 151, 0.38); box-shadow: 0 0 0 3px rgba(91, 130, 67, 0.18); }
+.wcard[aria-checked="true"]::after {
+  content: "✓"; position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--tea-4); color: #fff; font-size: 0.8rem; font-weight: 700; display: grid; place-items: center;
+}
+.wcard[disabled] { cursor: default; }
+.wcard.fade { opacity: 0.3; }
+.wcard.fly { z-index: 5; animation: toLeaf 1.35s cubic-bezier(0.45, 0, 0.6, 1) forwards; }
+.wcard.fly > * , .wcard.fly::after { animation: fadeAway 0.35s ease-out forwards; }
+@keyframes toLeaf {
+  0% { transform: none; }
+  32% { transform: scale(0.42, 0.7) rotate(-14deg); border-radius: 4px 80% 4px 80%; background: var(--tea-2); border-color: var(--tea-3); box-shadow: 0 0 22px rgba(242, 207, 138, 0.8); }
+  100% { transform: translate(40px, -72vh) scale(0.16, 0.3) rotate(-60deg); border-radius: 4px 80% 4px 80%; background: var(--tea-2); border-color: var(--tea-3); opacity: 0; }
+}
+@keyframes fadeAway { to { opacity: 0; } }
+.send-row { display: grid; gap: 8px; }
+.send-status { font-size: 0.9rem; min-height: 1.5em; color: var(--muted); }
+.send-status.is-error { color: var(--warn-ink); }
+.sent { display: flex; gap: 12px; align-items: center; background: rgba(181, 204, 151, 0.38); border-radius: 14px; padding: 14px 16px; }
+.sent svg { flex: none; width: 34px; height: 34px; }
+.sent p { font-weight: 700; color: var(--tea-4); }
+.paper .fine { color: var(--muted); }
+.sent .fine { font-weight: 400; }
+.postcard {
+  display: flex; gap: 12px; align-items: center; border-radius: 14px; padding: 14px 16px;
+  background: #FFF6EE; border: 1.5px dashed var(--seal);
+}
+.postcard svg { flex: none; width: 34px; height: 34px; }
+.postcard p { font-weight: 700; color: var(--seal); overflow-wrap: anywhere; }
+.result .actions { justify-content: center; margin-top: 6px; }
+
+/* 你的歌、參考的老歌：同一張紙上的兩個分頁，一次只看一個 */
+.tabs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px;
+  background: var(--paper-2); border-radius: 999px;
+}
+.tab {
+  min-height: 44px; padding: 8px 10px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--tea-4); font-weight: 700; font-size: 1rem; line-height: 1.3;
+  transition: background 0.15s, color 0.15s;
+}
+.tab[aria-selected="true"] { background: var(--tea-4); color: #fff; box-shadow: 0 2px 8px rgba(59, 92, 45, 0.28); }
+.tabpanel { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.tabpanel:focus-visible { outline-offset: 6px; border-radius: 6px; }
+/* display:none 再出現時 CSS 動畫會從頭播：切過分頁之後，歌詞不再一句一句重新浮現 */
+.tabpanel.seen .song-line, .tabpanel.seen .later { animation: none; }
+.tabpanel.tab-in { animation: fadeUp 0.3s ease-out both; }
+@media (hover: hover) {
+  .tab[aria-selected="false"]:hover { background: rgba(134, 169, 100, 0.22); }
+}
+
+@media (hover: hover) {
+  .wcard:not([disabled]):hover { border-color: var(--tea-3); background: rgba(181, 204, 151, 0.22); }
+  .wcard[aria-checked="true"]:not([disabled]):hover { background: rgba(181, 204, 151, 0.38); }
+}
+
+/* 動畫全部尊重 prefers-reduced-motion：直接出現 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .leaves i { top: var(--y); opacity: calc(var(--o) * 0.7); transform: rotate(var(--rot, 30deg)); }
+  .paper.unfold::before { opacity: 0; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-leaf" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0" stop-color="#fff3cc"/>
+      <stop offset="0.55" stop-color="#d9e8ab"/>
+      <stop offset="1" stop-color="#8db567"/>
+    </linearGradient>
+    <radialGradient id="g-core" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffbea" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fffbea" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<template id="tpl-spirit">
+  <div class="spirit" aria-hidden="true">
+    <span class="sp-halo"></span>
+    <span class="sp-orbit a"><i style="--a:0deg"></i><i style="--a:60deg;--t:-0.3s"></i><i style="--a:120deg;--t:-0.7s"></i><i style="--a:180deg;--t:-0.2s"></i><i style="--a:240deg;--t:-0.9s"></i><i style="--a:300deg;--t:-0.5s"></i></span>
+    <span class="sp-orbit b"><i style="--a:20deg;--t:-0.4s"></i><i style="--a:95deg"></i><i style="--a:165deg;--t:-1s"></i><i style="--a:230deg;--t:-0.6s"></i><i style="--a:290deg;--t:-0.2s"></i><i style="--a:340deg;--t:-0.8s"></i></span>
+    <svg class="sp-body" viewBox="0 0 120 140" focusable="false">
+      <g class="sp-leaf">
+        <path d="M60 124 q -2 8 -9 13" stroke="#cfe0a0" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M60 8 C 93 30 99 82 60 126 C 21 82 27 30 60 8 Z" fill="url(#g-leaf)" stroke="#f2cf8a" stroke-width="2"/>
+        <path d="M60 18 V 52 M60 92 V 118 M60 34 L 74 25 M60 34 L 46 25 M60 104 L 75 93 M60 104 L 45 93" stroke="#a4bf78" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.75"/>
+        <ellipse cx="60" cy="70" rx="24" ry="30" fill="url(#g-core)"/>
+        <g class="sp-eyes">
+          <ellipse cx="51" cy="68" rx="3.3" ry="4.4" fill="#173a27"/>
+          <ellipse cx="69" cy="68" rx="3.3" ry="4.4" fill="#173a27"/>
+        </g>
+        <ellipse cx="45" cy="78" rx="4" ry="2.2" fill="#e9a48c" opacity="0.55"/>
+        <ellipse cx="75" cy="78" rx="4" ry="2.2" fill="#e9a48c" opacity="0.55"/>
+        <path d="M55 79 q 5 4.5 10 0" stroke="#173a27" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<div class="scene" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="moon"></div>
+  <div class="mist"></div>
+  <svg class="ridges" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <path fill="#1a4430" opacity="0.7" d="M0 210 C 110 170 210 150 320 176 C 420 200 520 118 640 108 C 760 98 850 166 960 156 C 1060 146 1130 118 1200 126 V420 H0 Z"/>
+    <path fill="#133523" d="M0 280 C 140 236 260 252 380 232 C 520 208 610 262 770 242 C 910 224 1010 254 1200 222 V420 H0 Z"/>
+    <path fill="#0c2417" d="M0 330 C 200 300 420 322 620 304 C 820 288 1010 320 1200 300 V420 H0 Z"/>
+    <g fill="none" stroke="#163e29" stroke-linecap="round" stroke-width="12" stroke-dasharray="30 10">
+      <path d="M-20 356 C 300 326 700 346 1220 324"/>
+      <path d="M-20 384 C 320 356 720 374 1220 352"/>
+      <path d="M-20 410 C 340 386 740 402 1220 382"/>
+    </g>
+  </svg>
+  <div class="leaves">
+    <i style="--x:6%;--y:22%;--dur:17s;--delay:-3s;--sway:50px;--size:11px;--o:0.6;--rot:20deg"></i>
+    <i style="--x:18%;--y:61%;--dur:21s;--delay:-12s;--sway:-36px;--size:8px;--o:0.45;--rot:-40deg"></i>
+    <i style="--x:29%;--y:38%;--dur:15s;--delay:-7s;--sway:42px;--size:12px;--o:0.65;--rot:70deg"></i>
+    <i style="--x:41%;--y:12%;--dur:24s;--delay:-18s;--sway:-30px;--size:7px;--o:0.4;--rot:10deg"></i>
+    <i style="--x:53%;--y:52%;--dur:19s;--delay:-1s;--sway:56px;--size:10px;--o:0.55;--rot:-15deg"></i>
+    <i style="--x:64%;--y:30%;--dur:16s;--delay:-10s;--sway:-48px;--size:12px;--o:0.6;--rot:50deg"></i>
+    <i style="--x:76%;--y:70%;--dur:22s;--delay:-5s;--sway:34px;--size:8px;--o:0.45;--rot:-60deg"></i>
+    <i style="--x:86%;--y:18%;--dur:18s;--delay:-14s;--sway:-40px;--size:11px;--o:0.6;--rot:35deg"></i>
+    <i style="--x:94%;--y:46%;--dur:25s;--delay:-20s;--sway:-26px;--size:7px;--o:0.4;--rot:-25deg"></i>
+  </div>
+</div>
+
+<p class="demo-flag" id="demo-flag" hidden>示範模式：結果是內建的範例，答案不會送出</p>
+
+<main class="wrap" id="app">
+
+  <!-- 開場 -->
+  <section class="screen intro" id="intro" aria-labelledby="intro-title">
+    <div class="hero">
+      <div data-spirit="intro"></div>
+      <h1 id="intro-title" tabindex="-1">茶山精靈的相褒歌</h1>
+      <p class="lead">回答幾個問題，精靈會從坪林、三峽老歌手唱過的歌裡找靈感，替你寫一首自己的相褒歌。</p>
+      <button class="btn gold big" id="start" type="button">召喚精靈</button>
+    </div>
+  </section>
+
+  <!-- 題目 -->
+  <section class="screen question" id="question" aria-label="題目" hidden>
+    <header class="q-bar">
+      <div class="q-bar-row">
+        <button class="link-btn" id="back" type="button"><span aria-hidden="true">‹ </span>上一題</button>
+        <p class="q-count" id="q-count" aria-live="polite"></p>
+      </div>
+      <div class="q-track" aria-hidden="true"><div class="q-fill" id="q-fill"></div></div>
+    </header>
+    <div class="q-stage" id="q-stage"></div>
+  </section>
+
+  <!-- 召喚 -->
+  <section class="screen summon" id="summon" aria-label="精靈正在寫歌" hidden>
+    <div class="spirit-stage" id="s-spirit"><div data-spirit="big"></div></div>
+    <p class="s-msg" id="s-msg" role="status" tabindex="-1"></p>
+    <div class="s-meter" id="s-meter" aria-hidden="true"><div class="s-meter-fill" id="s-fill"></div></div>
+    <ol class="s-steps" id="s-steps" aria-label="精靈的進度"></ol>
+    <p class="s-time" id="s-time"></p>
+    <div class="s-fact-box" id="s-fact-box">
+      <p class="s-fact-label">等待的時候</p>
+      <p class="s-fact" id="s-fact"></p>
+    </div>
+    <div class="s-error" id="s-error" hidden>
+      <div class="actions">
+        <button class="btn gold" id="retry" type="button">再試一次</button>
+        <button class="btn line" id="edit" type="button">回去改答案</button>
+      </div>
+      <p class="fine">你的答案都還在。</p>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="screen result" id="result" aria-label="你的相褒歌" hidden>
+    <div class="result-light"><div data-spirit="small"></div></div>
+
+    <!-- 歌詞與參考的老歌是兩個分頁，一次只顯示一個 -->
+    <article class="paper unfold" id="r-card" aria-label="你的相褒歌與參考的老歌">
+      <div class="tabs" id="r-tabs" role="tablist" aria-label="切換歌詞與參考的老歌">
+        <button class="tab" id="tab-song" type="button" role="tab" aria-controls="panel-song" aria-selected="true" data-tab="song">你的歌</button>
+        <button class="tab" id="tab-ref" type="button" role="tab" aria-controls="panel-ref" aria-selected="false" tabindex="-1" data-tab="ref">參考的老歌</button>
+      </div>
+
+      <section class="tabpanel" id="panel-song" role="tabpanel" aria-labelledby="tab-song" tabindex="0">
+        <header class="card-head">
+          <div>
+            <p class="eyebrow">你的相褒歌</p>
+            <h2 class="song-title" id="r-title" tabindex="-1"></h2>
+          </div>
+          <div class="seal" aria-hidden="true">精<br>靈</div>
+        </header>
+        <div class="song">
+          <ol class="song-lines" id="r-lines" aria-label="歌詞"></ol>
+          <p class="legend later" id="r-legend" style="--later:3.1s"></p>
+        </div>
+        <section class="block later" id="r-trans-block" style="--later:3.2s" aria-labelledby="r-trans-h">
+          <h3 id="r-trans-h">白話翻譯</h3>
+          <p id="r-trans"></p>
+        </section>
+      </section>
+
+      <section class="tabpanel" id="panel-ref" role="tabpanel" aria-labelledby="tab-ref" tabindex="0" hidden>
+        <div class="block">
+          <h3 id="r-ref-h">精靈參考的老歌</h3>
+          <p class="ref-title" id="r-ref-title"></p>
+        </div>
+        <dl class="meta" id="r-ref-meta"></dl>
+        <div class="ref-lines" id="r-ref-lines" role="group" aria-label="老歌的歌詞"></div>
+        <p class="ref-part" id="r-ref-part" hidden>上面只列出第一段；下面的白話翻譯是整首歌。</p>
+        <section class="block" id="r-ref-trans-block" aria-labelledby="r-ref-trans-h">
+          <h3 id="r-ref-trans-h">整首的白話翻譯</h3>
+          <div class="block" id="r-ref-trans"></div>
+        </section>
+        <p class="note" id="r-ref-note"></p>
+      </section>
+    </article>
+
+    <article class="paper later" id="r-talk" style="--later:1.2s" aria-labelledby="r-why-h">
+      <section class="why-box" aria-labelledby="r-why-h">
+        <h3 id="r-why-h">精靈的話</h3>
+        <p id="r-why"></p>
+      </section>
+    </article>
+
+    <article class="paper later" id="r-send" style="--later:1.4s" aria-labelledby="r-send-h">
+      <div class="block">
+        <h3 id="r-send-h" tabindex="-1">送一個詞到茶山</h3>
+        <p>精靈從你的答案想了三個台語詞。選一個送上茶山，大螢幕上的歌會把大家送來的詞唱進去。</p>
+      </div>
+      <div class="wcards" id="r-wcards" role="radiogroup" aria-labelledby="r-send-h"></div>
+      <div class="send-row" id="r-send-row">
+        <div class="actions"><button class="btn tea" id="send" type="button">送到茶山</button></div>
+        <p class="send-status" id="send-status" aria-live="polite"></p>
+        <p class="fine">只會送出你選的這一個詞，不會送出你的答案。</p>
+      </div>
+      <div class="sent" id="r-sent" tabindex="-1" aria-describedby="r-postcard-text" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1.2" fill="none"/></svg>
+        <div>
+          <p>已經送到茶山了，看看大螢幕上的歌</p>
+          <p class="fine" id="r-sent-total"></p>
+        </div>
+      </div>
+      <!-- 送出成功後一直顯示；字可以直接改這一行 -->
+      <div class="postcard" id="r-postcard" role="note" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="1.5" fill="#FBF8F0" stroke="#B9402F" stroke-width="1.4"/><rect x="15" y="7.5" width="4" height="4.5" fill="none" stroke="#B9402F" stroke-width="1.2" stroke-dasharray="1.2 0.8"/><path d="M5 9h7M5 12h7M5 15h5" stroke="#5F5A4C" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <p id="r-postcard-text">可以前往填寫茶葉，獲得一張明信片</p>
+      </div>
+    </article>
+
+    <div class="actions">
+      <button class="btn gold" id="again" type="button">再唱一首</button>
+      <button class="btn line" id="restart" type="button">從頭開始</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/tailo.js"></script>
+<script src="js/spirit-questions.js"></script>
+<script>
+(function () {
+'use strict';
+const XB = window.XB || {};
+// ?demo=1（照真實節奏播放）、?demo=fast（快轉）、?demo=aabb（前二後二的歌）、?demo=fail（中途失敗）、
+// ?demo=busy（429）、?demo=long／blocked（答案太長、有不雅詞）；?set=short｜standard｜full 換題目組
+const params = new URLSearchParams(location.search);
+const SET = XB.spirit && typeof XB.spirit.questionSet === 'function' ? XB.spirit.questionSet(params.get('set')) : null;
+const QUESTIONS = SET && Array.isArray(SET.questions) && SET.questions.length && SET.questions.every(Boolean) ? SET.questions : null;
+
+// ---------- 小工具 ----------
+const $ = (s) => document.querySelector(s);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+/** 文字一樣就不動，aria-live 才不會重念 */
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const HAN = 'nan-Hant-TW';
+const TL = 'nan-Latn-TW';
+
+const DEMO = params.has('demo') && params.get('demo') !== '0' ? (params.get('demo') || '1') : '';
+const SKIP_MARK = '（可略過）';
+const FREE_MAX = (XB.spirit && XB.spirit.ANSWER_MAX) || 10;
+const answerLength = (XB.spirit && XB.spirit.answerLength) || ((t) => Array.from(String(t || '').replace(/\s/g, '')).length);
+const RECENT_KEY = 'xb-spirit-recent';
+const CLIENT_TIMEOUT_MS = 130000;
+
+// ---------- 純函式（不碰畫面；test/phone.test.js 把這一段單獨拿出來測） ----------
+const MSG = {
+  fail: '精靈暫時唱不出來，請再試一次',
+  net: '連不上精靈，請檢查網路再試一次',
+  wordFail: '這個詞沒有送出去，請再試一次',
+  wordNet: '連不上茶山，請檢查網路再試一次',
+  required: '選一個，或自己寫幾個字',
+  paused: '精靈被打斷了，請再試一次',
+};
+// /api/spirit 錯誤行的 code → 手機上的字（代碼見 api/spirit.js 的 MESSAGES）；認不得的 code 才顯示伺服器的 message。
+// answer_too_long、blocked_answer 要回去改那一題，在 errorOf 裡另外處理
+const ERROR_TEXT = {
+  failed: MSG.fail,
+  unavailable: '精靈正在休息，請稍後再試',
+  rate_limited: '精靈有點累了，請稍等一分鐘再試',
+  too_few_answers: '請至少回答三題',
+  bad_request: '答案沒有送好，請重新整理頁面再試一次',
+  too_large: '答案太長了，請改短一點再試',
+  method_not_allowed: MSG.fail,
+};
+/**
+ * 錯誤行 → { message, fix }。fix＝要回去改的那一題 { index（第幾題，0 起算）, hint（那一題下面的提示） }：
+ * 答案太長或有不雅詞時，再試一次也一樣，只能改答案。
+ * questions：這一組的題目；max：答案最多幾個字（伺服器有給 max 就用它的）
+ */
+function errorOf(ev, questions, max) {
+  const code = ev && typeof ev.code === 'string' ? ev.code : '';
+  if (code === 'answer_too_long' || code === 'blocked_answer') {
+    const long = code === 'answer_too_long';
+    const n = Number(ev.max) > 0 ? Number(ev.max) : max;
+    const index = (questions || []).findIndex((q) => q && q.id === ev.question);
+    const hint = long ? `最多 ${n} 個字，請改短一點` : '這個答案有不適合的字，請換個說法';
+    if (index < 0) return { message: long ? `每個答案最多 ${n} 個字，請改短一點` : '有一個答案有不適合的字，請換個說法', fix: null };
+    return { message: long ? `第 ${index + 1} 題的答案超過 ${n} 個字了，請改短一點` : `第 ${index + 1} 題的答案有不適合的字，請換個說法`, fix: { index, hint } };
+  }
+  if (Object.prototype.hasOwnProperty.call(ERROR_TEXT, code)) return { message: ERROR_TEXT[code], fix: null };
+  const m = ev && typeof ev.message === 'string' ? ev.message.trim().slice(0, 120) : '';
+  return { message: m || MSG.fail, fix: null };
+}
+/** 每句最後一個音節 → keyOf 算出的韻腳（算不出是 ''） */
+function endKeys(lines, keyOf) {
+  return lines.map((l) => {
+    const syl = String((l && l.tailo) || '').trim().split(/[\s\-‐-―]+/).filter(Boolean);
+    return (syl.length && keyOf(syl[syl.length - 1])) || '';
+  });
+}
+/** 沒有伺服器的韻式時，照韻腳自己猜：四句同韻、前二後二，不然是最多的一組（至少兩句） */
+function guessRhyme(keys) {
+  const [a, b, c, d] = keys;
+  if (keys.length === 4 && a && b === a && c === a && d === a) return { pattern: 'AAAA', rhyming: [0, 1, 2, 3] };
+  if (keys.length === 4 && a && c && a === b && c === d) return { pattern: 'AABB', rhyming: [0, 1, 2, 3] };
+  let best = [];
+  for (const k of new Set(keys.filter(Boolean))) {
+    const idx = keys.map((x, i) => (x === k ? i : -1)).filter((i) => i >= 0);
+    if (idx.length > best.length) best = idx;
+  }
+  return { pattern: '', rhyming: best.length >= 2 ? best : [] };
+}
+/**
+ * 每句句尾畫哪一種韻腳記號 → { pattern, marks: ['a'｜'b'｜'', …] }
+ * 以伺服器的 rhymePattern、rhymingLines（1 起算）為準：AAAA 四句都是 a；AABB 前兩句 a、後兩句 b；
+ * 其他韻式只標 rhymingLines。舊的結果沒有這兩個欄位才用台羅自己算（keyOf：音節 → 韻腳）。
+ */
+function rhymeMarks(song, keyOf) {
+  const lines = song && Array.isArray(song.lines) ? song.lines : [];
+  const n = lines.length;
+  let pattern = song && typeof song.rhymePattern === 'string' ? song.rhymePattern : '';
+  let rhyming = song && Array.isArray(song.rhymingLines)
+    ? song.rhymingLines.map(Number).filter((x) => Number.isInteger(x) && x >= 1 && x <= n).map((x) => x - 1)
+    : null;
+  if (!pattern || !rhyming) ({ pattern, rhyming } = guessRhyme(endKeys(lines, keyOf)));
+  const marks = lines.map(() => '');
+  for (const i of rhyming) marks[i] = pattern === 'AABB' && i >= 2 ? 'b' : 'a';
+  return { pattern, marks };
+}
+/** 歌詞下面那一行說明 → { marks: 要畫的記號, text }；沒有任何韻腳記號回傳 null */
+function legendOf(pattern, marks) {
+  if (!marks.some(Boolean)) return null;
+  if (pattern === 'AABB' && marks.indexOf('b') >= 0) return { marks: ['a', 'b'], text: '紅點、綠圈是兩組韻：前兩句押一個韻，後兩句押另一個韻' };
+  if (pattern === 'AAAA') return { marks: ['a'], text: '紅點是押韻的字：四句押同一個韻' };
+  return { marks: ['a'], text: '紅點是押韻的字' };
+}
+// ---------- 純函式到這裡 ----------
+
+const LOCKED = ['sending', 'flying', 'sent', 'gone'];
+const FACTS = [
+  '相褒歌一首基本上四句，每句七個字。',
+  '四句押同一個韻，或是前兩句、後兩句各押一個韻；看的是台語的讀音。',
+  '老歌常常先唱眼前的景物，再帶出心裡的話。',
+  '相褒歌是兩個人一來一往地唱，有誇獎、有鬥嘴，也有說不出口的心事。',
+  '精靈寫完會自己對字數和韻腳，不順就重寫。',
+];
+const STEPS = ['翻歌本', '寫歌', '對韻腳', '唱給你聽'];
+// 事件 → 進度到第幾步（之前的步驟算完成）
+const STEP_OF = { start: 0, filter: 1, write: 1, repair: 1, check: 2, done: 4 };
+// 進度條：每個階段慢慢逼近的目標百分比與速度（秒）
+const BASE = { start: 10, filter: 24, write: 80, check: 92, repair: 90, done: 100 };
+const TAU = { start: 2.5, filter: 1.5, write: 10, check: 2.5, repair: 8, done: 0.15 };
+
+if (DEMO) {
+  $('#demo-flag').hidden = false;
+  document.body.classList.add('has-flag');
+}
+
+// 精靈：同一份 SVG 複製到開場、召喚、結果三個位置
+const tpl = $('#tpl-spirit');
+for (const slot of document.querySelectorAll('[data-spirit]')) {
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.classList.add('sp-' + slot.dataset.spirit);
+  slot.replaceWith(node);
+}
+
+if (!QUESTIONS || !QUESTIONS.length) {
+  $('#intro').insertAdjacentHTML('afterbegin', '<p class="banner" role="alert">題目載入失敗：請確認 js/spirit-questions.js 有一起放上去，再重新整理頁面。</p>');
+  $('#start').disabled = true;
+  return;
+}
+const LAST = QUESTIONS.length - 1;
+const skippable = (q) => q.prompt.indexOf(SKIP_MARK) >= 0;
+const promptText = (q) => q.prompt.replace(SKIP_MARK, '').trim();
+
+// ---------- 狀態 ----------
+const state = {
+  screen: 'intro',   // intro | question | summon | result
+  index: 0,
+  dir: 'fwd',        // 換題方向：fwd 往左滑出、從右滑入；back 相反
+  answers: {},       // 題目 id → 選項文字或自己寫的字
+  revisit: false,    // 「再唱一首」回來改答案
+  hint: '',
+  summon: null,      // { stage, count, attempt, startedAt, stageAt, from, pct, error, fix }
+  result: null,
+  tab: 'song',       // 結果的分頁：song 你的歌｜ref 參考的老歌
+  upload: null,      // { pick, status: idle|sending|flying|sent|error|gone, message, total }
+};
+const drawn = { screen: '', q: -1, result: null, fact: -1 };
+let runId = 0;
+let ctrl = null;
+let ticker = 0;
+
+function requiredDone() {
+  return QUESTIONS.every((q) => skippable(q) || String(state.answers[q.id] || '').trim());
+}
+function collectAnswers() {
+  const out = {};
+  for (const q of QUESTIONS) {
+    const v = String(state.answers[q.id] || '').trim();
+    if (v) out[q.id] = v.slice(0, 40);
+  }
+  return out;
+}
+
+// ---------- 上一頁與重新整理 ----------
+// 每個畫面、每一題都是一筆瀏覽紀錄，手機的返回手勢＝上一題；答案與做好的歌另存在 sessionStorage，
+// 重新整理或離開又回來都還在。紀錄：{ xb, d: 第幾筆, k: 代號, s: 畫面, i: 第幾題, p: 前一筆的 { s, i } }
+const HKEY = 'xb-spirit';
+const SESSION_KEY = 'xb-spirit-session';
+let here = null;     // 目前這一筆
+let seq = 0;
+let traversing = 0;  // 等瀏覽器的上一頁回來（popstate）
+const kept = {};     // 結果那一筆的代號 → { result, upload }，回到那一筆時拿回同一首歌
+
+function record(mode) {
+  const prev = here;
+  const push = mode === 'push' || !prev;
+  here = {
+    xb: HKEY,
+    d: prev ? prev.d + (push ? 1 : 0) : 0,
+    k: Date.now().toString(36) + '-' + (++seq),
+    s: state.screen,
+    i: state.index,
+    p: push ? (prev ? { s: prev.s, i: prev.i } : null) : prev.p,
+  };
+  try {
+    if (push && prev) history.pushState(here, '');
+    else history.replaceState(here, '');
+  } catch (e) { /* 不給改瀏覽紀錄的環境：頁面裡的按鈕照樣能用 */ }
+}
+/** 前一筆紀錄就是要去的地方時，交給瀏覽器的上一頁（popstate 再畫），紀錄才不會越疊越多 */
+function prevIs(s, i) {
+  const h = history.state;
+  return !!(here && here.p && here.p.s === s && (i == null || here.p.i === i) && h && h.k === here.k);
+}
+/** 退 steps 筆；popstate 沒有來（不給改紀錄的環境）就照 fallback 在頁面裡換 */
+function goBack(steps, fallback) {
+  if (traversing) return;
+  const k = here.k;
+  traversing = setTimeout(() => {
+    traversing = 0;
+    if (here.k === k) fallback();
+  }, 700);
+  try { history.go(-steps); } catch (e) {
+    clearTimeout(traversing);
+    traversing = 0;
+    fallback();
+  }
+}
+function keep(k, entry) {
+  kept[k] = entry;
+  const ks = Object.keys(kept);
+  while (ks.length > 3) delete kept[ks.shift()];
+}
+function saveSession() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ answers: state.answers, revisit: state.revisit, kept }));
+  } catch (e) { /* 無痕模式之類的：不存也能用 */ }
+}
+function loadSession() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    return v && typeof v === 'object' ? v : null;
+  } catch (e) {
+    return null;
+  }
+}
+function clearSession() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (e) { /* 同上 */ }
+}
+function restoreSession(v) {
+  const a = v.answers && typeof v.answers === 'object' ? v.answers : {};
+  for (const q of QUESTIONS) {
+    if (typeof a[q.id] === 'string' && a[q.id].trim()) state.answers[q.id] = a[q.id].slice(0, 40);
+  }
+  state.revisit = !!v.revisit;
+  const ks = v.kept && typeof v.kept === 'object' ? v.kept : {};
+  for (const k of Object.keys(ks)) {
+    const got = ks[k];
+    const r = got && cleanResult(got.result);
+    if (!r) continue;
+    const u = got.upload && typeof got.upload === 'object' ? got.upload : {};
+    // 飛到一半＝已經送到了；送到一半不知道成功沒有，讓他再按一次
+    const status = u.status === 'flying' ? 'sent' : ['idle', 'error', 'sent', 'gone'].indexOf(u.status) >= 0 ? u.status : 'idle';
+    keep(k, {
+      result: r,
+      upload: {
+        pick: Number.isInteger(u.pick) ? u.pick : null,
+        status,
+        message: status === 'error' || status === 'gone' ? String(u.message || '').slice(0, 120) : '',
+        total: typeof u.total === 'number' ? u.total : null,
+      },
+    });
+  }
+}
+/** 瀏覽器的上一頁／下一頁（或重新整理）來到某一筆紀錄 */
+function arrive(h) {
+  clearTimeout(traversing);
+  traversing = 0;
+  here = h;
+  const from = state.screen;
+  cancelRun();
+  if (h.s === 'question') {
+    const i = Math.max(0, Math.min(LAST, Number(h.i) || 0));
+    if (from === 'summon' || from === 'result') state.revisit = true;
+    showQuestion(i, from === 'question' && i > state.index ? 'fwd' : 'back');
+  } else if (h.s === 'summon') {
+    pausedSummon();
+  } else if (h.s === 'result' && kept[h.k]) {
+    Object.assign(state, { screen: 'result', hint: '', summon: null, result: kept[h.k].result, upload: kept[h.k].upload, tab: 'song' });
+    render();
+  } else if (h.s === 'result') {
+    state.revisit = true;      // 歌沒存到（例如不給用 sessionStorage）：回到最後一題
+    showQuestion(LAST, 'back', 'replace');
+  } else {
+    Object.assign(state, { screen: 'intro', hint: '', summon: null, result: null, upload: null });
+    render();
+  }
+}
+
+// ---------- 動作 ----------
+function startQuiz() {
+  if (traversing) return;
+  Object.assign(state, { screen: 'question', index: 0, dir: 'fwd', hint: '' });
+  record('push');
+  render();
+}
+/** hint：一進來就顯示在這一題下面的提示（例如伺服器說答案太長） */
+function showQuestion(index, dir, mode, hint) {
+  Object.assign(state, { screen: 'question', index, dir, hint: hint || '', summon: null, result: null, upload: null });
+  if (mode) record(mode);
+  render();
+}
+function next() {
+  saveSession();
+  if (state.index >= LAST) summon('push');
+  else showQuestion(state.index + 1, 'fwd', 'push');
+}
+function back() {
+  if (state.index <= 0 || traversing) return;
+  const to = state.index - 1;
+  const inPage = () => showQuestion(to, 'back', 'replace');
+  if (prevIs('question', to)) goBack(1, inPage);
+  else inPage();
+}
+function choose(label) {
+  state.answers[QUESTIONS[state.index].id] = label;
+  next();
+}
+function hintHere(text) {
+  state.hint = text;
+  render();
+  const input = $('#q-stage .q-pane:not(.leaving) input');
+  if (input) input.focus();
+}
+function submitFree(text) {
+  const q = QUESTIONS[state.index];
+  const v = String(text || '').trim();
+  // 伺服器不截短、整個退回，所以這裡也不偷偷截掉
+  if (answerLength(v) > FREE_MAX) {
+    hintHere(`最多 ${FREE_MAX} 個字，請改短一點`);
+  } else if (v) {
+    state.answers[q.id] = v;
+    next();
+  } else if (skippable(q)) {
+    skip();
+  } else if (String(state.answers[q.id] || '').trim()) {
+    next(); // 之前選過的選項還在
+  } else {
+    hintHere(MSG.required);
+  }
+}
+function skip() {
+  delete state.answers[QUESTIONS[state.index].id];
+  next();
+}
+function cancelRun() {
+  runId++;
+  if (ctrl) { ctrl.abort(); ctrl = null; }
+  stopTicker();
+}
+/** mode：'push' 從題目過來；'replace' 再試一次（還是同一筆紀錄） */
+function summon(mode) {
+  cancelRun();
+  const id = runId;
+  const now = Date.now();
+  Object.assign(state, {
+    screen: 'summon', hint: '', result: null, upload: null,
+    summon: { stage: 'start', count: 0, attempt: 0, startedAt: now, stageAt: now, from: 2, pct: 2, error: '', fix: null },
+  });
+  record(mode === 'replace' ? 'replace' : 'push');
+  drawn.screen = ''; // 「再試一次」也當成剛進來：捲回頂端、焦點移到訊息
+  render();
+  startTicker();
+  const emit = (ev) => { if (id === runId) onEvent(ev, id); };
+  if (DEMO) playDemo(emit, () => id !== runId);
+  else {
+    ctrl = new AbortController();
+    streamSpirit({ answers: collectAnswers(), recent: loadRecent() }, ctrl, emit);
+  }
+}
+/** 從別的紀錄回到召喚這一筆，或在這一筆重新整理：不自己重跑，等他按「再試一次」 */
+function pausedSummon() {
+  const now = Date.now();
+  Object.assign(state, {
+    screen: 'summon', hint: '', result: null, upload: null,
+    summon: { stage: 'start', count: 0, attempt: 0, startedAt: now, stageAt: now, from: 0, pct: 0, error: MSG.paused, fix: null },
+  });
+  drawn.screen = '';
+  render();
+}
+function onEvent(ev, id) {
+  const s = state.summon;
+  if (!s || state.screen !== 'summon' || s.error || s.stage === 'done' || !ev || typeof ev !== 'object') return;
+  switch (ev.stage) {
+    case 'filter':
+      setStage(s, 'filter');
+      s.count = Number(ev.count) || 0;
+      break;
+    case 'write':
+      setStage(s, 'write');
+      break;
+    case 'check':
+      setStage(s, 'check');
+      break;
+    case 'repair':
+      setStage(s, 'repair');
+      s.attempt = Number(ev.attempt) || s.attempt + 1;
+      break;
+    case 'done': {
+      const r = cleanResult(ev.result);
+      if (!r) { fail(MSG.fail); return; }
+      setStage(s, 'done');
+      render();
+      rememberRecent(r.reference && r.reference.id);
+      setTimeout(() => { if (id === runId) showResult(r); }, reduced() ? 300 : 1100);
+      return;
+    }
+    case 'error': {
+      const e = errorOf(ev, QUESTIONS, FREE_MAX);
+      fail(e.message, e.fix);
+      return;
+    }
+    default:
+      return;
+  }
+  render();
+}
+function fail(message, fix) {
+  const s = state.summon;
+  if (!s) return;
+  s.error = message;
+  s.fix = fix || null;
+  if (ctrl) { ctrl.abort(); ctrl = null; }
+  stopTicker();
+  render();
+  $(s.fix ? '#edit' : '#retry').focus({ preventScroll: true });
+}
+function editAnswers() {
+  const fix = state.summon && state.summon.fix;
+  cancelRun();
+  state.revisit = true;
+  saveSession();
+  if (fix) {
+    showQuestion(fix.index, 'back', 'replace', fix.hint); // 伺服器退回的那一題，提示直接顯示在下面
+    return;
+  }
+  const inPage = () => showQuestion(LAST, 'back', 'replace');
+  if (prevIs('question')) goBack(1, inPage); // 回到剛剛按「請精靈唱」的那一題
+  else inPage();
+}
+function showResult(r) {
+  stopTicker();
+  Object.assign(state, { screen: 'result', result: r, tab: 'song', upload: { pick: null, status: 'idle', message: '', total: null } });
+  record('replace'); // 召喚那一筆換成結果：上一頁回到題目
+  keep(here.k, { result: r, upload: state.upload });
+  saveSession();
+  render();
+}
+function again() {
+  cancelRun();
+  state.revisit = true;
+  saveSession();
+  showQuestion(0, 'fwd', 'push');
+}
+function restart() {
+  cancelRun();
+  Object.assign(state, { screen: 'intro', index: 0, dir: 'fwd', hint: '', answers: {}, revisit: false, summon: null, result: null, upload: null });
+  for (const k of Object.keys(kept)) delete kept[k];
+  clearSession();
+  render();
+  // 退回第一筆（開場）；後面的紀錄留在「下一頁」，再開始時就被新的蓋掉
+  if (here.d > 0) goBack(here.d, () => record('push'));
+  else record('replace');
+}
+function pickWord(i) {
+  const u = state.upload;
+  if (!u || LOCKED.indexOf(u.status) >= 0) return;
+  Object.assign(u, { pick: i, status: 'idle', message: '' });
+  saveSession();
+  render();
+}
+async function sendWord() {
+  const u = state.upload;
+  const r = state.result;
+  if (!u || !r || u.pick == null || LOCKED.indexOf(u.status) >= 0) return;
+  Object.assign(u, { status: 'sending', message: '' });
+  render();
+  let out;
+  try {
+    out = DEMO ? await demoWord() : await postWord(r.offerId, u.pick);
+  } catch (e) {
+    out = { ok: false, message: MSG.wordNet };
+  }
+  // 送出的時候可能已經按了上一頁；u 還是那一首歌的，照樣記下來，回到那首歌時看得到
+  const showing = () => state.upload === u;
+  if (!out.ok) {
+    Object.assign(u, { status: out.gone ? 'gone' : 'error', message: out.message });
+    saveSession();
+    if (showing()) render();
+    return;
+  }
+  u.total = typeof out.total === 'number' ? out.total : null;
+  const land = () => {
+    u.status = 'sent';
+    saveSession();
+    if (!showing()) return;
+    render();
+    $('#r-sent').focus({ preventScroll: true });
+  };
+  if (reduced() || !showing()) {
+    land();
+    return;
+  }
+  u.status = 'flying';
+  saveSession();
+  // 送出列要藏起來了：焦點先移到這一段的標題，飛的時候才不會掉到 <body>
+  $('#r-send-h').focus({ preventScroll: true });
+  render();
+  setTimeout(land, 1400);
+}
+
+// ---------- 和伺服器說話 ----------
+/** POST /api/spirit，讀 NDJSON：一行一個事件 */
+async function streamSpirit(payload, controller, emit) {
+  let finished = false;
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, CLIENT_TIMEOUT_MS);
+  const handle = (line) => {
+    let ev;
+    try { ev = JSON.parse(line); } catch (e) { return; }
+    if (ev && (ev.stage === 'done' || ev.stage === 'error')) finished = true;
+    emit(ev);
+  };
+  try {
+    const res = await fetch('/api/spirit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Spirit-Device': deviceId() },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line) handle(line);
+        }
+      }
+      buf += dec.decode();
+      if (buf.trim()) handle(buf.trim());
+    } else {
+      for (const line of (await res.text()).split('\n')) if (line.trim()) handle(line.trim());
+    }
+  } catch (e) {
+    if (controller.signal.aborted && !timedOut) return; // 使用者離開了
+    if (!finished) emit({ stage: 'error', message: timedOut ? MSG.fail : MSG.net });
+    finished = true;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!finished) emit({ stage: 'error', message: MSG.fail });
+}
+
+async function postWord(offerId, index) {
+  const res = await fetch('/api/word', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId, index }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (res.ok && data && data.ok) return { ok: true, total: data.total };
+  const message = data && typeof data.error === 'string' && data.error.trim() ? data.error.trim().slice(0, 120) : MSG.wordFail;
+  return { ok: false, gone: res.status === 410, message };
+}
+
+/** 回傳的結果至少要有四句歌詞才畫得出來 */
+function cleanResult(r) {
+  if (!r || typeof r !== 'object' || !r.song || !Array.isArray(r.song.lines) || !r.song.lines.length) return null;
+  if (!r.song.lines.every((l) => l && typeof l.han === 'string' && l.han.trim())) return null;
+  return r;
+}
+
+// 活動現場大家共用 Wi-Fi、IP 相同，伺服器的頻率限制改以這支手機的隨機代號計算
+const DEVICE_KEY = 'xb-spirit-device';
+let deviceCache = '';
+function deviceId() {
+  if (deviceCache) return deviceCache;
+  try { deviceCache = localStorage.getItem(DEVICE_KEY) || ''; } catch (e) { deviceCache = ''; }
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(deviceCache)) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    deviceCache = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(DEVICE_KEY, deviceCache); } catch (e) { /* 存不了就這次頁面用 */ }
+  }
+  return deviceCache;
+}
+
+function loadRecent() {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 10) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function rememberRecent(id) {
+  if (!id) return;
+  try {
+    const list = [id].concat(loadRecent().filter((x) => x !== id)).slice(0, 10);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch (e) { /* 無痕模式之類的，不記也沒關係 */ }
+}
+
+// ---------- 示範模式（?demo=1）：內建一組假結果，照同樣的事件順序加上延遲播放 ----------
+const DEMO_SONGS = {
+  // 四句同韻（AAAA）
+  aaaa: {
+    title: '茶山等你',
+    lines: [
+      { han: '茶山早起霧咧飛', tailo: 'tê suann tsá khí bū leh pue' },
+      { han: '想你親像茶開花', tailo: 'siūnn lí tshin tshiūnn tê khui hue' },
+      { han: '四季攏咧等你回', tailo: 'sì kuì lóng leh tán lí huê' },
+      { han: '等你轉來啉一杯', tailo: 'tán lí tńg lâi lim tsi̍t pue' },
+    ],
+    translation: '茶山的清晨，霧在山間飄；想你的心，就像茶樹開了花；一年四季，我都在這裡等你回來；等你回來，一起喝一杯茶。',
+    rhyme: 'ue',
+    rhymePattern: 'AAAA',
+    rhymingLines: [1, 2, 3, 4],
+  },
+  // 前二後二（AABB）
+  aabb: {
+    title: '茶山等你',
+    lines: [
+      { han: '茶山早起霧咧飛', tailo: 'tê suann tsá khí bū leh pue' },
+      { han: '想你親像茶開花', tailo: 'siūnn lí tshin tshiūnn tê khui hue' },
+      { han: '一年四季攏咧等', tailo: 'tsi̍t nî sì kuì lóng leh tán' },
+      { han: '等你轉來心就安', tailo: 'tán lí tńg lâi sim tō an' },
+    ],
+    translation: '茶山的清晨，霧在山間飄；想你的心，就像茶樹開了花；一年四季，我都在這裡等；等你回來，我的心才安定。',
+    rhyme: 'ue',
+    rhymePattern: 'AABB',
+    rhymingLines: [1, 2, 3, 4],
+  },
+};
+const DEMO_RESULT = {
+  song: DEMO === 'aabb' ? DEMO_SONGS.aabb : DEMO_SONGS.aaaa,
+  why: '你說最近心裡常常想念，每天最期待的是喝茶。精靈就用坪林清晨的霧，唱出一直在等人回來的心情——等那個人回來，坐下來和你啉一杯茶。',
+  reference: {
+    id: 'pinglin-021',
+    title: '恁種豆仔會上引',
+    region: '坪林',
+    place: '坪林街',
+    singer: { gender: '女', age: 66 },
+    stanzas: [[
+      { han: '恁種豆仔會上引', tailo: 'lín tsìng tāu á ē tsiūnn ín', rhyme: 'in' },
+      { han: '阮種豆仔咧袂旋藤', tailo: 'gún tsìng tāu á leh buē suan tîn', rhyme: 'in' },
+      { han: '毋捌佮兄你做陣', tailo: 'm̂ pat kah hiann lír tsuè tīn', rhyme: 'in' },
+      { han: '毋捌噢倚兄咧你的身', tailo: 'm̂ pat oo uá hiann leh lír ê sin', rhyme: 'in' },
+    ]],
+    translation: '你們種的豆子，藤蔓會順著竹架往上攀；我種的豆子，藤蔓卻怎麼也不肯繞著往上長；我從沒跟哥哥你作伴過；也從沒挨近過哥哥你的身旁。\n\n你們種的薑長得又密又大叢；我種的薑卻光長葉子、底下沒結出薑來，跟月桃沒兩樣；你們交上的情郎個個都不錯；我交上的情郎卻竟然不肯再跟我往來。',
+    source: { book: '坪林相褒歌', pages: [51, 52, 53] },
+    note: '這首先唱眼前的豆藤，再說出想靠近一個人的心事；精靈學它，用茶山的霧和茶花帶出想念。',
+  },
+  words: [
+    { han: '霧', tailo: 'bū', mandarin: '霧', why: '你送給坪林的字，也是茶山清晨最常見的景色。' },
+    { han: '數念', tailo: 'siàu-liām', mandarin: '想念', why: '你說現在的心情是想念，台語就說「數念」。' },
+    { han: '啉茶', tailo: 'lim-tê', mandarin: '喝茶', why: '你每天最期待的事，也是坪林人天天在做的事。' },
+  ],
+  checks: { attempts: 2, warnings: [] },
+  offerId: 'demo-offer',
+};
+function playDemo(emit, cancelled) {
+  const speed = DEMO === 'fast' ? 0.15 : 1;
+  // 和伺服器一樣的錯誤行：{ stage: 'error', code, message, question?, max? }
+  const err = (code, extra) => [800, Object.assign({ stage: 'error', code, message: '（示範）' + code }, extra || {})];
+  let script;
+  if (DEMO === 'busy') {
+    script = [err('rate_limited')];
+  } else if (DEMO === 'long') {
+    script = [err('answer_too_long', { question: QUESTIONS[Math.min(1, LAST)].id, max: FREE_MAX })];
+  } else if (DEMO === 'blocked') {
+    script = [err('blocked_answer', { question: QUESTIONS[0].id })];
+  } else if (DEMO === 'fail') {
+    script = [[1400, { stage: 'filter', count: 6 }], [1300, { stage: 'write' }], [6000, { stage: 'error', code: 'failed', message: MSG.fail }]];
+  } else {
+    script = [
+      [1000, { stage: 'filter', count: 6 }],
+      [800, { stage: 'write' }],
+      [6000, { stage: 'check', ok: false, errors: ['第 3 句是 8 個字'] }],
+      [800, { stage: 'repair', attempt: 1 }],
+      [5000, { stage: 'check', ok: true }],
+      [700, { stage: 'done', result: DEMO_RESULT }],
+    ];
+  }
+  let t = 0;
+  for (const [delay, ev] of script) {
+    t += delay * speed;
+    setTimeout(() => { if (!cancelled()) emit(JSON.parse(JSON.stringify(ev))); }, t);
+  }
+}
+function demoWord() {
+  return new Promise((resolve) => setTimeout(() => resolve({ ok: true, total: 128 }), 900));
+}
+
+// ---------- 畫面 ----------
+const SCREENS = ['intro', 'question', 'summon', 'result'];
+function render() {
+  document.body.dataset.screen = state.screen;
+  for (const id of SCREENS) $('#' + id).hidden = id !== state.screen;
+  const entering = drawn.screen !== state.screen;
+  if (state.screen === 'intro') renderIntro(entering);
+  else if (state.screen === 'question') renderQuestion(entering);
+  else if (state.screen === 'summon') renderSummon(entering);
+  else renderResult(entering);
+  drawn.screen = state.screen;
+}
+
+function renderIntro(entering) {
+  if (entering && drawn.screen) {
+    window.scrollTo(0, 0);
+    $('#intro-title').focus({ preventScroll: true });
+  }
+}
+
+// ----- 題目 -----
+function renderQuestion(entering) {
+  const i = state.index;
+  setText($('#q-count'), `第 ${i + 1} 題／共 ${QUESTIONS.length} 題`);
+  $('#q-fill').style.width = ((i + 1) / QUESTIONS.length * 100) + '%';
+  $('#back').style.visibility = i === 0 ? 'hidden' : '';
+  const stage = $('#q-stage');
+  if (!entering && drawn.q === i) {
+    const hint = stage.querySelector('.q-pane:not(.leaving) .hint');
+    if (hint) setText(hint, state.hint);
+    return;
+  }
+  for (const n of stage.querySelectorAll('.q-pane.leaving')) n.remove();
+  const old = stage.querySelector('.q-pane');
+  const pane = buildPane(QUESTIONS[i], i);
+  const animate = !reduced();
+  if (old && !entering && animate) {
+    markChips(old, QUESTIONS[drawn.q]);
+    old.classList.remove('in-left', 'in-right', 'in-fade');
+    old.classList.add('leaving', state.dir === 'back' ? 'out-right' : 'out-left');
+    old.setAttribute('aria-hidden', 'true');
+    old.inert = true;
+    setTimeout(() => old.remove(), 400);
+    pane.classList.add(state.dir === 'back' ? 'in-left' : 'in-right');
+  } else {
+    if (old) old.remove();
+    if (animate) pane.classList.add('in-fade');
+  }
+  stage.append(pane);
+  drawn.q = i;
+  window.scrollTo(0, 0);
+  // 帶著提示進來（伺服器退回這一題）：焦點直接到輸入框，螢幕報讀會念出提示
+  pane.querySelector(state.hint ? 'input' : '.q-text').focus({ preventScroll: true });
+}
+
+/** 離開的那一頁也標出剛剛點的選項，滑出去時看得到 */
+function markChips(pane, q) {
+  if (!q) return;
+  const v = state.answers[q.id] || '';
+  for (const b of pane.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.label === v));
+}
+
+function buildPane(q, i) {
+  const pane = el('div', 'q-pane');
+  const current = String(state.answers[q.id] || '');
+  const isChip = q.chips.some((c) => c.label === current);
+
+  const head = el('div', 'q-head');
+  if (skippable(q)) head.append(el('span', 'tag', '可略過'));
+  const h = el('h2', 'q-text', promptText(q));
+  h.id = 'q-text-' + i;
+  h.tabIndex = -1;
+  head.append(h);
+
+  const chips = el('div', 'chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-labelledby', h.id);
+  for (const c of q.chips) {
+    const b = el('button', 'chip', c.label);
+    b.type = 'button';
+    b.dataset.label = c.label;
+    b.setAttribute('aria-pressed', String(c.label === current));
+    b.addEventListener('click', () => choose(c.label));
+    chips.append(b);
+  }
+
+  const form = el('form', 'free');
+  form.noValidate = true;
+  const inputId = 'free-' + i;
+  const label = el('label', null, `或自己寫（最多 ${FREE_MAX} 個字）：`);
+  label.htmlFor = inputId;
+  const row = el('div', 'free-row');
+  const input = el('input');
+  input.type = 'text';
+  input.id = inputId;
+  // 不設 maxLength：它算 UTF-16 code unit 又算空白，會不出聲地截短，也擋掉擴充區 B 的字（𪜶）；
+  // 上限交給和伺服器同算法的計數與 submitFree
+  input.autocomplete = 'off';
+  input.enterKeyHint = i === LAST ? 'done' : 'next';
+  input.placeholder = '寫幾個字';
+  // 之前存下的答案可能比現在的上限長：照樣放進去讓他自己改，計數變紅
+  input.value = isChip ? '' : current;
+  const hintId = 'hint-' + i;
+  input.setAttribute('aria-describedby', hintId);
+  const nextBtn = el('button', 'btn gold', i === LAST ? '請精靈唱歌' : '下一題');
+  nextBtn.type = 'submit';
+  row.append(input, nextBtn);
+  const meta = el('div', 'free-meta');
+  const hint = el('span', 'hint', state.hint);
+  hint.id = hintId;
+  hint.setAttribute('aria-live', 'polite');
+  const count = el('span', 'count');
+  count.setAttribute('aria-hidden', 'true');
+  const recount = () => {
+    const n = answerLength(input.value);
+    count.textContent = `${n}／${FREE_MAX}`;
+    count.classList.toggle('over', n > FREE_MAX);
+  };
+  recount();
+  meta.append(hint, count);
+  input.addEventListener('input', () => {
+    recount();
+    if (state.hint) { state.hint = ''; hint.textContent = ''; }
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    // 注音／倉頡選字時的 Enter 不算送出
+    if (!e.isComposing && e.keyCode !== 229) submitFree(input.value);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); submitFree(input.value); });
+  form.append(label, row, meta);
+
+  pane.append(head, chips, form);
+
+  const more = el('div', 'q-more');
+  if (skippable(q)) {
+    const s = el('button', 'link-btn', i === LAST ? '略過，請精靈唱歌' : '略過這題');
+    s.type = 'button';
+    s.addEventListener('click', skip);
+    more.append(s);
+  }
+  if (state.revisit && i < LAST && requiredDone()) {
+    const go = el('button', 'link-btn', '其他答案不改，直接請精靈唱');
+    go.type = 'button';
+    go.addEventListener('click', () => { saveSession(); summon('push'); });
+    more.append(go);
+  }
+  if (more.children.length) pane.append(more);
+  return pane;
+}
+
+// ----- 召喚 -----
+function summonMessage(s) {
+  if (s.error) return s.error;
+  switch (s.stage) {
+    case 'filter': return s.count ? `精靈翻開歌本，找到 ${s.count} 首和你有緣的老歌……` : '精靈翻開歌本，找和你有緣的老歌……';
+    case 'write': return '精靈開始寫你的歌……';
+    case 'check': return '精靈在對韻腳……';
+    case 'repair': return '這句不太順，精靈重寫一次……';
+    case 'done': return '精靈唱好了！';
+    default: return '精靈聽完你的答案，正要翻開歌本……';
+  }
+}
+function targetOf(s) {
+  return s.stage === 'done' ? 100 : Math.max(BASE[s.stage] || 10, Math.min(97, s.from + 6));
+}
+function pctAt(s, now) {
+  const t = Math.max(0, now - s.stageAt) / 1000;
+  return s.from + (targetOf(s) - s.from) * (1 - Math.exp(-t / (TAU[s.stage] || 3)));
+}
+function setStage(s, stage) {
+  const now = Date.now();
+  s.from = pctAt(s, now);
+  s.stage = stage;
+  s.stageAt = now;
+}
+function startTicker() {
+  stopTicker();
+  ticker = setInterval(tick, 250);
+}
+function stopTicker() {
+  if (ticker) clearInterval(ticker);
+  ticker = 0;
+}
+/** 進度條、經過秒數與等待小知識；每 250 毫秒更新，只動這幾個地方 */
+function tick() {
+  const s = state.summon;
+  if (!s || state.screen !== 'summon') { stopTicker(); return; }
+  const now = Date.now();
+  if (!s.error) s.pct = pctAt(s, now);
+  $('#s-fill').style.width = s.pct.toFixed(1) + '%';
+  const sec = Math.floor((now - s.startedAt) / 1000);
+  setText($('#s-time'), s.error || s.stage === 'done' ? '' : `已經 ${sec} 秒・精靈正在寫`);
+  const fi = Math.floor(sec / 7) % FACTS.length;
+  if (fi !== drawn.fact) {
+    drawn.fact = fi;
+    const p = $('#s-fact');
+    p.classList.remove('swap');
+    void p.offsetWidth; // 重新觸發淡入
+    p.textContent = FACTS[fi];
+    p.classList.add('swap');
+  }
+}
+function drawSteps(s) {
+  const ol = $('#s-steps');
+  if (!ol.children.length) {
+    for (const label of STEPS) {
+      const li = el('li');
+      const dot = el('span', 'dot');
+      dot.setAttribute('aria-hidden', 'true');
+      li.append(dot, el('span', 'label', label));
+      ol.append(li);
+    }
+  }
+  const active = STEP_OF[s.stage] || 0;
+  Array.from(ol.children).forEach((li, i) => {
+    li.className = i < active ? 'done' : i === active ? (s.error ? 'now stuck' : 'now') : '';
+    if (i === active) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+    setText(li.querySelector('.label'), STEPS[i] + (i === 1 && s.attempt ? `（重寫 ${s.attempt} 次）` : ''));
+  });
+}
+function renderSummon(entering) {
+  const s = state.summon;
+  const sp = $('#s-spirit .spirit');
+  sp.classList.toggle('dim', !!s.error);
+  const msg = $('#s-msg');
+  setText(msg, summonMessage(s));
+  msg.classList.toggle('is-error', !!s.error);
+  $('#s-meter').classList.toggle('stopped', !!s.error);
+  drawSteps(s);
+  $('#s-error').hidden = !s.error;
+  // 答案被退回：再試一次也一樣，只留「回去改第 n 題」
+  $('#retry').hidden = !!s.fix;
+  const edit = $('#edit');
+  edit.className = s.fix ? 'btn gold' : 'btn line';
+  setText(edit, s.fix ? `回去改第 ${s.fix.index + 1} 題` : '回去改答案');
+  $('#s-fact-box').hidden = !!s.error || s.stage === 'done';
+  if (entering) {
+    drawn.fact = -1;
+    window.scrollTo(0, 0);
+    msg.focus({ preventScroll: true });
+  }
+  tick();
+}
+
+// ----- 結果 -----
+function renderResult(entering) {
+  const r = state.result;
+  if (drawn.result !== r) {
+    drawn.result = r;
+    drawResult(r);
+  }
+  drawTabs(false);
+  drawUpload();
+  if (entering) {
+    window.scrollTo(0, 0);
+    $('#r-title').focus({ preventScroll: true });
+  }
+}
+
+const TABS = ['song', 'ref'];
+/** switched：使用者切了分頁（之後再切回來不重播浮現動畫，新顯示的那頁淡入） */
+function drawTabs(switched) {
+  for (const t of TABS) {
+    const on = state.tab === t;
+    const tab = $('#tab-' + t);
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+    const panel = $('#panel-' + t);
+    panel.hidden = !on;
+    if (switched) panel.classList.add('seen', 'tab-in');
+  }
+}
+function showTab(name, focus) {
+  if (state.screen !== 'result' || TABS.indexOf(name) < 0) return;
+  if (state.tab !== name) {
+    state.tab = name;
+    drawTabs(true);
+  }
+  if (focus) $('#tab-' + name).focus();
+}
+/** 分頁的鍵盤操作（WAI-ARIA tabs）：左右鍵換頁並選取，Home／End 到第一、最後一頁 */
+function tabKey(e) {
+  const i = TABS.indexOf(state.tab);
+  const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  showTab(TABS[(to + TABS.length) % TABS.length], true);
+}
+
+function splitSyllables(tailo, n) {
+  const t = String(tailo || '').normalize('NFC').trim();
+  const bySpace = t.split(/\s+/).filter(Boolean);
+  if (bySpace.length === n) return bySpace;
+  const byDash = t.split(/[\s\-‐-―]+/).filter(Boolean);
+  return byDash.length === n ? byDash : null;
+}
+/** 韻腳：用 js/tailo.js 的 rhymeKey；泉腔 ir/er 之類它不認得的，去掉聲調與聲母再比 */
+function rhymeOf(syl) {
+  if (!syl) return '';
+  const k = XB.tailo && XB.tailo.rhymeKey ? XB.tailo.rhymeKey(syl) : null;
+  if (k) return k;
+  let s = String(syl).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const m = s.match(/^(tsh|ts|ph|th|kh|ng|b|p|m|t|n|l|k|g|h|s|j)(?=[aeiou])/);
+  if (m) s = s.slice(m[1].length);
+  return s;
+}
+// Noto Sans 小寫字母的寬度（em），用來估一個音節多寬
+const LATIN_EM = {
+  a: 0.56, b: 0.62, c: 0.48, d: 0.62, e: 0.56, f: 0.34, g: 0.62, h: 0.62, i: 0.26, j: 0.26, k: 0.53, l: 0.26, m: 0.94,
+  n: 0.62, o: 0.61, p: 0.62, q: 0.62, r: 0.41, s: 0.48, t: 0.36, u: 0.62, v: 0.51, w: 0.79, x: 0.53, y: 0.51, z: 0.47, '-': 0.33,
+};
+/** 一個台羅音節大約幾個 em 寬（多估 6%：寧可小一點，也不要被格子切掉） */
+function sylEm(syl) {
+  let w = 0;
+  for (const c of String(syl || '').normalize('NFD').replace(/[̀-ͯ]/g, '')) {
+    const lower = c.toLowerCase();
+    w += LATIN_EM[c] != null ? LATIN_EM[c] : LATIN_EM[lower] != null ? LATIN_EM[lower] * 1.15 : 0.62;
+  }
+  return Math.max(1, w * 1.06);
+}
+function lineParts(line) {
+  const chars = Array.from(line.han.trim());
+  return { chars, syl: splitSyllables(line.tailo, chars.length) };
+}
+/** mark：句尾的韻腳記號（'a' 紅點、'b' 綠圈、'' 不標）；lw：整首最長的音節（em），整首的台羅用同一個字級 */
+function songLine(line, i, mark, lw) {
+  const li = el('li', 'song-line');
+  li.style.setProperty('--i', i);
+  const { chars, syl } = lineParts(line);
+  const srHan = el('span', 'sr-only', `第 ${i + 1} 句：${line.han.trim()}`);
+  srHan.lang = HAN;
+  const srTl = el('span', 'sr-only', String(line.tailo || ''));
+  srTl.lang = TL;
+  const cells = el('span', 'cells');
+  cells.setAttribute('aria-hidden', 'true');
+  cells.style.setProperty('--n', chars.length);
+  cells.style.setProperty('--lw', lw.toFixed(2));
+  chars.forEach((ch, k) => {
+    const end = mark && k === chars.length - 1;
+    const cell = el('span', 'cell' + (end ? ' rhyme' : '') + (end && mark === 'b' ? ' rhyme-b' : ''));
+    const tl = el('span', 'tl', syl ? syl[k] : ' ');
+    if (syl) tl.style.setProperty('--sw', sylEm(syl[k]).toFixed(2));
+    cell.append(el('span', 'han', ch), tl);
+    cells.append(cell);
+  });
+  li.append(srHan, srTl, cells);
+  if (!syl && line.tailo) {
+    const t = el('span', 'tl-line', String(line.tailo).normalize('NFC'));
+    t.setAttribute('aria-hidden', 'true');
+    li.append(t);
+  }
+  return li;
+}
+
+function drawResult(r) {
+  const song = r.song;
+  setText($('#r-title'), `〈${String(song.title || '你的相褒歌').trim()}〉`);
+  const { pattern, marks } = rhymeMarks(song, rhymeOf);
+  const lw = Math.max(1, ...song.lines.map((line) => lineParts(line).syl || []).flat().map(sylEm));
+  $('#r-lines').replaceChildren(...song.lines.map((line, i) => songLine(line, i, marks[i], lw)));
+  const legend = legendOf(pattern, marks);
+  const lg = $('#r-legend');
+  lg.hidden = !legend;
+  lg.replaceChildren(...(legend ? legend.marks.map((m) => el('span', 'mark ' + m)).concat(el('span', 'text', legend.text)) : []));
+  $('#r-trans').textContent = String(song.translation || '');
+  $('#r-trans-block').hidden = !song.translation;
+  $('#r-why').textContent = String(r.why || '');
+  $('#r-talk').hidden = !r.why;
+  // 新的一首歌：歌詞一句一句浮現的動畫要重新播
+  for (const t of TABS) $('#panel-' + t).classList.remove('seen', 'tab-in');
+  drawReference(r.reference);
+  drawWordCards(r);
+}
+
+function singerText(s) {
+  if (!s) return '';
+  const age = Number(s.age) > 0 ? `${s.age} 歲` : '';
+  return [s.gender || '', age].filter(Boolean).join('，');
+}
+function placeText(ref) {
+  const parts = [];
+  for (const p of [ref.region, ref.place]) if (p && parts.indexOf(p) < 0) parts.push(p);
+  return parts.join('・');
+}
+function sourceText(src) {
+  if (!src || !src.book) return '';
+  const pages = (Array.isArray(src.pages) ? src.pages : []).map(Number).filter((n) => n > 0).sort((a, b) => a - b);
+  let p = '';
+  if (pages.length === 1) p = `第 ${pages[0]} 頁`;
+  else if (pages.length > 1) {
+    const run = pages.every((n, k) => k === 0 || n === pages[k - 1] + 1);
+    p = run ? `第 ${pages[0]}–${pages[pages.length - 1]} 頁` : `第 ${pages.join('、')} 頁`;
+  }
+  return `《${src.book}》${p}`;
+}
+/** 白話翻譯的段數比列出的歌詞多（分段寫法和伺服器 prompt.js 的 firstStanza 認得的一樣） */
+function translatesMore(text, paras, shown) {
+  if (paras.length > shown) return true;
+  return shown === 1 && /／|（第二段）|第二段：|[（(][男女][）)][\s\S]+[（(][男女][）)]/.test(text);
+}
+function drawReference(ref) {
+  // 沒有參考歌就不要分頁，只剩「你的歌」
+  const none = !ref || !ref.title;
+  $('#r-tabs').hidden = none;
+  if (none) {
+    state.tab = 'song';
+    return;
+  }
+  setText($('#r-ref-title'), `〈${ref.title}〉`);
+  const rows = [['唸唱者', singerText(ref.singer)], ['地點', placeText(ref)], ['出處', sourceText(ref.source)]].filter((x) => x[1]);
+  $('#r-ref-meta').replaceChildren(...rows.map(([k, v]) => {
+    const d = el('div');
+    d.append(el('dt', null, k), el('dd', null, v));
+    return d;
+  }));
+  // 收到幾段就列幾段；伺服器只給其中幾段、白話翻譯卻是整首時，在下面說清楚
+  const stanzas = (Array.isArray(ref.stanzas) ? ref.stanzas : [])
+    .map((st) => (Array.isArray(st) ? st : []).filter((l) => l && l.han))
+    .filter((st) => st.length);
+  const linesBox = $('#r-ref-lines');
+  linesBox.hidden = !stanzas.length;
+  linesBox.replaceChildren(...stanzas.map((st, si) => {
+    const ol = el('ol', 'ref-stanza');
+    if (stanzas.length > 1) ol.setAttribute('aria-label', `第 ${si + 1} 段`);
+    ol.append(...st.map((l) => {
+      const li = el('li');
+      const h = el('span', 'han', l.han);
+      h.lang = HAN;
+      li.append(h);
+      if (l.tailo) {
+        const t = el('span', 'tl', String(l.tailo).normalize('NFC'));
+        t.lang = TL;
+        li.append(t);
+      }
+      return li;
+    }));
+    return ol;
+  }));
+  const text = String(ref.translation || '');
+  const paras = text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  $('#r-ref-trans-block').hidden = !paras.length;
+  $('#r-ref-trans').replaceChildren(...paras.map((x) => el('p', null, x)));
+  const part = $('#r-ref-part');
+  part.hidden = !(stanzas.length && paras.length && translatesMore(text, paras, stanzas.length));
+  setText(part, `上面只列出${['一', '兩', '三', '四'][stanzas.length - 1] || ' ' + stanzas.length + ' '}段歌詞，下面的白話翻譯是整首歌。`);
+  const note = $('#r-ref-note');
+  note.hidden = !ref.note;
+  note.replaceChildren(el('b', null, '精靈從這首學到：'), document.createTextNode(String(ref.note || '')));
+}
+
+function wordsOf(r) {
+  return r && Array.isArray(r.words) ? r.words.filter((w) => w && w.han).slice(0, 3) : [];
+}
+/** 三張詞卡是單選：role=radio，方向鍵在卡片之間換（換到哪張就選哪張） */
+function drawWordCards(r) {
+  const words = wordsOf(r);
+  $('#r-wcards').replaceChildren(...words.map((w, i) => {
+    const b = el('button', 'wcard');
+    b.type = 'button';
+    b.setAttribute('role', 'radio');
+    const word = el('span', 'w-word');
+    const han = el('span', 'w-han', w.han);
+    han.lang = HAN;
+    han.id = `w${i}-han`;
+    const tl = el('span', 'w-tl', String(w.tailo || '').normalize('NFC'));
+    tl.lang = TL;
+    word.append(han, tl);
+    const text = el('span', 'w-text');
+    const names = [han.id];
+    if (w.mandarin) {
+      const md = el('span', 'w-md', `華語：${w.mandarin}`);
+      md.id = `w${i}-md`;
+      names.push(md.id);
+      text.append(md);
+    }
+    if (w.why) {
+      const why = el('span', 'w-why', w.why);
+      why.id = `w${i}-why`;
+      b.setAttribute('aria-describedby', why.id);
+      text.append(why);
+    }
+    b.setAttribute('aria-labelledby', names.join(' '));
+    b.append(word, text);
+    b.addEventListener('click', () => pickWord(i));
+    b.addEventListener('keydown', (e) => wordKey(e, i, words.length));
+    return b;
+  }));
+}
+function wordKey(e, i, n) {
+  const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+  if (to == null) return;
+  e.preventDefault();
+  const j = (to + n) % n;
+  pickWord(j);
+  const u = state.upload;
+  const b = $('#r-wcards').children[j];
+  if (b && u && u.pick === j) b.focus();
+}
+function drawUpload() {
+  const r = state.result;
+  const u = state.upload;
+  const box = $('#r-send');
+  // offerId 為 null（詞沒存起來）時整段不顯示
+  box.hidden = !(r && r.offerId && wordsOf(r).length && u);
+  if (box.hidden) return;
+  const locked = LOCKED.indexOf(u.status) >= 0;
+  Array.from($('#r-wcards').children).forEach((b, i) => {
+    b.setAttribute('aria-checked', String(u.pick === i));
+    b.tabIndex = i === (u.pick == null ? 0 : u.pick) ? 0 : -1; // 只有選中的那張（還沒選就第一張）在 Tab 順序裡
+    b.disabled = locked && u.status !== 'sending';
+    if (u.status === 'sending') b.setAttribute('aria-disabled', 'true');
+    else b.removeAttribute('aria-disabled');
+    b.classList.toggle('fly', u.status === 'flying' && u.pick === i);
+    b.classList.toggle('fade', u.status === 'flying' && u.pick !== i);
+  });
+  $('#r-wcards').hidden = u.status === 'sent';
+  $('#r-send-row').hidden = u.status === 'sent' || u.status === 'flying';
+  const send = $('#send');
+  send.hidden = u.status === 'gone';
+  send.disabled = u.pick == null;
+  send.setAttribute('aria-disabled', String(u.status === 'sending'));
+  setText(send, u.status === 'sending' ? '送出中……' : '送到茶山');
+  const status = $('#send-status');
+  const text = u.message || (u.pick == null ? '先選一個詞' : '');
+  setText(status, text);
+  status.classList.toggle('is-error', !!u.message);
+  $('#r-sent').hidden = u.status !== 'sent';
+  $('#r-postcard').hidden = u.status !== 'sent';
+  setText($('#r-sent-total'), u.total ? `茶山上已經有 ${u.total} 個大家送來的詞。` : '');
+}
+
+// ---------- 事件 ----------
+$('#start').addEventListener('click', startQuiz);
+$('#back').addEventListener('click', back);
+$('#retry').addEventListener('click', () => summon('replace'));
+$('#edit').addEventListener('click', editAnswers);
+$('#again').addEventListener('click', again);
+$('#restart').addEventListener('click', restart);
+$('#send').addEventListener('click', sendWord);
+for (const b of document.querySelectorAll('#r-tabs [role="tab"]')) b.addEventListener('click', () => showTab(b.dataset.tab));
+$('#r-tabs').addEventListener('keydown', tabKey);
+window.addEventListener('popstate', (e) => {
+  const h = e.state;
+  if (h && h.xb === HKEY) arrive(h);
+});
+
+// 這一筆紀錄本來就是這一頁的（重新整理、離開又回來）：答案、第幾題、做好的歌都拿回來；新開的就從開場開始
+const entry0 = history.state;
+if (entry0 && entry0.xb === HKEY) {
+  const saved = loadSession();
+  if (saved) restoreSession(saved);
+  arrive(entry0);
+} else {
+  clearSession();
+  record('replace');
+  render();
+}
+})();
+</script>
+</body>
+</html>

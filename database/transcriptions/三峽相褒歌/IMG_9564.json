@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9564.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 70,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 32, "title": "天頂落雨霆雷公",
+          "meta": { "唸唱者": "周輝霖（男，76歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "天頂落雨霆雷公", "tailo_raw": "thinn-tíng lo̍h-hōo tân-luî-kong" },
+          { "han": "溪底無水魚亂傱", "tailo_raw": "khere-teré bô tsuí hîr luān tsông" },
+          { "han": "娘仔愛翁毋敢講", "tailo_raw": "niû-á ài ang m̄ kánn kóng" },
+          { "han": "叫無媒人來牽公", "tailo_raw": "kiò bô hm̂-lâng lâi khan-kong" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "霆雷公", "gloss": "打雷。" },
+          { "term": "傱", "gloss": "慌慌張張地到處亂跑。" },
+          { "term": "牽公", "gloss": "為了賺佣金替男女牽線、撮合不正當關係的人或行為。" }
+        ] },
+        { "type": "translation_own", "text": "天上下著雨，雷聲一陣陣；溪底卻乾得沒水，魚兒到處亂竄；姑娘想要丈夫，卻不好意思開口；請不到正經的媒人，只好找拉皮條的來牽線。" },
+        { "type": "analysis_own", "text": "首句寫夏日午後雷雨大作、雨聲雷聲交加，次句卻寫溪水乾到見底、魚兒四處亂竄，兩句景象恰好相反，各自獨立成句。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 71,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "開頭這組即景起興和主題無關，但雷雨聲加上亂竄的魚，替全歌鋪出一片嘈雜熱鬧的聲響背景。歌的重點在打趣一位想嫁人卻說不出口的姑娘：請不到正式媒人，上門的反倒是撮合男女、近似拉皮條的「牽公」（作者特別說明牽公並不等於妓院的龜公）。受褒歌形式所限，故事沒有再展開，靠著生動的開頭兩句，整首歌顯得詼諧逗趣。" },
+        { "type": "other", "text": "照片；圖說：周輝霖先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p71 analysis_own：改寫為摘要，避免逐句貼著原文改字（如「與妓院裡的龜公有別」「礙於語言形式的限制」等句式）"
+    ],
+    "confidence": "high"
+  }
+}

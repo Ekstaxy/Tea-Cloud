@@ -1,0 +1,51 @@
+{
+  "photo": "IMG_9568.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 78,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 36, "title": "內山出有野禽獸",
+          "meta": { "唸唱者": "周輝霖（男，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "內山出有野禽獸", "tailo_raw": "lāi-suann tshut ū iá khîm-siù" },
+          { "han": "四跤落地兩跤虯", "tailo_raw": "sì kha lo̍h terē nn̄g kha khiû" },
+          { "han": "欲是牛仔毋食稻", "tailo_raw": "berh sī gû-á m̄ tsia̍h tiū" },
+          { "han": "欲是猴仔無尾溜", "tailo_raw": "berh sī kâu-á bô bér-liu" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "跤", "gloss": "腳。" },
+          { "term": "虯", "gloss": "縮起來、彎曲著的樣子。" },
+          { "term": "尾溜", "gloss": "動物的尾巴。" }
+        ] },
+        { "type": "translation_own", "text": "深山裡出現了野獸；四隻腳著地，卻有兩隻腳蜷曲著；說牠是牛嘛，牠卻不吃稻子；說牠是猴子嘛，牠又沒有尾巴。" },
+        { "type": "analysis_own", "text": "民間唸謠研究裡有「鄙相」（帶嘲諷意味）與「臆謎猜」（猜謎）等分類，但這首歌形式上是謎語、口吻卻是取笑，正好說明為了方便研究而硬性分類往往多此一舉。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 79,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "要是再配上褒歌的曲調唱出來，研究者就更難替它歸類了。一般讀者倒不妨輕鬆看待：深山裡出現四腳著地、兩腳蜷縮的怪東西，猜牛不吃稻、猜猴又沒尾巴，其中「禽」只是襯字，「稻」也只是取諧音湊趣，與謎底無關。謎底其實是農人蹲跪在田裡「挲草」（用手除草）的模樣；早年沒有除草劑，農人只能跪著用手拔草，又累又躲不掉，這個田間常見的身影就被拿來出謎逗樂。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 79, "where": "analysis 第 2 段 / p78 lyrics line 1 第 6 字", "kind": "book_typo",
+      "what": "賞析說「禽」只是個襯字，但歌詞「內山出有野禽獸」的「禽」並未印成小字或括號；照印抄錄，未加〔〕。" }
+  ],
+  "verified": {
+    "changes": [
+      "p78 translation_own 第 2 句：「四隻腳踩在地上，還有兩隻腳彎曲縮著」改為「四隻腳著地，卻有兩隻腳蜷曲著」（原寫法像是六隻腳，與書上意思不符）",
+      "p79 analysis_own：補上 p79 開頭「若用褒歌曲調唱，研究者更難歸類」一點；「稻」改為書上說的諧音湊趣（原寫「諧音押韻」）；改寫與原文「跪在田裡挲草是…」過近的句子"
+    ],
+    "confidence": "high"
+  }
+}

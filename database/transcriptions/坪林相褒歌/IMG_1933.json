@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_1933.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 35,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 13, "title": "塗豆好食粒粒脆",
+          "meta": { "唸唱者": "黃桂英（女，51歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕塗豆〔啊〕好食〔是〕粒粒〔啊〕脆", "tailo_raw": "〔kong2〕thoo5tau7 # 〔a0〕ho2tsiah8 # 〔si7〕liap8liap8〔a0〕tsher3 #" },
+          { "han": "紅柑好食〔是〕十二〔啊〕月", "tailo_raw": "ang5kam1 # ho2tsiah8 # 〔si7〕tsap8li7〔a0〕gerh8 #" },
+          { "han": "若欲〔啊〕唸歌〔兮著〕來這塊〔噢〕", "tailo_raw": "na7berh4〔a0〕liam5kua1 # 〔e0tioh8〕lai5tsit4ter3 # 〔o0〕" },
+          { "han": "〔啊〕毋通蹛遐〔兮〕狗吹〔啊〕螺〔噢〕", "tailo_raw": "〔iah4〕m5thang1tua3hia1 # 〔e0〕kau2 # tsher1〔a0〕ler5 # 〔o0〕" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "毋通", "reading": "m5", "gloss": "不可以、不要（書上註明「毋」讀 m5）。" },
+          { "term": "蹛", "gloss": "在、待在。" },
+          { "term": "遐", "gloss": "那裡。" },
+          { "term": "吹狗螺", "gloss": "狗拉長聲音哀號，民間視為不吉利的預兆；歌詞倒過來唱成「狗吹螺」。" }
+        ] },
+        { "type": "translation_own", "text": "花生好吃，一顆顆都香香脆脆；橘子最好吃的時候是農曆十二月。想要唸歌的人就到這裡來；不要待在那邊，像狗一樣孤零零地長聲哀號。" },
+        { "type": "analysis_own", "text": "開頭用「粒粒脆」這種疊字寫花生酥脆可口，第二句說紅柑要到農曆十二月才最當季；兩句都有「好食」（類字修辭），但第一句指好吃，第二句指正值好吃的季節，用法不同。一般起興多取草木鳥獸，這首卻拿花生、橘子這類食物來起興，相當少見。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p35 analysis_own：改寫，拉開與書上賞析的句式距離（原「十二月是橘子當令」等幾乎照抄），並補上書上提到的「類字修辭」" ], "confidence": "high" }
+}

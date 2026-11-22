@@ -1,0 +1,21 @@
+{
+  "photo": "IMG_2101.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 202,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "other", "text": "本頁只有第95首【賞析】的後半，其餘為空白。" },
+        { "type": "analysis_own", "text": "（承上頁）紅透的桃子也像少女臉上泛起的紅暈，帶著幾分嬌羞。作者認為起句的用意和杜秋娘「有花堪折直須折」的詩意相通，是提醒有情的男子要趁早把握良緣，別辜負了對方。應句接著起句的意思，說男子正值英俊年少，應該及時和女子結為連理，不要白白虛度青春。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第203頁，第96首〈玻璃挵破鈴喨聲〉）的左半，看不到頁碼，完整內容見 IMG_2102；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 202, "where": "賞析引用的應句", "kind": "book_typo", "what": "賞析引用應句印作「生媠君仔二一二」，第201頁歌詞印作「生媠〔咧〕阿君〔是〕二一二」（君仔 vs 阿君）；歌詞照印抄，此處記錄不一致。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

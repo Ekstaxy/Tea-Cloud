@@ -1,0 +1,45 @@
+{
+  "photo": "IMG_9566.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 74,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 34, "title": "一隻船仔頭尖尖",
+          "meta": { "唸唱者": "周輝霖（男，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "一隻船仔頭尖尖", "tailo_raw": "tsi̍t tsiah tsûn-á thâu tsiam-tsiam" },
+          { "han": "欲來去鹽埕載粗鹽", "tailo_raw": "berh lâi-ì iâm-tiânn tsài tshoo-iâm" },
+          { "han": "娶著媠某驚人佔", "tailo_raw": "tshuā-to̍h suí bóo kiann lâng tsiàm" },
+          { "han": "褲帶敨開結相黏", "tailo_raw": "khòo-tuà tháu-khui kat sio-liâm" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "鹽埕", "gloss": "海邊曬鹽的地方。" },
+          { "term": "敨", "gloss": "打開、解開。" }
+        ] },
+        { "type": "translation_own", "text": "一艘船頭尖尖的小船；要到曬鹽場去載粗鹽；娶到漂亮的老婆，就怕被別人搶了去；連褲帶解開了，也要兩人緊緊黏在一起。" },
+        { "type": "analysis_own", "text": "高雄的「鹽埕」很有名，但三峽的小船要開到高雄載鹽並不合理；歌中的鹽埕可能只是泛稱有曬鹽的海邊，也可能只是起興押韻，不必細究。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 75,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "主題在揶揄（或是眼紅）娶到美嬌娘的男人，好像隨時擔心老婆被欺負甚至被拐走，只好寸步不離地守著；「褲帶敨開結相黏」只是誇張的比喻，把丈夫的窘態寫得很逗趣。作者也點出，這類唸歌多半出自見不得別人恩愛的人，是嫉妒之餘的嘲諷。" },
+        { "type": "other", "text": "照片；圖說：周輝霖先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_9537.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 16,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）女子的回唱也間接說明男方那段起興可能只是套話。她婉轉提醒對方是有家室的人，丟下家庭來照顧她終究不會長久，口氣平和善意，也給男子留了台階，免得他惱羞成怒。「透流」是道地的臺語詞，偶爾在臺語老歌裡也聽得到。" },
+        { "type": "other", "text": "本頁下半空白（僅見紙背透字）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 17,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "照片兩張（第 7 首後的唸唱者照片）。圖說一：范金蓮女士（2001林金城攝）；圖說二：范金蓮女士與採錄者郭秀芬（2021林金城攝）" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p16 analysis_own：「顧著家庭又要照顧她終究不能長久」→「丟下家庭來照顧她終究不會長久」（書上用「枉顧家庭」，意思是不顧家庭，原轉錄意思相反）；同時把一長句拆成三句",
+      "核對無誤：頁碼 16/17、p16 只有承上頁的賞析、下半空白只見紙背透字、p17 兩張照片圖說、兩頁延續旗標；p17 右上角透出的下一首歌題是紙背透字，未抄"
+    ],
+    "confidence": "high"
+  }
+}

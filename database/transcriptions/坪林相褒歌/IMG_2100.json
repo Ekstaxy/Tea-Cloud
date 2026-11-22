@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_2100.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 201,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 95, "title": "含笑過午弓蕉味",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "含笑過午〔是〕弓蕉味", "tailo_raw": "ham5siau3 # ker3ngoo2 # 〔si7〕king1tsio1bi7 #" },
+          { "han": "桃仔〔若〕好食〔講〕點胭脂", "tailo_raw": "tho5a2 # 〔na7〕ho2tsiah8 # 〔kong2〕tiam2ian1tsi1 #" },
+          { "han": "生媠〔咧〕阿君〔是〕二一二", "tailo_raw": "sinn1sui2〔lerh4〕a1kun1 # 〔si7〕ji7it4ji7 #" },
+          { "han": "〔等待〕鐵樹〔兮〕開花〔講欲〕等〔是〕當時", "tailo_raw": "〔tan2thai7〕thih4tshiu7 # 〔e0〕khui1hue1 # 〔kong2berh4〕tan2〔si7〕tang1si5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "含笑", "gloss": "含笑花，屬木蘭科烏心石屬的植物。" },
+          { "term": "弓蕉", "gloss": "香蕉。" },
+          { "term": "當時", "gloss": "什麼時候。" }
+        ] },
+        { "type": "translation_own", "text": "含笑花一過正午，就飄出像香蕉一樣的香味；桃子熟到好吃的時候，果皮紅得像抹了胭脂；長相俊俏的情郎，正是二十一、二歲的年紀；要等到鐵樹開花，到底得等到哪一天？" },
+        { "type": "analysis_own", "text": "含笑花是常綠的灌木或小喬木，花香帶著濃郁的香蕉味；桃子屬薔薇科，果皮泛紅時最好吃。這首褒歌就拿這兩樣東西起興：以過午後香氣最濃的含笑花，比喻女子長大後芬芳動人，卻仍保有含蓄矜持；以正當成熟、果皮紅豔的桃子，比喻女子已到青春正盛的年紀（賞析續下頁）。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第200頁）右緣幾行字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

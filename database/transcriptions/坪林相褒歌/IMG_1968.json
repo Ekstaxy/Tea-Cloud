@@ -1,0 +1,47 @@
+{
+  "photo": "IMG_1968.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 70,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 31, "title": "雙跤行到佛祖廟",
+          "meta": { "唸唱者": "俞郭棗（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "雙跤〔咧〕行到〔啊〕佛祖廟", "tailo_raw": "sang1kha1 # 〔leh4〕kiann5kau3〔a0〕hut8tsoo2bio7 #" },
+          { "han": "菜碗排落〔咧〕金著燒", "tailo_raw": "tshai3uann2 # pai5loh0 # 〔leh4〕kim1 # tioh8sio1 #" },
+          { "han": "三桮跋落〔啊〕兩桮笑", "tailo_raw": "sann1pue1 # puah8loh0 # 〔a0〕nng7pue1tshio3 #" },
+          { "han": "姻緣袂倚對佗著", "tailo_raw": "im1ian5 # bue7ua2 # tui3to2tioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "雙", "reading": "sang1", "gloss": "這裡讀 sang1，是泉州腔的讀法。" },
+          { "term": "菜碗", "gloss": "拜拜時一碗一碗裝好的素菜供品。" },
+          { "term": "排", "gloss": "擺上、陳列。" },
+          { "term": "金", "gloss": "拜神時燒的金紙。" },
+          { "term": "桮", "gloss": "即筊杯，形狀像新月，在神明面前擲出來請示吉凶。" },
+          { "term": "跋", "gloss": "擲筊。" },
+          { "term": "笑", "gloss": "指笑筊：兩片筊杯平面都朝上，表示所問的事交代不清或另有原因，神明只是笑笑、不作決定。" },
+          { "term": "倚", "gloss": "靠近。" },
+          { "term": "佗", "gloss": "哪裡、什麼，用來發問。" }
+        ] },
+        { "type": "translation_own", "text": "我用兩隻腳一路走到了佛祖廟；把一碗碗素菜供品擺好，接著燒起金紙敬神。連擲三次筊，竟有兩次是笑筊；我的姻緣總是靠不過來，到底是卡在哪裡呢？" },
+        { "type": "analysis_own", "text": "作者從俗語「姻緣天註定」談起：如果一直等不到對象、月老也沒有動靜，人們不是找媒人幫忙，就是向神明祈求；找媒人的壞處是怕風聲走漏、鬧得眾所周知（下頁續）。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第71頁）的一小條邊緣，沒有可讀內容。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 70, "where": "lyrics lines 1–3 han 小字襯字（line 1 跤與行之間、到與佛之間；line 2 落與金之間；line 3 落與兩之間）", "kind": "unreadable", "what": "這四個小字襯字印得極小又模糊，放大後只看得到輪廓：對應 leh4 的兩處右邊有「刂」形，對應 a0 的兩處右邊像「可」形；依輪廓、台羅與本書他處用字（leh4 印「咧」、a0 印「啊」）判讀為〔咧〕〔啊〕，請核對。核對者放大約 10 倍：leh4 兩處是左口、中間一撇向左下斜、右邊豎鉤（合「咧」的 口＋歹＋刂）；a0 兩處是左口、中間一道往下伸長的豎筆（像「阝」）、右邊「可」的豎鉤，與第77頁較清楚的「啊」同形，不像只有兩個部件的「呵」。仍屬模糊小字，維持〔咧〕〔啊〕。" }
+  ],
+  "verified": {
+    "changes": [
+      "p70 analysis_own：改寫，與賞析原文的句型拉開距離（原稿「姻緣遲遲不來…有人去託媒人，有人去求神明」緊貼原文）",
+      "p70 uncertain 小字襯字：補記核對者放大後的字形觀察（維持〔咧〕〔啊〕）"
+    ],
+    "confidence": "medium"
+  }
+}

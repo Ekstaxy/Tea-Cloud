@@ -1,0 +1,78 @@
+{
+  "photo": "IMG_9598.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 138,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 62,
+          "title": "我娘先僥笑吻吻",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "我娘先僥笑吻吻", "tailo_raw": "guá niû sing hiau tshiò-bun-bun" },
+            { "han": "阿君先僥著沉船", "tailo_raw": "a-kun sing hiau tio̍h tîm tsûn" },
+            { "han": "沉去東京浮福建", "tailo_raw": "tîm khìr Tang-kiann phû Hok-kiàn" },
+            { "han": "阿君先死應該然", "tailo_raw": "a-kun sing sí ing-kai-jiân" },
+            { "stanza_break": true },
+            { "han": "我娘先僥笑獅獅", "tailo_raw": "guá niû sing hiau tshiò-sai-sai" },
+            { "han": "阿君先僥予番仔共你刣", "tailo_raw": "a-kun sing hiau hōo huan-á kā lír thâi" },
+            { "han": "刣去四腿吊四位", "tailo_raw": "thâi khìr sì thuí tiàu sì uī" },
+            { "han": "成娘心肝才會開", "tailo_raw": "tshiânn niû sim-kuann tsiah ē khui" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "僥", "gloss": "違背約定、變心毀約。" },
+            { "term": "刣", "gloss": "殺。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 139,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "成", "gloss": "使事情達成、成全。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "如果是我先變心，我照樣笑嘻嘻；如果是你先變心，就讓你遇上沉船；在東京沉下去，漂到福建才浮上來，你先死也是應該的。\n如果是我先變心，我照樣笑呵呵；如果是你先變心，就讓番人把你殺了；砍下四肢，分別吊在四個地方，這樣我心裡才會痛快。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者認為這兩段（書中稱兩「葩」）主題和敘事方式相近，卻觸及當時臺灣社會的好幾個面向，相當難得。兩段都由女子詛咒負心的男子：第一段咒他船難，沉在東京、屍體漂到福建才浮起，而這兩地正是當時和臺灣往來密切的地方，「沉東京浮福建」因此也像一句耐人玩味的俗語。第二段更狠，咒他被番人殺害、肢解後四處懸吊。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p139 analysis_own：「這兩首／第一首／第二首」改為「這兩段（書中稱兩「葩」）／第一段／第二段」，因為兩段同屬第 62 首；「從東京漂到福建」改為「沉在東京、漂到福建才浮起」以貼近歌詞「沉去東京浮福建」"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "photo": "IMG_1918.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 20,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 4, "title": "番薯削皮專是肉",
+          "meta": { "唸唱者": "張龍鳳（女，64歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "番薯削皮〔嘛〕專是肉", "tailo_raw": "han1tsir5 # siah4pher5 # 〔ma7〕tsuan1si7bah4 #" },
+          { "han": "煮湯予哥〔仔〕食喙焦", "tailo_raw": "tsir2thng1 # hoo7ko1〔a2〕 # tsiah8tshui3ta1 #" },
+          { "han": "哥仔你著食伊飽", "tailo_raw": "ko1a2 # li2tioh8tsiah8i1pa2 #" },
+          { "han": "予你𬦰嶺〔嘛〕免停跤", "tailo_raw": "hoo7lir2peh4nia2 # 〔ma7〕bian2thing5kha1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "專", "reading": "tsuan1", "gloss": "意思是「光是、全都是」；也有人寫成「全」，但照泉腔的變調說不通；整句是說番薯削皮後整顆都能吃，沒有籽或筋之類的東西。" },
+          { "term": "喙焦", "gloss": "口渴。" },
+          { "term": "食伊飽", "gloss": "等於「食乎（hoo1）飽」，也就是吃得飽飽的。" },
+          { "term": "𬦰嶺", "gloss": "爬山、翻越山嶺。" },
+          { "term": "停跤", "gloss": "停下來歇腳。" }
+        ] },
+        { "type": "translation_own", "text": "番薯把皮去掉，剩下整顆都是可吃的肉；拿來煮湯讓哥哥解渴；哥哥你要吃到飽飽的；這樣翻山越嶺時，一路都不必停下來歇腳。" },
+        { "type": "analysis_own", "text": "這首褒歌拿鄉間隨處可見、好吃又耐飽的番薯起興，用賦的手法把事情直接說出來。歌中女子的情郎要出遠門，她怕他路上又餓又渴、沒力氣翻山越嶺，便親手煮了番薯湯給他；湯雖平凡，字句間卻滿是體貼與情意。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 20, "where": "lyrics line 1 與 line 4 han 小字襯字", "kind": "unreadable", "what": "兩處小字印得模糊，看得出是口旁加「麻」，對應台羅 ma7，判讀為「嘛」。" },
+    { "page": 20, "where": "lyrics line 4 han 第3字、notes 第4條 term", "kind": "glyph", "what": "字形是足旁加「百」，即「𬦰」（U+2C9B0，爬），不是「蹈」；部分字型可能顯示不出來。" },
+    { "page": 20, "where": "lyrics line 3 tailo_raw", "kind": "book_typo", "what": "第3句「你」印作 li2，第4句「你」印作 lir2（第17頁也作 lir2），書上前後不一，照印抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p20 translation_own：改寫，避免與書上釋義同句（如「番薯削掉皮」「煮成湯給哥哥喝」）",
+      "p20 analysis_own：書上說女子怕情郎路上「飢渴」，原稿只寫口渴，改為又餓又渴；補上番薯可口耐飽；整段改寫減少與原文相同的詞句"
+    ],
+    "confidence": "medium"
+  }
+}

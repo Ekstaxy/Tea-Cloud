@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tea-lab",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--env-file=C:/Users/AJChen2005/Documents/GitHub/Tea_Word_Cloud/tea-song/.env.local", "C:/Users/AJChen2005/Documents/GitHub/Tea_Word_Cloud/tea-song/tools/dev-server.js", "5183"],
+      "port": 5183
+    }
+  ]
+}

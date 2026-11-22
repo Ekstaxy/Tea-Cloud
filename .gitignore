@@ -1,0 +1,10 @@
+# Secrets (API keys): copy by hand or use `vercel env pull`
+.env*
+
+# Book photos: copyrighted and ~860 MB, copy by hand
+database/sources/
+
+# Installed / machine-specific
+node_modules/
+.vercel/
+.claude/settings.local.json

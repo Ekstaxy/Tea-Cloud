@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_1925.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 27,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 8, "title": "頭殼若疼搐搐彈",
+          "meta": { "唸唱者": "張龍鳳（女，64歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "頭殼若疼搐搐彈", "tailo_raw": "thau5khak4 # na7thiann3 # tiuh4tiuh4tuann7 #" },
+          { "han": "腹肚若疼透心肝", "tailo_raw": "pak4too2 # na7thiann3 # thau3sim1kuann1 #" },
+          { "han": "〔益〕若有愛人〔仔〕通來看", "tailo_raw": "〔ah4〕na7u7ai3jin5〔a2〕 # thang1lai5khuann3 #" },
+          { "han": "先生免叫〔兮〕藥免煎", "tailo_raw": "sian1sinn1 # bian2kio3 # 〔e0〕ioh8 # bian2tsuann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "搐搐彈", "gloss": "一陣一陣地抽著痛。" },
+          { "term": "先生", "gloss": "指醫生。" },
+          { "term": "煎", "gloss": "把藥材加水熬煮。" }
+        ] },
+        { "type": "translation_own", "text": "頭一疼起來，就一陣陣抽著痛；肚子一疼起來，就痛到心窩裡。要是心上人肯來看看我，那就不必請醫生，也不必煎什麼藥了。" },
+        { "type": "analysis_own", "text": "全首用直陳的賦法，以排比句寫女子頭痛欲裂、腹痛透心；這些病痛其實全因相思而起，歌中雖沒說出「相思」二字，句句都是單戀的煎熬。這種心病只有意中人治得好：對方只要肯來看一眼，醫生和湯藥都用不著了。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p27 analysis_own：末句改寫，避免沿用原文「只要盼得伊人來探視、關懷，所有病痛…都將不藥而癒」的句式",
+    "已逐字核對 song_header、標題「搐搐彈」、頁碼 27、四句歌詞漢字與 tailo_raw、襯字〔益〕〔仔〕〔兮〕、註解、延續旗標，皆與照片相符"
+  ], "confidence": "high" }
+}

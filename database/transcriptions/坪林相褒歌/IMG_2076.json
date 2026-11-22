@@ -1,0 +1,39 @@
+{
+  "photo": "IMG_2076.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 177,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 81, "title": "厝裡無椅坐跤兜",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕厝裡無椅〔來〕坐跤兜", "tailo_raw": "〔kong2〕tshu3ler0 # bo5i2 # 〔lai0〕tser7kha1tau1 #" },
+          { "han": "山裡無椅坐石頭", "tailo_raw": "suann1ler0 # bo5i2 # tser7tsioh8thau5 #" },
+          { "han": "〔阮〕倩人攑椅〔是〕猶未到", "tailo_raw": "〔gun2〕tshiann3lang5kiah8i2 # 〔si7〕ia2ber7kau3 #" },
+          { "han": "猶佇暖暖〔噢〕雞籠頭", "tailo_raw": "ia2tir7luan2luan2 # 〔o0〕kue1lang5thau5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "跤兜", "gloss": "地上、地面、地板。" },
+          { "term": "倩", "gloss": "花錢請人、僱用。" },
+          { "term": "攑", "gloss": "拿。" },
+          { "term": "猶未", "gloss": "還沒有。" },
+          { "term": "暖暖", "gloss": "地名，在今基隆市。" },
+          { "term": "雞籠", "gloss": "基隆的舊名，台語至今仍這樣叫。" }
+        ] },
+        { "type": "translation_own", "text": "家裡沒有椅子，只好坐在地上；山上沒有椅子，就坐在石頭上；我已經請人把椅子拿來，可是還沒送到；人還在基隆那頭的暖暖呢。" },
+        { "type": "analysis_own", "text": "作者說這是一首獨唱的褒歌，用賦的手法開門見山、直說其事：前兩句以排比寫家裡、山上都沒有椅子，只好席地而坐、以石為座。後兩句一轉，說雇人送來的椅子還沒到，仍遠在基隆的暖暖（賞析續見第178頁）。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第176頁）右半，內容見 IMG_2075，未重複轉錄；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p177 notes「攑」gloss：拿、扛→拿（書上只釋「拿」，「扛」是多加的意思）",
+    "p177 translation_own：「把椅子扛來」→「把椅子拿來」，與書上釋義一致"
+  ], "confidence": "high" }
+}

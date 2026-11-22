@@ -1,0 +1,45 @@
+{
+  "photo": "IMG_9565.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 72,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 33, "title": "阿娘無心假有心",
+          "meta": { "唸唱者": "周輝霖（男，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "阿娘無心假有心", "tailo_raw": "a-niû bô-sim ké ū-sim" },
+          { "han": "菜籃捾水分兄啉", "tailo_raw": "tshài-nâ kuānn tsuí pun hiann lim" },
+          { "han": "菜籃捾水捾若有", "tailo_raw": "tshài-nâ kuānn tsuí kuānn nā ū" },
+          { "han": "石頭落水粒粒浮", "tailo_raw": "tsio̍h-thâu lo̍h-tsuí lia̍p-lia̍p phû" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "捾", "gloss": "提、拿；用手勾著東西的提把，或垂手把東西提著。" },
+          { "term": "啉", "gloss": "喝。" }
+        ] },
+        { "type": "translation_own", "text": "姑娘對我沒意思，卻裝作有情；拿菜籃提水，說要給哥哥喝；菜籃如果真能提得住水；那石頭丟進水裡也會一顆顆浮上來。" },
+        { "type": "analysis_own", "text": "賞析先從 2021 年日本小笠原群島火山爆發、大量浮石隨洋流漂到臺灣並造成海岸與漁業損害說起，這與歌旨無關，只是拿來和末句「石頭落水粒粒浮」開個玩笑。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 73,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "石頭本來就會沉底，歌中用「石頭浮起來」這種不可能的事，來比喻竹編菜籃根本提不住水，進而影射女子的情意全是假的，「分兄啉」也只是個比方。男子一再用比興表達心中不平，但反擊的力道有限，就算拆穿了對方的虛情，也拿她沒辦法。" },
+        { "type": "other", "text": "照片；圖說：周輝霖先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

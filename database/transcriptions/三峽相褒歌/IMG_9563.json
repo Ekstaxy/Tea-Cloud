@@ -1,0 +1,49 @@
+{
+  "photo": "IMG_9563.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 68,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 31, "title": "五月十三鬧熱擺",
+          "meta": { "唸唱者": "周輝霖（男，76歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "五月十三鬧熱擺", "tailo_raw": "gōo-ge̍rh tsa̍p-sann lāu-jia̍t-pái" },
+          { "han": "下港大豬咧欲來", "tailo_raw": "ē-káng tuā tir terh-berh lâi" },
+          { "han": "毋信車頭共看覓", "tailo_raw": "m̄ sìn tshia-thâu kā khuànn-māi" },
+          { "han": "每隻大豬結銅牌", "tailo_raw": "muí tsiah tuā tir kat tâng-pâi" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "五月十三", "gloss": "指農曆五月十三日大稻埕迎城隍，場面極大，是北臺灣的重要盛事；俗諺「五月十三人看人」和流行歌〈臺北迎城隍〉說的都是這場熱鬧。" },
+          { "term": "鬧熱擺", "gloss": "過節、辦慶典的熱鬧日子。" },
+          { "term": "下港", "gloss": "泛指臺灣南部一帶。" },
+          { "term": "車頭", "gloss": "車站。" },
+          { "term": "銅牌", "gloss": "指神豬參賽得獎所掛的牌子。" }
+        ] },
+        { "type": "translation_own", "text": "五月十三是熱鬧的節慶日子；南部的大豬就快運到了；不相信的話，到車站去瞧一瞧；每一隻大豬身上都掛著得獎的牌子。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 69,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "各地城隍爺的誕辰不一，大稻埕霞海城隍爺是農曆五月十四日，但慶典有時會連辦好幾天；單看歌詞雖無法斷定是哪一場廟會，不過五月中旬最可能是城隍誕，加上「車頭」應指火車站，寫的多半就是大稻埕的城隍祭典。獻神豬是廟會的一大看點，第二句點出神豬多半從南部運來，三、四句則把畫面拉到火車站，讓人搶先看到一隻隻掛牌的大豬，氣氛更熱絡。作者也打趣說，得獎不見得都是銅牌，歌裡不唱「結金牌」，或許是一種謙虛。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p68 notes「五月十三」gloss：「北臺灣規模最大的廟會」改為書上的意思（規模大、北臺灣重要盛事）",
+      "p69 analysis_own：「往往連辦好幾天」改為「有時會」（書上說有時會持續幾天）；改寫與原文「廟會的重頭戲之一是…」句式過近的一句"
+    ],
+    "confidence": "high"
+  }
+}

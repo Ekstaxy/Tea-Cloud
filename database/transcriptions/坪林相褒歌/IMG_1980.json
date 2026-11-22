@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_1980.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 82,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 37, "title": "荏懶查某歌",
+          "meta": { "唸唱者": "黃王菊英（女，70歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕荏懶查某〔嘛〕死無救", "tailo_raw": "〔kong2〕lam2nua7tsa1boo2 # 〔ma7〕si2bo5kiu3 #" },
+          { "han": "〔啊〕六月暑天〔講〕穿破裘", "tailo_raw": "〔ah4〕lak8gerh8 # sir2thian1 # 〔kong2〕tshing7phua3hiu5 #" },
+          { "han": "頭毛親像望冬岫", "tailo_raw": "thau5mng5 # tshin1tshiunn7bang7tang1siu7 #" },
+          { "han": "〔啊〕一年省去五斤油", "tailo_raw": "〔ah4〕tsit8ni5 # sing2khir3goo7kun1iu5 #" },
+          { "stanza_break": true },
+          { "han": "荏懶查某〔嘛〕袂見笑", "tailo_raw": "lam2nua7tsa1boo2 # 〔ma7〕bue7kian3siau3 #" },
+          { "han": "〔啊〕跤胴烏甲拄跤曲", "tailo_raw": "〔ah4〕kha1tang5 # oo1kah4tu2kha1khiau1 #" },
+          { "han": "擔咧三擔〔嘛〕都袂了", "tailo_raw": "tann1terh4sann1tann3 # 〔ma7〕too1bue7liau2 #" },
+          { "han": "〔啊〕真真有影〔講〕無嘐潲", "tailo_raw": "〔ah4〕tsin1tsin1 # u7iann2 # 〔kong2〕bo5hau1siau5 #" }
+        ] },
+        { "type": "other", "text": "第2句漢字「月」右側緊貼一個「く」形小記號，看來是印刷瑕疵或污點，不是文字，未抄。照片右側只見下一頁的頁緣；紙背透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 82, "where": "lyrics line 2、4、6、8 句首襯字（台羅 ah4）", "kind": "glyph", "what": "小字襯字極小。放大後可見左口、中間一道往下伸的長豎（阝）、右可的鉤，共兩道下伸的豎，與「啊」的字形相符（「呵」只有右邊一道）。判讀為〔啊〕，與第77頁及全書一致。" }
+  ],
+  "verified": {
+    "changes": [
+      "p82 song_header title：茬懶查某歌 → 荏懶查某歌（艹下是「亻＋壬」：右半為短撇、長橫、較短底橫，不是「在」；標題、歌詞、第83頁註解字形一致，荏即 lám）",
+      "p82 lyrics line 1、line 5 han：茬懶 → 荏懶（同上）",
+      "p82 lyrics line 2、4、6、8 han 句首襯字：〔呵〕→〔啊〕（放大比對：口＋阝＋可，有兩道下伸豎畫；與第77頁及全書一致）"
+    ],
+    "confidence": "high"
+  }
+}

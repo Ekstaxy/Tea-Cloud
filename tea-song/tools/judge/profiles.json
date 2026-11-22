@@ -1,0 +1,102 @@
+[
+  {
+    "id": "p01",
+    "who": "坪林的老茶農阿伯",
+    "answers": { "self": "認真", "mood": "疲累", "identity": "茶農", "environment": "山林", "emotion": "感激", "nostalgia": "和家人在一起", "wish": "家人平安", "share": "家人", "rhythm": "忙碌", "time": "清晨", "daily": "喝茶", "gift": "茶", "age": "65 歲以上", "gender": "男生", "home": "坪林" }
+  },
+  {
+    "id": "p02",
+    "who": "常加班的工程師上班族",
+    "answers": { "self": "很會吐槽", "mood": "加班到有點麻木", "identity": "上班族", "environment": "捷運很擠的城市", "emotion": "孤單", "nostalgia": "學生時代", "wish": "可以準時下班", "share": "我家的貓", "rhythm": "緊湊", "time": "深夜", "daily": "下班下課", "gift": "雲", "age": "25–39 歲", "gender": "都可以", "home": "新北其他地方" }
+  },
+  {
+    "id": "p03",
+    "who": "準備會考的國中女生",
+    "answers": { "self": "害羞", "mood": "期待", "identity": "學生", "environment": "城市", "emotion": "焦慮", "nostalgia": "初戀", "wish": "考試順利", "share": "好朋友", "rhythm": "緊湊", "time": "黃昏", "daily": "見到某個人", "gift": "心", "age": "15 歲以下", "gender": "女生", "home": "台北" }
+  },
+  {
+    "id": "p04",
+    "who": "從高雄來玩的外地遊客",
+    "answers": { "self": "好奇", "mood": "第一次來坪林，很新鮮", "identity": "來玩的觀光客", "environment": "海邊", "emotion": "興奮", "nostalgia": "旅行的時候", "wish": "去旅行", "share": "另一半", "rhythm": "隨興", "time": "下午", "daily": "找好吃的小吃", "gift": "霧", "age": "25–39 歲", "gender": "男生", "home": "其他縣市" }
+  },
+  {
+    "id": "p05",
+    "who": "照顧公婆和小孩的媽媽",
+    "answers": { "self": "溫柔", "mood": "疲累", "identity": "照顧家人的人", "environment": "鄉下", "emotion": "思念", "nostalgia": "童年", "wish": "家人平安", "share": "另一半", "rhythm": "忙碌", "time": "深夜", "daily": "睡覺", "gift": "心", "age": "40–64 歲", "gender": "女生", "home": "其他縣市" }
+  },
+  {
+    "id": "p06",
+    "who": "退休的國小老師阿嬤",
+    "answers": { "self": "愛說笑", "mood": "開心", "identity": "退休的國小老師", "environment": "熱鬧", "emotion": "感激", "nostalgia": "在山上教書的那幾年", "wish": "孫子快快長大", "share": "家人", "rhythm": "慢慢來", "time": "清晨", "daily": "去公園跳土風舞", "gift": "山", "age": "65 歲以上", "gender": "女生", "home": "坪林" }
+  },
+  {
+    "id": "p07",
+    "who": "愛熱鬧的大學男生",
+    "answers": { "self": "開朗", "mood": "開心", "identity": "學生", "environment": "熱鬧", "emotion": "快樂", "nostalgia": "學生時代", "wish": "遇到對的人", "share": "同學或同事", "rhythm": "隨興", "time": "深夜", "daily": "運動", "gift": "水", "age": "16–24 歲", "gender": "男生", "home": "台北" }
+  },
+  {
+    "id": "p08",
+    "who": "日夜顛倒的接案設計師",
+    "answers": { "self": "想太多", "mood": "煩惱", "identity": "自由工作者", "environment": "安靜", "emotion": "焦慮", "nostalgia": "剛開始工作", "wish": "案子穩定，不用一直追款", "share": "自己", "rhythm": "日夜顛倒", "time": "深夜", "daily": "喝茶", "gift": "雲", "age": "25–39 歲", "home": "台北" }
+  },
+  {
+    "id": "p09",
+    "who": "搬到新店養老的退休阿公",
+    "answers": { "self": "認真", "mood": "平靜", "identity": "退休的人", "environment": "安靜", "emotion": "思念", "nostalgia": "和家人在一起", "wish": "家人平安", "share": "寵物", "rhythm": "悠閒", "time": "清晨", "daily": "喝茶", "gift": "茶", "age": "65 歲以上", "gender": "男生", "home": "新北其他地方" }
+  },
+  {
+    "id": "p10",
+    "who": "回鄉接手茶園的年輕女茶農",
+    "answers": { "self": "認真", "mood": "有點累但很踏實", "identity": "回鄉接手家裡茶園的第二代", "environment": "山林", "emotion": "怕今年的茶葉賣不好", "nostalgia": "童年", "wish": "讓更多人喝到坪林包種茶", "share": "家人", "rhythm": "忙碌", "time": "清晨", "daily": "喝茶", "gift": "茶", "age": "25–39 歲", "gender": "女生", "home": "坪林" }
+  },
+  {
+    "id": "p11",
+    "who": "和男友遠距離的上班族",
+    "answers": { "self": "溫柔", "mood": "想念", "identity": "上班族", "environment": "城市", "emotion": "思念", "nostalgia": "初戀", "wish": "遇到對的人", "share": "另一半", "rhythm": "規律", "time": "黃昏", "daily": "見到某個人", "gift": "雲", "age": "25–39 歲", "gender": "女生", "home": "台北" }
+  },
+  {
+    "id": "p12",
+    "who": "從日本來的交換學生",
+    "answers": { "self": "好奇", "mood": "期待", "identity": "從日本來的交換學生", "environment": "很多山的小鎮", "emotion": "有時候會想家", "nostalgia": "和外婆一起做飯", "wish": "台語可以講得更好", "share": "家人", "rhythm": "慢慢來", "time": "吃飯的時候", "daily": "吃飯", "gift": "水", "age": "16–24 歲", "gender": "都可以", "home": "國外" }
+  },
+  {
+    "id": "p13",
+    "who": "養家的中年爸爸",
+    "answers": { "self": "愛說笑", "mood": "疲累", "identity": "上班族", "environment": "熱鬧", "emotion": "焦慮", "nostalgia": "剛開始工作", "wish": "存到錢", "share": "家人", "rhythm": "緊湊", "time": "吃飯的時候", "daily": "下班下課", "gift": "山", "age": "40–64 歲", "gender": "男生", "home": "新北其他地方" }
+  },
+  {
+    "id": "p14",
+    "who": "照顧失智爸爸的女兒",
+    "answers": { "self": "溫柔", "mood": "累，但看到爸爸笑就好了", "identity": "照顧家人的人", "environment": "安靜", "emotion": "感激", "nostalgia": "小時候爸爸騎車載我去上學", "wish": "家人平安", "share": "家人", "rhythm": "規律", "time": "下午", "daily": "陪爸爸散步", "gift": "心", "age": "40–64 歲", "gender": "女生" }
+  },
+  {
+    "id": "p15",
+    "who": "騎單車環島的自由工作者",
+    "answers": { "self": "開朗", "mood": "開心", "identity": "自由工作者", "environment": "海邊", "emotion": "興奮", "nostalgia": "旅行的時候", "wish": "去旅行", "share": "好朋友", "rhythm": "隨興", "time": "中午", "daily": "運動", "gift": "水", "age": "25–39 歲", "gender": "都可以", "home": "其他縣市" }
+  },
+  {
+    "id": "p16",
+    "who": "坪林愛打球的國中男生",
+    "answers": { "self": "愛說笑", "mood": "開心", "identity": "學生", "environment": "鄉下", "emotion": "期待放暑假", "nostalgia": "國小畢業旅行", "wish": "長高一點", "share": "好朋友", "rhythm": "忙碌", "time": "中午", "daily": "打籃球", "gift": "雲", "age": "15 歲以下", "gender": "男生", "home": "坪林" }
+  },
+  {
+    "id": "p17",
+    "who": "孩子都在外地的獨居阿嬤",
+    "answers": { "self": "害羞", "mood": "想念", "identity": "退休的人", "environment": "鄉下", "emotion": "孤單", "nostalgia": "和家人在一起", "wish": "家人平安", "share": "寵物", "rhythm": "慢慢來", "time": "黃昏", "daily": "吃飯", "gift": "霧", "age": "65 歲以上", "gender": "女生", "home": "坪林" }
+  },
+  {
+    "id": "p18",
+    "who": "剛下大夜班的護理師",
+    "answers": { "self": "認真", "mood": "剛下大夜班，很想睡", "identity": "醫院的護理師", "environment": "城市", "emotion": "焦慮", "nostalgia": "學生時代", "wish": "好好睡一覺", "share": "同學或同事", "rhythm": "輪班，沒有固定", "time": "清晨", "daily": "睡覺", "gift": "霧", "age": "25–39 歲", "gender": "女生", "home": "新北其他地方" }
+  },
+  {
+    "id": "p19",
+    "who": "等春茶開採的中年女茶農",
+    "answers": { "self": "開朗", "mood": "期待", "identity": "茶農", "environment": "山林", "emotion": "快樂", "nostalgia": "剛開始工作", "wish": "存到錢", "share": "另一半", "rhythm": "忙碌", "time": "清晨", "daily": "喝茶", "gift": "霧", "age": "40–64 歲", "gender": "女生", "home": "坪林" }
+  },
+  {
+    "id": "p20",
+    "who": "老街賣茶葉蛋的老闆娘",
+    "answers": { "self": "嗓門大", "mood": "生意好就開心", "identity": "在老街賣茶葉蛋", "environment": "熱鬧", "emotion": "感激", "nostalgia": "剛開始工作", "wish": "存到錢", "share": "另一半", "rhythm": "忙碌", "time": "黃昏", "daily": "收攤後泡一壺茶", "gift": "茶", "age": "40–64 歲", "gender": "都可以", "home": "坪林" }
+  }
+]

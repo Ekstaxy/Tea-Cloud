@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2014.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 115,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 50, "title": "十莢弓蕉曲九莢",
+          "meta": { "唸唱者": "翁陳珠（女，71歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕十莢弓蕉曲九莢", "tailo_raw": "〔kong2〕tsap8kereh4king1tsio1 # khiau1kau2kereh4 #" },
+          { "han": "一莢無曲遏做橛", "tailo_raw": "tsit8kereh4bo5khiau1 # at4tsere3kereh8 #" },
+          { "han": "阿君欲僥的時節", "tailo_raw": "a1kun1 # berh4hiau1 # e5si5tsereh4 #" },
+          { "han": "無啥大錢〔是〕予娘提", "tailo_raw": "bo5siannh4tua7tsinn5 # 〔si7〕hoo7niu5 # thereh8 #" },
+          { "stanza_break": true },
+          { "han": "十莢弓蕉九莢曲", "tailo_raw": "tsap8kereh4king1tsio1 # kau2kereh4 khiau1 #" },
+          { "han": "一莢無曲遐孽潲", "tailo_raw": "tsit8kereh4bo5khiau1 # hiah4giat8siau5 #" },
+          { "han": "十个阿君走了了", "tailo_raw": "tsap8ge5a1kun1 # tsau2liau2liau2 #" },
+          { "han": "一个無走順紲僥", "tailo_raw": "tsit8ge5 # bo5tsau2 # sun7sua3hiau1 #" }
+        ] },
+        { "type": "other", "text": "照片左緣拍到前一頁（第114頁）右緣一條文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 115, "where": "lyrics line 6 tailo_raw", "kind": "book_typo", "what": "第二段第1句台羅印作「kau2kereh4 khiau1」，kereh4 與 khiau1 之間是空格而非連寫或 #（第一段第1句「khiau1kau2kereh4」為連寫）；照印抄。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

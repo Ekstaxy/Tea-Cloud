@@ -1,0 +1,47 @@
+{
+  "photo": "IMG_9560.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 62,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 28, "title": "兩枝甘蔗平平長",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "兩枝甘蔗平平長", "tailo_raw": "nn̄g ki kam-tsià pînn-pînn tn̂g" },
+          { "han": "一枝落䈄較有湯", "tailo_raw": "tsi̍t ki làu-ham khah ū thng" },
+          { "han": "兩个阿娘蹛平遠", "tailo_raw": "nn̄g-gê a-niû tuà pînn hn̄g" },
+          { "han": "一个有心較久長", "tailo_raw": "tsi̍t ê ū-sim khah kú-tn̂g" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "平平", "gloss": "一樣、相同。" },
+          { "term": "落䈄", "gloss": "竹子、甘蔗這類植物節與節之間的距離比較長。" },
+          { "term": "蹛", "gloss": "居住。" } ] },
+        { "type": "translation_own", "text": "兩根甘蔗長得一樣長；其中一根節間較長，汁水也比較多；兩位姑娘住的地方一樣遠；其中那位有心的，感情才能維持得長長久久。" },
+        { "type": "analysis_own", "text": "這首用前後兩組一模一樣的句型對照：先說兩根甘蔗一樣長，節距長的那根比較多汁；再說兩位姑娘住得一樣遠，有心的那位才能長久。外在條件既然不分高下，差別就只在「有心」與否，甘蔗的比喻因此一看就懂，是比興手法乾淨俐落的例子。書中還打趣問唱歌的男子是不是同時對兩位姑娘有意，也提到「落䈄」是較少見的說法。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 63,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 28 首賞析的後半（一段），內容摘要已併入 p62 的 analysis_own" },
+        { "type": "other", "text": "照片（兩位長者坐在沙發上，對面一人在桌邊記錄），圖說：周輝霖先生（左）和黃芳吉先生（中）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p62 lyrics line 3 tailo_raw：nn̄g-ê a-niû tuà pînn hn̄g→nn̄g-gê a-niû tuà pînn hn̄g（書上印 nn̄g-gê）",
+      "p62 analysis_own：首句幾乎照抄賞析開頭（「句式類疊、節奏輕快、語言簡明…比興手法的簡潔」），整段改寫成自己的話"
+    ],
+    "confidence": "high"
+  }
+}

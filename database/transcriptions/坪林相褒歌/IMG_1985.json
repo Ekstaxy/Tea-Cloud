@@ -1,0 +1,31 @@
+{
+  "photo": "IMG_1985.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 87,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "han": "生做〔咧〕巧神較撇桑", "tailo_raw": "sinn1tsue3〔lerh4〕khiau2sin5 # khah4phiat4sang3 #" },
+          { "han": "可惜毋是娘的翁", "tailo_raw": "khonn2sioh4 # m5si7niu5 # e5ang1 #" },
+          { "stanza_break": true },
+          { "speaker": "男", "han": "娘來招哥挽仝欉", "tailo_raw": "niu5 # lai5tsio1ko1 # ban2kang5tsang5 #" },
+          { "han": "予哥心頭齊輕鬆", "tailo_raw": "hoo7ko1 # sim1thau5 # tsau5khin1sang1 #" },
+          { "han": "手來挽茶喙開講", "tailo_raw": "tshiu2 # lai5ban2te5 # tshui3 # khai1kang2 #" },
+          { "han": "佮娘相好〔嘛〕規世人", "tailo_raw": "kah4niu5 # siong1ho2 # 〔ma7〕kui1si3lang5 #" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "欲招〔咧〕君仔挽仝篰", "tailo_raw": "berh4tsio1〔lerh4〕kun1a2 # ban2kang5pho7 #" },
+          { "han": "〔我〕今日交著搭心哥", "tailo_raw": "〔gua2〕kim1jit8 # kau1tioh8tah4sim1ko1 #" },
+          { "han": "世間〔咧〕是咱第一好", "tailo_raw": "se3kan1 # 〔lerh4〕si7lan2te7it4ho2 #" },
+          { "han": "干焦〔咧〕咱有〔是〕別人無", "tailo_raw": "kan1tann1〔terh4〕lan2u7 # 〔si7〕pat8lang5 # bo5 #" }
+        ] },
+        { "type": "other", "text": "頁首兩句接第86頁女「仝欉」段的後半。左側只見前一頁的頁緣；右半可見紙背透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

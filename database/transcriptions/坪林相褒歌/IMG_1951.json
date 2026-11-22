@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_1951.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 53,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 22, "title": "林菝有子猶未冇",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "林菝有子猶未冇", "tailo_raw": "na2puat8 # ting7tsi2 # ia2ber7phann3 #" },
+          { "han": "毋敢伸手〔咧〕挽落籃", "tailo_raw": "m5kann2tshun1tshiu2 # 〔leh4〕ban2loh8na5 #" },
+          { "han": "配哥袂過阮毋敢", "tailo_raw": "phue3ko1 # bue7ker3 # gun2m5kann2 #" },
+          { "han": "毋敢〔噢〕畚箕〔咧〕伨𣛮籃", "tailo_raw": "m5kann2〔oo0〕pun3ki1 # 〔leh4〕thin7sia7na5 #" },
+          { "stanza_break": true },
+          { "han": "林菝有子猶未泡", "tailo_raw": "na2puat8 # ting7tsi2 # ia2ber7pho3 #" },
+          { "han": "毋敢伸手挽予哥", "tailo_raw": "m5kann2tshun1tshiu2 # ban2hoo7ko1 #" },
+          { "han": "是哥金喙毋敢討", "tailo_raw": "si7ko1 # kim1tshui3 # m5kann2tho2 #" },
+          { "han": "有攢哥額毋是無", "tailo_raw": "u7tshuan5ko1giah8 # m5si7bo5 #" }
+        ] },
+        { "type": "other", "text": "左側只見前一頁的頁緣，無文字；右半可見紙背透過來的字，未抄。本頁只有標題、採錄資料與歌詞，【註解】【釋義】【賞析】應在下一頁。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 53, "where": "lyrics line 4 han 第7字（去襯字後第5字）", "kind": "glyph", "what": "字形為亻＋勹、勹內似「日」，判為「伨」（thin7，相配之意，《三峽相褒歌》也用此字）；內部筆畫細小，也可能被看成「佝」。本頁沒有註解可對照。" },
+    { "page": 53, "where": "lyrics line 4 han 第8字（去襯字後第6字）", "kind": "glyph", "what": "字形為左木右盛，寫成 Unicode 擴充B區的「𣛮」（U+236EE，⿰木盛），對應台羅 sia7（sia7na5 即一般寫作「謝籃」的提籃）；放大後筆畫略糊，且此字在多數字型無法顯示。" }
+  ],
+  "verified": { "changes": [
+    "p53 uncertain 位置：line 4 含襯字共 9 字，「伨」是第7字（原寫第6字）、「𣛮」是第8字（原寫第7字）；去襯字後的位置（第5、6字）不變",
+    "核對：放大後「伨」為亻＋勹、勹內有橫畫，仍保留 uncertain；「𣛮」U+236EE 經 Unihan 確認部首木（75.12）、粵音 sing6，與⿰木盛相符"
+  ], "confidence": "medium" }
+}

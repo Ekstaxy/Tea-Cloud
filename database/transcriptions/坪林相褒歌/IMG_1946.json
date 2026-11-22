@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_1946.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 48,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（續第47頁賞析）高山加上重重險阻，硬是把女子和情郎分開；但山只擋得住她的人，擋不住她的心和對愛情的執著，所以她竟然祈求山能轉個方向，像愚公移山那樣癡心不改，也有遇到阻礙就正面迎戰的勇氣。而這樣不畏艱難所追求的，只是「能和哥哥住在同一個村子」這個小小的心願；末句說得平淡，卻把她對愛情的渴望委婉而有力地表達出來。" },
+        { "type": "other", "text": "本頁下半為空白（只見紙背透過來的字，未抄）；右側只拍到下一頁的邊緣，無可讀內容。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

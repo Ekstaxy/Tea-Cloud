@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2050.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 151,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 68, "title": "天頂落雨粒粒淚",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "speaker": "男", "han": "天頂落雨〔兮〕粒粒淚", "tailo_raw": "thinn1ting2 # loh8hoo7 # 〔e0〕liap8liap8lui7 #" },
+          { "han": "有米縛粽〔是〕袂做堆", "tailo_raw": "ting7bi2 # pak8tsang3 # 〔si7〕bue7tsere3tui1 #" },
+          { "han": "佮君〔兮〕一人蹛一位", "tailo_raw": "kah4kun1 # 〔e0〕tsit8lang5 # tua3tsit8ui7 #" },
+          { "han": "著緊搬徙來做堆", "tailo_raw": "tioh8kin2 # puann1sua2 # lai5tsere3tui1 #" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "天頂落雨〔兮〕粒粒滴", "tailo_raw": "thinn1ting2 # loh8hoo7 # 〔e0〕liap8liap8tih4 #" },
+          { "han": "滴著身軀〔咧〕冷吱吱", "tailo_raw": "tih4tioh8sin1khu1 # 〔lerh4〕ling2ki1ki1 #" },
+          { "han": "我看君仔〔兮〕無捨施", "tailo_raw": "gua2khuann3kun1a2 # 〔e0〕bo5siann2si3 #" },
+          { "han": "才著來予伊做細姨", "tailo_raw": "tsiah4toh8lai5hoo7i1tsere3sere3i5 #" }
+        ] },
+        { "type": "other", "text": "照片左側拍到第150頁的右緣（第67首賞析末段），內容完整見 IMG_2049；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

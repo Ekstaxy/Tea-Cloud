@@ -1,0 +1,46 @@
+{
+  "photo": "IMG_9551.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 44,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 19, "title": "佮哥約束溪仔底",
+          "meta": { "唸唱者": "黃芳吉（男，82歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "佮哥約束溪仔底", "tailo_raw": "kah ko iok-sok khere-á-teré" },
+          { "han": "瞞翁騙婿欲掠蝦", "tailo_raw": "muâ ang phiàn sài berh lia̍h hê" },
+          { "han": "掠無蝦仔欲怎講", "tailo_raw": "lia̍h bô hê-á berh tsuánn kóng" },
+          { "han": "溪水大大真僫摸", "tailo_raw": "khere-tsuí tuā-tuā tsin oh bong" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "約束", "gloss": "約好見面、約會；註解另舉〈中山北路行七擺〉的一句歌詞為例。" },
+          { "term": "掠", "gloss": "抓、捕。" },
+          { "term": "僫", "gloss": "難，不容易。" } ] },
+        { "type": "translation_own", "text": "我和哥哥約好在溪谷裡見面；\n瞞著丈夫，騙他說要去抓蝦；\n要是沒抓到蝦，回去該怎麼交代？\n就說溪水太大，實在很難摸到。" },
+        { "type": "analysis_own", "text": "作者先指出，男女私會是褒歌裡極常出現的題材，但與其追問它反映了什麼時代風氣，不如單純品味歌詞本身的樂趣。本首直接鋪敘、不借景物起興：有夫之婦要去溪邊赴情郎的約，便拿抓蝦當出門的藉口，連空手而回時的說法都先想好了——溪水太急，摸不到蝦。作者還提到這首每兩句就換一次韻，在褒歌中並不多見，末句的「摸」字又可作雙關解讀，更顯俏皮。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 45,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 19 首【賞析】續文（重點已併入第 44 頁的 analysis_own）；其後本頁空白，背面透過來的字與圖框未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p44 analysis_own：首句「偷情是褒歌最常見的主題之一」幾乎照抄原文→改寫",
+      "uncertain：p44 lyrics line 4 第 6 字放大後上部為「亞」形（非「田」），與 Unicode「僫」(U+50EB) 字形相符（台羅 oh），刪除 unreadable 紀錄"
+    ],
+    "confidence": "high"
+  }
+}

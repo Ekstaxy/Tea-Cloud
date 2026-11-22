@@ -1,0 +1,84 @@
+{
+  "photo": "IMG_9579.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 100,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 45,
+          "title": "雙跤行去鹹菜甕",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "雙跤行去鹹菜甕", "tailo_raw": "sang kha kiânn khìr Kiâm-tshài-àng" },
+            { "han": "拄著一个戇客人", "tailo_raw": "tú-tio̍h tsi̍k-gê gōng Kheh-lâng" },
+            { "han": "客人仔講話挐氅氅", "tailo_raw": "Kheh-lâng-á kóng-uē jîr-tsháng-tsháng" },
+            { "han": "聽無半句氣死人", "tailo_raw": "thiann bô puànn kù khì-sí lâng" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "雙跤", "reading": "sang", "gloss": "兩隻腳；書上註明其中「雙」字唸 sang，是泉州腔。" },
+            { "term": "鹹菜甕", "gloss": "新竹縣關西鎮的舊地名。" },
+            { "term": "拄著", "gloss": "碰到、遇上。" },
+            { "term": "挐氅氅", "gloss": "形容亂七八糟、一點條理也沒有。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "兩條腿一路走到了鹹菜甕，碰上一個傻愣愣的客家人；那客家人說起話來亂糟糟，我半句也聽不懂，真把人氣死。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者把這首和前面那首取笑客家婦人的褒歌看成一對姊妹作，兩首都在呈現閩、客兩個族群之間的差異（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 101,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "這一回往南走到鹹菜甕，日治時期政府依近音把它改名「關西」，正好和上一首「菱潭」被改成「龍潭」對照來看。遇到的是一位客家人（歌裡沒講明，一般理解多半是男性），之所以開口就罵人家「戇」，其實只是語言不通：聽不懂就嫌對方說話亂七八糟，透露的是自己摸不著頭緒的著急，末句「聽無半句氣死人」最能道出這份挫折。作者認為，今天看這類題材的褒歌一笑置之就好，不必小題大作地口誅筆伐。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 100,
+      "where": "analysis (賞析)",
+      "kind": "book_typo",
+      "what": "賞析提到前一首時寫作「雙跤行到菱潭埤」，但第 44 首的歌名與歌詞都印作「雙跤行去菱潭埤」；歌詞照印抄，未更動。"
+    },
+    {
+      "page": 100,
+      "where": "lyrics line 3",
+      "kind": "glyph",
+      "what": "第 6、7 字印作「敞」下加「毛」，即 氅（U+6C05）；第 5 字為「如」下加「手」，即 挐（U+6310），不是「拏」。請核對。"
+    }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "photo": "IMG_9569.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 80,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 37, "title": "戇蠓欲食佛公血",
+          "meta": { "唸唱者": "王秦玉燕（女，80歲）", "採錄者": "朱金城、林金城", "時間": "2001.7.22",
+                    "地點": "三峽中埔", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "戇蠓欲食佛公血", "tailo_raw": "gōng báng berh tsia̍h pu̍t-kong-huih" },
+          { "han": "佛公恬恬坐咧據伊揻", "tailo_raw": "pu̍t-kong tiām-tiām tsēr-eh kìr i ui" },
+          { "han": "無彩戇蠓你金喙", "tailo_raw": "bô-tshái gōng báng lír kim-tshuì" },
+          { "han": "欲食佛血敢會肥", "tailo_raw": "berh tsia̍h pu̍t-huih kán ē puî" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "恬恬", "gloss": "安安靜靜地。" },
+          { "term": "揻", "gloss": "用針一類尖細的東西刺、戳。" },
+          { "term": "無彩", "gloss": "白費、可惜了。" },
+          { "term": "敢", "reading": "kán", "gloss": "反問語氣的「怎麼會、哪會」，是泉州腔的特徵詞。" }
+        ] },
+        { "type": "translation_own", "text": "傻蚊子想吸佛祖的血；佛祖安安靜靜坐著，任牠去叮；可惜了你這張金口啊，傻蚊子；吸佛祖的血，哪能讓你吸得肥？" },
+        { "type": "analysis_own", "text": "褒歌除了互相嗆聲或一問一答的「相褒」，也有見景生句、和正題無關、純為逗趣的「雜唸」，這首就屬於這種遊戲之作。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 81,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "「佛公」不過是神桌上的塑像，餓昏頭的蚊子傻傻地想去叮，佛像當然動也不動、任牠叮咬；「恬恬坐咧據伊揻」畫面活靈活現，光一個「揻」字就看得出臺語用字的細膩多樣。第三句用「金口」反過來調侃蚊子的嘴，再次笑牠傻，末句以反問收尾，可說是一首別出心裁的詠物詩。" },
+        { "type": "other", "text": "照片；圖說：王秦玉燕女士" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p81 analysis_own：改寫「「揻」字更顯出臺語用詞的豐富」，原句與書上「更能展現臺語詞彙的豐富」過近"
+    ],
+    "confidence": "high"
+  }
+}

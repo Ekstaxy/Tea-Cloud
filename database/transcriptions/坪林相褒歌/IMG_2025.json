@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_2025.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 126,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 56, "title": "叫我唸歌我著唸",
+          "meta": { "唸唱者": "吳三田（男，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕叫我唸歌我著唸", "tailo_raw": "〔kong2〕kio3gua2liam7kua1 # gua2tioh8liam7 #" },
+          { "han": "唸若歹聽〔閣〕毋通嫌", "tailo_raw": "liam7na7phai2thiann1 # 〔koh4〕m5thang1hiam5 #" },
+          { "han": "阮的歌詩較欠點", "tailo_raw": "gun2e5kua1si1 # khah4khiam3tiam2 #" },
+          { "han": "親像煮菜無撒鹽", "tailo_raw": "tshin1tshiunn7tsir2tshai3 # bo5suah4iam5 #" },
+          { "stanza_break": true },
+          { "han": "〔講〕叫我唸歌〔兮〕我袂曉", "tailo_raw": "〔kong2〕kio3gua2liam5kua1 # gua2be7hiau2 #" },
+          { "han": "真正有影無嘐潲", "tailo_raw": "tsin1tsiann3u7iann2 # bo5hau1siau5 #" },
+          { "han": "阮的歌詩無記數", "tailo_raw": "gua2e5kua1si1 # bo5ki3siau3 #" },
+          { "han": "腹肚細个貯袂牢", "tailo_raw": "pak4too2 # sue3ge5 # tere2bue7tiau5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有標題、採錄資料與兩段歌詞，【註解】【釋義】【賞析】在下一頁。照片右緣拍到第127頁左緣的【註解】【釋義】【賞析】標籤，未抄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 126, "where": "lyrics 第二段第1句 tailo_raw", "kind": "book_typo", "what": "小字襯字「兮」在台羅中沒有對應音節（印作「liam5kua1 # gua2be7hiau2」），所以〔〕只包得到「講」的 kong2；照印抄。" },
+    { "page": 126, "where": "lyrics 第二段第1句 tailo_raw", "kind": "book_typo", "what": "「唸歌」第一段印作 liam7kua1，第二段印作 liam5kua1，前後聲調不一致；照印抄。" },
+    { "page": 126, "where": "lyrics 第二段第3句 tailo_raw", "kind": "book_typo", "what": "漢字印「阮的歌詩」，台羅卻印 gua2（第一段同字印 gun2）；照印抄。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2108.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 209,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 100, "title": "芥菜開花黃喦喦",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.10.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "芥菜開花黃喦喦", "tailo_raw": "kua3tshai3 # khui1hue1 # ng5gam7gam7 #" },
+          { "han": "羅經鏡內一枝針", "tailo_raw": "lo5kinn1 # kiann3lai7tsit8ki1tsam1 #" },
+          { "han": "佮君相好無幾暗", "tailo_raw": "kah4kun1 # siong1ho2 # bo5kui2am3 #" },
+          { "han": "暴憑離開啥人甘", "tailo_raw": "poo7pin5li5khui1 # sia2lang5kam1 #" }
+        ] },
+        { "type": "other", "text": "【註解】第一條說明：第99、100首的錄音合併收在CD第98音軌。" },
+        { "type": "notes", "items": [
+          { "term": "黃喦喦", "gloss": "形容顏色黃得鮮亮，像黃澄澄的樣子。" },
+          { "term": "羅經", "gloss": "羅盤。" },
+          { "term": "針", "reading": "tsam1", "gloss": "讀 tsam1，是泉州腔的唸法。" },
+          { "term": "暗", "gloss": "計算夜晚的量詞，一暗就是一夜。" },
+          { "term": "暴憑", "gloss": "忽然、突然之間。" }
+        ] },
+        { "type": "translation_own", "text": "芥菜開了花，花色黃得發亮；羅盤的鏡框裡頭有一根指針；和你親熱相好還沒過幾個晚上；你卻突然說要走，叫人怎麼甘心捨得。" },
+        { "type": "analysis_own", "text": "第一句用描摹形貌的手法，寫芥菜開出金黃的花來起興；第二句以量詞「一支針」寫羅盤裡的指針，也拿來起興。後兩句轉入正題：女子和情郎親密相處沒有幾夜，對方就突然要離開，讓她心裡很不甘願。（賞析下接第210頁）" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第208頁）右緣幾個字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 209, "where": "song_header title、lyrics line 1 han、註解「黃喦喦」", "kind": "glyph", "what": "gam7 這個字印成上一口、中間兩口、下面一個山，山的中豎往上穿進兩口之間（明體、楷體都是這樣），和 喦（U+55A6）的字形相符，照此錄入；此字常與 嵒（U+5D52，品下接獨立的山）混用，請核對。" },
+    { "page": 209, "where": "lyrics line 2 han「枝」", "kind": "book_typo", "what": "歌詞印「羅經鏡內一枝針」，同頁賞析引作「羅經鏡內一支針」，並稱量辭「一支針」；歌詞照印抄「枝」，此處記錄不一致。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

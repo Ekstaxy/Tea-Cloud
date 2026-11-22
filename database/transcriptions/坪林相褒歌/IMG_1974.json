@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1974.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 76,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第34首賞析續）……是愛打扮、追求時髦的女子，甚至可能是以姿色討好男人的女人。第三句「君仔愛來無愛轉」用類字手法（重複「愛」字），寫情郎一來就賴著不想回家，正好接上前兩句暗藏的私情。末句拿蒼蠅舔糖作明喻收尾，點出這段見不得光的戀情正濃，男方一刻也不願離開，把迷戀美色的男人寫得活靈活現。" },
+        { "type": "other", "text": "本頁賞析結束後下半頁空白。照片右緣拍到下一頁（第77頁）左邊一條，只見台羅行的開頭字母，完整內容見 IMG_1975。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p76 analysis_own：改寫，原稿逐句貼著賞析原文（偷情、外遇的暗示、男子像蒼蠅見到蜜糖、把風流男子沉迷女色的模樣等）"
+    ],
+    "confidence": "high"
+  }
+}

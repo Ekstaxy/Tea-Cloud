@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2033.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 134,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 60, "title": "桂花有芳免大蕊",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "桂花有芳免大蕊", "tailo_raw": "kui3hue1 # u7phang1 # bian2tua7lui2 #" },
+          { "han": "鼻起花味心著開", "tailo_raw": "phi7khi2hue1bi7 # sim1 # tioh8khui1 #" },
+          { "han": "阿君有緣毋免媠", "tailo_raw": "a1kun1 # u7ian5 # m5bian2sui2 #" },
+          { "han": "路頭離遠較克虧", "tailo_raw": "loo7thau5 # li5hng7 # khah4khik4khui1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "芳", "gloss": "香、有香氣。" },
+          { "term": "蕊", "gloss": "算花朵的量詞，一朵叫一蕊。" },
+          { "term": "鼻", "reading": "phi7", "gloss": "用鼻子聞味道；書上說讀 phi7 是泉州腔的音。" },
+          { "term": "毋免", "gloss": "不用、不必。" },
+          { "term": "媠", "gloss": "好看、漂亮。" },
+          { "term": "路頭", "gloss": "路程、要走的路途。" },
+          { "term": "克虧", "gloss": "吃虧、受委屈，處境可憐。" }
+        ] },
+        { "type": "translation_own", "text": "桂花本身就有香氣，花朵用不著開得大；一聞到這花香，心就跟著像花一樣綻開；情郎只要跟我有緣分，長得好不好看都不要緊；只是兩人住得遠、路途長，這一點比較吃虧。" },
+        { "type": "analysis_own", "text": "這首以花的香味起興：首句說桂花香不在花朵大小，第二句寫聞到花香便心花開放。第三句轉到男女身上，說只要彼此有緣，對方是不是俊男美女並不重要；末句再點出兩人相隔遙遠，是這段感情不利的地方（賞析續見第135頁）。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第135頁）一角，只見紙背透字，無可讀內容；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 134, "where": "analysis（賞析引用第2句）", "kind": "book_typo", "what": "賞析引第2句作「鼻起芳味心著開」，歌詞印「鼻起花味心著開」（芳／花不同）；歌詞照印。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

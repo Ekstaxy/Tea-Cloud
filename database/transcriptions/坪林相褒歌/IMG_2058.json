@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2058.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 159,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 72, "title": "新釘船仔頭峭峭",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "新釘船仔頭峭峭", "tailo_raw": "sin1tan3tsun5a2 # thau5 # tshio1tshio1 #" },
+          { "han": "一爿划槳兩爿〔兮〕搖", "tailo_raw": "tsit8ping5 # ko3tsiunn2 # liong2ping5〔e0〕io5 #" },
+          { "han": "君仔生媠白佮笑", "tailo_raw": "kun1a2 # sinn1sui2 # peh8 # kah4tshio3 #" },
+          { "han": "阮無緣份〔是〕配袂著", "tailo_raw": "gun2bo5ian5hun7 # 〔si7〕phue3bue7tioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "釘", "reading": "tan3", "gloss": "這裡讀 tan3，是泉州腔的讀法。" },
+          { "term": "峭", "gloss": "尖尖的、往上翹。" },
+          { "term": "著", "gloss": "得到、能夠到手。" }
+        ] },
+        { "type": "translation_own", "text": "剛造好的新船，船頭尖尖地向上翹起；一邊划著槳，船身左右兩邊跟著晃動；情郎你長得英俊，皮膚白淨又愛笑；可惜我沒有這個緣分，配不上你。" },
+        { "type": "analysis_own", "text": "這首褒歌拿外型好看的新船起興，暗指女子新認識的對象是個帥氣的男子，歌中唱的是一段三角關係。作者指出起句的「新」字已埋下伏筆：既然說「新」，就表示還有「舊」，也就是女子本來已有人追求，而後來出現的這位格外出眾，所以用船頭「峭峭」來形容。次句划槳的人正是這位俊男，他的示好和逗弄就像船身左右擺盪，讓女子心裡也搖擺不定。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第158頁）右緣幾個字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 159, "where": "song_header meta 地點", "kind": "glyph", "what": "地點第2字印為左「石」右「曹」，轉錄為 CJK 擴充 B 的「𥕢」（U+25562，與 IMG_2048 等檔案一致）；若字型無法顯示，請對照原照片。" }
+  ],
+  "verified": {
+    "changes": [
+      "p159 song_header 地點：「石碇」→「石𥕢」（放大確認印的是左「石」右「曹」一字，不是「碇」；以 MingLiU-ExtB 繪出 U+25562 比對字形相符），並加 glyph uncertain 條目",
+      "p159 analysis_own：首句「借造型美觀的新船…英俊瀟灑…三角戀情」與次句「其追求…兩邊搖晃，令女子心…」措辭貼近書上賞析，整段改寫（意思不變）",
+      "核對無誤：頁碼159、首號72、歌名、其餘 meta 欄位、4句漢字（含小字襯字〔兮〕〔是〕；第3句第4字放大確認為「媠」）與 tailo_raw 逐音節及 # 位置、註解3條（釘 tan3）、延續旗標"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_1929.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 31,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 11, "title": "芋葉滴水成真珠",
+          "meta": { "唸唱者": "黃桂英（女，51歲）", "採錄者": "林金城、黃振坤", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "芋葉〔啊〕滴水〔兮〕成真〔兮〕珠", "tailo_raw": "oo7hioh8 # 〔a0〕tih4tsui2 # 〔e0〕sing5tsin1〔e0〕tsu1 #" },
+          { "han": "雞母〔若〕炁囝〔是〕半徛跍", "tailo_raw": "kue1bu2 # 〔na7〕tshua7kiann2 # 〔si7〕puann3khia7khu5 #" },
+          { "han": "〔講〕心肝不時〔咧〕想娘厝〔噢〕", "tailo_raw": "〔kong2〕sim1kuann1 # put4si5 # 〔leh0〕siunn7niu5tshu3〔o0〕 #" },
+          { "han": "穡頭〔哪〕仙作〔都〕袂功夫〔噢〕", "tailo_raw": "sit4thau5 # 〔na0〕sian1tsoh4 # 〔to1〕bue7kang1hu1 # 〔o0〕" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "炁", "gloss": "帶著、領著。" },
+          { "term": "半徛跍", "gloss": "一下站一下蹲、半站半蹲的樣子。" },
+          { "term": "穡頭", "gloss": "泛稱工作、農事。" },
+          { "term": "袂功夫", "gloss": "做不好、做不成樣子。" }
+        ] },
+        { "type": "translation_own", "text": "芋頭葉上滴下的水珠，圓得像真的珍珠一樣；母雞帶著小雞，一會兒站、一會兒蹲。我心裡時時惦記著要到姑娘家去；想得連手上的活兒怎麼做都做不好。" },
+        { "type": "analysis_own", "text": "前兩句借鄉間景物起興：芋葉上的露珠被比成晶亮的珍珠，母雞帶小雞覓食則呈現農家和樂的畫面，為後面「想娘厝」的心情預作鋪陳；後兩句才帶出真正要唱的事。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 31, "where": "lyrics line 2 han 第4字（不含襯字）", "kind": "glyph", "what": "字形為上「旡」下「灬」，照印抄作「炁」（U+7081，對應台羅 tshua7「帶」；教育部用字作「𤆬」）。註解與賞析中的字形相同。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

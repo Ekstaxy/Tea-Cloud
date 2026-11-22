@@ -1,0 +1,1237 @@
+{
+ "source": "personal-low2.json",
+ "words": [
+  {
+   "han": "透早",
+   "tailo": "thàu-tsá",
+   "mandarin": "清晨、一大早"
+  },
+  {
+   "han": "平安",
+   "tailo": "pîng-an",
+   "mandarin": "平安"
+  },
+  {
+   "han": "茶米",
+   "tailo": "tê-bí",
+   "mandarin": "茶葉"
+  },
+  {
+   "han": "霧",
+   "tailo": "bū",
+   "mandarin": "霧"
+  },
+  {
+   "han": "數念",
+   "tailo": "siàu-liām",
+   "mandarin": "想念"
+  },
+  {
+   "han": "半暝",
+   "tailo": "puànn-mê",
+   "mandarin": "半夜"
+  },
+  {
+   "han": "雲",
+   "tailo": "hûn",
+   "mandarin": "雲"
+  },
+  {
+   "han": "貓仔",
+   "tailo": "niau-á",
+   "mandarin": "貓"
+  },
+  {
+   "han": "𨑨迌",
+   "tailo": "tshit-thô",
+   "mandarin": "出去玩"
+  },
+  {
+   "han": "平安",
+   "tailo": "pîng-an",
+   "mandarin": "平安"
+  },
+  {
+   "han": "厝內",
+   "tailo": "tshù-lāi",
+   "mandarin": "家裡"
+  },
+  {
+   "han": "數念",
+   "tailo": "siàu-liām",
+   "mandarin": "想念"
+  },
+  {
+   "han": "講笑",
+   "tailo": "kóng-tshiò",
+   "mandarin": "說笑、開玩笑"
+  },
+  {
+   "han": "中晝",
+   "tailo": "tiong-tàu",
+   "mandarin": "中午"
+  },
+  {
+   "han": "鬧熱",
+   "tailo": "lāu-jia̍t",
+   "mandarin": "熱鬧"
+  }
+ ],
+ "songs": [
+  {
+   "n": 1,
+   "central": {
+    "song": {
+     "title": "透早茶芳",
+     "lines": [
+      {
+       "han": "透早起身巡茶田",
+       "tailo": "thàu tsá khí sin sûn tê tshân"
+      },
+      {
+       "han": "茶米焙好起白煙",
+       "tailo": "tê bí puē hó khí pe̍h ian"
+      },
+      {
+       "han": "數念親像茶芳款",
+       "tailo": "siàu liām tshin tshiūnn tê phang khuán"
+      },
+      {
+       "han": "祝福逐家攏平安",
+       "tailo": "tsiok hok ta̍k ke lóng pîng an"
+      }
+     ],
+     "translation": "一大早起床去巡茶園；茶葉焙好冒起白煙；思念就像茶香一樣綿長；祝福大家都平平安安。",
+     "rhyme": "an"
+    },
+    "wordsUsed": [
+     "透早",
+     "茶米",
+     "數念",
+     "平安"
+    ],
+    "reference": {
+     "id": "pinglin-002",
+     "title": "歲頭食甲九十兩"
+    },
+    "at": 1794402264272,
+    "totalAtGen": 15,
+    "n": 1
+   },
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 1 句「巡」讀音表裡沒有這個字（寫 sûn），請確認讀音",
+     "第 2 句「焙」讀音表裡沒有這個字（寫 puē），請確認讀音",
+     "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音",
+     "第 4 句「攏」讀音表裡沒有這個字（寫 lóng），請確認讀音"
+    ],
+    "score": {
+     "max": 4,
+     "reasons": [
+      "以上都沒問題，四句都押：4 分（堪用）"
+     ],
+     "needsJudge": [
+      "語意",
+      "5 分"
+     ],
+     "counts": {
+      "fatal": 0,
+      "quality": 0,
+      "style": 0,
+      "note": 4
+     },
+     "mandarinWords": 0,
+     "rhymeLines": 4,
+     "bonus": [
+      "聲調合傳統"
+     ]
+    },
+    "accepted": false,
+    "issues": [
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 1,
+      "detail": {
+       "char": "巡",
+       "syllable": "sûn"
+      },
+      "message": "第 1 句「巡」讀音表裡沒有這個字（寫 sûn），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 2,
+      "detail": {
+       "char": "焙",
+       "syllable": "puē"
+      },
+      "message": "第 2 句「焙」讀音表裡沒有這個字（寫 puē），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 4,
+      "detail": {
+       "char": "祝",
+       "syllable": "tsiok"
+      },
+      "message": "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 4,
+      "detail": {
+       "char": "攏",
+       "syllable": "lóng"
+      },
+      "message": "第 4 句「攏」讀音表裡沒有這個字（寫 lóng），請確認讀音"
+     }
+    ]
+   },
+   "material": [
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "count": 1
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "count": 1
+    },
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "count": 1
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "count": 2
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "count": 1
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "count": 2
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "count": 1
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "count": 1
+    },
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "count": 1
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "count": 1
+    },
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "count": 1
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "count": 1
+    },
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "count": 1
+    }
+   ],
+   "reference": {
+    "id": "pinglin-002",
+    "title": "歲頭食甲九十兩",
+    "stanza": 0
+   },
+   "events": [
+    {
+     "stage": "write"
+    },
+    {
+     "stage": "check",
+     "ok": true
+    }
+   ],
+   "ms": 16629,
+   "usages": [
+    {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 19004,
+     "cache_read_input_tokens": 0,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 860,
+      "ephemeral_1h_input_tokens": 18144
+     },
+     "iterations": [
+      {
+       "input_tokens": 4,
+       "output_tokens": 1043,
+       "cache_read_input_tokens": 0,
+       "cache_creation_input_tokens": 19004,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 860,
+        "ephemeral_1h_input_tokens": 18144
+       },
+       "type": "message",
+       "model": null
+      }
+     ],
+     "output_tokens": 1043,
+     "output_tokens_details": {
+      "thinking_tokens": 682
+     },
+     "service_tier": "standard",
+     "inference_geo": "global",
+     "speed": "standard"
+    }
+   ],
+   "cost": 0.170328
+  },
+  {
+   "n": 2,
+   "central": {
+    "song": {
+     "title": "茶山數念歌",
+     "lines": [
+      {
+       "han": "半暝落雨溪水流",
+       "tailo": "puànn mê lo̍h hōo khe tsuí lâu"
+      },
+      {
+       "han": "透早霧散茶園頭",
+       "tailo": "thàu tsá bū suànn tê hn̂g thâu"
+      },
+      {
+       "han": "採茶採到日中晝",
+       "tailo": "tshái tê tshái kàu ji̍t tiong tàu"
+      },
+      {
+       "han": "數念逐家來阮兜",
+       "tailo": "siàu liām ta̍k ke lâi gún tau"
+      }
+     ],
+     "translation": "半夜下了雨，溪水嘩嘩地流；一大早霧散了，露出茶園的那一頭；採茶一路採到了正中午；心裡想念著大家，歡迎來我家坐坐。",
+     "rhyme": "au"
+    },
+    "wordsUsed": [
+     "半暝",
+     "透早",
+     "中晝",
+     "數念"
+    ],
+    "reference": {
+     "id": "pinglin-009",
+     "title": "一欉好花栽落湖"
+    },
+    "at": 1794402276319,
+    "totalAtGen": 15,
+    "n": 2
+   },
+   "checks": {
+    "attempts": 1,
+    "warnings": [],
+    "score": {
+     "max": 4,
+     "reasons": [
+      "以上都沒問題，四句都押：4 分（堪用）"
+     ],
+     "needsJudge": [
+      "語意",
+      "5 分"
+     ],
+     "counts": {
+      "fatal": 0,
+      "quality": 0,
+      "style": 0,
+      "note": 0
+     },
+     "mandarinWords": 0,
+     "rhymeLines": 4,
+     "bonus": [
+      "聲調合傳統"
+     ]
+    },
+    "accepted": false,
+    "issues": []
+   },
+   "material": [
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "count": 1
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "count": 1
+    },
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "count": 1
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "count": 2
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "count": 1
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "count": 2
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "count": 1
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "count": 1
+    },
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "count": 1
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "count": 1
+    },
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "count": 1
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "count": 1
+    },
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "count": 1
+    }
+   ],
+   "reference": {
+    "id": "pinglin-009",
+    "title": "一欉好花栽落湖",
+    "stanza": 0
+   },
+   "events": [
+    {
+     "stage": "write"
+    },
+    {
+     "stage": "check",
+     "ok": true
+    }
+   ],
+   "ms": 12046,
+   "usages": [
+    {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 849,
+     "cache_read_input_tokens": 18144,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 849,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "iterations": [
+      {
+       "input_tokens": 4,
+       "output_tokens": 956,
+       "cache_read_input_tokens": 18144,
+       "cache_creation_input_tokens": 849,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 849,
+        "ephemeral_1h_input_tokens": 0
+       },
+       "type": "message",
+       "model": null
+      }
+     ],
+     "output_tokens": 956,
+     "output_tokens_details": {
+      "thinking_tokens": 562
+     },
+     "service_tier": "standard",
+     "inference_geo": "global",
+     "speed": "standard"
+    }
+   ],
+   "cost": 0.0270098
+  },
+  {
+   "n": 3,
+   "central": {
+    "song": {
+     "title": "白雲講笑歌",
+     "lines": [
+      {
+       "han": "白雲盤過茶山懸",
+       "tailo": "pe̍h hûn puânn kuè tê suann kuân"
+      },
+      {
+       "han": "逐家講笑歌聲連",
+       "tailo": "ta̍k ke kóng tshiò kua siann liân"
+      },
+      {
+       "han": "茶芳人情攏總讚",
+       "tailo": "tê phang jîn tsîng lóng tsóng tsán"
+      },
+      {
+       "han": "數念逐家保平安",
+       "tailo": "siàu liām ta̍k ke pó pîng an"
+      }
+     ],
+     "translation": "白雲緩緩盤過高高的茶山；大家說說笑笑，歌聲一首接一首；茶香和人情味都好得沒話說；心裡想念著大家，願大家平平安安",
+     "rhyme": "an"
+    },
+    "wordsUsed": [
+     "講笑",
+     "數念",
+     "平安"
+    ],
+    "reference": {
+     "id": "pinglin-074",
+     "title": "黃梔開花滾碖捘"
+    },
+    "at": 1794402289445,
+    "totalAtGen": 15,
+    "n": 3
+   },
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 3 句「攏」讀音表裡沒有這個字（寫 lóng），請確認讀音",
+     "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音"
+    ],
+    "score": {
+     "max": 4,
+     "reasons": [
+      "以上都沒問題，四句都押：4 分（堪用）"
+     ],
+     "needsJudge": [
+      "語意",
+      "5 分"
+     ],
+     "counts": {
+      "fatal": 0,
+      "quality": 0,
+      "style": 0,
+      "note": 2
+     },
+     "mandarinWords": 0,
+     "rhymeLines": 4,
+     "bonus": [
+      "聲調合傳統"
+     ]
+    },
+    "accepted": false,
+    "issues": [
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 3,
+      "detail": {
+       "char": "攏",
+       "syllable": "lóng"
+      },
+      "message": "第 3 句「攏」讀音表裡沒有這個字（寫 lóng），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 4,
+      "detail": {
+       "char": "保",
+       "syllable": "pó"
+      },
+      "message": "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音"
+     }
+    ]
+   },
+   "material": [
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "count": 1
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "count": 1
+    },
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "count": 1
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "count": 2
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "count": 1
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "count": 2
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "count": 1
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "count": 1
+    },
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "count": 1
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "count": 1
+    },
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "count": 1
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "count": 1
+    },
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "count": 1
+    }
+   ],
+   "reference": {
+    "id": "pinglin-074",
+    "title": "黃梔開花滾碖捘",
+    "stanza": 0
+   },
+   "events": [
+    {
+     "stage": "write"
+    },
+    {
+     "stage": "check",
+     "ok": true
+    }
+   ],
+   "ms": 13126,
+   "usages": [
+    {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 899,
+     "cache_read_input_tokens": 18144,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 899,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "iterations": [
+      {
+       "input_tokens": 4,
+       "output_tokens": 1043,
+       "cache_read_input_tokens": 18144,
+       "cache_creation_input_tokens": 899,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 899,
+        "ephemeral_1h_input_tokens": 0
+       },
+       "type": "message",
+       "model": null
+      }
+     ],
+     "output_tokens": 1043,
+     "output_tokens_details": {
+      "thinking_tokens": 657
+     },
+     "service_tier": "standard",
+     "inference_geo": "global",
+     "speed": "standard"
+    }
+   ],
+   "cost": 0.0289998
+  },
+  {
+   "n": 4,
+   "central": {
+    "song": {
+     "title": "貓仔陪阮挽茶",
+     "lines": [
+      {
+       "han": "雲霧罩山若白紗",
+       "tailo": "hûn bū tà suann ná pe̍h se"
+      },
+      {
+       "han": "貓仔陪阮去挽茶",
+       "tailo": "niau á puê guán khì bán tê"
+      },
+      {
+       "han": "數念藏佇心肝底",
+       "tailo": "siàu liām tshàng tī sim kuann té"
+      },
+      {
+       "han": "祝君平安過半暝",
+       "tailo": "tsiok kun pîng an kuè puànn mê"
+      }
+     ],
+     "translation": "雲霧籠罩著山，像一層白紗；小貓陪著我去採茶；對大家的想念，藏在心底深處；祝福你平平安安度過這個夜晚。",
+     "rhyme": "e"
+    },
+    "wordsUsed": [
+     "貓仔",
+     "數念",
+     "平安",
+     "半暝"
+    ],
+    "reference": {
+     "id": "pinglin-015",
+     "title": "楓仔吐黃五角尖"
+    },
+    "at": 1794402303176,
+    "totalAtGen": 15,
+    "n": 4
+   },
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 1 句「若」寫 ná，讀音表裡是 nā、lō",
+     "第 2 句「陪」讀音表裡沒有這個字（寫 puê），請確認讀音",
+     "第 2 句「阮」寫 guán，讀音表裡是 gún、guá",
+     "第 3 句「藏」寫 tshàng，讀音表裡是 tsōng",
+     "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音"
+    ],
+    "score": {
+     "max": 4,
+     "reasons": [
+      "以上都沒問題，四句都押：4 分（堪用）"
+     ],
+     "needsJudge": [
+      "語意",
+      "5 分"
+     ],
+     "counts": {
+      "fatal": 0,
+      "quality": 0,
+      "style": 0,
+      "note": 5
+     },
+     "mandarinWords": 0,
+     "rhymeLines": 4,
+     "bonus": [
+      "聲調合傳統"
+     ]
+    },
+    "accepted": false,
+    "issues": [
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 1,
+      "detail": {
+       "char": "若",
+       "syllable": "ná",
+       "readings": [
+        "nā",
+        "lō"
+       ]
+      },
+      "message": "第 1 句「若」寫 ná，讀音表裡是 nā、lō"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 2,
+      "detail": {
+       "char": "陪",
+       "syllable": "puê"
+      },
+      "message": "第 2 句「陪」讀音表裡沒有這個字（寫 puê），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 2,
+      "detail": {
+       "char": "阮",
+       "syllable": "guán",
+       "readings": [
+        "gún",
+        "guá"
+       ]
+      },
+      "message": "第 2 句「阮」寫 guán，讀音表裡是 gún、guá"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 3,
+      "detail": {
+       "char": "藏",
+       "syllable": "tshàng",
+       "readings": [
+        "tsōng"
+       ]
+      },
+      "message": "第 3 句「藏」寫 tshàng，讀音表裡是 tsōng"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 4,
+      "detail": {
+       "char": "祝",
+       "syllable": "tsiok"
+      },
+      "message": "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音"
+     }
+    ]
+   },
+   "material": [
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "count": 1
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "count": 1
+    },
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "count": 1
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "count": 2
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "count": 1
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "count": 2
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "count": 1
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "count": 1
+    },
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "count": 1
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "count": 1
+    },
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "count": 1
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "count": 1
+    },
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "count": 1
+    }
+   ],
+   "reference": {
+    "id": "pinglin-015",
+    "title": "楓仔吐黃五角尖",
+    "stanza": 0
+   },
+   "events": [
+    {
+     "stage": "write"
+    },
+    {
+     "stage": "check",
+     "ok": true
+    }
+   ],
+   "ms": 13731,
+   "usages": [
+    {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 970,
+     "cache_read_input_tokens": 18144,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 970,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "iterations": [
+      {
+       "input_tokens": 4,
+       "output_tokens": 1064,
+       "cache_read_input_tokens": 18144,
+       "cache_creation_input_tokens": 970,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 970,
+        "ephemeral_1h_input_tokens": 0
+       },
+       "type": "message",
+       "model": null
+      }
+     ],
+     "output_tokens": 1064,
+     "output_tokens_details": {
+      "thinking_tokens": 685
+     },
+     "service_tier": "standard",
+     "inference_geo": "global",
+     "speed": "standard"
+    }
+   ],
+   "cost": 0.0297748
+  },
+  {
+   "n": 5,
+   "central": {
+    "song": {
+     "title": "中晝茶山鬧熱歌",
+     "lines": [
+      {
+       "han": "中晝日頭照茶栽",
+       "tailo": "tiong tàu ji̍t thâu tsiò tê tsai"
+      },
+      {
+       "han": "逐家鬧熱唱歌來",
+       "tailo": "ta̍k ke lāu jia̍t tshiùnn kua lâi"
+      },
+      {
+       "han": "歌聲傳入君厝內",
+       "tailo": "kua siann thuân ji̍p kun tshù lāi"
+      },
+      {
+       "han": "祝君平安福氣來",
+       "tailo": "tsiok kun pîng an hok khì lâi"
+      }
+     ],
+     "translation": "中午的太陽照著茶樹；大家熱熱鬧鬧唱起歌來；歌聲傳進你的家裡；祝你平安，福氣滿滿來",
+     "rhyme": "ai"
+    },
+    "wordsUsed": [
+     "中晝",
+     "鬧熱",
+     "厝內",
+     "平安"
+    ],
+    "reference": {
+     "id": "pinglin-079",
+     "title": "天頂出虹祓欄杆"
+    },
+    "at": 1794402315196,
+    "totalAtGen": 15,
+    "n": 5
+   },
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu",
+     "第 3 句「傳」讀音表裡沒有這個字（寫 thuân），請確認讀音",
+     "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音"
+    ],
+    "score": {
+     "max": 4,
+     "reasons": [
+      "以上都沒問題，四句都押：4 分（堪用）"
+     ],
+     "needsJudge": [
+      "語意",
+      "5 分"
+     ],
+     "counts": {
+      "fatal": 0,
+      "quality": 0,
+      "style": 0,
+      "note": 3
+     },
+     "mandarinWords": 0,
+     "rhymeLines": 4,
+     "bonus": [
+      "聲調合傳統"
+     ]
+    },
+    "accepted": false,
+    "issues": [
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 1,
+      "detail": {
+       "char": "照",
+       "syllable": "tsiò",
+       "readings": [
+        "tsiàu"
+       ]
+      },
+      "message": "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 3,
+      "detail": {
+       "char": "傳",
+       "syllable": "thuân"
+      },
+      "message": "第 3 句「傳」讀音表裡沒有這個字（寫 thuân），請確認讀音"
+     },
+     {
+      "code": "reading",
+      "level": "note",
+      "line": 4,
+      "detail": {
+       "char": "祝",
+       "syllable": "tsiok"
+      },
+      "message": "第 4 句「祝」讀音表裡沒有這個字（寫 tsiok），請確認讀音"
+     }
+    ]
+   },
+   "material": [
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "count": 1
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "count": 1
+    },
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "count": 1
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "count": 2
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "count": 1
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "count": 2
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "count": 1
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "count": 1
+    },
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "count": 1
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "count": 1
+    },
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "count": 1
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "count": 1
+    },
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "count": 1
+    }
+   ],
+   "reference": {
+    "id": "pinglin-079",
+    "title": "天頂出虹祓欄杆",
+    "stanza": 0
+   },
+   "events": [
+    {
+     "stage": "write"
+    },
+    {
+     "stage": "check",
+     "ok": true
+    }
+   ],
+   "ms": 12020,
+   "usages": [
+    {
+     "input_tokens": 4,
+     "cache_creation_input_tokens": 1005,
+     "cache_read_input_tokens": 18144,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 1005,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "iterations": [
+      {
+       "input_tokens": 4,
+       "output_tokens": 996,
+       "cache_read_input_tokens": 18144,
+       "cache_creation_input_tokens": 1005,
+       "cache_creation": {
+        "ephemeral_5m_input_tokens": 1005,
+        "ephemeral_1h_input_tokens": 0
+       },
+       "type": "message",
+       "model": null
+      }
+     ],
+     "output_tokens": 996,
+     "output_tokens_details": {
+      "thinking_tokens": 594
+     },
+     "service_tier": "standard",
+     "inference_geo": "global",
+     "speed": "standard"
+    }
+   ],
+   "cost": 0.0285898
+  }
+ ]
+}

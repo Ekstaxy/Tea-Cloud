@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2080.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 181,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 83, "title": "六月芥菜假有心",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "六月芥菜假有心", "tailo_raw": "lak8gerh8 # kua3tshai3 # ke2u7sim1 #" },
+          { "han": "菜籃擔水〔是〕予君啉", "tailo_raw": "tshai3na5 # tann1tsui2 # 〔si7〕hoo7kun1 # lim1 #" },
+          { "han": "菜籃擔水〔兮〕若會有", "tailo_raw": "tshai3na5 # tann1tsui2 # 〔e0〕na7e7u7 #" },
+          { "han": "石頭落水嘛會浮", "tailo_raw": "tsioh8thau5 # loh8tsui2 # ma7e7phu5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "擔水", "gloss": "用肩膀挑水。" },
+          { "term": "啉", "gloss": "喝。" },
+          { "term": "嘛", "gloss": "也。" }
+        ] },
+        { "type": "translation_own", "text": "六月的芥菜，看似有心，其實沒有；妳居然拿菜籃去挑水，說要給情郎解渴；菜籃若真能裝得住水讓人喝；那石頭丟進水裡也能浮起來了。" },
+        { "type": "analysis_own", "text": "作者先說明：冬季採收的芥菜中間會長出菜心（又叫芥菜仁、芥菜蕾），六月採收的芥菜葉子同樣肥厚、外觀看不出差別，裡頭卻沒有心；因此臺灣俗諺用「六月芥菜假有心」形容只做表面、裝作熱心的偽善者。這首獨唱褒歌拿這句俗諺起興，不明說地借用它，以沒有心的六月芥菜比喻「菜籃擔水予君啉」的虛情假意（賞析續見第182頁）。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第180頁）右緣，內容見 IMG_2079，未重複轉錄；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p181 translation_own：改寫「你竟然用菜籃子挑水給郎君喝」這句與書上釋義幾乎逐字相同的句子",
+    "p181 analysis_own：改寫「冬天收成的芥菜」「農曆六月收成的芥菜」等照抄片段，補上書上括號裡的別名「芥菜仁」"
+  ], "confidence": "high" }
+}

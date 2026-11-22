@@ -1,0 +1,83 @@
+{
+  "photo": "IMG_9571.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 84,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 39,
+          "title": "若有茶仔通來挽",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "若有茶仔通來挽", "tailo_raw": "nā ū tê-á thang lâi bán" },
+            { "han": "免用阿君ê零星", "tailo_raw": "bián īng a-kun ê lân-san" },
+            { "han": "揣伊提錢捷捷限", "tailo_raw": "tshēr i the̍h tsînn tsia̍p-tsia̍p ān" },
+            { "han": "限欲鐵樹開牡丹", "tailo_raw": "ān berh thih-tshiū khui bóo-tan" },
+            { "stanza_break": true },
+            { "han": "若有茶仔通來拈", "tailo_raw": "nā ū tê-á thang lâi ni" },
+            { "han": "免提君仔孝男錢", "tailo_raw": "bián the̍h kun-á hàu-lâm-tsînn" },
+            { "han": "揣你提錢面就變", "tailo_raw": "tshēr lír the̍h tsînn bīn tio̍h pìnn" },
+            { "han": "毋擔輸贏來欲呢", "tailo_raw": "m̄ tam su-iânn lâi berh-nî" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 85,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "stanza_break": true },
+            { "han": "若有茶仔通來捻", "tailo_raw": "nā ū tê-á thang lâi liàm" },
+            { "han": "阿君趁米娘趁鹽", "tailo_raw": "a-kun thàn bí niû thàn iâm" },
+            { "han": "阿君趁濟娘趁減", "tailo_raw": "a-kun thàn tserē niû thàn kiám" },
+            { "han": "共君鬥趁敢有嫌", "tailo_raw": "kā kun tàu thàn kám ū hiâm" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "挽", "gloss": "採摘。" },
+            { "term": "零星", "gloss": "零用的小錢。" },
+            { "term": "揣", "gloss": "去找（某人）。" },
+            { "term": "捷捷", "gloss": "一次又一次，很頻繁。" },
+            { "term": "限", "gloss": "要求把期限往後延。" },
+            { "term": "拈", "gloss": "用手指輕輕取物。" },
+            { "term": "孝男錢", "gloss": "孝男是服喪的兒子；這裡借來形容對方給錢時擺著一張臭臉。" },
+            { "term": "毋擔輸贏", "gloss": "輸不起、承擔不起。" },
+            { "term": "來欲呢", "gloss": "何必這樣、何苦呢。" },
+            { "term": "捻", "gloss": "摘下、折下。" },
+            { "term": "趁", "gloss": "賺（錢）。" },
+            { "term": "敢", "gloss": "反問語氣，意思是「難道」。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "要是有茶葉可以去採，就用不著阿君你那點零用錢；找他要錢，他總是一拖再拖，要拖到鐵樹開出牡丹花才肯給。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p85 translation_own：「找你要錢，你總是一拖再拖」→「找他要錢，他總是一拖再拖」（歌詞「揣伊」、書上釋義「找他」都是第三人稱）" ], "confidence": "high" }
+}

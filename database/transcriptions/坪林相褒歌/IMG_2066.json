@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2066.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 167,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 76, "title": "大石嘛著石仔楗",
+          "meta": { "唸唱者": "林月娥（女，57歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "大石嘛著石仔楗", "tailo_raw": "tua7tsioh8 # ma7tioh8tsioh8a2king7 #" },
+          { "han": "我娘無兄通牽成", "tailo_raw": "gua2niu5 # bo5hiann1 # thang1khan1sing5 #" },
+          { "han": "無籬無壁通倚並", "tailo_raw": "bo5li5 # bo5piah4 # thang1ua2phing7 #" },
+          { "han": "心肝毋捌一時清", "tailo_raw": "sim1kuann1 # m5pat4tsit8si5tshing1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "楗", "gloss": "從旁頂住、撐住。" },
+          { "term": "牽成", "gloss": "栽培、提拔別人。" },
+          { "term": "倚並", "gloss": "靠在東西上、有所依靠。" },
+          { "term": "毋捌", "gloss": "從來不曾。" }
+        ] },
+        { "type": "translation_own", "text": "連大石頭都得靠小石子墊著撐住；我這個女子卻沒有情郎來照顧、提拔我；沒有籬笆也沒有牆壁可以倚靠；心裡從來沒有哪一刻是輕鬆的。" },
+        { "type": "analysis_own", "text": "作者從舊時農村砌石牆的經驗說起：牆光疊大石頭並不牢靠，大石之間的空隙要塞進小石頭，彼此才撐得住。這首褒歌就拿這個生活常識起興，說連大石頭也少不了小石子扶持；接著用對比手法轉到應句「我娘無兄通牽成」，反襯女子身邊沒有情郎可以依靠（賞析續見第168頁）。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第166頁）右緣，內容見 IMG_2065，未重複轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p167 analysis_own：「屋前屋後的圍牆，多半是到溪邊、山谷撿石頭堆成的」等句與書上原文太接近，改寫"
+  ], "confidence": "high" }
+}

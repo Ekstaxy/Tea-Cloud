@@ -1,0 +1,72 @@
+{
+  "photo": "IMG_9594.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 130,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 58,
+          "title": "頂坵種豆下坵茄",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "頂坵種豆下坵茄", "tailo_raw": "tíng khu tsìng tāu ē khu kiô" },
+            { "han": "中央隔界種弓蕉", "tailo_raw": "tiong-ng keh-kài tsìng kin-tsio" },
+            { "han": "阿娘緣份生真少", "tailo_raw": "a-niû iân-hūn sinn tsin tsió" },
+            { "han": "配君姻緣會袂著", "tailo_raw": "phuè kun im-iân ē buē tio̍h" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "坵", "gloss": "田地的計量單位，指一塊、一畦田。" },
+            { "term": "弓蕉", "gloss": "就是香蕉。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "上面那塊田種豆子，下面那塊田種茄子；兩塊田中間的田界上種著香蕉。我這個姑娘和你的緣分實在太淺，想和你結成夫妻，恐怕是成不了了。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先談褒歌為什麼能在鄉間普及、雅俗都愛聽：音樂、語言、文化與歷史環境各有影響，而他特別點出的是學唱的門檻低；容易上手，加上旋律簡單固定又動人，褒歌才傳得這麼廣。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 131,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "以這首為例，前兩句只是就眼前田裡看得到的作物起筆，不一定藏有比喻，卻提供了好套用的句型，也先鋪出一幅農村景色，在對唱時有緩和語氣的作用。後兩句的主旨很明白，就是感嘆兩人無緣結合；至於這是婉轉推辭還是真的無可奈何，作者認為只能回到當時對唱的情境才能判斷。"
+        },
+        { "type": "other", "text": "照片：山徑旁刻有「鳶山勝蹟」的石碑，後方有人沿步道行走；圖說「三峽風光」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p130 analysis_own：「最重要的是它入門容易」改寫為「他特別點出的是學唱的門檻低」，較貼近書上只是「特別提出」而非「最重要」的語氣，並補回「文化」這項條件"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,842 @@
+[
+ {
+  "who": "坪林的茶農阿伯",
+  "answers": {
+   "self": "認真",
+   "mood": "疲累",
+   "identity": "茶農",
+   "environment": "山林",
+   "emotion": "感激",
+   "nostalgia": "和家人在一起",
+   "wish": "家人平安",
+   "share": "家人",
+   "rhythm": "忙碌",
+   "time": "清晨",
+   "daily": "喝茶",
+   "gift": "茶",
+   "age": "65 歲以上",
+   "gender": "男生",
+   "home": "坪林"
+  },
+  "result": {
+   "song": {
+    "title": "透早茶路",
+    "lines": [
+     {
+      "han": "透早上山踏茶路",
+      "tailo": "thàu tsá tsiūnn suann ta̍h tê lōo"
+     },
+     {
+      "han": "茶芳露水滴落塗",
+      "tailo": "tê phang lōo tsuí tih lo̍h thôo"
+     },
+     {
+      "han": "阮某囝孫攏平安",
+      "tailo": "gún bóo kiánn sun lóng pîng an"
+     },
+     {
+      "han": "感謝天公替阮顧",
+      "tailo": "kám siā thinn kong thè gún kòo"
+     }
+    ],
+    "translation": "一大清早就上山，踩著茶園的小路；帶著茶香的露水，一滴滴落到泥土裡；我的老伴、兒女和孫子都平平安安；感謝老天爺替我照顧著他們。",
+    "rhyme": "oo"
+   },
+   "why": "你是個認真的老茶農，最愛清晨踏進山林茶園，雖然每天忙到有點累，心裡卻滿是感激。這首歌就讓你在露水茶香裡，唱出最大的心願：家人都平安。",
+   "reference": {
+    "id": "pinglin-033",
+    "title": "講甲挽茶誠艱苦",
+    "region": "坪林",
+    "place": "嶺腳坑",
+    "singer": {
+     "gender": "女",
+     "age": 57
+    },
+    "stanzas": [
+     [
+      {
+       "han": "講甲挽茶誠艱苦",
+       "tailo": "kóng kah bán tê tsiânn kan khóo",
+       "rhyme": "oo"
+      },
+      {
+       "han": "巴脊來向天講面向塗",
+       "tailo": "pa tsiah lai hiòng thinn kóng bīn hiòng thôo",
+       "rhyme": "oo",
+       "core": "巴脊向天面向塗",
+       "tailo_core": "pa tsiah hiòng thinn bīn hiòng thôo"
+      },
+      {
+       "han": "阮娘揣無好頭路",
+       "tailo": "gún niû tshēr bô hó thâu lōo",
+       "rhyme": "oo"
+      },
+      {
+       "han": "才著艱苦講茶欉摸",
+       "tailo": "tsiah tio̍h kan khóo kóng tê tsâng boo",
+       "rhyme": "oo",
+       "core": "才著艱苦茶欉摸",
+       "tailo_core": "tsiah tio̍h kan khóo tê tsâng boo"
+      }
+     ]
+    ],
+    "translation": "第一段：說起採茶真是辛苦，背朝著天、臉朝著地；我這姑娘是找不到好工作，才得辛辛苦苦地低頭摸著茶樹採茶。第二段：我這姑娘就是這麼不中用，才只能苦苦守著一行又一行的茶樹；非得靠採茶過活，真是可憐，採到汗水像雨一樣直流，滴得滿胸前都是。",
+    "source": {
+     "book": "坪林相褒歌",
+     "pages": [
+      73,
+      74,
+      75
+     ]
+    },
+    "note": "學它用茶園裡彎腰、面向塗的勞動畫面，帶出茶農的心聲，並押同樣的 oo 韻。"
+   },
+   "words": [
+    {
+     "han": "透早",
+     "tailo": "thàu-tsá",
+     "mandarin": "清晨、一大早",
+     "why": "你最喜歡一天裡的清晨，茶園最美就在這時。"
+    },
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "why": "你最希望實現的願望，就是家人平安。"
+    },
+    {
+     "han": "茶米",
+     "tailo": "tê-bí",
+     "mandarin": "茶葉",
+     "why": "你每天最期待喝茶，又把「茶」這個字送給坪林。"
+    }
+   ],
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 3 句「攏」讀音表裡沒有這個字（寫 lóng），請確認讀音",
+     "第 4 句「替」讀音表裡沒有這個字（寫 thè），請確認讀音",
+     "第 3 句韻腳是 an，沒有押 oo 韻"
+    ]
+   }
+  },
+  "events": [
+   {
+    "stage": "filter",
+    "count": 15
+   },
+   {
+    "stage": "write"
+   },
+   {
+    "stage": "check",
+    "ok": true
+   }
+  ],
+  "ms": 18222,
+  "usages": [
+   {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 20733,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 6046,
+     "ephemeral_1h_input_tokens": 14687
+    },
+    "iterations": [
+     {
+      "input_tokens": 4,
+      "output_tokens": 1243,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 20733,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 6046,
+       "ephemeral_1h_input_tokens": 14687
+      },
+      "type": "message",
+      "model": null
+     }
+    ],
+    "output_tokens": 1243,
+    "output_tokens_details": {
+     "thinking_tokens": 601
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  ]
+ },
+ {
+  "who": "台北的大學生",
+  "answers": {
+   "self": "好奇",
+   "mood": "期待",
+   "identity": "學生",
+   "environment": "城市",
+   "emotion": "焦慮",
+   "nostalgia": "初戀",
+   "wish": "遇到對的人",
+   "share": "好朋友",
+   "rhythm": "緊湊",
+   "time": "深夜",
+   "daily": "見到某個人",
+   "gift": "霧",
+   "age": "16–24 歲",
+   "gender": "女生",
+   "home": "台北"
+  },
+  "result": {
+   "song": {
+    "title": "霧中等君",
+    "lines": [
+     {
+      "han": "茶山透早霧真重",
+      "tailo": "tê suann thàu tsá bū tsin tāng"
+     },
+     {
+      "han": "都市暗暝燈火紅",
+      "tailo": "too tshī àm mê ting hué âng"
+     },
+     {
+      "han": "讀冊無閒心頭亂",
+      "tailo": "tha̍k tsheh bô îng sim thâu luān"
+     },
+     {
+      "han": "半暝數念對的人",
+      "tailo": "puànn mê siàu liām tuì ê lâng"
+     }
+    ],
+    "translation": "茶山一大早霧氣好濃；城市的夜晚燈火通紅；讀書忙碌，心裡亂糟糟；到了半夜，還是想念著那個對的人。",
+    "rhyme": "ang"
+   },
+   "why": "你說要送坪林一個「霧」字，又最愛深夜，所以我讓茶山的霧和城市的燈火陪著你唱。當學生的日子又緊湊又焦慮，但你心裡那份等待對的人的期待，就像霧裡透出的光，是屬於你的歌。",
+   "reference": {
+    "id": "pinglin-086",
+    "title": "田嬰經著蜘蛛網",
+    "region": "坪林",
+    "place": "坪林街",
+    "singer": {
+     "gender": "女",
+     "age": 78
+    },
+    "stanzas": [
+     [
+      {
+       "han": "田嬰經著蜘蛛網",
+       "tailo": "tshân inn kinn tio̍h ti tu bāng",
+       "rhyme": "ang"
+      },
+      {
+       "han": "會入袂出苦叮噹",
+       "tailo": "ē ji̍p buē tshut khóo tin tang",
+       "rhyme": "ang"
+      },
+      {
+       "han": "啥人好心兮共阮放",
+       "tailo": "siá lâng hó sim e kā gún pàng",
+       "rhyme": "ang",
+       "core": "啥人好心共阮放",
+       "tailo_core": "siá lâng hó sim kā gún pàng"
+      },
+      {
+       "han": "我會感激伊一世人",
+       "tailo": "guá ē kám kik i tsi̍t sì lâng",
+       "rhyme": "ang",
+       "core": "我會感激一世人",
+       "tailo_core": "guá ē kám kik tsi̍t sì lâng"
+      }
+     ]
+    ],
+    "translation": "蜻蜓讓蜘蛛網給黏住了；飛得進去卻掙不出來，苦得不得了；誰肯發發善心把我放走；這份恩情我這輩子都會記著。",
+    "source": {
+     "book": "坪林相褒歌",
+     "pages": [
+      187,
+      188,
+      189
+     ]
+    },
+    "note": "學它用眼前困住人的景物起興，帶出年輕姑娘心亂、盼望有人來解開心結的期待。"
+   },
+   "words": [
+    {
+     "han": "霧",
+     "tailo": "bū",
+     "mandarin": "霧",
+     "why": "這是你送給坪林的字，也像你心裡朦朧的期待。"
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "why": "你懷念初戀、每天期待見到某個人，這個詞最合你的心。"
+    },
+    {
+     "han": "半暝",
+     "tailo": "puànn-mê",
+     "mandarin": "半夜",
+     "why": "你最喜歡深夜，那是你和自己心事相處的時光。"
+    }
+   ],
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 2 句「燈」讀音表裡沒有這個字（寫 ting），請確認讀音",
+     "第 3 句韻腳是 an，沒有押 ang 韻"
+    ]
+   }
+  },
+  "events": [
+   {
+    "stage": "filter",
+    "count": 15
+   },
+   {
+    "stage": "write"
+   },
+   {
+    "stage": "check",
+    "ok": true
+   }
+  ],
+  "ms": 13455,
+  "usages": [
+   {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 6066,
+    "cache_read_input_tokens": 14687,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 6066,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "iterations": [
+     {
+      "input_tokens": 4,
+      "output_tokens": 1089,
+      "cache_read_input_tokens": 14687,
+      "cache_creation_input_tokens": 6066,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 6066,
+       "ephemeral_1h_input_tokens": 0
+      },
+      "type": "message",
+      "model": null
+     }
+    ],
+    "output_tokens": 1089,
+    "output_tokens_details": {
+     "thinking_tokens": 456
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  ]
+ },
+ {
+  "who": "通勤的上班族（多半自己寫）",
+  "answers": {
+   "self": "很會吐槽",
+   "mood": "有點累但開心",
+   "identity": "上班族",
+   "environment": "捷運很擠的城市",
+   "emotion": "孤單",
+   "nostalgia": "學生時代",
+   "wish": "去旅行",
+   "share": "我家的貓",
+   "rhythm": "忙碌",
+   "time": "黃昏",
+   "daily": "下班下課",
+   "gift": "雲",
+   "age": "25–39 歲",
+   "gender": "都可以",
+   "home": "新北其他地方"
+  },
+  "result": {
+   "song": {
+    "title": "黃昏㧎車歌",
+    "lines": [
+     {
+      "han": "黃昏雲影過山跤",
+      "tailo": "hông hun hûn iánn kuè suann kha"
+     },
+     {
+      "han": "捷運人濟㧎歸車",
+      "tailo": "tsia̍t ūn lâng tsē kheh kui tshia"
+     },
+     {
+      "han": "上班趁錢忝歸日",
+      "tailo": "siōng pan thàn tsînn thiám kui ji̍t"
+     },
+     {
+      "han": "轉厝攬貓笑哈哈",
+      "tailo": "tńg tshù lám niau tshiò ha ha"
+     }
+    ],
+    "translation": "黃昏時雲影飄過山腳；捷運人多，擠滿整節車廂；上班賺錢累了一整天；回到家抱著貓哈哈大笑。",
+    "rhyme": "a"
+   },
+   "why": "你說自己有點累但開心，每天在擠爆的捷運裡撐到黃昏，這首歌就唱你那種苦中作樂、還能自我吐槽的本事。回到家第一個想分享的是貓，那份小小的溫暖，就是你最好的收工曲。",
+   "reference": {
+    "id": "sanxia-024",
+    "title": "蜘蛛結網成蟧蜈",
+    "region": "三峽",
+    "place": "三峽安坑",
+    "singer": {
+     "gender": "男",
+     "age": 83
+    },
+    "stanzas": [
+     [
+      {
+       "han": "蜘蛛結網成蟧蜈",
+       "tailo": "ti tu kiat bóng sîng lâ giâ",
+       "rhyme": "a"
+      },
+      {
+       "han": "懸田無水踏水車",
+       "tailo": "kuân tshân bô tsuí ta̍h tsuí tshia",
+       "rhyme": "a"
+      },
+      {
+       "han": "兄仔有趁才有食",
+       "tailo": "hiann á ū thàn tsiah ū tsia̍h",
+       "rhyme": "ah"
+      },
+      {
+       "han": "毋是枋橋ê少爺",
+       "tailo": "m̄ sī pang kiô ê siàu iâ",
+       "rhyme": "a"
+      }
+     ]
+    ],
+    "translation": "蜘蛛結了網，看起來像長腳的蟧蜈；地勢高的田引不到水，只好用腳踩水車把水打上來；我這做哥哥的要先賺到錢，才有飯可吃；我可不是板橋林家的少爺啊。",
+    "source": {
+     "book": "三峽相褒歌",
+     "pages": [
+      54,
+      55,
+      56
+     ]
+    },
+    "note": "學它用做工的辛苦自我調侃，苦中帶笑、不怨天尤人的語氣。"
+   },
+   "words": [
+    {
+     "han": "雲",
+     "tailo": "hûn",
+     "mandarin": "雲",
+     "why": "你送給坪林一個「雲」字，雲飄來飄去，就像你心裡想去旅行的自在。"
+    },
+    {
+     "han": "貓仔",
+     "tailo": "niau-á",
+     "mandarin": "貓",
+     "why": "開心的事你第一個想告訴家裡的貓，牠是你最貼心的聽眾。"
+    },
+    {
+     "han": "𨑨迌",
+     "tailo": "tshit-thô",
+     "mandarin": "出去玩",
+     "why": "你最想去旅行，忙完之後就該好好出去𨑨迌一下。"
+    }
+   ],
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 2 句「捷」寫 tsia̍t，讀音表裡是 tsia̍p",
+     "第 2 句「㧎」讀音表裡沒有這個字（寫 kheh），請確認讀音",
+     "第 2 句「歸」讀音表裡沒有這個字（寫 kui），請確認讀音",
+     "第 3 句「歸」讀音表裡沒有這個字（寫 kui），請確認讀音",
+     "第 4 句「攬」讀音表裡沒有這個字（寫 lám），請確認讀音",
+     "第 4 句「哈」讀音表裡沒有這個字（寫 ha），請確認讀音",
+     "第 4 句「哈」讀音表裡沒有這個字（寫 ha），請確認讀音",
+     "第 3 句韻腳是 it，沒有押 a 韻"
+    ]
+   }
+  },
+  "events": [
+   {
+    "stage": "filter",
+    "count": 15
+   },
+   {
+    "stage": "write"
+   },
+   {
+    "stage": "check",
+    "ok": true
+   }
+  ],
+  "ms": 16976,
+  "usages": [
+   {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 6202,
+    "cache_read_input_tokens": 14687,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 6202,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "iterations": [
+     {
+      "input_tokens": 4,
+      "output_tokens": 1330,
+      "cache_read_input_tokens": 14687,
+      "cache_creation_input_tokens": 6202,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 6202,
+       "ephemeral_1h_input_tokens": 0
+      },
+      "type": "message",
+      "model": null
+     }
+    ],
+    "output_tokens": 1330,
+    "output_tokens_details": {
+     "thinking_tokens": 663
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  ]
+ },
+ {
+  "who": "照顧家人的媽媽",
+  "answers": {
+   "self": "溫柔",
+   "mood": "平靜",
+   "identity": "照顧家人的人",
+   "environment": "鄉下",
+   "emotion": "思念",
+   "nostalgia": "童年",
+   "wish": "家人平安",
+   "share": "另一半",
+   "rhythm": "規律",
+   "time": "下午",
+   "daily": "吃飯",
+   "gift": "心",
+   "age": "40–64 歲",
+   "gender": "女生",
+   "home": "其他縣市"
+  },
+  "result": {
+   "song": {
+    "title": "下晝飯菜芳",
+    "lines": [
+     {
+      "han": "下晝蟬聲叫吱吱",
+      "tailo": "ē tàu siân siann kiò ki ki"
+     },
+     {
+      "han": "庄跤炊煙飯菜味",
+      "tailo": "tsng kha tshue ian pn̄g tshài bī"
+     },
+     {
+      "han": "一家平安阮心願",
+      "tailo": "tsi̍t ke pîng an gún sim guān"
+     },
+     {
+      "han": "牽君數念細漢時",
+      "tailo": "khan kun siàu liām sè hàn sî"
+     }
+    ],
+    "translation": "下午的蟬聲吱吱叫個不停；鄉下的炊煙飄來飯菜的香味；一家人平平安安，就是我的心願；牽著你的手，一起懷念小時候的時光。",
+    "rhyme": "i"
+   },
+   "why": "你說自己溫柔，又是照顧家人的人，所以我讓這首歌從你最愛的下午、鄉下飄來的飯菜香開始。最後牽著另一半，一起想念童年，把「家人平安」輕輕唱成你的心願。",
+   "reference": {
+    "id": "pinglin-052",
+    "title": "四月蟬仔吼吱吱",
+    "region": "坪林",
+    "place": "金瓜寮",
+    "singer": {
+     "gender": "女",
+     "age": 71
+    },
+    "stanzas": [
+     [
+      {
+       "han": "四月蟬仔吼吱吱",
+       "tailo": "sì gerh siân á háu ki ki",
+       "rhyme": "i"
+      },
+      {
+       "han": "跤踏人影中晝時",
+       "tailo": "kha ta̍h lâng ńg tiong tàu sî",
+       "rhyme": "i"
+      },
+      {
+       "han": "阮是佮君分袂離",
+       "tailo": "gún sī kah kun pun buē lī",
+       "rhyme": "i"
+      },
+      {
+       "han": "一頭擔雞雙頭啼",
+       "tailo": "tsi̍t thâu tann kere sang thâu thî",
+       "rhyme": "i"
+      }
+     ]
+    ],
+    "translation": "四月天裡，蟬兒吱吱叫個沒完；到了正午，一低頭就踩著自己的影子。我和郎君是難分難捨的；如今分開，就像扁擔一頭挑著雞、兩頭都在啼——我們兩人都難過得落淚。",
+    "source": {
+     "book": "坪林相褒歌",
+     "pages": [
+      120,
+      121
+     ]
+    },
+    "note": "學它用蟬聲和「中晝時」的時辰景物起興，再帶出思念，並押 i 韻收在「時」。"
+   },
+   "words": [
+    {
+     "han": "平安",
+     "tailo": "pîng-an",
+     "mandarin": "平安",
+     "why": "你最大的願望就是家人平安，這兩個字最適合你。"
+    },
+    {
+     "han": "厝內",
+     "tailo": "tshù-lāi",
+     "mandarin": "家裡",
+     "why": "你每天照顧的，就是厝內這一家人。"
+    },
+    {
+     "han": "數念",
+     "tailo": "siàu-liām",
+     "mandarin": "想念",
+     "why": "你心裡最常出現的是思念，台語就叫數念。"
+    }
+   ],
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 2 句「炊」讀音表裡沒有這個字（寫 tshue），請確認讀音",
+     "第 3 句韻腳是 an，沒有押 i 韻"
+    ]
+   }
+  },
+  "events": [
+   {
+    "stage": "filter",
+    "count": 15
+   },
+   {
+    "stage": "write"
+   },
+   {
+    "stage": "check",
+    "ok": true
+   }
+  ],
+  "ms": 15605,
+  "usages": [
+   {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 6015,
+    "cache_read_input_tokens": 14687,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 6015,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "iterations": [
+     {
+      "input_tokens": 4,
+      "output_tokens": 1295,
+      "cache_read_input_tokens": 14687,
+      "cache_creation_input_tokens": 6015,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 6015,
+       "ephemeral_1h_input_tokens": 0
+      },
+      "type": "message",
+      "model": null
+     }
+    ],
+    "output_tokens": 1295,
+    "output_tokens_details": {
+     "thinking_tokens": 668
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  ]
+ },
+ {
+  "who": "愛說笑的退休阿嬤",
+  "answers": {
+   "self": "愛說笑",
+   "mood": "開心",
+   "identity": "退休的人",
+   "environment": "熱鬧",
+   "emotion": "快樂",
+   "nostalgia": "剛開始工作",
+   "wish": "做喜歡的事",
+   "share": "好朋友",
+   "rhythm": "悠閒",
+   "time": "中午",
+   "daily": "運動",
+   "gift": "山",
+   "age": "65 歲以上",
+   "gender": "女生",
+   "home": "坪林"
+  },
+  "result": {
+   "song": {
+    "title": "中晝笑聲滿山",
+    "lines": [
+     {
+      "han": "坪林四面青翠山",
+      "tailo": "pînn nâ sì bīn tshenn tshuì suann"
+     },
+     {
+      "han": "中晝日頭陪阮行",
+      "tailo": "tiong tàu ji̍t thâu puê gún kiânn"
+     },
+     {
+      "han": "退休歇睏愛講笑",
+      "tailo": "thè hiu hioh khùn ài kóng tshiò"
+     },
+     {
+      "han": "姊妹做伙笑大聲",
+      "tailo": "tsí muē tsò hué tshiò tuā siann"
+     }
+    ],
+    "translation": "坪林四周都是青翠的山；中午的太陽陪著我散步運動；退休了悠閒休息，最愛說笑；和好姊妹們一起開懷大笑。",
+    "rhyme": "ann"
+   },
+   "why": "你說自己愛說笑、心裡滿是快樂，又最喜歡中午出門運動，所以我讓坪林的青山和中午的日頭陪你走一段。退休後的日子悠閒又熱鬧，這首歌就是你和好朋友一起笑出聲的模樣。",
+   "reference": {
+    "id": "pinglin-013",
+    "title": "塗豆好食粒粒脆",
+    "region": "坪林",
+    "place": "嶺腳坑",
+    "singer": {
+     "gender": "女",
+     "age": 51
+    },
+    "stanzas": [
+     [
+      {
+       "han": "講塗豆啊好食是粒粒啊脆",
+       "tailo": "kóng thôo tāu a hó tsia̍h sī lia̍p lia̍p a tshèr",
+       "rhyme": "er",
+       "core": "塗豆好食粒粒脆",
+       "tailo_core": "thôo tāu hó tsia̍h lia̍p lia̍p tshèr"
+      },
+      {
+       "han": "紅柑好食是十二啊月",
+       "tailo": "âng kam hó tsia̍h sī tsa̍p lī a ge̍rh",
+       "rhyme": "erh",
+       "core": "紅柑好食十二月",
+       "tailo_core": "âng kam hó tsia̍h tsa̍p lī ge̍rh"
+      },
+      {
+       "han": "若欲啊唸歌兮著來這塊噢",
+       "tailo": "nā berh a liâm kua e tio̍h lâi tsit tèr o",
+       "rhyme": "er",
+       "core": "若欲唸歌來這塊",
+       "tailo_core": "nā berh liâm kua lâi tsit tèr"
+      },
+      {
+       "han": "啊毋通蹛遐兮狗吹啊螺噢",
+       "tailo": "iah m̂ thang tuà hia e káu tsher a lêr o",
+       "rhyme": "er",
+       "core": "毋通蹛遐狗吹螺",
+       "tailo_core": "m̂ thang tuà hia káu tsher lêr"
+      }
+     ]
+    ],
+    "translation": "花生好吃，一顆顆都香香脆脆；橘子最好吃的時候是農曆十二月。想要唸歌的人就到這裡來；不要待在那邊，像狗一樣孤零零地長聲哀號。",
+    "source": {
+     "book": "坪林相褒歌",
+     "pages": [
+      35,
+      36,
+      37
+     ]
+    },
+    "note": "學它用好吃的花生、橘子起興，再熱情邀人來同唱，語氣輕鬆愛說笑。"
+   },
+   "words": [
+    {
+     "han": "講笑",
+     "tailo": "kóng-tshiò",
+     "mandarin": "說笑、開玩笑",
+     "why": "你愛說笑，這個詞就是你的招牌。"
+    },
+    {
+     "han": "中晝",
+     "tailo": "tiong-tàu",
+     "mandarin": "中午",
+     "why": "你最喜歡中午，日頭正好、心情也正亮。"
+    },
+    {
+     "han": "鬧熱",
+     "tailo": "lāu-jia̍t",
+     "mandarin": "熱鬧",
+     "why": "你形容自己的生活環境熱鬧，相褒歌最需要這種氣氛。"
+    }
+   ],
+   "checks": {
+    "attempts": 1,
+    "warnings": [
+     "第 2 句「陪」讀音表裡沒有這個字（寫 puê），請確認讀音",
+     "第 3 句「退」寫 thè，讀音表裡是 thèr",
+     "第 3 句「休」讀音表裡沒有這個字（寫 hiu），請確認讀音",
+     "第 4 句「伙」寫 hué，讀音表裡是 hér",
+     "第 3 句韻腳是 io，沒有押 ann 韻"
+    ]
+   }
+  },
+  "events": [
+   {
+    "stage": "filter",
+    "count": 15
+   },
+   {
+    "stage": "write"
+   },
+   {
+    "stage": "check",
+    "ok": true
+   }
+  ],
+  "ms": 13233,
+  "usages": [
+   {
+    "input_tokens": 4,
+    "cache_creation_input_tokens": 6223,
+    "cache_read_input_tokens": 14687,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 6223,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "iterations": [
+     {
+      "input_tokens": 4,
+      "output_tokens": 1193,
+      "cache_read_input_tokens": 14687,
+      "cache_creation_input_tokens": 6223,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 6223,
+       "ephemeral_1h_input_tokens": 0
+      },
+      "type": "message",
+      "model": null
+     }
+    ],
+    "output_tokens": 1193,
+    "output_tokens_details": {
+     "thinking_tokens": 526
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   }
+  ]
+ }
+]

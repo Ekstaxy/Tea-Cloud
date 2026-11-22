@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_1995.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 97,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 41, "title": "手捾茶篧縖半腰",
+          "meta": { "唸唱者": "王黃寶桂（女，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.24",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "手捾茶篧縖半腰", "tailo_raw": "tshiu2kuann7te5khah4 # ha5puann3io1 #" },
+          { "han": "來去茶山挽茶葉", "tailo_raw": "la5khir3te5suann1 # ban2te5hioh8 #" },
+          { "han": "身軀拍澹驚人笑", "tailo_raw": "sin1khu1 # phah4tam5 # kiann1lang5tshio3 #" },
+          { "han": "若無艱苦錢袂著", "tailo_raw": "na7bo5kan1khoo2 # tsinn5 # bue7tioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "捾", "gloss": "用手提著、拿著。" },
+          { "term": "茶篧", "gloss": "採茶時揹在身上、用來盛放摘下茶葉的竹簍。" },
+          { "term": "縖", "gloss": "綁、繫（在腰上）。" },
+          { "term": "澹", "gloss": "濕，這裡指被汗水浸濕。" },
+          { "term": "驚", "gloss": "害怕、擔心。" }
+        ] },
+        { "type": "translation_own", "text": "手提採茶用的竹簍，把它綁在腰間；要上茶山去摘茶葉。全身被汗水濕透，怕被人笑話；可是不吃這份苦，就賺不到錢。" },
+        { "type": "analysis_own", "text": "這是一首採茶的勞動歌，用直接敘述（賦）的手法寫採茶賺錢的辛苦。首句寫把茶簍綁上腰、準備上工的模樣；次句以「來去」開頭湊足字數，並重複「茶山」「茶葉」的「茶」字，形成類疊的趣味。" },
+        { "type": "other", "text": "左緣只見第96頁頁邊，沒有可讀的字。【賞析】到頁尾未完，續第98頁。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 97, "where": "【賞析】引用的第2句", "kind": "book_typo", "what": "【賞析】引次句作「來去茶山挽茶菜」，歌詞印「挽茶葉」（台羅 ban2te5hioh8，【註解】也作茶葉）；歌詞照印。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

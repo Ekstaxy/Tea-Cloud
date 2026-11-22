@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_2078.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 179,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 82, "title": "六月暑天洘大旱",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕六月暑天〔嘛〕洘大旱", "tailo_raw": "〔kong2〕lak8gerh8 # sir2thian1 # 〔ma7〕khoo2tua7uann7 #" },
+          { "han": "am7bue5蛤仔〔是〕𬦰上山", "tailo_raw": "am7bue5 # kap4a2 # 〔si7〕peh4tsiunn7suann1 #" },
+          { "han": "〔講〕欲掠來去〔啊〕貫規捾", "tailo_raw": "〔kong2〕berh4liah8lai5khir3〔a0〕kng3kui1kuann7 #" },
+          { "han": "㧒落潭中〔講〕飼鱸鰻", "tailo_raw": "hiat4loh8tham5tiong1 # 〔kong2〕tshi7loo5mua5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "洘大旱", "gloss": "大旱災。" },
+          { "term": "am7bue5", "gloss": "澤蛙。" },
+          { "term": "蛤仔", "gloss": "田蛙、青蛙。" },
+          { "term": "𬦰", "gloss": "爬、往上攀登。" },
+          { "term": "貫規捾", "gloss": "串成一整串。" },
+          { "term": "㧒", "gloss": "丟、扔。" },
+          { "term": "鱸鰻", "gloss": "鰻魚。" }
+        ] },
+        { "type": "translation_own", "text": "六月正熱的時候遇上大旱；澤蛙、田蛙紛紛往山上爬；我要一隻隻捉起來，穿成長長一串；扔進深潭裡給鱸鰻吃。" },
+        { "type": "analysis_own", "text": "作者說這首獨唱的褒歌用賦的手法，把事情直接講出來：六月旱得厲害，青蛙成群爬上山，唱歌的人卻打算把牠們捉去餵鰻魚。整首是白描寫法，語言樸素，幾乎不加修飾、也很少形容，只是照實敘述（賞析續見第180頁）。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第178頁）右緣，內容見 IMG_2077，未重複轉錄；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 179, "where": "lyrics line 2 han 開頭", "kind": "glyph", "what": "歌詞漢字行的前兩個音節書上沒有用漢字，直接印成拼音「am7bue5」（註解也以 am7bue5 為詞目，釋為澤蛙），照印抄進 han；這一句因此不是 7 個漢字。" },
+    { "page": 179, "where": "lyrics line 2 han「𬦰上山」的第1字、notes 第4條 term", "kind": "glyph", "what": "字形是足旁加「百」，即「𬦰」（U+2C9B0，爬），不是「蹈」；部分字型可能顯示不出來。" }
+  ],
+  "verified": { "changes": [
+    "p179 translation_own：改寫「炎熱的六月天鬧」「要把牠們抓來串成一」等與書上釋義逐字相同的片段",
+    "p179 analysis_own：改寫「文字樸實、不用修辭、少用形容詞」等幾乎照抄賞析句構的部分"
+  ], "confidence": "high" }
+}

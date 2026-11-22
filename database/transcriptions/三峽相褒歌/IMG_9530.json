@@ -1,0 +1,51 @@
+{
+  "photo": "IMG_9530.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 2,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 1, "title": "六月無菜煮紅茄",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "六月無菜煮紅茄", "tailo_raw": "la̍k-ge̍rh bô-tshài tsír âng-kiô" },
+          { "han": "紅茄無芳撒胡椒", "tailo_raw": "âng-kiô bô-phang suah hôo-tsio" },
+          { "han": "阮厝兄弟維少少", "tailo_raw": "gún tshù hiann-tī î tsió-tsió" },
+          { "han": "意愛阿哥予娘招", "tailo_raw": "ì-ài a-ko hōo niû tsio" } ] },
+        { "type": "notes", "items": [
+          { "term": "芳", "gloss": "氣味香，聞起來讓人舒服。" },
+          { "term": "撒", "gloss": "把調味料灑在菜餚上。" },
+          { "term": "阮厝", "gloss": "我們家。" },
+          { "term": "招", "gloss": "招人進門入贅。" } ] },
+        { "type": "translation_own", "text": "六月裡沒什麼菜可煮，只好煮茄子；茄子沒有香味，就撒點胡椒提味。我們家兄弟人丁稀少，盼我心愛的阿哥肯讓我招他進門入贅。" },
+        { "type": "analysis_own", "text": "茄子喜歡炎熱，六月正逢產季，所以歌裡讓它擔任起興的角色，還一連占了兩句；而六月本來就是各種瓜果蔬菜大量採收的時候。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 3,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）照理不會真的缺菜，說「無菜」只是為了押韻和起興；第二句用頂針、類疊，替末句「予娘招」先鋪好韻腳。後兩句說女方家裡男丁少，盼心上人體諒她的家境、不嫌棄入贅；評者認為多收集這類主題的褒歌，有助於了解舊時臺灣男子入贅的情形。" },
+        { "type": "other", "text": "照片（唸唱者受訪情景），圖說：范金蓮女士與本書主編林金城" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 3, "where": "analysis", "kind": "book_typo", "what": "賞析引用歌詞時印作「維小小」，但 p2 歌詞第 3 句印「維少少」（賞析同段前文也引作「阮厝兄弟維少少」）；歌詞照印「維少少」。" }
+  ],
+  "verified": {
+    "changes": [
+      "p2 translation_own 第 4 句：「我心愛的阿哥願意讓我招進門來入贅」→「盼我心愛的阿哥肯讓我招他進門入贅」（書上釋義與賞析是期盼對方不介意入贅，不是已經答應）",
+      "p2 analysis_own：改寫末句，減少與原文「六月是瓜果類蔬菜的收成旺季」的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 2/3、4 句歌詞漢字與 tailo_raw（含 la̍k-ge̍rh、tsír、hiann-tī）、註解詞條、延續旗標、p3 圖說；uncertain「維小小」已在照片確認"
+    ],
+    "confidence": "high"
+  }
+}

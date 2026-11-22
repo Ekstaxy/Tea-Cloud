@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9557.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 56,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 25, "title": "三八時鐘十三點",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "三八時鐘十三點", "tailo_raw": "sam-pat sî-tsing tsa̍p-sann-tiám" },
+          { "han": "日長暝短有較臨", "tailo_raw": "li̍t tn̂g mî tér ū khah liam" },
+          { "han": "早前花債有相欠", "tailo_raw": "tsá-tsiân hue-tsè ū sann-khiàm" },
+          { "han": "君婧娘䆀毋通嫌", "tailo_raw": "kun suí niû bái m̄-thang hiâm" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "十三點", "gloss": "原意是時鐘亂敲；舊式時鐘整點敲幾下就是幾點，最多敲十二下，若敲出十三下就表示鐘出了毛病。" },
+          { "term": "較臨", "gloss": "比較少；這裡指白天和夜晚長短不一致（出處《臺日典・下》p.963）。" },
+          { "term": "花債", "gloss": "命中注定要還的債。" } ] },
+        { "type": "translation_own", "text": "那口三八的時鐘竟敲了十三下；白天變長、夜晚變短，日夜長短對不上；我們前世早就互相欠下了情債；郎君你長得俊、我長得醜，請你千萬別嫌棄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 57,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "常聽人用「十三點」、「三八」罵女生，詞源卻說不清，這首歌正好透露一點線索：舊式齒輪報時鐘品質不穩，偶爾亂敲錯點，連日夜長短都跟著弄錯。開頭兩句表面上只是起興，其實暗藏比喻：時鐘這種新式機器都會出差錯，前世欠下的情債更是算不清。唱歌的是女子，她說兩人前世就互相欠了感情債（「花債」特指情感方面）。重點在最後一句：她自覺相貌配不上男方，委婉請求對方別嫌棄、珍惜眼前的姻緣。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 56, "where": "lyrics line 4", "kind": "book_typo",
+      "what": "第 2 字書上印作「婧」（女＋青，U+5A67），p57 賞析引用此句時也印「婧」；依台羅 suí 應是教育部用字「媠」。照印抄作「婧」。" }
+  ],
+  "verified": {
+    "changes": [
+      "p56 lyrics line 4 han：君媠娘䆀毋通嫌→君婧娘䆀毋通嫌（放大照片確認書上第 2 字是「婧」，不是「媠」；另記 uncertain book_typo）",
+      "p57 analysis_own：原稿多處貼著賞析句構（「缺少自信」「委婉期待…珍惜」「連摩登產物都會出現誤差」），整段改寫成自己的話，也不再引用含「媠」的歌句"
+    ],
+    "confidence": "high"
+  }
+}

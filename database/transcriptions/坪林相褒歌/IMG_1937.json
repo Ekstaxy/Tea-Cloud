@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_1937.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 39,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 15, "title": "楓仔吐黃五角尖",
+          "meta": { "唸唱者": "黃桂英（女，51歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "楓仔〔兮〕吐黃〔是〕五角〔噢〕尖", "tailo_raw": "png1a2 # 〔e0〕thoo2hong5 # 〔si7〕goo7kak4〔o0〕tsiam1 #" },
+          { "han": "菜瓜〔若〕改良〔是〕變十〔啊〕捻", "tailo_raw": "tshai3kue1 # 〔na7〕kai2liong5 # 〔si7〕pian3tsap8〔a0〕liam7 #" },
+          { "han": "〔啊〕四句〔啊〕阮是〔噢〕較缺欠〔噢〕", "tailo_raw": "〔ah4〕si3ku3 # 〔a0〕gun2si7〔oo0〕khah4kherh4khiam3 # 〔o0〕" },
+          { "han": "拜託〔恁〕朋友姊妹〔著〕唸來〔啊〕添", "tailo_raw": "pai3thok4〔lin2〕ping5iu2 # tsi2ber7〔tioh8〕liam7lai5〔a0〕thiam1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "楓仔", "gloss": "就是楓樹。" },
+          { "term": "吐黃", "gloss": "樹木冒出新芽。" },
+          { "term": "十捻", "gloss": "澎湖種的菜瓜（絲瓜）表面有十條稜；音近「雜唸」，借來說人講話囉嗦。" },
+          { "term": "缺欠", "gloss": "不夠、有所欠缺。" }
+        ] },
+        { "type": "translation_own", "text": "楓樹冒出新芽，葉子分成五個尖角；菜瓜經過改良，長出了十道稜。要唱四句聯，我的功夫還差一截；只好拜託在場的朋友姊妹們，一起唱來幫我補上。" },
+        { "type": "analysis_own", "text": "這是一首歌者自謙的褒歌，以楓樹和菜瓜起興，表示自己嗓子和編唱四句聯的本事都不夠好。作者把五裂的楓葉解讀為嗓音沙啞破裂，又指「十捻」諧音「雜唸」，暗指自己唱詞零亂、嘮嘮叨叨。整首流露出女歌者謙和厚道的性情。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

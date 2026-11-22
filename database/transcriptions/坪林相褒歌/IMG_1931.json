@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_1931.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 33,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 12, "title": "攑頭一下看哥挑俍",
+          "meta": { "唸唱者": "黃桂英（女，51歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔啊阮〕攑頭〔啊〕一下看哥挑俍〔噢〕", "tailo_raw": "〔ah4gun2〕giah8thau5 # 〔a0〕tse7khuann3 # si7ko1 # thiau1lang7 # 〔o0〕" },
+          { "han": "〔啊〕一身親像〔兮〕林菝〔仔〕欉", "tailo_raw": "〔iah4〕tsit8sin1 # tshin1tshiunn7〔e0〕nia2puat8〔a2〕tsang5 #" },
+          { "han": "林菝〔啊〕若黃〔兮〕眾人㨨〔噢〕", "tailo_raw": "nia2puat8 # 〔a0〕na7ng5 # 〔e0〕tsing3lang5tang3 # 〔o0〕" },
+          { "han": "聽候成熟〔兮〕百百空〔噢〕", "tailo_raw": "thing3hau7sing5siok8 # 〔e0〕pah4pah4khang1 # 〔o0〕" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "一下", "reading": "tse7", "gloss": "本讀 tsit8 e7，兩個音節合成一個音 tse7 來唸。" },
+          { "term": "挑俍", "gloss": "個子高、身材修長。" },
+          { "term": "林菝", "gloss": "番石榴，也就是芭樂。" },
+          { "term": "", "gloss": "用指甲去掐、壓（書上此條詞目空白，對應歌詞第3句的「㨨」tang3）。" },
+          { "term": "空", "gloss": "洞、孔。" }
+        ] },
+        { "type": "translation_own", "text": "我抬起頭來看一眼，哥哥你的身材真是高挑；整個人就像一棵番石榴樹。番石榴一轉黃，大家都伸指甲去掐它；等到它真正熟透的時候，早已被掐得滿是坑洞。" },
+        { "type": "analysis_own", "text": "賞析從番石榴樹的特性談起：這種在台灣隨處可見的果樹，樹幹滑溜、樹身直挺，果子未熟時青綠清脆，熟了就變得軟而香甜。歌一開頭便用明喻拿番石榴樹來比心上人，誇他個子高、肌膚光潔，是個俊俏的男子；也因為他這樣出色，唱歌的女子只能抬頭仰望。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 33, "where": "lyrics line 1", "kind": "book_typo", "what": "台羅「si7ko1」的 si7 在漢字行沒有對應的字（漢字只印「看哥」；歌名也沒有「是」），可能是漏印的襯字「是」；漢字與台羅都照印抄，si7 未加〔〕。" },
+    { "page": 33, "where": "lyrics line 3 han 第7字（不含襯字）", "kind": "glyph", "what": "放大看右旁是「東」（框內有橫畫，不是「柬」的兩點），抄作「㨨」（U+3A28，扌東），與台羅 tang3 相合；不是「揀」。" },
+    { "page": 33, "where": "notes item 4 term", "kind": "book_typo", "what": "註解第4條只印「：用指甲掐。」，詞目位置空白（應是「㨨」字型缺字未印出），term 留空。" }
+  ],
+  "verified": { "changes": [ "p33 analysis_own：改寫（原文「番石榴樹是台灣常見果樹」「香甜柔軟」「皮膚細緻的美男子」「正因情郎如此」等與書上賞析幾乎逐字相同）" ], "confidence": "high" }
+}

@@ -1,0 +1,73 @@
+{
+  "photo": "IMG_9613.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 168,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 72,
+          "title": "茶仔咧挽仝寮內",
+          "meta": {
+            "唸唱者": "翁劉麵（女，104歲）",
+            "採錄者": "秦秀蘭",
+            "時間": "2018.2.4",
+            "地點": "三峽插角",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "茶仔咧挽仝寮內", "tailo_raw": "tê-á tih bán kāng liâu-lāi" },
+            { "han": "茶仔挽好分東西", "tailo_raw": "tê-á bán-hó hun tang-sai" },
+            { "han": "一手牽衫拭目屎", "tailo_raw": "tsi̍t tshiú khan sann tshit ba̍k-sái" },
+            { "han": "一手牽君著閣來", "tailo_raw": "tsi̍t tshiú khan kun tio̍h koh lâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "拭目屎", "gloss": "擦眼淚。" },
+            { "term": "閣", "gloss": "再、又一次。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "大家在同一間茶寮裡一起採茶，茶採完了就各自東西分散；我一手拉著衣角擦眼淚，一手拉住郎君，要他一定要再來。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者提到，流行歌曲〈臺東人〉裡有兩句大家耳熟的歌詞，用左右兩手分別做兩件事的寫法，明顯源自傳統褒歌的這種句式；不過那首歌寫的是女主角懷孕怕人知道的詼諧場面，這首則單純表現女子臨別時依依不捨、淚流不止的心情。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 169,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "作者把這首放回茶鄉的作息來讀：採茶以「水」計季，一年有五、六水，每季都很短，季末眾人就各自散去。在同一個茶主的茶寮裡一起吃苦時好不容易生出的感情，分手後能不能再見、能不能有結果都說不準，所以女子既捨不得又擔心，一邊用衣角擦淚，一邊拉住情郎的衣服再三叮嚀他務必回來，不要辜負她的心意。"
+        },
+        { "type": "other", "text": "照片：一位年長女士坐在屋內；圖說「翁劉麵女士」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p168 analysis_own：〈臺東人〉引的兩句是「倒手……，正手……」，不是「一手……，一手……」；改為「用左右兩手分別做兩件事的寫法，源自傳統褒歌的這種句式」",
+      "p169 analysis_own：原文逐句貼著書上賞析改寫，改成較精簡的摘要，意思不變"
+    ],
+    "confidence": "high"
+  }
+}

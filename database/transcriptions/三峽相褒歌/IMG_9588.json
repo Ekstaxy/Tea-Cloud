@@ -1,0 +1,70 @@
+{
+  "photo": "IMG_9588.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 118,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 52,
+          "title": "水雞跋落鼓井底",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "水雞跋落鼓井底", "tailo_raw": "suí-kere pua̍h-lo̍h kóo-tsínn-té" },
+            { "han": "目睭金金看上天", "tailo_raw": "ba̍k-tsiu kim-kim khuànn tsiūnn thinn" },
+            { "han": "聽候落雨鼓井滇", "tailo_raw": "thìng-hāu lo̍h-hōo kóo-tsínn tīnn" },
+            { "han": "水雞才會出頭天", "tailo_raw": "suí-kere tsiah ē tshut-thâu-thinn" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "水雞", "gloss": "青蛙。" },
+            { "term": "跋", "gloss": "跌、摔落。" },
+            { "term": "鼓井底", "gloss": "水井裡頭；註者指出「底」在這首歌裡不合韻，若唱成「水雞跋落深鼓井」才押韻。" },
+            { "term": "滇", "gloss": "滿、注滿。" },
+            { "term": "出頭天", "gloss": "脫離困境、揚眉吐氣。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "青蛙一不小心掉進了井底，只能睜大眼睛往上望著天；等到下雨把井水灌滿，青蛙才有機會浮上來重見天日。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先拿童話《青蛙王子》裡被巫婆施法、由王子變成的青蛙來開頭，說牠算是世上運氣最好的青蛙。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 119,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "那隻青蛙幸運在於還能靠公主一吻解除魔咒；最常被取笑的「井底之蛙」雖被嫌眼光短淺，至少還能在自己的井裡過得逍遙。這首歌的青蛙卻是失足掉進乾井，只能抬頭望天，盼老天下雨把井灌滿才能回到外面的世界。作者也提醒，相褒是兩人你來我往的對唱，很多隱含的比喻要看前後對答才判斷得出；單看這首的文字，充滿童真趣味，倒比較像小孩玩耍時唸的童謠。"
+        },
+        { "type": "other", "text": "照片：從山上俯瞰市區與河谷的風景照，圖說「三峽風光」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

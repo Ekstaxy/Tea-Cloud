@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_2008.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 109,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 47, "title": "爸母生我頇顢囝",
+          "meta": { "唸唱者": "翁陳珠（女，71歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "爸母生我頇顢囝", "tailo_raw": "pe7bu2 # sinn1gua2han5ban7kiann2 #" },
+          { "han": "頇顢小娘擔輸贏", "tailo_raw": "han5ban7sio2niu5 # tam1su1iann5 #" },
+          { "han": "一身一擔家己領", "tailo_raw": "tsit8sin1 # tsit8tann3 # kai1ki7nia2 #" },
+          { "han": "毋敢向望別人兄", "tailo_raw": "m5kann2ng3bang7pat8lang5hiann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "頇顢", "gloss": "形容人笨拙、反應慢、沒什麼本事。" },
+          { "term": "擔輸贏", "gloss": "敢於扛起成敗的責任。" },
+          { "term": "一身一擔", "gloss": "一出生就落在身上、要一肩扛起的責任。" },
+          { "term": "向望", "gloss": "期望、指望。" }
+        ] },
+        { "type": "translation_own", "text": "爸媽生下了我這個笨拙、沒才幹的孩子；我這個不靈巧的姑娘，卻敢一肩扛起成敗輸贏；與生俱來的重擔，我一個人自己承受；不敢指望別人家的情郎來幫忙。" },
+        { "type": "analysis_own", "text": "本首採直陳的賦法，一開口就自稱是笨拙遲鈍的「頇顢囝」；這樣的自我貶低並不是在埋怨命運，而是先壓低姿態，為後面的爆發做準備。次句再以「頇顢」二字開頭（類字手法），與上句句尾銜接，力量層層疊加，使「頇顢小娘擔輸贏」的豪氣與擔當格外鮮明（賞析續見第110頁）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p109 analysis_own：改寫句構，避免沿用賞析原文「並非自怨自艾，而是蓄勢待發」「採類字手法，頭尾相接」的順序與措辭" ], "confidence": "high" }
+}

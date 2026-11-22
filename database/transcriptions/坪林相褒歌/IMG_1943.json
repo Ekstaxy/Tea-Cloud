@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_1943.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 45,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 18, "title": "手攑鋤頭重頭輕",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "手攑鋤頭重頭輕", "tailo_raw": "tshiu2 # kiah8tir5thau5 # tang7thau5khin1 #" },
+          { "han": "阿兄〔咧〕培股〔啊〕娘拖藤", "tailo_raw": "a1hiann1 # 〔leh4〕per7koo2 # 〔a0〕niu5 # thua1tin5 #" },
+          { "han": "雙人來種有較緊", "tailo_raw": "sang1lang5 # lai5tsing3 # u7khah4kin2 #" },
+          { "han": "一日加種〔噢〕兩千藤", "tailo_raw": "tsit8jit8 # ke1tsing3〔oo0〕nng7tshing1tin5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "重頭輕", "gloss": "一端重、一端輕，兩頭重量不平均。" },
+          { "term": "培", "gloss": "給植物根部加土。" },
+          { "term": "股", "gloss": "計算田畦的單位。" },
+          { "term": "緊", "gloss": "快。" }
+        ] },
+        { "type": "translation_own", "text": "手上扛著鋤頭，一端沉、一端輕，重量分配不均。阿兄翻土培上田壟，我這做妹妹的就把番薯藤理好。兩人合力栽種，進度快得多；一天下來能多種兩千株藤苗。" },
+        { "type": "analysis_own", "text": "這首褒歌用直接鋪敘的手法，寫男女兩人一同下田的情形，抒發日常農事的感受。首句借鋤頭一頭重一頭輕，寫出扛鋤耕作的吃力和重心難以拿捏。次句「阿兄培股娘拖藤」用句中對偶，寫男女分工合作（下頁續）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p45 song_header title：手擇鋤頭重頭輕→手攑鋤頭重頭輕（放大後右半為「舉」，不是「睪」；讀 kiah8，舉、扛之意）",
+      "p45 lyrics line 1 han：手擇鋤頭重頭輕→手攑鋤頭重頭輕",
+      "p45 translation_own：改寫用詞，避免與書上釋義「這頭重那頭輕」「把薯藤拉順」「速度較快」等句過於貼近"
+    ],
+    "confidence": "high"
+  }
+}

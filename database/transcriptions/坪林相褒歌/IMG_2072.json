@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_2072.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 173,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 79, "title": "天頂出虹祓欄杆",
+          "meta": { "唸唱者": "黃世本（男，61歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.5",
+                    "地點": "竹子易", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "天頂出虹祓欄杆〔噢〕", "tailo_raw": "thinn1ting2 # tshut4khing7 # phuah8lan5kan1 # 〔o0〕" },
+          { "han": "新開水圳〔兮〕欲淹田", "tailo_raw": "sin1khui1 # tsui2tsun3 # 〔e0〕berh4im1tshan5 #" },
+          { "han": "爸母教囝〔兮〕錢著趁〔噢〕", "tailo_raw": "pe7bu2 # ka3kiann2 # 〔e0〕tsinn5 # tioh8than3 # 〔oo0〕" },
+          { "han": "有錢講話〔閣〕才會霆", "tailo_raw": "u7tsinn5 # kong2ue7 # 〔koh4〕tsiah4e7tan5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "虹", "gloss": "天上的彩虹。" },
+          { "term": "祓", "gloss": "披在身上、掛著。" },
+          { "term": "趁", "gloss": "賺（錢）。" },
+          { "term": "霆", "gloss": "發出響聲，這裡指說話響亮。" }
+        ] },
+        { "type": "translation_own", "text": "天邊冒出一道彩虹，好像在天上圍起一圈欄杆；新開的水圳，是要引水灌溉田地；爸媽教孩子一定要懂得賺錢；人有了錢，說起話來才響亮。" },
+        { "type": "analysis_own", "text": "這首拿天上的彩虹和人工開的水圳兩組景物，用套句的方式起興：第一句從遠處的天空寫起，以略喻把彩虹比作圍在天邊的欄杆；第二句套用相近的句式，說新挖的水圳是為了灌溉田地。作者指出這兩句起興只負責帶出韻腳、讓音調和諧，意思上和後面的應句並不相干（賞析續見第174頁）。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第172頁）右半，內容見 IMG_2071，未重複轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 173, "where": "song_header title / lyrics line 1 han 第6字「祓」（註解、賞析同）", "kind": "glyph", "what": "放大看左偏旁只有一點，是「礻」，故照印作「祓」；但詞義是「披、掛」，原意可能是衣部的「袚」，請核對。" }
+  ],
+  "verified": { "changes": [
+    "p173 translation_own：首句「天上出現一道彩虹」與書上釋義逐字相同，改寫；末句刪去書上沒有的「有分量」",
+    "p173 analysis_own：句序與用語緊貼書上賞析，改寫",
+    "p173 uncertain 祓：核對者另行放大標題、歌詞、註解三處，左偏旁右側都只有一點（礻），照印作「祓」無誤，保留此 glyph 記錄"
+  ], "confidence": "high" }
+}

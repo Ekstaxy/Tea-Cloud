@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_1997.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 99,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 42, "title": "爸母生阮孤單兒",
+          "meta": { "唸唱者": "王黃寶桂（女，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.24",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "爸母生阮孤單兒", "tailo_raw": "pe7bu2 # sinn1gun2koo1tuann1li5 #" },
+          { "han": "親像孤鳥〔著〕歇孤枝", "tailo_raw": "tshin1tshiunn7koo1tsiau2 # 〔tioh8〕hioh4koo1ki1 #" },
+          { "han": "生阮孤囝孤字姓", "tailo_raw": "sinn1gun2koo1kann2 # koo1li7sinn3 #" },
+          { "han": "孤鳥插群受人欺", "tailo_raw": "koo1tsiau2 # tshah4kun5 # siu7lang5khi1 #" },
+          { "stanza_break": true },
+          { "han": "爸母生阮孤單个", "tailo_raw": "pe7bu2 # sinn1gun2koo1tuann1ge5 #" },
+          { "han": "親像孤鳥歇孤絡", "tailo_raw": "tshin1tshiunn7koo1tsiau2 # hioh4koo1le1 #" },
+          { "han": "無兄無弟通靠勢", "tailo_raw": "bo5hiann1bo5ti7 # thang1kho3se3 #" },
+          { "han": "眾人欲偏〔咧〕阮一个", "tailo_raw": "tsing3lang5berh4phinn1〔terh4〕gun2tsit8ge5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有標題、採錄資料與歌詞，【註解】【釋義】【賞析】在第100頁。左緣只見第98頁頁邊；右半可見紙背透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p99 uncertain：刪除 lyrics line 8 小字 terh4 的 unreadable 條目（放大後清楚是口旁加「列」的「咧」，與本書多數檔案的〔咧〕一致，不需存疑）"
+    ],
+    "confidence": "high"
+  }
+}

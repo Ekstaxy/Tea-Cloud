@@ -1,0 +1,108 @@
+{
+  "photo": "IMG_9540.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 22,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 9,
+          "title": "韭菜開花直溜溜",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "han": "韭菜開花直溜溜",
+              "tailo_raw": "kú-tshài khui-hue ti̍t-liu-liu"
+            },
+            {
+              "han": "芹菜開花拍結球",
+              "tailo_raw": "khîrn-tshài khui-hue phah-kat-kiû"
+            },
+            {
+              "han": "一陣日本真夭壽",
+              "tailo_raw": "tsi̍t tīn Li̍t-pún tsin iáu-siū"
+            },
+            {
+              "han": "叫人縛跤著愛㨨",
+              "tailo_raw": "kiò lâng pa̍k-kha tio̍h-ài liû"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "芹菜",
+              "reading": "khîrn-tshài",
+              "gloss": "芹菜；這個讀音屬於老泉山腔。"
+            },
+            {
+              "term": "夭壽",
+              "gloss": "本指短命早死，引申為做得太過分、心腸狠毒。"
+            },
+            {
+              "term": "縛跤",
+              "gloss": "纏足，把腳裹成小腳。"
+            },
+            {
+              "term": "㨨",
+              "reading": "liû",
+              "gloss": "解開。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "韭菜開了花，花莖挺得筆直，\n芹菜開了花，花朵聚成一團球；\n這群日本人實在缺德，\n竟要人把纏好的小腳解開。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "賞析先說舊有的風俗即使讓人想不通，沿襲久了也很難一下子改掉，並舉漢人據說從北宋開始流行的纏足為例。（賞析下接次頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 23,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）賞析者認為，為了迎合男性的審美而把女人的腳骨硬生生折彎，是殘忍又令人不適的陋習，在當時卻十分常見。日本統治臺灣後沒多久便積極宣導放足，有些臺灣人卻把這件事也算成日本人的一項罪過；本歌罵日本人「真夭壽」，正好反映出這種不滿的民情。開頭以韭菜、芹菜起興：兩者都是餐桌上、菜園裡常見的蔬菜，開細小白色的繖形花，韭菜花莖挺直、芹菜花略呈球狀，雖然和主題無關，卻勾勒出清新的舊日鄉村景色。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p23 analysis_own：改寫與賞析原文過近的語句（「日本領臺不久就大力勸導解放纏足」等），意思不變"
+    ],
+    "confidence": "high"
+  }
+}

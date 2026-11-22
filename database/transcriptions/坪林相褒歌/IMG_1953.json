@@ -1,0 +1,20 @@
+{
+  "photo": "IMG_1953.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 55,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌。本頁只有第22首賞析的最後兩段，下半頁空白（可見下一頁內容從紙背透過來，不抄）。" },
+        { "type": "analysis_own", "text": "次段末兩句「是哥金喙毋敢討，有攢哥額毋是無」說是哥哥自己不開口，其實她早替他留了一份，語氣既尖銳又含蓄，輕巧地埋怨男子遲遲不表白，同時不著痕跡地透露對方早已住在自己心裡。全首選番石榴託物起興，一是因為它在鄉間隨處可見，二是取它籽多味甜，正好暗喻能多子多孫、適合成家的女子。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

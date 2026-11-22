@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_1971.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 73,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 33, "title": "講甲挽茶誠艱苦",
+          "meta": { "唸唱者": "黃王菊英（女，57歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "講甲挽茶誠艱苦", "tailo_raw": "kong2kah4ban2te5 # tsiann5 kan1khoo2 #" },
+          { "han": "巴脊〔來〕向天〔講〕面向塗", "tailo_raw": "pa1tsiah4 # 〔lai0〕hiong3 thinn1 # 〔kong2〕bin7 # hiong3 thoo5 #" },
+          { "han": "阮娘揣無好頭路", "tailo_raw": "gun2niu5 # tsher7bo5ho2thau5loo7 #" },
+          { "han": "才著艱苦〔講〕茶欉摸", "tailo_raw": "tsiah4tioh8kan1khoo2 # 〔kong2〕te5tsang5 # boo1 #" },
+          { "stanza_break": true },
+          { "han": "〔講〕阮娘遮爾無路用", "tailo_raw": "〔kong2〕gun2niu5 # tsiah4ni7bo5loo7ing7 #" },
+          { "han": "才著艱苦〔講〕倚茶稜", "tailo_raw": "tsiah4tioh8kan1khoo2 # 〔kong2〕ua2te5ling5 #" },
+          { "han": "著愛挽茶真僥倖", "tailo_raw": "tioh8ai3ban2te5 # tsin1hiau1hing7 #" },
+          { "han": "汗流汁滴〔閣〕滿胸前", "tailo_raw": "kuann7lau5tsap4tih4 # 〔koh4〕mua2hing1tsing5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有歌詞，註解、釋義、賞析在下一頁（第74頁）。照片左緣拍到前一頁（第72頁）右側的一條，內容見 IMG_1970。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

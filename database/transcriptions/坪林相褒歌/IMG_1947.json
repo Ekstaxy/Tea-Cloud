@@ -1,0 +1,41 @@
+{
+  "photo": "IMG_1947.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 49,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 20, "title": "含笑開花芳弓蕉",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "含笑開花芳弓蕉", "tailo_raw": "ham5siau3 # khui1hue1 # phang1king1tsio1 #" },
+          { "han": "白菜落鼎〔咧〕軟lio5lio5", "tailo_raw": "peh8tshai3 # loh8tiann2 # 〔leh4〕nng2lio5lio5 #" },
+          { "han": "驚爸驚母毋敢叫", "tailo_raw": "kiann1pe7 # kiann1bu2 # m5kann2kio3 #" },
+          { "han": "假映呼雞〔咧〕喊鴟鴞", "tailo_raw": "ke2iann3 # khoo1kue1 # 〔leh4〕hiam3ba7hioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "含笑", "gloss": "指含笑花。" },
+          { "term": "芳", "gloss": "香、有香味。" },
+          { "term": "弓蕉", "gloss": "香蕉。" },
+          { "term": "落鼎", "gloss": "放進鍋裡（下鍋）。" },
+          { "term": "軟lio5lio5", "gloss": "形容軟趴趴、很柔軟的樣子。" },
+          { "term": "假映", "reading": "ke2iann3", "gloss": "假裝，明明不是那樣卻裝成那樣；講述者讀 ke2iann3，普閩典與台日典都收這個音，台日典寫作「假佯」，至於「假影」（ke2iann2）兩部辭典都沒有收。" },
+          { "term": "喊", "gloss": "出聲吆喝、把東西趕走。" },
+          { "term": "鴟鴞", "reading": "ba5hioh8", "gloss": "老鷹；書上註明另有一讀 ba5hioh8（歌詞中標 ba7hioh8）。" }
+        ] },
+        { "type": "translation_own", "text": "含笑花開了，香氣勝過香蕉；白菜一下鍋就縮了水，軟塌塌地只剩一小撮；怕被爸媽責怪，不敢大聲叫（情郎）；只好裝作在叫雞、吆喝著趕老鷹。" },
+        { "type": "other", "text": "【賞析】從本頁最後一行開始（只有開頭半句，引出首二句），內容續見第50頁。左側只見前一頁的頁緣，無文字。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 49, "where": "lyrics line 2 han 末二字", "kind": "glyph", "what": "書上漢字行在「軟」後直接印台羅 lio⁵lio⁵（上標調號）代替漢字，照印寫成「軟lio5lio5」；註解詞條同樣作「軟 lio5lio5」。" }
+  ],
+  "verified": { "changes": [
+    "p49 translation_own：末兩句改寫，避免與書上釋義「馬上縮水」「假裝呼喚雞群…驅趕老鷹」的措辭過於貼近；意思不變"
+  ], "confidence": "high" }
+}

@@ -1,0 +1,41 @@
+{
+  "photo": "IMG_1964.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 66,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 28, "title": "猫仔艱苦著猫吊",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "猫仔〔咧〕艱苦著猫吊", "tailo_raw": "ba5a2 # 〔leh4〕kan1khoo2 # tioh8ba5tiau3 #" },
+          { "han": "君仔〔咧〕艱苦予娘僥", "tailo_raw": "kun1a2 # 〔leh4〕kan1khoo2 # hoo7niu5 # hiau1 #" },
+          { "han": "十條〔咧〕神魂〔啊〕收了了", "tailo_raw": "tsap8tiau5〔leh4〕sin5 hun5 # 〔a0〕siu1liau2 liau2 #" },
+          { "han": "跤痠手軟徛袂牢", "tailo_raw": "kha1sng1 # tshiu2nng7 # khia7bue7tiau5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "猫仔", "gloss": "指果子狸。" },
+          { "term": "猫吊", "gloss": "用繩索把獵物吊起來的捕獸陷阱。" }
+        ] },
+        { "type": "translation_own", "text": "果子狸受苦受難，是因為中了吊索陷阱；情郎受苦受難，是因為被姑娘負了心；他的魂魄被勾得一乾二淨；腳痠手軟，連站都站不穩。" },
+        { "type": "analysis_own", "text": "這首褒歌首句以果子狸中陷阱起興，次句馬上用相同句式寫情郎被姑娘辜負，起興和本意的關聯一看就懂，後句緊接著前句的意思發展，屬於正興。後兩句誇大描寫失戀男子丟了魂、手腳發軟、整個人病懨懨的樣子。這是一首寫男子苦戀的歌，句尾「吊、僥、了、牢」押 iau 韻，一韻到底。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第67頁）左側一條，可見第29首標題與欄位、台羅的開頭幾個字母，內容不完整，完整內容見 IMG_1965。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 66, "where": "song_header meta", "kind": "book_typo", "what": "欄位名本頁印作「整理」，其他首都印作「整理者」，照印抄。" },
+    { "page": 66, "where": "lyrics line 3 tailo_raw", "kind": "book_typo", "what": "sin5 與 hun5、兩個 liau2 之間印有空格，與本書其他音節連寫的印法不同，照印保留空格。" }
+  ],
+  "verified": {
+    "changes": [
+      "p66 analysis_own：改寫前兩句，避免貼近書上「興義顯而易見」「鋪陳失戀男子不僅魂不守舍」等句式",
+      "放大核對第4句第2字為「痠」(U+75E0)、第3句小字為〔咧〕〔啊〕，歌詞與台羅（含空格）逐字無誤"
+    ],
+    "confidence": "high"
+  }
+}

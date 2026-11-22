@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1919.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 21,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "評析也指出四句句尾的肉、焦、飽、跤都落在 a 韻上；其中「肉」讀 bah，帶喉塞韻尾，本屬入聲，但歌者並不把它當入聲處理，照樣和非入聲字押在一起，所以全首只用了一個韻。" },
+        { "type": "other", "text": "本頁只有第4首賞析的末段，其下空白；下半頁透出紙背（第22頁）的字，不轉錄。左緣拍到第20頁一小條，無可讀內容。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p21 analysis_own：改寫，原稿與書上句子太接近（「可以和舒聲字通押」「仍是一韻到底」）"
+    ],
+    "confidence": "high"
+  }
+}

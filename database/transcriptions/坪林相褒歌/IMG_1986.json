@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_1986.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 88,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "stanza_break": true },
+          { "speaker": "男", "han": "〔啊〕佮娘挽茶仝茶園", "tailo_raw": "〔ah4〕kah4niu5 # ban2te5 # kang5te5hng5 #" },
+          { "han": "日頭強欲斜西方", "tailo_raw": "lit8thau5 # kiong5berh4tshia5sai1hng1 #" },
+          { "han": "阿娘〔你〕一時激欲轉", "tailo_raw": "a1niu5 # 〔lir2〕tsit8si5 # kik4berh4tng2 #" },
+          { "han": "放捒哥仔心頭酸", "tailo_raw": "pang3sak4ko1a2 # sim1thau5 # sng1 #" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "佮哥〔你〕相辭咧欲轉", "tailo_raw": "kah4ko1 # 〔lir2〕sio1si5 # tih4berh4tng2 #" },
+          { "han": "〔講〕日頭強欲斜西方", "tailo_raw": "〔kong2〕jit8thau5 # kiong5berh4tshia5sai1hng1 #" },
+          { "han": "一人〔咧〕一位〔嘛〕誠拍損", "tailo_raw": "tsit8lang5 # 〔lerh4〕tsit8ui7 # 〔ma7〕tsiann5phah4sng2 #" },
+          { "han": "相似利刀〔咧〕割心腸", "tailo_raw": "siong1sir7lai7to1 # 〔lerh4〕kuah4sim1tng5 #" },
+          { "stanza_break": true },
+          { "speaker": "男", "han": "春茶挽透欲散工", "tailo_raw": "tshun1te5 # ban2thau3 # berh4suann3kang1 #" },
+          { "han": "手提數簿〔著〕目箍紅", "tailo_raw": "tshiu2 # thueh8siau3phoo7 # 〔tioh8〕bak8khoo1 # ang5 #" }
+        ] },
+        { "type": "other", "text": "同一首對唱採茶歌的延續；男「春茶」段後兩句續見第89頁。右半可見紙背透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 88, "where": "lyrics line 1 han 首字（小字襯字）", "kind": "unreadable", "what": "「佮」前的小字襯字印得極小、照片糊掉，台羅印 ah4，字形看似「口」旁加「阿」，暫寫〔啊〕，請核對。核對者放大後仍只見「口」旁加一個帶鉤直筆的輪廓，分不出是「啊」還是「呵」；第93頁同音襯字較清楚，可見中間的「阝」，像「啊」，故維持〔啊〕。" }
+  ],
+  "verified": { "changes": [
+    "p88 uncertain 第1條：補記核對者放大後的觀察，〔啊〕維持不變"
+  ], "confidence": "high" }
+}

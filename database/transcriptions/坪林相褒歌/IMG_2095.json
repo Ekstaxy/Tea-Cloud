@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_2095.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 196,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 92, "title": "日頭起來紅her7her7",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "日頭起來紅her7her7", "tailo_raw": "jit8thau5 # khi2lai5 # ang5her7her7 #" },
+          { "han": "揣無風絲通來吹", "tailo_raw": "tsher7bo5hong1si1 # thang1lai5tsher1 #" },
+          { "han": "〔逐家〕相招來去樹跤坐", "tailo_raw": "〔tak8ke1〕sio1tsio1 # la5khir3tshiu7kha1tser7 #" },
+          { "han": "聽若日落才行月", "tailo_raw": "thing3na7jit8 # loh8 # tsiah4kiann5gerh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "紅her7her7", "gloss": "形容陽光把雲彩照得通紅的樣子。" },
+          { "term": "揣", "gloss": "尋找。" },
+          { "term": "樹跤", "gloss": "大樹底下。" },
+          { "term": "聽", "gloss": "等著、等候。" },
+          { "term": "行月", "gloss": "趁著月光出去走走。" }
+        ] },
+        { "type": "translation_own", "text": "太陽一升起，雲彩被照得一片通紅；卻找不到一絲風來吹涼；大家便相約到大樹底下坐著乘涼；等太陽下山以後，再趁著月色出去散步。" },
+        { "type": "analysis_own", "text": "作者說明，從前鄉下沒有冷氣，電風扇也還不普及，每到烈日高照，村頭村尾的大樹下就成了眾人聚在一起乘涼、閒聊，甚至對唱相褒的好去處。這首歌用白描寫景敘事，筆法樸素清楚；結尾說要等日落後再去月下散步，作者認為充滿詩意與畫面感，令人嚮往。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第197頁）左半，可見第93首標題、欄位、台羅、歌詞與【註解】【釋義】【賞析】片段，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

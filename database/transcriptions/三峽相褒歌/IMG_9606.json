@@ -1,0 +1,89 @@
+{
+  "photo": "IMG_9606.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 154,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 68,
+          "title": "菝仔落葉成九芎",
+          "meta": {
+            "唸唱者": "黃易換（女，74歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "菝仔落葉成九芎", "tailo_raw": "pua̍t-á lak-hio̍h sîng kiú-kiong" },
+            { "han": "鼠麴開花成芙蓉", "tailo_raw": "tshír-khak khui-hue sîng phû-liông" },
+            { "han": "兩个食飽激相相", "tailo_raw": "nn̄g ê tsia̍h-pá kik sio-siòng" },
+            { "han": "較好𪁎雞𬊈松茸", "tailo_raw": "khah-hó tshio-kere tīm siông-liông" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "菝仔", "reading": "pua̍t-á", "gloss": "番石榴，也就是芭樂。" },
+            { "term": "成", "gloss": "像、好似。" },
+            { "term": "鼠麴", "gloss": "一種菊科草本植物，可以拿來做鼠麴粿。" },
+            { "term": "相相", "reading": "sio-siòng", "gloss": "彼此對看。" },
+            { "term": "𬊈", "gloss": "把食物放進密閉的器具裡蒸燉。" },
+            { "term": "松茸", "gloss": "一種菇類，書中說又叫洋菇。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "芭樂樹葉子掉光後，看起來就像九芎；\n鼠麴草開了花，好像芙蓉一般；\n兩人吃飽飯後彼此深情對望，\n這滋味勝過雄雞燉松茸。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者說明番石榴生長緩慢，木質細密堅硬、樹皮光滑，外觀和質地堅硬、適合當上等柴火的九芎樹相當接近。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 155,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）九芎即小果紫薇，俗稱「猴不爬」；鼠麴草是草仔粿的常見原料，開明黃小花，花序形狀像民間拿來避邪、泡藥酒的「芙蓉」（作者註明不是古詩或錦葵科的芙蓉），首兩句就借這兩種常見植物起興，帶著樸素的生活趣味。第三句寫兩人吃飽後「激相相」含情對望，不必明說情意已經表露，特意點出「食飽」更添神韻。末句拿肉質緊實的發情小公雞（𪁎雞）燉名貴松茸來比，說這樣的美味也不如兩人相望，以美食反襯出愛情的甜蜜。"
+        },
+        { "type": "other", "text": "照片兩張，圖說：鼠麴、九芎" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 154,
+      "where": "lyrics line 4 第 3 字（賞析 p155 亦同）",
+      "kind": "glyph",
+      "what": "書上印 ⿰肖鳥（台羅 tshio），以 Unicode 擴充 B 的 𪁎（U+2A04E）表示；字型不足時可能顯示成方框。"
+    },
+    {
+      "page": 154,
+      "where": "lyrics line 4 第 6 字；notes 第 5 條詞目",
+      "kind": "glyph",
+      "what": "書上印 ⿰火寻（右邊是「寻」，不是「尋」；台羅 tīm），以 Unicode 擴充 E 的 𬊈（U+2C288）表示，即「燖」的簡化寫法；若要用正體可改作「燖」。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "p155 analysis_own：原文逐句跟隨書上賞析，結尾「生動鮮明地讚頌了愛情的動人，是民歌獨有的表現手法」幾乎照抄原句，改寫為 3 句自己的摘要"
+    ],
+    "confidence": "high"
+  }
+}

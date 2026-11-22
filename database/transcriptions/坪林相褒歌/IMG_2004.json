@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_2004.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 105,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 45, "title": "大船毋敢駛小港",
+          "meta": { "唸唱者": "陳世義（男，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔我〕大船毋敢駛小港", "tailo_raw": "〔gua2〕tua7tsun5 # m5kann2sai2sio2kang2 #" },
+          { "han": "小船毋敢〔兮〕駛大帆", "tailo_raw": "sio2tsun5 # m5kann2〔e0〕sai2tua7phang5 #" },
+          { "han": "猶未交哥〔著〕想欲放", "tailo_raw": "ia2ber7kau1ko1 # 〔tioh8〕siunn7berh4pang3 #" },
+          { "han": "第一害哥〔兮〕娘一人", "tailo_raw": "te7it4hai7ko1 # 〔e0〕niu5 # tsit8lang5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "毋敢", "gloss": "不敢。" },
+          { "term": "小港", "gloss": "指小河溝、小溪流。" },
+          { "term": "猶未", "gloss": "還沒、尚未。" }
+        ] },
+        { "type": "translation_own", "text": "大船不敢開進窄小的港汊；小船也不敢張起大帆航行；還沒跟我這個哥哥交往，妳就打算放手；讓哥哥受傷最深的，就是妹妹妳一個人。" },
+        { "type": "analysis_own", "text": "以大船、小船託物起興，前兩句用「…毋敢駛…」的類句，讓大小互相映襯，暗喻男方是大戶人家子弟、女方出身寒門，彼此都不敢高攀或屈就，反映門當戶對的觀念。四句末字「港、帆、放、人」同押 ang 韻，一韻到底（賞析續見第106頁）。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第104頁）右緣幾個字，不另列。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 105, "where": "analysis (賞析) vs lyrics line 2", "kind": "book_typo", "what": "賞析寫「「小船」對襯「大船」」，但歌詞第2句是「小船毋敢〔兮〕駛大帆」，與小船相對的應是「大帆」；歌詞照印抄。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

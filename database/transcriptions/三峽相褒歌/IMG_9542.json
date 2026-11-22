@@ -1,0 +1,111 @@
+{
+  "photo": "IMG_9542.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 26,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 11,
+          "title": "大石也著石仔楗",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "han": "大石也著石仔楗",
+              "tailo_raw": "tuā tsio̍h iā tio̍h tsio̍h-á kīng"
+            },
+            {
+              "han": "阮娘也著哥牽成",
+              "tailo_raw": "gún niû iā tio̍h ko khan-sîng"
+            },
+            {
+              "han": "牽成阮娘若出眾",
+              "tailo_raw": "khan-sîng gún niû nā tshut-tsìng"
+            },
+            {
+              "han": "對哥人情答代先",
+              "tailo_raw": "uì ko lîn-tsîng tap tāi-sing"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "楗",
+              "gloss": "撐住；拿東西頂住另一樣東西，或兩樣東西彼此抵住而穩固。"
+            },
+            {
+              "term": "牽成",
+              "gloss": "栽培、提拔。"
+            },
+            {
+              "term": "出眾",
+              "gloss": "比別人突出，出人頭地。"
+            },
+            {
+              "term": "答",
+              "gloss": "回報。"
+            },
+            {
+              "term": "代先",
+              "gloss": "最先、頭一個。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "大石頭也要靠小石塊墊著撐穩，\n我這姑娘也得靠阿哥栽培提拔；\n阿哥若把我栽培到出人頭地，\n對阿哥的這份人情，我一定第一個報答。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "賞析指出「大石也著石仔楗」是一句常見俗語，講的是疊石砌牆、築擋土的駁坎時，大石頭底下一定要塞小石頭才牢靠。（賞析下接次頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 27,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）歌中借這個道理，表達自己很盼望對方提拔相助；賞析者提醒不宜把「大石」「石仔」逐一比作人，否則反倒像把阿哥當成小石頭、唱歌的人成了大石頭。後兩句接著說將來若能出頭，一定第一時間報答，忘不了對方的栽培；細節雖沒交代，但把這種人情往來寫進褒歌裡，顯得含蓄而耐人尋味。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p26 analysis_own：改寫近乎照抄的「是常聽到的俗語」「砌牆或修築駁坎時要穩固」",
+      "p27 analysis_own：改寫「必定馬上回報、不忘提攜之恩」「用褒歌來表達這種人情往來」等貼近原文的語句"
+    ],
+    "confidence": "high"
+  }
+}

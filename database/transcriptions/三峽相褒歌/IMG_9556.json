@@ -1,0 +1,47 @@
+{
+  "photo": "IMG_9556.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 54,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 24, "title": "蜘蛛結網成蟧蜈",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "蜘蛛結網成蟧蜈", "tailo_raw": "ti-tu kiat-bóng sîng lâ-giâ" },
+          { "han": "懸田無水踏水車", "tailo_raw": "kuân tshân bô tsuí ta̍h tsuí-tshia" },
+          { "han": "兄仔有趁才有食", "tailo_raw": "hiann-á ū thàn tsiah ū tsia̍h" },
+          { "han": "毋是枋橋ê少爺", "tailo_raw": "m̄ sī Pang-kiô ê siàu-iâ" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "蟧蜈", "gloss": "長腳的大蜘蛛，屬節肢動物，體型比一般蜘蛛大三四倍，身長四、五公分，顏色暗褐。" },
+          { "term": "趁", "gloss": "賺（錢）。" },
+          { "term": "枋橋", "gloss": "指板橋的富商林平侯家族，也就是板橋林家。" } ] },
+        { "type": "translation_own", "text": "蜘蛛結了網，看起來像長腳的蟧蜈；地勢高的田引不到水，只好用腳踩水車把水打上來；我這做哥哥的要先賺到錢，才有飯可吃；我可不是板橋林家的少爺啊。" },
+        { "type": "analysis_own", "text": "三峽和板橋相距不遠，所以板橋林家常出現在三峽褒歌裡。開頭說結網的蜘蛛看來像蟧蜈；蟧蜈是鄉間常見的大型長腳蛛，模樣嚇人，其實不結網、靠捕食蚊蠅過活，對人有益。第二句描寫高處田地缺水、只能靠腳踩水車灌溉的北臺灣農村辛勞，順勢帶出第三句「得先做工賺錢才有得吃」的意思。最後自嘲不是板橋林家的少爺，俏皮之餘，也讓人想見林家當年的財勢。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 55,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 24 首賞析的後半，內容摘要已併入 p54 的 analysis_own" },
+        { "type": "other", "text": "照片（唸唱者在白色大布袋旁整理採下的茶葉），圖說：黃芳吉先生佮伊挽ê茶菜" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p54 analysis_own：原稿逐句貼著賞析的句構（蟧蜈一段、「側面反映…一時風華」），整段改寫成自己的話",
+      "p55 other 照片描述：「大塑膠布」→「白色大布袋」（照片中是裝茶菁的白色大袋）"
+    ],
+    "confidence": "high"
+  }
+}

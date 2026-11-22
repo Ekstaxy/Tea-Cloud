@@ -1,0 +1,78 @@
+{
+  "photo": "IMG_9597.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 136,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 61,
+          "title": "菜豆開花生規揹",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "菜豆開花生規揹", "tailo_raw": "tshài-tāu khui-hue sinn kui phāinn" },
+            { "han": "也著豉鹹通配糜", "tailo_raw": "ā tio̍h sīnn-kiâm thang phèr mai" },
+            { "han": "夭壽阿君𠢕反thāinn", "tailo_raw": "iáu-siū a-kun gâu páinn-thāinn" },
+            { "han": "交著新ê舊就莫", "tailo_raw": "kau-tio̍h sin--ê kū tio̍h mài" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "菜豆", "gloss": "豇豆。" },
+            { "term": "豉鹹", "gloss": "用鹽醃起來。" },
+            { "term": "糜", "reading": "mai", "gloss": "這裡泛指每天三餐吃的主食。" },
+            { "term": "夭壽", "gloss": "本指短命早死，引申為過分、可惡、狠毒。" },
+            { "term": "反thāinn", "gloss": "撥弄是非、挑撥離間。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "豇豆開花，結的豆子多到要整袋揹回家；還得用鹽醃起來，才好拿來配三餐。可惡的情郎最會搬弄是非，交了新的就把舊的丟下不要。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "豇豆就是長豆（臺語「菜豆仔」），開的花顏色多樣；夏天走進農村，常能看到它順著棚架往上爬。它容易栽培，"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 137,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "所以農家普遍栽種。前兩句寫豐收：滿架花開預示收成多，長條豆莢裝袋好揹，吃不完就醃起來慢慢吃。主題則是薄情郎喜新厭舊；明白這一點後，前兩句的比喻也跟著清楚了——豐收的鮮豆可比作新人，醃過的菜豆顏色雖然不再鮮綠，卻能細水長流地陪人度日；這樣一對照，女子對負心人的怨恨就更深了。"
+        },
+        { "type": "other", "text": "照片：廟宇雕刻繁複的石柱；圖說「三峽祖師廟一景」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p136 uncertain 刪除：放大後第 5 字清楚是上「敖」下「力」，正是 Unicode 已有的 𠢕（U+20895），字的大小和同行其他字一樣（不是小字），不需列為 glyph 疑點",
+      "p136 translation_own：「配稀飯」→「配三餐」，依書上註解「糜」在此泛指一日三餐的主食",
+      "p136 analysis_own：改寫原本逐句跟著書上句構走的說明（豇豆別名、花色、棚架景致）",
+      "p137 analysis_own：改寫與書上「醃漬的菜豆雖沒有新鮮的青翠，卻才是日子過得長遠之道」過於相近的句子"
+    ],
+    "confidence": "high"
+  }
+}

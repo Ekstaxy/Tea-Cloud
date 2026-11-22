@@ -1,0 +1,21 @@
+{
+  "photo": "IMG_1934.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 36,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第13首賞析續）花生、橘子兩句和後文其實沒有意義上的關聯，主要是為了押韻：前兩句「脆、月」押入聲韻，後兩句「塊、螺」押舒聲韻，一短一長交錯，音韻富於變化。後兩句才是重點，邀喜歡唸歌的同好到這裡來，別獨自哀號；「狗吹螺」把俗語「吹狗螺」倒過來說，等於把不肯來一起唱的人比成狗，說法生動、一針見血，只是字眼有點粗。" },
+        { "type": "other", "text": "本頁下半為空白，淡灰字為紙背透字，未抄；右側只拍到第37頁邊緣，無可讀內容。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 36, "where": "analysis 引用歌詞", "kind": "book_typo", "what": "賞析引第4句作「毋免蹛遐狗吹螺」，但第35頁歌詞印「毋通蹛遐狗吹螺」（台羅 m5thang1，註解也是「毋通」）；歌詞照第35頁所印。" },
+    { "page": 36, "where": "analysis 韻腳說明", "kind": "book_typo", "what": "賞析說「脆」「月」諧入聲韻 erh，但第35頁台羅「脆」印作 tsher3（無 -h，是舒聲），只有「月」gerh8 是入聲；台羅照印抄。" }
+  ],
+  "verified": { "changes": [ "p36 analysis_own：改寫末句（原「把不合群的唸歌人比作狗，用詞尖銳傳神」與書上「將不合群的唸歌同好譬喻爲「狗」，用詞犀利傳神」太接近）" ], "confidence": "high" }
+}

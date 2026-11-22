@@ -1,0 +1,93 @@
+{
+  "photo": "IMG_9584.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 110,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 49,
+          "title": "一欉好花𫞼城牆",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "一欉好花𫞼城牆", "tailo_raw": "tsi̍t tsâng hó hue tshāi siânn-tshiûnn" },
+            { "han": "南風吹來芳麝香", "tailo_raw": "lâm-hong tsher-lâi phang siā-hiunn" },
+            { "han": "母親生阮毋成樣", "tailo_raw": "bú-tshin sinn gún m̄-tsiânn-iūnn" },
+            { "han": "婧君毋配㾀勢娘", "tailo_raw": "suí kun m̄ phuè khiap-sì niû" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "𫞼", "gloss": "豎立、直直地立著。" },
+            { "term": "毋成樣", "gloss": "不像樣、不成樣子。" },
+            { "term": "婧", "gloss": "漂亮、好看。" },
+            { "term": "㾀勢", "gloss": "醜陋，長相難看到讓人不忍多看。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "一叢好花挺立在城牆邊，南風吹來，花香比麝香還濃；我娘把我生得不成樣子，英俊的你可不該配我這個醜姑娘。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先說，女孩子大多會為喜歡自己的人打扮，就算長相不出色，遇到心儀的對象也會用心裝扮，很少有人會主動強調自己有多醜（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 111,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "這首歌的女子不只自貶，還把母親扯進來，說自己天生難看、不成人樣，配不上這樣的好男子，用這種方式回絕追求。作者覺得，把自己講得這麼不堪、又把對方誇得那麼俊，不是客氣的推辭，而是乾脆斷了對方的念想，否則不必這樣糟蹋自己。開頭「一欉好花在……」是褒歌慣用的起興，好懂又能隨意換韻，這裡選「城牆」多半是為了押韻；第二句的暖風和勝過麝香的花香，一寫膚觸、一寫氣味，把氣氛烘托得很迷人，前兩句也可解成以好花比喻男子。第三句突然轉入正題，叫對方接不上話，顯出唱者的本事。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 111,
+      "where": "analysis (賞析)",
+      "kind": "book_typo",
+      "what": "賞析引用首句作「一欉好花樹𫞼城牆」，比歌詞多一個「樹」字；歌詞照印抄作「一欉好花𫞼城牆」。"
+    },
+    {
+      "page": 110,
+      "where": "song_header title; lyrics line 1 第 5 字; notes term 1",
+      "kind": "glyph",
+      "what": "印作「立」旁加「在」，用 𫞼（U+2B7BC，CJK 擴充 D，教育部辭典 tshāi 用字）；字在 Unicode 內，但不少字型顯示不出來，請核對。"
+    },
+    {
+      "page": 110,
+      "where": "lyrics line 4; notes term 3、4",
+      "kind": "glyph",
+      "what": "第 1 字印作「女」旁加「青」，即 婧（U+5A67），不是教育部用字「媠」，照印抄；第 5 字印作「疒」內加「去」，即 㾀（U+3F80，CJK 擴充 A）。請核對。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "p110 lyrics line 1 tailo_raw：tsit → tsi̍t（放大量測：i 上的記號約 8 像素高、比同行 siânn 的圓點（約 4 像素）長一倍，和第 44 首確認有標的 tsi̍t 一樣，是第 8 調的直線標記，不是一般的 i 點）",
+      "p111 analysis_own：改寫，原稿貼著賞析原文句構（「與其說是…不如說是」「話鋒一轉…切入正題」），換成自己的說法"
+    ],
+    "confidence": "high"
+  }
+}

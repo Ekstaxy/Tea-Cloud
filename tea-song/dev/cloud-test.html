@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>茶樹文字雲排版測試</title>
+<style>
+  body { margin: 0; background: #F4EFE3; font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; color: #2A2821; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 16px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #3B5C2D; background: #fff; cursor: pointer; }
+  #tree { width: min(100%, 1100px); height: 640px; margin: 0 auto;
+    --xb-leaf-1: #DDE9C3; --xb-leaf-2: #CBDFA8; --xb-leaf-3: #B7D190; --xb-leaf-ink: #22401F; --xb-leaf-sub: #3E5236;
+    --xb-trunk: #7B5B3B; --xb-canopy-1: #3B6A33; --xb-canopy-2: #58893F; --xb-canopy-3: #82AE57;
+    --xb-ground: #D6CBB0; --xb-pot: #8C5A3C; --xb-cup: #F2ECDD; --xb-steam: #9FB3B8; --xb-tea: #C4802E; }
+  #stats { font-size: .85rem; color: #5F5A4C; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button type="button" id="add">加一個新詞（應出現在中心）</button>
+  <button type="button" id="n30">30 個詞</button>
+  <button type="button" id="n45">45 個詞</button>
+  <button type="button" id="n80">80 個詞</button>
+  <span id="stats"></span>
+</div>
+<div id="tree"></div>
+<script src="../js/dict.js"></script>
+<script src="../js/tailo.js"></script>
+<script src="../js/tea-tree.js"></script>
+<script>
+// 開發用：從字典取詞，createdAt 遞增（越後面越新），驗證文字雲排版
+const entries = Object.entries(XB.dict.entries)
+  .filter(([, e]) => e && e.tw && Array.from(e.tw).length <= 2 && e.tailo);
+let cursor = 0;
+function takeWord() {
+  const [input, e] = entries[(cursor * 7) % entries.length];
+  cursor++;
+  return { id: 'w' + cursor, input, tw: e.tw, tailo: e.tailo, source: 'audience', createdAt: 1000 + cursor };
+}
+const tree = XB.TeaTree.create(document.getElementById('tree'), { reducedMotion: new URLSearchParams(location.search).has('still') });
+let words = [];
+function setN(n) {
+  cursor = 0;
+  words = Array.from({ length: n }, takeWord);
+  tree.setWords(words);
+  report();
+}
+function report() {
+  const leaves = [...document.querySelectorAll('.xb-leaf')];
+  const visible = leaves.filter(l => l.getAttribute('data-overflow') !== '1' && l.getAttribute('data-hidden') !== '1');
+  const newest = document.querySelector('.xb-leaf[data-newest="1"]');
+  document.getElementById('stats').textContent =
+    `共 ${leaves.length} 片，看得到 ${visible.length} 片，藏起來 ${leaves.length - visible.length} 片；最新：${newest ? newest.textContent : '—'}`;
+}
+document.getElementById('n30').onclick = () => setN(30);
+document.getElementById('n45').onclick = () => setN(45);
+document.getElementById('n80').onclick = () => setN(80);
+document.getElementById('add').onclick = async () => {
+  const w = takeWord();
+  words.push(w);
+  await tree.sprout(w);
+  report();
+};
+window.__tree = tree; window.__report = report; window.__setN = setN; window.__takeWord = takeWord; window.__words = () => words;
+setN(45);
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_9602.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 146,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "translation_own",
+          "text": "（承上頁，釋義第三段）\n拖著腳步走進風月場所，\n日子過得就像替人看門的狗；\n終究還是得嫁個人換三餐溫飽，\n煙花界不是能久待的地方。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）三段褒歌反覆疊唱同一主題，串成一位女子淪落風塵的三部曲，每段都以「雙跤行去煙花……」開頭，透出步履沉重、萬般不願的心情。第一段寫她為了家計，含淚帶著戶籍謄本到妓女戶申請執照；第二段寫娼館剋扣報酬、打罵凌虐的黑暗；第三段像小說結尾的救贖，她自比看門狗，明白這種日子不能長久，盼望從良嫁人求溫飽。作者也提到臺灣已在 2021 年 9 月修法刪去「妓女戶」一詞。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 147,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）許多城鎮的合法妓女戶更早就已陸續歇業。作者認為這類題材的褒歌相當少見，正好替一段過去普遍、卻少有人記錄的歷史補上一筆，這也是民歌的價值所在。"
+        },
+        { "type": "other", "text": "照片圖說：王秦玉燕女士" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p146 analysis_own：原文逐句緊貼書上賞析改寫、共 5 句，濃縮重寫為 4 句，減少與原文句式的貼合"
+    ],
+    "confidence": "high"
+  }
+}

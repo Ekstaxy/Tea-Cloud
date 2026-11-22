@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1914.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 16,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "接著作園的一方以「連種三年無通挽」誇張地說整整三年毫無收成，同樣用遞減的數量帶出心境的起落，最後以「作園較輸恁作田」反過來回應對方。" },
+        { "type": "other", "text": "本頁只有第1首賞析的結尾，其下空白（透出紙背的字不轉錄）。右側只拍到第17頁左緣（第2首標題、欄位與歌詞開頭），該頁完整內容見 IMG_1915。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 16, "where": "page number", "kind": "unreadable", "what": "頁碼在畫面外，依前後照片（第15頁、第17頁）推定為第16頁。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

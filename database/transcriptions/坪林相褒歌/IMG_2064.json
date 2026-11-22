@@ -1,0 +1,44 @@
+{
+  "photo": "IMG_2064.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 165,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 75, "title": "這塊都無屎礐寮",
+          "meta": { "唸唱者": "潘財富（男，61歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.26",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "這塊都無屎礐寮", "tailo_raw": "tsit4ter3 # too1bo5sai2hak8liau5 #" },
+          { "han": "哪有屎蠅來哭枵", "tailo_raw": "na2u7sai2sin5 # lai5khau3iau1 #" },
+          { "han": "等阮茶仔若挽了", "tailo_raw": "tan2gun2te5a2 # na7ban2liau2 #" },
+          { "han": "才掠屎蠅起來津刁", "tailo_raw": "tsiah4liah8sai2sin5 # khiaih4tin1tiau1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "這塊", "gloss": "這裡、這個地方。" },
+          { "term": "屎礐寮", "gloss": "茅房；早年的廁所只是在地上挖個大坑、搭上木板就用，十分簡陋。" },
+          { "term": "哪", "reading": "na2", "gloss": "唸唱者把這個字讀成 na2。" },
+          { "term": "屎蠅", "gloss": "茅坑裡的蒼蠅。" },
+          { "term": "哭枵", "gloss": "粗俗的罵人話，拿人餓肚子吵鬧來比喻，罵對方無理取鬧。" },
+          { "term": "起來", "reading": "khiaih4", "gloss": "兩字合讀成一個音 khiaih4，連讀時變成高降調。" },
+          { "term": "津刁", "gloss": "折磨、教訓一頓。" }
+        ] },
+        { "type": "translation_own", "text": "這裡又不是茅房；怎麼會有茅坑的蒼蠅跑來胡亂吵鬧；等我把茶採完了；就去把那些茅坑蒼蠅抓起來好好教訓一頓。" },
+        { "type": "analysis_own", "text": "歌裡的場景是採茶，本該是茶工們邊採邊對唱、互相逗嘴的「挽茶相褒」；不過這位歌者口氣很衝、用字辛辣，你來我往毫不相讓，幾乎成了對罵的「相罵歌」。" },
+        { "type": "other", "text": "【賞析】在本頁頁尾尚未結束，續接第166頁（已對照 IMG_2065 確認）。照片左緣拍到前一頁（第164頁）右緣幾個字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p165 analysis_own：句式與書上「原本應是採茶工人彼此鬥口、對唱的「挽茶相褒」，但歌者火氣之大…已近似「相罵歌」」逐句對應，改寫（意思不變）",
+      "p165 other：continues_to_next_page 已對照 IMG_2065（p166 開頭即第75首賞析續文）確認為 true，說明文字更新",
+      "核對無誤：頁碼165、首號75、歌名、meta 全部欄位、4句漢字與 tailo_raw 逐音節及 # 位置（第4句「起來」合音 khiaih4，故漢字8、音節7，屬書上註明的合音，非誤）、註解7條（哪 na2、起來 khiaih4）、釋義對應"
+    ],
+    "confidence": "high"
+  }
+}

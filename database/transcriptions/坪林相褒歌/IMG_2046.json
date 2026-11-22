@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2046.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 147,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 66, "title": "阮母生阮遮歹命",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.18",
+                    "地點": "粗石斛", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "阮母生阮〔啊〕遮歹〔啊〕命", "tailo_raw": "gun2bu2 # sinn1gun2 # 〔a0〕tsiah4phai2〔a0〕mia7 #" },
+          { "han": "飯碗〔啦〕放落就著行", "tailo_raw": "png7uann2 # 〔la0〕pang3loh8 # tsiu7tioh8kiann5 #" },
+          { "han": "行到跤皮〔兮〕燒熱疼", "tailo_raw": "kiann5kau3kha1pher5 # 〔e0〕sio1jiat8thiann3 #" },
+          { "han": "無人可憐叫半〔兮〕聲", "tailo_raw": "bo5lang5khonn2lian5 # kio3puann3〔e0〕siann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "遮", "gloss": "這麼、如此。" },
+          { "term": "歹", "reading": "phai2", "gloss": "書上只註明這裡讀 phai2，屬泉州腔的讀音。" },
+          { "term": "行", "gloss": "走路。" },
+          { "term": "跤", "gloss": "腳。" }
+        ] },
+        { "type": "translation_own", "text": "我娘怎麼把我生成這樣苦命；飯碗才剛放下就得動身出門；一路走到腳底的皮又燙又痛；卻沒有一個人心疼我，連問候一聲都沒有。" },
+        { "type": "analysis_own", "text": "（第66首賞析前半）這首採直接鋪陳的賦法，開頭一句就點明主旨，吐露歌者對坎坷命運與勞碌生活的怨嘆。第二句寫她一刻不得休息，第三句接著用上句收尾的「行」字起頭，以頂真修辭讓句子環環相扣，寫出一路奔波、腳底磨痛的勞苦。作者接著追問：歌者如此辛苦忙碌，究竟是為了什麼？（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第146頁）右緣文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 147, "where": "賞析", "kind": "book_typo", "what": "賞析引用起句作「阮母生我遮歹命」，歌詞與標題則是「阮母生阮遮歹命」；歌詞照印抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p147 notes 歹 gloss：書上只有「音 phai2，泉州腔」，沒有解釋字義；刪去書上沒有的「不好（歹命即命苦）」，改為「書上只註明這裡讀 phai2，屬泉州腔的讀音。」",
+      "p147 analysis_own：「用前一句句尾的「行」…傳達長途跋涉的辛苦」與書上賞析幾乎相同，改寫為「接著用上句收尾的「行」字起頭，以頂真修辭讓句子環環相扣，寫出一路奔波、腳底磨痛的勞苦」"
+    ],
+    "confidence": "high"
+  }
+}

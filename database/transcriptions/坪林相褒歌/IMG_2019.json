@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_2019.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 120,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 52, "title": "四月蟬仔吼吱吱",
+          "meta": { "唸唱者": "翁陳珠（女，71歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.24",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "四月蟬仔吼吱吱", "tailo_raw": "si3gerh0 # sian5a2 # hau2ki1ki1 #" },
+          { "han": "跤踏人影中晝時", "tailo_raw": "kha1 # tah8lang5ng2 # tiong1tau3si5 #" },
+          { "han": "阮是佮君分袂離", "tailo_raw": "gun2si7kah4kun1 # pun1bue7li7 #" },
+          { "han": "一頭擔雞雙頭啼", "tailo_raw": "tsit8thau5 # tann1kere1 # sang1thau5thi5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "中晝", "gloss": "中午、正午時分。" },
+          { "term": "雞", "reading": "kere1", "gloss": "雞；這裡讀 kere1，是安溪腔的讀法。" },
+          { "term": "雙", "reading": "sang1", "gloss": "雙；這裡讀 sang1，是泉州腔的讀法。" }
+        ] },
+        { "type": "translation_own", "text": "四月天裡，蟬兒吱吱叫個沒完；到了正午，一低頭就踩著自己的影子。我和郎君是難分難捨的；如今分開，就像扁擔一頭挑著雞、兩頭都在啼——我們兩人都難過得落淚。" },
+        { "type": "analysis_own", "text": "這首褒歌唱的是女子捨不得放下的一段感情。開頭以四月蟬鳴不停起興，用疊字的「吼吱吱」襯出女子心中的悲傷；接著寫正午踩著自己的影子，暗示她孤單一人、形影相弔。後兩句說兩人身不由己、無法廝守，而分開卻讓彼此都傷心難過。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第121頁）左邊一條，只見第53首的標題號、欄位名和台羅開頭，完整內容見 IMG_2020。頁面上淡淡的反向字是紙背第119頁透過來的，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p120 translation_own：第4句原寫「一根扁擔兩頭挑著雞」，與歌詞「一頭擔雞」不合，改為「扁擔一頭挑著雞、兩頭都在啼」；去掉書上沒有的「本來」",
+      "p120 analysis_own：改寫與賞析近乎同句的「這對戀人迫於無奈」",
+      "核對無誤：頁碼120、song_header 全部欄位、歌詞4句漢字與 tailo_raw（含書上印的 si3gerh0 第0調）、註解3條及 reading、續頁旗標"
+    ],
+    "confidence": "high"
+  }
+}

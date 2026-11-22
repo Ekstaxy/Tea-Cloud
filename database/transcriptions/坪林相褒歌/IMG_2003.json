@@ -1,0 +1,20 @@
+{
+  "photo": "IMG_2003.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 104,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第44首賞析續）作者引「男兒有淚不輕彈」的古訓，說明傳統要求男性把悲苦藏在心裡、不輕易示人。這首褒歌卻打破男子必須硬撐成強者的假象，坦白唱出對妻子的思念與愛戀，因而格外感人。" },
+        { "type": "other", "text": "本頁只有第44首賞析的最後一段，其餘空白；照片下緣沒有拍到頁碼，依前後頁（第103、105頁）推定為第104頁。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 104, "where": "page number", "kind": "unreadable", "what": "頁碼不在照片範圍內，依前一張（第103頁）與後一張（第105頁）推定為 104。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

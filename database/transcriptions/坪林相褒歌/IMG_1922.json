@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_1922.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 24,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 6, "title": "內山出有漚江某",
+          "meta": { "唸唱者": "張龍鳳（女，64歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "內山出有〔啊〕漚江某", "tailo_raw": "lai7suann1 # tshut4u7〔a0〕au3kang1boo2 #" },
+          { "han": "漚柴會發木耳菇", "tailo_raw": "au3tsha5 # e7huat4bok8ni2koo1 #" },
+          { "han": "哥仔〔你〕無來〔啊〕阮無苦", "tailo_raw": "ko1a2 # 〔li2〕bo5lai5 # 〔a0〕gun2bo5khoo2 #" },
+          { "han": "眠床闊闊好翻鋪", "tailo_raw": "bin5tshng5 # khuah4khuah4 # ho2huan1phoo1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "漚", "gloss": "用來說腐爛、差勁、低劣的人或東西。" },
+          { "term": "江某", "gloss": "五加科鴨腳木屬（Schefflera）的樹，長得快、木材輕，從前常拿來做木屐和木製便當盒。" },
+          { "term": "木耳菇", "gloss": "就是木耳。" },
+          { "term": "翻鋪", "gloss": "在床上翻身。" }
+        ] },
+        { "type": "translation_own", "text": "深山裡長著已經朽爛的鵝掌柴；爛掉的木柴上會冒出木耳來。情哥你不來，我也不覺得難受；床又寬又大，我一個人正好翻來翻去。" },
+        { "type": "analysis_own", "text": "賞析先介紹江某樹：它又叫鵝掌柴、鴨腳木、飯來樹、鴨母樹等，同一棵樹上雌花、雄花都會開；木材色白、紋理細、有光澤，又輕巧又堅固。台語原本叫它「翁」「某」樹（夫妻樹），叫久了才變成「江某」（賞析延續到第 25 頁）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p24 analysis_own：措辭小改（雌雄同株的說法、延續註記改為「賞析延續到第 25 頁」），意思不變",
+    "已逐字核對 song_header、頁碼 24、四句歌詞漢字（含末字「鋪」）與 tailo_raw（含 # 位置）、襯字〔啊〕〔你〕〔啊〕、註解、釋義大意、延續旗標，皆與照片相符"
+  ], "confidence": "high" }
+}

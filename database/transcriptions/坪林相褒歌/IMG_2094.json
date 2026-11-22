@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_2094.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 195,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第91首「人種塗豆粒粒有」賞析）作者指出情郎對女子的生活所需從來不曾供給，既然沒有養她，當然也沒有資格數落她；所以女子才敢毫無顧忌地反諷他「煩惱阮娘無正經」。這也正好應驗了俗話：有錢的人說話有分量，沒錢的人說了也沒人理。" },
+        { "type": "other", "text": "本頁下半空白，紙背透出第196頁文字，不抄；照片左側拍到前一頁（第194頁）右緣文字，未轉錄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

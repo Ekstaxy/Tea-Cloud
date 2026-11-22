@@ -1,0 +1,69 @@
+{
+  "photo": "IMG_9590.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 122,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 54,
+          "title": "手攑蠓捽欲拌蠓",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "手攑蠓捽欲拌蠓", "tailo_raw": "tshiú kia̍h báng sak berh puānn báng" },
+            { "han": "有蠓拌甲空空空", "tailo_raw": "ū báng puānn kah khang-khang-khang" },
+            { "han": "拌了蠓罩順紲放", "tailo_raw": "puānn-liáu báng-tà sīn-suà pàng" },
+            { "han": "才袂咬哥伊一人", "tailo_raw": "tsiah buē kā ko i tsit lâng" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "蠓捽", "reading": "sak", "gloss": "趕蚊子用的拂塵；註中標明「捽」讀 sak，是泉州腔。" },
+            { "term": "拌蠓", "gloss": "揮趕蚊子。" },
+            { "term": "蠓罩", "gloss": "蚊帳。" },
+            { "term": "順紲", "gloss": "順手、趁便。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "手裡拿著拂塵要來趕蚊子，把蚊子揮得一隻也不剩；趕完了，順手把蚊帳放下來，這樣蚊子才不會去叮我那位情哥哥。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先舉古代九歲孝子黃香夏夜替父親搧涼枕席的典故，說悶熱夏夜蚊子多，這麼懂事的孩子想必也會順手把蚊子趕走。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 123,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "相比之下，這首歌的女子一心想著情郎。「蠓捽仔」是早年家家戶戶都有的拂塵，可趕蚊又可撣灰；作者聯想到《風塵三俠》裡手持拂塵、與人私奔的紅拂女，但褒歌篇幅短，不鋪陳拂塵或美人的模樣，只直接寫出女子的心意：把蚊子趕盡、放下蚊帳，不讓情郎被叮，用心令人動容。作者還指出言外之意：床與蚊帳想必都是兩人用的，接下來枕邊的親暱就留給聽者自己想像。"
+        },
+        { "type": "other", "text": "照片：紅磚拱廊老街的風景照，圖說「三峽風光」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

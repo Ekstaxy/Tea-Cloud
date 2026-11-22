@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_2022.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 123,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 54, "title": "一隻船仔四枝篙",
+          "meta": { "唸唱者": "陳萬（男，77歲）", "採錄者": "林金城", "時間": "2012.7.9",
+                    "地點": "鰎魚窟", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕一隻船仔〔兮〕四枝篙", "tailo_raw": "〔kong2〕tsit8tsiah4tsun5a2 # 〔e0〕si3ki1ko1 #" },
+          { "han": "來去〔兮〕外海〔兮〕通𨑨迌", "tailo_raw": "la5khir3〔e0〕gua7hai2 # 〔e0〕thang1thit4tho5 #" },
+          { "han": "〔講〕一陣〔兮〕大風〔講〕四面報", "tailo_raw": "〔kong2〕tsit8tsun7〔e0〕tua7hong1 # 〔kong2〕si3bin7po3 #" },
+          { "han": "吹一下性命〔兮〕險險無", "tailo_raw": "tsher1tsit8e7si3mia7 # 〔e0〕hiam2hiam2bo5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "報", "gloss": "颱風快來之前出現的徵兆，也就是「報頭」。" },
+          { "term": "性命", "reading": "si3mia7", "gloss": "生命；這裡讀 si3mia7，書上註為泉腔（泉州腔）。" }
+        ] },
+        { "type": "translation_own", "text": "一艘小船，配著四根撐船的竹篙；划到外海去，可以盡情遊玩。忽然一陣大風從四面八方颳來，像是颱風將至的徵兆；這一吹，差一點就把命給丟了。" },
+        { "type": "analysis_own", "text": "這首褒歌以賦法直敘一段出海遊玩的驚險經歷：撐著竹篙駕船出海，碰上狂風，幾乎翻船。起句用數量修辭說一船四篙，表示有兩人一起撐船，暗指男子帶著心愛的女子同遊；次句把「來」「去」兩字嵌進句中，拉長句子來寫出海遊樂。應句以大風像颱風前兆、兩人險些葬身魚腹，提醒戀愛中的男女也要提防突如其來的風波，免得感情在意想不到的地方翻船。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 123, "where": "song_header meta 地點 第1字", "kind": "glyph", "what": "此字印得較粗、略糊，看得出左邊是魚旁、右邊是「建」（廴包聿），判讀為「鰎」（坪林有地名鰎魚堀）；書上第3字印「窟」，照印。核對者放大後同意讀作「鰎」，但因字形模糊保留此項。" }
+  ],
+  "verified": {
+    "changes": [
+      "uncertain：刪除 lyrics line 2「𨑨迌」glyph 項——實際渲染確認 𨑨 U+28468 為辶＋日、迌 U+8FCC 為辶＋月，與書上字形完全相同，不是近似替代字",
+      "p123 notes 性命 gloss：書上註「泉腔」，改為「書上註為泉腔（泉州腔）」",
+      "p123 translation_own：改寫與釋義同句的「颱風要來的前兆」",
+      "p123 analysis_own：改寫首句，避免與賞析首句幾乎相同",
+      "核對無誤：頁碼123、song_header 全部欄位、歌詞4句漢字與襯字〔講〕〔兮〕位置（放大確認小字為「講」「兮」）、tailo_raw 逐音節及〔kong2〕〔e0〕對應、註解2條、續頁旗標"
+    ],
+    "confidence": "high"
+  }
+}

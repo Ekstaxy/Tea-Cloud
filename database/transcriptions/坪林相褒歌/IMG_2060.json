@@ -1,0 +1,41 @@
+{
+  "photo": "IMG_2060.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 161,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 73, "title": "好柴毋做豬牢枋",
+          "meta": { "唸唱者": "潘財富（男，61歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.18",
+                    "地點": "粗石斛", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "好柴〔講〕毋做豬牢枋", "tailo_raw": "ho2tsha5 # 〔kong2〕m5tsere3tir1tiau5pang1 #" },
+          { "han": "我娘毋嫁撐船人", "tailo_raw": "gua2niu5 # m5ke3the1tsun5lang5 #" },
+          { "han": "君仔若去出外港", "tailo_raw": "kun1a2 # na7khir3tshut4gua7kang2 #" },
+          { "han": "我娘食穿看別人", "tailo_raw": "gua2niu5 # tsiah8tshing7 # khuann3pat8lang5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "柴", "gloss": "泛稱木頭、木料。" },
+          { "term": "豬牢", "gloss": "養豬的圈舍。" },
+          { "term": "枋", "gloss": "木板。" },
+          { "term": "撐", "gloss": "拿竹篙頂住河底，把船推向前。" },
+          { "term": "外港", "gloss": "外地、遠方。" }
+        ] },
+        { "type": "translation_own", "text": "好木料不會拿去釘豬圈的木板；我這姑娘不嫁給撐船的人；情郎你要是出遠門到外地去；我的吃穿就只能仰賴別人了。" },
+        { "type": "analysis_own", "text": "這首褒歌借物起興：「好柴」暗指有出息的男人，「豬牢枋」代表卑微的活計，言下之意是好男兒應當成就一番事業，別去做不入流的差事。第二句「我娘毋嫁撐船人」和起句排比對應，把「撐船人」放到與「豬牢枋」同等的位置加以貶抑，表明女子說什麼也不願嫁給船伕。後兩句則轉到情郎若出外港，自己的吃穿就沒了依靠。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第160頁）右緣幾個字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p161 analysis_own：「好男人應該有所作為，不該委身於卑下的工作」及「拿「撐船人」去對應「豬牢枋」…表明…」與書上賞析句式過於貼近，整段改寫（意思不變）",
+      "核對無誤：頁碼161、首號73、歌名、meta 全部欄位（粗石斛、2012.7.18）、4句漢字（含小字襯字〔講〕）與 tailo_raw 逐音節及 # 位置、註解5條、釋義對應、延續旗標"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "photo": "IMG_9600.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 142,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 63,
+          "title": "講伊十八我二二",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "speaker": "男", "han": "講伊十八我二二", "tailo_raw": "kóng i tsa̍p-pueh guá jī-jī" },
+            { "han": "我娶伊來做細姨", "tailo_raw": "guá tshuā i lâi tserè serè-î" },
+            { "stanza_break": true },
+            { "speaker": "女", "han": "我講你講話敢有影", "tailo_raw": "guá kóng lír kóng-uē kám ū-iánn" },
+            { "han": "招你咒誓門口埕", "tailo_raw": "tsio lír tsiù-tsuā mn̂g-kháu-tiânn" },
+            { "han": "我若先僥死契兄", "tailo_raw": "guá nā sing hiau sí kherè-hiann" },
+            { "han": "你若先僥死某囝", "tailo_raw": "lír nā sing hiau sí bóo-kiánn" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "細姨", "gloss": "正室以外娶的妾，俗稱小老婆、姨太太。" },
+            { "term": "咒誓", "gloss": "發誓、立下誓言。" },
+            { "term": "僥", "gloss": "違背約定、變心毀約。" },
+            { "term": "契兄", "gloss": "情夫。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 143,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "translation_own",
+          "text": "男：說她才十八，我二十二；我要把她娶來當小老婆。\n女：我問你，你說的話是當真的嗎？那就約你到門口的庭院裡發誓：要是我先變心，就讓我的情夫去死；要是你先變心，就讓你的老婆孩子去死。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者判斷這首有缺句：男子表示要納女子為妾的兩句，原本比較可能是一首的第三、四句，前兩句已無從查考，讀者不妨自己試著補上。十八配二十二本來相稱，只是男方已有家室，女子卻似乎願意，馬上約他當面立誓，而誓詞相當滑稽——自己先背叛就讓情夫倒楣，男方先負心就咒他的妻兒。作者指出妻兒何其無辜，未嫁的女子又哪來情夫，所以這首應看作男女互相調侃的玩笑，說不定是兩位年過六十的老相識在鬥嘴取樂。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

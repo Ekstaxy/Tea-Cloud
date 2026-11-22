@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2006.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 107,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 46, "title": "日頭若暗罩雺霧",
+          "meta": { "唸唱者": "陳世義（男，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕日頭若暗罩雺霧", "tailo_raw": "〔kong2〕jit8thau5 # na7am3 # ta3bong5bu7 #" },
+          { "han": "〔阮〕雞母〔兮〕𤆬囝壁跤跍", "tailo_raw": "〔gun2〕kue1bu2 # 〔e0〕tshua7kiann2 # piah4kha1khu5 #" },
+          { "han": "〔講〕阿娘生婧佇𪜶厝", "tailo_raw": "〔kong2〕a1niu5 # sinn1sui2 # tir7in1tshu3 #" },
+          { "han": "阿君〔兮〕無學掩身符", "tailo_raw": "a1kun1 # 〔e0〕bo5oh8iam2sin1hu5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "罩雺霧", "gloss": "起霧，霧氣籠罩四周。" },
+          { "term": "𤆬", "gloss": "帶著、帶領。" },
+          { "term": "跍", "gloss": "蹲著。" },
+          { "term": "𪜶厝", "gloss": "她的家。" }
+        ] },
+        { "type": "translation_own", "text": "太陽一下山、天色轉暗，四周就籠上一層濃霧；母雞帶著小雞，蹲縮在牆腳邊；姑娘長得很漂亮，卻待在她自己家裡；我這個郎君沒學過隱身的符法，哪有辦法見到她。" },
+        { "type": "analysis_own", "text": "以黃昏天暗、濃霧四起，母雞慌忙把小雞帶到牆腳躲避的景象起興，接著寫姑娘雖然漂亮卻深居家中、難以相見，而郎君又不會隱身的法術，沒辦法悄悄前去探望。作者認為這段起興象徵兩人的戀情見不得光，像隔著一層霧般朦朧；母雞與小雞一家團聚的溫馨畫面也觸動了男子，使他感傷自己無法和意中人長相廝守（賞析續見第108頁）。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第106頁）右緣幾個字，不另列。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p107 analysis_own：改寫「郎君又不懂隱身符咒」「觸景生情，感嘆自己不能與心…」等與賞析原文過近的句子" ], "confidence": "high" }
+}

@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_9599.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 140,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "第二段的詛咒也透露出當時閩南人對原住民的恐懼，和第一段一樣，從另一個面向反映了臺灣的某些歷史背景。兩段的首句同樣出色：女子自己先變心卻笑得若無其事，和她對男方下的毒咒形成強烈對比，一副誰也奈何不了她的潑辣姿態，張力十足，在同主題的褒歌中很少見。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 141,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "照片：一位年長女士坐在沙發上；圖說「王秦玉燕女士」" },
+        { "type": "other", "text": "照片：兩位女士坐在沙發上，一人舉手比劃，桌上擺著西瓜等水果；圖說「王秦玉燕女士與黃易換女士」" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p140 analysis_own：「第二首／第一首／兩首」改為「第二段／第一段／兩段」，與 p139 一致（兩段同屬第 62 首）；補上書中「在不同層面」反映歷史背景之意"
+    ],
+    "confidence": "high"
+  }
+}

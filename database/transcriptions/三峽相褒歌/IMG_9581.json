@@ -1,0 +1,32 @@
+{
+  "photo": "IMG_9581.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 104,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "到了第二段，男子已經進門，卻還是好色又沒膽、畏畏縮縮，女子終於受不了，乾脆下逐客令：既然真的怕老婆，那就算了，回去以後別再來。至於這個怕老婆的男人怎麼回嘴，作者留給讀者自己去想像。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 105,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "兩張唸唱者照片（室內，坐在沙發上說話），圖說都是「王秦玉燕女士」。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

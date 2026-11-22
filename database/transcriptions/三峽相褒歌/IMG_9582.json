@@ -1,0 +1,75 @@
+{
+  "photo": "IMG_9582.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 106,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 47,
+          "title": "阿君欲轉娘欲留",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "阿君欲轉娘欲留", "tailo_raw": "a-kun berh tńg niû berh lâu" },
+            { "han": "留欲神魂創紙包", "tailo_raw": "lâu berh sîn-hûn tshong tsuá pau" },
+            { "han": "三時有陣提來敨", "tailo_raw": "sam-sî-iú-tsūn the̍h-lâi tháu" },
+            { "han": "親像君仔佇咱兜", "tailo_raw": "tshin-tshiūnn kun-á tī lán tau" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "轉", "gloss": "回去。" },
+            { "term": "創", "reading": "tshong", "gloss": "用；這裡避開聽起來較兇悍的高降調，改讀成特殊的聲調。" },
+            { "term": "三時有陣", "gloss": "有時候、偶爾。" },
+            { "term": "敨", "gloss": "打開、解開。" },
+            { "term": "兜", "gloss": "家、住的地方。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "情郎要回去了，我卻想把他留下；要留，就把他的魂魄用紙包起來；隔一陣子便拿出來打開看看，就好像情郎還待在我家裡一樣。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "相愛的人就算感情長久，也總盼望天天在一起，可是現實常常辦不到，怎樣想辦法長相廝守，就成了戀人們共同的難題（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 107,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "現代人有網路和手機，想見面隨時能視訊，古人卻只能忍受一天不見像隔了很久的煎熬，歌中女子就是如此：相聚後留不住要走的情人，為了不讓相思病發作，只好施一套「留魂術」，作者推測大概是剪下男子身上的某樣東西，用紙包好再念上咒語。「三時有陣提來敨，親像君仔佇咱兜」聽來好笑又傻氣，卻也親切可愛，可以拿來說明修辭上化虛為實的「轉化」，或心理學所說的「移情」。作者最後以「人生自是有情癡」和佛家的「愛別離苦」作結，認為這是自己種的因、自己承擔。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p106 notes 創 gloss：「拿來、用；作者說…」→「用；這裡避開…」（書上只釋作「用」，去掉多加的「拿來」）",
+      "p106 translation_own 第 2 句：去掉書上沒有的「人留不住」，改為「要留，就把他的魂魄用紙包起來」"
+    ],
+    "confidence": "high"
+  }
+}

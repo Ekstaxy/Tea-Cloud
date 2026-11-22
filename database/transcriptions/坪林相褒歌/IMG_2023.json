@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_2023.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 124,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 55, "title": "松柏落湖直溜溜",
+          "meta": { "唸唱者": "吳三田（男，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "松柏落湖直溜溜", "tailo_raw": "tsang5peh4 # loh8oo5 # tit8liu1liu1 #" },
+          { "han": "柴樠點火較光油", "tailo_raw": "tsha5mia5 # tiam2her2 # khah4kng1iu5 #" },
+          { "han": "阿娘生媠白佮幼", "tailo_raw": "a1niu5 # sinn1sui2 # peh8 # kah4iu3 #" },
+          { "han": "親像竹紙包紅綢", "tailo_raw": "tshin1tshiunn7tik4tsua2 # pau1ang5tiu5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "松柏", "reading": "tsang5peh4", "gloss": "松樹、柏樹這一類的樹；讀 tsang5peh4，是泉州腔的讀法。" },
+          { "term": "落湖", "gloss": "長在山谷低地裡；台語的「湖」指小盆地，例如內湖、竹子湖、山豬湖。" },
+          { "term": "直溜溜", "gloss": "筆直挺立的樣子。" },
+          { "term": "柴樠", "gloss": "松脂。" },
+          { "term": "竹紙", "gloss": "很薄的紙。" },
+          { "term": "紅綢", "gloss": "紅色的絲絹。" }
+        ] },
+        { "type": "translation_own", "text": "松樹、柏樹生長在山谷的盆地裡，長得筆直挺拔；拿松脂來點火，比點油燈還要明亮。姑娘你生得漂亮，皮膚又白又細嫩；就像一層薄紙包著紅綢，白裡透著紅。" },
+        { "type": "analysis_own", "text": "這首褒歌開頭寫松柏長在谷地裡直直挺立，疊字的「直溜溜」把樹幹的筆直和姿態的好看都襯了出來；次句再用比的手法，說松脂燃起的火光勝過油燈。賞析者認為全詩是借松柏的挺拔優雅、松脂能照明……（續見第125頁）" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第125頁）左邊一條，內容見 IMG_2024。頁面上淡淡的反向字是紙背第123頁透過來的，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p124 notes 落湖 gloss：刪去書上沒有的「四面環山」，書上只說「湖」指小盆地",
+      "p124 analysis_own：改寫與賞析近乎逐句對應的「用疊字後綴…突顯松柏樹幹挺直、樹形優美」",
+      "核對無誤：頁碼124、song_header 全部欄位、歌詞4句漢字（溜、樠、媠、佮、綢）與 tailo_raw 逐音節（含 peh8 前後的 #）、註解6條及 tsang5peh4 讀音、續頁旗標"
+    ],
+    "confidence": "high"
+  }
+}

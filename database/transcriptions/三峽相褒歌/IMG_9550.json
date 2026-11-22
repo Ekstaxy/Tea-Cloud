@@ -1,0 +1,47 @@
+{
+  "photo": "IMG_9550.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 42,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 18, "title": "烏鶖做岫厝角頭",
+          "meta": { "唸唱者": "黃芳吉（男，82歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "烏鶖做岫厝角頭", "tailo_raw": "oo-tshiu tsò siū tshù-kak-thâu" },
+          { "han": "欲綴郎君厝邊兜", "tailo_raw": "beh tèr liông-kun tshù-pinn-tau" },
+          { "han": "日頭若暗較快到", "tailo_raw": "li̍t-thâu nā àm khah khuài kàu" },
+          { "han": "飯碗放落到娘兜", "tailo_raw": "pn̄g-uánn pang-lo̍h kàu niû tau" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "烏鶖", "gloss": "即大卷尾，一種地盤意識很強的鳥，會主動驅趕老鷹之類的猛禽。" },
+          { "term": "岫", "gloss": "鳥獸的窩、巢。" },
+          { "term": "綴", "gloss": "跟著、和人交往。" },
+          { "term": "厝邊兜", "gloss": "住在附近的人家，鄰居。" } ] },
+        { "type": "translation_own", "text": "烏鶖把窩築在屋角上；\n我想搬去和郎君做鄰居；\n這樣天一黑，很快就能見面；\n放下飯碗，你就能來到我家。" },
+        { "type": "analysis_own", "text": "全歌圍繞女子盼著與情郎相會的雀躍心情，用詞樸實、唸來輕快，讀來甜蜜。開頭借屋角烏鶖築巢這個尋常景象起興，交代故事發生在鄉間人家；第二句就直說想住到郎君隔壁，表白得大方又熱烈。當了鄰居，天一黑很快就能見面，末句再以「放下飯碗就到」把這份急切說得更具體；至於入夜相見要做什麼，歌裡刻意不說破，任人想像。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 43,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 18 首【賞析】續文（重點已併入第 42 頁的 analysis_own）。" },
+        { "type": "other", "text": "照片兩張：左為一位老先生坐在屋內椅子上，圖說「黃芳吉先生」；右為停在電線上的黑色鳥，圖說「烏鶖」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p42 analysis_own：首句「主題明確、用語直白、節奏輕快」幾乎照抄原文「主題清楚，語言直白，節奏輕快」，末句「留給聽者自己想像」亦過近→改寫"
+    ],
+    "confidence": "high"
+  }
+}

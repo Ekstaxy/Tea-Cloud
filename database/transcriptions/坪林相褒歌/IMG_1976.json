@@ -1,0 +1,46 @@
+{
+  "photo": "IMG_1976.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 78,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "stanza_break": true },
+          { "han": "〔講〕爸母生阮〔是〕毋成鬼", "tailo_raw": "〔kong2〕pe7bu2 # sinn1gun2〔si7〕m5tsiann5kui2 #" },
+          { "han": "〔啊〕七孔生生〔講〕做一堆", "tailo_raw": "〔ah4〕tshit4khong2 # sinn1sinn1 # 〔kong2〕tsue3tsit8tui1 #" },
+          { "han": "這塊無人通比對", "tailo_raw": "tsit4ter3 # bo5lang5thang1pi2tui3 #" },
+          { "han": "〔啊〕比並山頂松柏橊", "tailo_raw": "〔ah4〕pi2phing7suann1ting2 # tsang5peh4lui5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "貓貓蛀蛀", "gloss": "形容臉上凹凸不平、滿是坑疤。" },
+          { "term": "成", "gloss": "像、好像。" },
+          { "term": "香櫞", "gloss": "就是佛手柑，屬芸香科柑橘類，果實長得像一根根手指。" },
+          { "term": "比並", "gloss": "相比、拿來比較。" },
+          { "term": "月桃", "reading": "gueh8tho5", "gloss": "唸唱者讀 gueh8tho5，當地「月」通常讀 gerh8；書中依一般習慣寫作「月桃」。" },
+          { "term": "歹款", "reading": "phai2", "gloss": "模樣難看；書上標的 phai2 是「歹」字的讀音，屬泉州腔。" },
+          { "term": "都", "reading": "to1/too1/tio1", "gloss": "「連……都……」句式裡的「都」。" },
+          { "term": "懸", "gloss": "高。" },
+          { "term": "顧人怨", "gloss": "惹人嫌、讓人討厭。" },
+          { "term": "命底", "gloss": "命中、命裡注定的。" },
+          { "term": "帶孤戀", "gloss": "命相上帶有生不出孩子的徵兆。" },
+          { "term": "松柏橊", "gloss": "松柏一類樹木結的毬果。" }
+        ] },
+        { "type": "translation_own", "text": "爹娘把我生得不成人樣；臉上坑坑洞洞，活像一顆佛手柑；我這副長相，找不到人可以相比；只能拿月桃、拿薑來跟我比一比。\n\n爹娘把我生得這麼難看；個子連三塊豆乾疊起來都不到；生下我這個沒人緣、惹人厭的人；難道我命裡注定沒有子嗣？\n\n爹娘把我生得人不像人、鬼不像鬼；五官七竅全擠成一團；我這副模樣，沒有人比得上；只能跟山上的松樹毬果相比。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第79頁）左緣一小條，只看得到「【賞析】」標題，完整內容見 IMG_1977，未在此抄錄。紙背透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 78, "where": "lyrics line 2、line 4 句首襯字（台羅 ah4）", "kind": "glyph", "what": "小字襯字極小。放大後可見左口、中間一道往下伸的長豎（阝）、右可的鉤，共兩道下伸的豎，與「啊」的字形相符（「呵」只有右邊一道）；第77頁同一小字較清楚，也是「啊」。判讀為〔啊〕，與全書一致。" }
+  ],
+  "verified": {
+    "changes": [
+      "p78 lyrics line 2、line 4 han 句首襯字：〔呵〕→〔啊〕（放大比對：口＋阝＋可，有兩道下伸豎畫；與第77頁及全書一致）"
+    ],
+    "confidence": "high"
+  }
+}

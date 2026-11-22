@@ -1,0 +1,46 @@
+{
+  "photo": "IMG_9559.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 60,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 27, "title": "第一歹命就是娘",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "第一歹命就是娘", "tailo_raw": "terē-it phái-miā to̍h sī niû" },
+          { "han": "銀票毋捌看半張", "tailo_raw": "gîrn-phiò m̄ pat khuànn puànn tiunn" },
+          { "han": "五箍毋知生怎樣", "tailo_raw": "gōo khoo m̄ tsai sinn tsuánn-iūnn" },
+          { "han": "十箍毋知偌大張", "tailo_raw": "tsa̍p khoo m̄ tsai guā tuā tiunn" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "銀票", "gloss": "鈔票，也就是紙幣。" },
+          { "term": "毋捌", "gloss": "從來沒有、不曾。" },
+          { "term": "箍", "gloss": "塊、元，算錢的單位。" } ] },
+        { "type": "translation_own", "text": "天底下命最苦的就是我這個姑娘；連半張鈔票都沒有看過；五塊錢的鈔票長什麼樣子我不知道；十塊錢的鈔票有多大張我也不曉得。" },
+        { "type": "analysis_own", "text": "俗語說「小鬼仔毋捌看過大百金」，是笑人沒見過世面；這首也拿鈔票做文章，唱歌的姑娘自嘆命苦家窮，連五元、十元這種「大鈔」都沒摸過，這種自怨自嘲的說法在民間文學裡很常見。書中另附幣制考證：臺灣早在 1937 年就有百元鈔，1946 年還短暫出過千元鈔，民國三十八年的新臺幣也有百元券，因此推測歌裡的五元、十元說的可能是舊臺幣。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 61,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 27 首賞析的結尾（一段），內容摘要已併入 p60 的 analysis_own" },
+        { "type": "other", "text": "圖片：中華民國拾圓紙鈔（臺灣銀行，孫中山像），無圖說" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p60 analysis_own：第二句幾乎逐字跟著賞析的幣制段落，改寫成自己的話（史實不變）"
+    ],
+    "confidence": "high"
+  }
+}

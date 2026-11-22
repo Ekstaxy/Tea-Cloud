@@ -1,0 +1,41 @@
+{
+  "photo": "IMG_2054.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 155,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 70, "title": "君仔那行娘那叫",
+          "meta": { "唸唱者": "潘王換（女，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.7",
+                    "地點": "石𥕢", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "君仔〔咧〕那行娘那叫", "tailo_raw": "kun1a2 # 〔lerh4〕na2kiann5 # niu5 # na2kio3 #" },
+          { "han": "君仔〔兮〕看娘專無著", "tailo_raw": "kun1a2 # 〔e0〕khuann3niu5 # tsuan1bo5tioh8 #" },
+          { "han": "揣君〔咧〕遮雄也少少", "tailo_raw": "tsher7kun1 # 〔lerh4〕tsiah4hiong5 # ia7tsio2tsio2 #" },
+          { "han": "枴仔〔著〕先抽才過橋", "tailo_raw": "kuai2a2 # 〔tioh0〕sing1thiu1 # tsiah4ker3kio5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "那…那…", "gloss": "一面……一面……，表示兩個動作同時進行。" },
+          { "term": "專", "gloss": "總是、老是。" },
+          { "term": "揣", "gloss": "尋找。" },
+          { "term": "遮", "gloss": "這樣、這麼。" },
+          { "term": "雄", "gloss": "狠心、兇狠。" },
+          { "term": "枴仔先抽才過橋", "gloss": "從前過溪常拿一棵樹橫架兩岸當便橋，橋面窄，過橋時要用長棍撐住溪底才能前進；整句是說先把人的棍子抽走才叫人過橋，比喻過河拆橋。" }
+        ] },
+        { "type": "translation_own", "text": "郎君你一邊往前走，我一邊在後頭喊你；郎君你看我，從來都不放在眼裡；要找像你這麼狠心的人，實在少有；就像先把人撐身的棍子抽走，才叫人過橋一樣。" },
+        { "type": "analysis_own", "text": "這首用「賦」的手法直接敘事，前兩句用字樸實、毫不修飾，卻把女子和情郎相處的樣子直白地呈現出來，讀來像一齣小戲：眼前好似出現一對結伴出門的戀人，男方擺出大男人的架子，（下頁續）" },
+        { "type": "other", "text": "照片左側拍到第154頁的右緣（第69首賞析末段），內容完整見 IMG_2053；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p155 analysis_own 末句：「很有戲劇效果：彷彿看到一對情侶出門」與書上原句太接近，改寫為「讀來像一齣小戲：眼前好似出現一對結伴出門的戀人」"
+    ],
+    "confidence": "high"
+  }
+}

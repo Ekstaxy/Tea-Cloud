@@ -1,0 +1,113 @@
+{
+  "photo": "IMG_9543.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 28,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 12,
+          "title": "一欉好花是含笑",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "han": "一欉好花是含笑",
+              "tailo_raw": "tsi̍t tsâng hó hue sī hâm-siàu"
+            },
+            {
+              "han": "四邊花主顧牢牢",
+              "tailo_raw": "sì-pinn hue-tsú kòo-tiâu-tiâu"
+            },
+            {
+              "han": "君仔戇錢若敢了",
+              "tailo_raw": "kun-á gōng-tsînn nā kánn liáu"
+            },
+            {
+              "han": "較媠娘仔囥袂牢",
+              "tailo_raw": "khah suí niû-á khǹg buē tiâu"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "含笑",
+              "gloss": "含笑花，木蘭科（Magnoliaceae）含笑屬（又稱烏心石屬，Michelia）的植物；花香近似熟香蕉，孩子們叫它香蕉花，英文名 Banana Shrub。"
+            },
+            {
+              "term": "了",
+              "gloss": "破費、虧損錢財。"
+            },
+            {
+              "term": "囥",
+              "gloss": "放著、留住。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "有一叢好花，就是含笑花，\n四周的花主把它看守得牢牢的；\n郎君若捨得花這筆傻錢，\n再漂亮的姑娘也留不住（終會被他追到手）。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "賞析認為若把所有採集到的褒歌整理起來，「一欉好花是……」這種開頭的句式數量一定排在前面，原因之一是簡單好記。（賞析下接次頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 29,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）另一個原因是花本來就討人喜歡，含笑花色淡雅、香氣清新又隨處可見，於是成了最常用的起句。再者和「笑」押同韻的字多，對句時選詞容易；這句在文法上又只是個主語，就像〈好一朵美麗的茉莉花〉，後面很好接下去。歌中用有主、被看守的好花暗喻女子，第三句一轉，說男子只要肯花這筆傻錢，再美的女子也追得到；賞析者指出這暗示用錢換來的感情，錢一花光遲早散，這種說法也難免帶有對女性的偏見，而錢究竟是花在女子身上，還是拿去打點看守的「花主」，也耐人尋味。"
+        },
+        {
+          "type": "other",
+          "text": "照片：枝頭上一朵含苞待放的含笑花，背景是屋棚與樹叢，右下角有紅色日期戳記；圖說「含笑」"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 29,
+      "where": "賞析（原文）",
+      "kind": "book_typo",
+      "what": "賞析兩次引用歌詞詞語時寫作「憨錢」，但 p28 歌詞第 3 句印「戇錢」（gōng-tsînn）；歌詞照印抄作「戇錢」。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "p29 analysis_own：補上賞析「靠錢換來的關係，錢花光遲早散」的論點（原摘要只寫「暗示錢財在其中的作用」），並改寫部分貼近原文的語句"
+    ],
+    "confidence": "high"
+  }
+}

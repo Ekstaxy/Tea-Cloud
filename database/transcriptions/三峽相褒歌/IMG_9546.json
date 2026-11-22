@@ -1,0 +1,44 @@
+{
+  "photo": "IMG_9546.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 34,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 14, "title": "阿哥十八娘二二",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "阿哥十八娘二二", "tailo_raw": "a-ko tsa̍p-pueh niû lī-lī" },
+          { "han": "粗盤毋敢伨幼碟", "tailo_raw": "tshoo puânn m̄ kánn thīn iù ti̍h" },
+          { "han": "姻緣配君袂啥起", "tailo_raw": "im-iân phuè kun buē siánn khí" },
+          { "han": "山貓毋敢想海魚", "tailo_raw": "suann-niau m̄ kánn siūnn hái-hî" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "伨", "gloss": "指男女在婚姻上相配。" },
+          { "term": "碟", "gloss": "唸唱者把這個字念成 tî，書中註明是誤讀。" } ] },
+        { "type": "translation_own", "text": "哥哥才十八歲，我卻已經二十二歲；\n粗糙的盤子哪敢和精緻的小碟子配成一對；\n說到姻緣，我實在高攀不上你；\n山裡的野貓怎敢妄想海裡的魚。" },
+        { "type": "analysis_own", "text": "開頭「阿哥十八娘二二」是褒歌常用的起句套式，這裡設定成女大男小的一對，女子以粗盤和幼碟比喻兩人不相稱。第三句不再借物比喻，直接說雙方條件差太多，等於婉拒了男方的求親；末句又用山貓不敢想海魚再表一次自己不敢奢望。作者推測是男子提親、女子顧慮年齡差距而推辭，並順帶提到「山貓」是否就是石虎仍可另外討論。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 35,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 14 首【賞析】續文（重點已併入第 34 頁的 analysis_own）；其後本頁空白，背面透過來的字與圖框未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "uncertain：p34 lyrics line 2 第 5 字放大後為亻＋旬，與 Unicode「伨」(U+4F28) 字形相符（台羅 thīn、註解「婚配」），刪除 unreadable 紀錄"
+    ],
+    "confidence": "high"
+  }
+}

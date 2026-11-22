@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_1920.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 22,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 5, "title": "兩條菜瓜平平大",
+          "meta": { "唸唱者": "張龍鳳（女，64歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "兩條菜瓜平平大", "tailo_raw": "nng7tiau5tshai3kue1 # pinn5pinn5tua7 #" },
+          { "han": "一條〔兮〕先生代先柯", "tailo_raw": "tsit8tiau5〔e0〕sing1sinn1 # tai7sing1kua1 #" },
+          { "han": "我無罵你〔啊〕你罵我", "tailo_raw": "gua2bo5ma7lir2 # 〔a0〕lir2ma7gua2 #" },
+          { "han": "去甲半路著烏痧", "tailo_raw": "khir3kah4puann3loo7 # tioh8oo1sua1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "代先", "gloss": "意思就是「先」，比別的搶先一步。" },
+          { "term": "柯", "gloss": "吃蔬菜瓜果時，口感筋多、粗硬不嫩。" },
+          { "term": "罵", "reading": "ma7", "gloss": "這裡讀作 ma7。" },
+          { "term": "甲", "gloss": "到、到達。" },
+          { "term": "烏痧", "gloss": "突然發作的急性肚子痛。" }
+        ] },
+        { "type": "translation_own", "text": "兩條絲瓜長得一般大；先結出來的那一條，已經先老得滿是粗筋。我並沒有罵你，倒是你先開口罵我；咒你走到半路，就犯上急性絞腸痛。" },
+        { "type": "analysis_own", "text": "這是一首女子與男子在門口互相褒唱的歌，拿常見的絲瓜託物起興。首句用疊字「平平大」說兩條絲瓜一般大，暗指兩人年紀或身材不相上下。次句的「先生」一語雙關，字面是「先出生」（先長出來的瓜），又可指男人；先結的瓜已老化多筋，藉此取笑先出生的男方顯得老相（此句說明延續到第 23 頁）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p22 analysis_own：「先生」雙關的說法改為與書一致的「字面是先出生（先長出來的瓜），又可指男人」（原寫「既指先長出來的瓜」）",
+    "已逐字核對 song_header（唸唱者、採錄者、時間、地點、整理者、釋義、賞析）、頁碼 22、四句歌詞漢字與 tailo_raw、襯字〔兮〕〔啊〕、註解、延續旗標，皆與照片相符"
+  ], "confidence": "high" }
+}

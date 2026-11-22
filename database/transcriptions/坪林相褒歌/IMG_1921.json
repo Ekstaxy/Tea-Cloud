@@ -1,0 +1,22 @@
+{
+  "photo": "IMG_1921.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 23,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第 5 首賞析續，接第 22 頁「先出生的男子顯得老氣」）第三句「我無罵你你罵我」用倒裝，點出女方本來沒開口，是男方先無故罵人。被人挑釁在先，女方也不甘吃虧，末句就回咒對方半路犯上急病，用一句狠話收住這場門口對唱。" },
+        { "type": "other", "text": "本頁只有上方六行賞析文字（第 5 首賞析的結尾），其餘空白；下半頁可見的是紙背（第 24 頁）透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [
+    "p23 analysis_own：改寫，避免沿用原文「當然不肯示弱」「以惡毒的語氣結束」等句式",
+    "p23 other：「上方五行」→「上方六行」（照片上賞析續文共六行，首行為「人較顯老氣。」）",
+    "已核對頁碼 23、頁眉、延續旗標（continues_from_previous_page true、continues_to_next_page false）"
+  ], "confidence": "high" }
+}

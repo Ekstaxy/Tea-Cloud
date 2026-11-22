@@ -1,0 +1,8611 @@
+{
+ "personal": [
+  {
+   "who": "坪林的老茶農阿伯",
+   "answers": {
+    "self": "認真",
+    "mood": "疲累",
+    "identity": "茶農",
+    "environment": "山林",
+    "emotion": "感激",
+    "nostalgia": "和家人在一起",
+    "wish": "家人平安",
+    "share": "家人",
+    "rhythm": "忙碌",
+    "time": "清晨",
+    "daily": "喝茶",
+    "gift": "茶",
+    "age": "65 歲以上",
+    "gender": "男生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "清晨茶園",
+     "lines": [
+      {
+       "han": "透早露水滴茶園",
+       "tailo": "thàu tsá lōo tsuí tih tê hn̂g"
+      },
+      {
+       "han": "日頭出來照山光",
+       "tailo": "ji̍t thâu tshut lâi tsiò suann kng"
+      },
+      {
+       "han": "收工忝忝慢慢轉",
+       "tailo": "siu kang thiám thiám bān bān tńg"
+      },
+      {
+       "han": "囝孫平安福十全",
+       "tailo": "kiánn sun pîng an hok tsa̍p tsn̂g"
+      }
+     ],
+     "translation": "清晨露水滴在茶園上；太陽出來，把山照得明亮；收工時雖然累了，我慢慢走回家；只要兒孫平安，福氣就圓滿了。",
+     "rhyme": "ng"
+    },
+    "why": "你這位認真的老茶農，最愛清晨的茶園，整天忙碌下來難免疲累。不過你心裡最掛念的，始終是家人平安，所以這首歌就停在一家團圓、福氣十足的那一刻，唱給你和你的家人聽。",
+    "reference": {
+     "id": "pinglin-087",
+     "title": "阮娘蹛佇苦瓜園",
+     "region": "坪林",
+     "place": "九芎林",
+     "singer": {
+      "gender": "女",
+      "age": 78
+     },
+     "stanzas": [
+      [
+       {
+        "han": "阮娘蹛佇苦瓜園",
+        "tailo": "gún niû tuà tīr khóo kue hn̂g",
+        "rhyme": "ng"
+       },
+       {
+        "han": "無食苦瓜講嘛啉湯",
+        "tailo": "bô tsia̍h khóo kue kóng mā lim thng",
+        "rhyme": "ng",
+        "core": "無食苦瓜嘛啉湯",
+        "tailo_core": "bô tsia̍h khóo kue mā lim thng"
+       },
+       {
+        "han": "人來苦一兮阮苦兩",
+        "tailo": "lâng lâi khóo tsi̍t e gún khóo nn̄g",
+        "rhyme": "ng",
+        "core": "人來苦一阮苦兩",
+        "tailo_core": "lâng lâi khóo tsi̍t gún khóo nn̄g"
+       },
+       {
+        "han": "無人阮苦是遮十全",
+        "tailo": "bô lâng gún khóo sī tsiah tsa̍p tsn̂g",
+        "rhyme": "ng",
+        "core": "無人阮苦遮十全",
+        "tailo_core": "bô lâng gún khóo tsiah tsa̍p tsn̂g"
+       }
+      ]
+     ],
+     "translation": "我家就住在苦瓜園；就算不吃苦瓜，也免不了喝到苦瓜湯；別人只苦一份，我偏偏苦上兩份；論苦，誰也比不上我苦得這樣十足。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       189,
+       190
+      ]
+     },
+     "note": "學它用身邊的園子起興、押ng韻，並用「十全」收尾，道出一家人的心境。"
+    },
+    "words": [
+     {
+      "han": "拍拚",
+      "tailo": "phah-piànn",
+      "mandarin": "努力",
+      "why": "你一輩子認真顧茶山，這個詞最像你。"
+     },
+     {
+      "han": "平安",
+      "tailo": "pîng-an",
+      "mandarin": "平安",
+      "why": "這是你最想實現的願望：家人平安。"
+     },
+     {
+      "han": "茶甌",
+      "tailo": "tê-au",
+      "mandarin": "茶杯",
+      "why": "你每天最期待的，就是端起一杯茶來喝。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「照」寫 tsiò，讀音表裡是 tsiàu"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 1
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "照",
+        "syllable": "tsiò",
+        "readings": [
+         "tsiàu"
+        ]
+       },
+       "message": "第 2 句「照」寫 tsiò，讀音表裡是 tsiàu"
+      }
+     ]
+    }
+   },
+   "ms": 25394,
+   "cost": 0.215825
+  },
+  {
+   "who": "常加班的工程師上班族",
+   "answers": {
+    "self": "很會吐槽",
+    "mood": "加班到有點麻木",
+    "identity": "上班族",
+    "environment": "捷運很擠的城市",
+    "emotion": "孤單",
+    "nostalgia": "學生時代",
+    "wish": "可以準時下班",
+    "share": "我家的貓",
+    "rhythm": "緊湊",
+    "time": "深夜",
+    "daily": "下班下課",
+    "gift": "雲",
+    "age": "25–39 歲",
+    "gender": "都可以",
+    "home": "新北其他地方"
+   },
+   "result": {
+    "song": {
+     "title": "加班褒頭家",
+     "lines": [
+      {
+       "han": "坪林白雲罩茶山",
+       "tailo": "pînn nâ pe̍h hûn tà tê suann"
+      },
+      {
+       "han": "捷運人濟跤難行",
+       "tailo": "tsia̍t ūn lâng tsē kha lân kiânn"
+      },
+      {
+       "han": "頭家心肝袂曉疼",
+       "tailo": "thâu ke sim kuann bē hiáu thiànn"
+      },
+      {
+       "han": "厝內貓仔叫一聲",
+       "tailo": "tshù lāi niau á kiò tsi̍t siann"
+      }
+     ],
+     "translation": "坪林的白雲籠罩著茶山；城裡的捷運人擠得腳都難邁開；老闆的心腸不懂得疼人；只有家裡的貓喵一聲在等我。",
+     "rhyme": "ann"
+    },
+    "why": "你說自己很會吐槽、又加班加到麻木，我就讓你在歌裡好好虧一下不懂疼人的頭家。擠完捷運回到家，還有那隻貓等著你，就像坪林的雲一樣，靜靜陪著你。",
+    "reference": {
+     "id": "pinglin-016",
+     "title": "腹肚連枵四五陣",
+     "region": "坪林",
+     "place": "嶺腳坑",
+     "singer": {
+      "gender": "女",
+      "age": 73
+     },
+     "stanzas": [
+      [
+       {
+        "han": "腹肚連枵嘛四五陣噢",
+        "tailo": "pak tóo liân iau mā sì gōo tsūn oo",
+        "rhyme": "un",
+        "core": "腹肚連枵四五陣",
+        "tailo_core": "pak tóo liân iau sì gōo tsūn"
+       },
+       {
+        "han": "我攑頭起來看兮無火薰噢",
+        "tailo": "guá khia̍h thâu khiai51 khuànn e bô hér hun oo",
+        "rhyme": null
+       },
+       {
+        "han": "頭家啊敢是啊無米本噢",
+        "tailo": "thâu ke a kánn sī a bô bí pún o",
+        "rhyme": "un",
+        "core": "頭家敢是無米本",
+        "tailo_core": "thâu ke kánn sī bô bí pún"
+       },
+       {
+        "han": "三頓兮綴人無齊勻噢",
+        "tailo": "sann tǹg e tèr lâng bô tsâu ûn o",
+        "rhyme": "un",
+        "core": "三頓綴人無齊勻",
+        "tailo_core": "sann tǹg tèr lâng bô tsâu ûn"
+       }
+      ]
+     ],
+     "translation": "第一段：肚子已經連著餓了四五陣，我抬起頭看，還是不見煮飯的炊煙；頭家莫非是沒錢買米？怎麼三餐老是不能像別人一樣按時供應。第二段：肚子已經連著餓了四五回，頭家挑的飯還沒送到；莫非是上街買菜去了？大概是沒有配飯的菜，才不敢把飯送來。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       40,
+       41,
+       42,
+       43
+      ]
+     },
+     "note": "學它用做工人的口吻，一邊嘆勞累、一邊半開玩笑地數落頭家。"
+    },
+    "words": [
+     {
+      "han": "貓仔",
+      "tailo": "niau-á",
+      "mandarin": "貓",
+      "why": "你開心時第一個想告訴的就是牠，最適合放進你的褒歌。"
+     },
+     {
+      "han": "歇睏",
+      "tailo": "hioh-khùn",
+      "mandarin": "休息",
+      "why": "你那麼想準時下班，這個詞就是送給你的心願。"
+     },
+     {
+      "han": "白雲",
+      "tailo": "pe̍h-hûn",
+      "mandarin": "白雲",
+      "why": "你送給坪林一個「雲」字，白雲也輕輕回送給你。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「捷」寫 tsia̍t，讀音表裡是 tsia̍p",
+      "第 2 句「難」讀音表裡沒有這個字（寫 lân），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 2
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "捷",
+        "syllable": "tsia̍t",
+        "readings": [
+         "tsia̍p"
+        ]
+       },
+       "message": "第 2 句「捷」寫 tsia̍t，讀音表裡是 tsia̍p"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "難",
+        "syllable": "lân"
+       },
+       "message": "第 2 句「難」讀音表裡沒有這個字（寫 lân），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 22049,
+   "cost": 0.21006
+  },
+  {
+   "who": "準備會考的國中女生",
+   "answers": {
+    "self": "害羞",
+    "mood": "期待",
+    "identity": "學生",
+    "environment": "城市",
+    "emotion": "焦慮",
+    "nostalgia": "初戀",
+    "wish": "考試順利",
+    "share": "好朋友",
+    "rhythm": "緊湊",
+    "time": "黃昏",
+    "daily": "見到某個人",
+    "gift": "心",
+    "age": "15 歲以下",
+    "gender": "女生",
+    "home": "台北"
+   },
+   "result": {
+    "song": {
+     "title": "黃昏偷看君",
+     "lines": [
+      {
+       "han": "黃昏日頭落山腰",
+       "tailo": "hông hun ji̍t thâu lo̍h suann io"
+      },
+      {
+       "han": "茶園風吹葉仔搖",
+       "tailo": "tê hn̂g hong tshue hio̍h á iô"
+      },
+      {
+       "han": "偷看阿君紅面笑",
+       "tailo": "thau khuànn a kun âng bīn tshiò"
+      },
+      {
+       "han": "考試過關才相招",
+       "tailo": "kháu tshì kuè kuan tsiah sio tsio"
+      }
+     ],
+     "translation": "黃昏時太陽落到半山腰；茶園裡風一吹，葉子輕輕搖；我偷偷看著你，紅著臉笑；等考試順利過關，再約你一起出去。",
+     "rhyme": "io"
+    },
+    "why": "你說自己害羞，最愛黃昏，每天最期待見到某個人，所以這首歌讓你在夕陽下偷偷看他、紅著臉笑。最後一句幫你把考試順利的願望也唱進去，考完了，就換你勇敢去約他吧！",
+    "reference": {
+     "id": "pinglin-022",
+     "title": "林菝有子猶未冇",
+     "region": "坪林",
+     "place": "坪林街",
+     "singer": {
+      "gender": "女",
+      "age": 66
+     },
+     "stanzas": [
+      [
+       {
+        "han": "林菝有子猶未冇",
+        "tailo": "ná pua̍t tīng tsí iá bēr phànn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "毋敢伸手咧挽落籃",
+        "tailo": "m̂ kánn tshun tshiú leh bán lo̍h nâ",
+        "rhyme": "a",
+        "core": "毋敢伸手挽落籃",
+        "tailo_core": "m̂ kánn tshun tshiú bán lo̍h nâ"
+       },
+       {
+        "han": "配哥袂過阮毋敢",
+        "tailo": "phuè ko buē kèr gún m̂ kánn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "毋敢噢畚箕咧伨𣛮籃",
+        "tailo": "m̂ kánn oo pùn ki leh thīn siā nâ",
+        "rhyme": "a",
+        "core": "毋敢畚箕伨𣛮籃",
+        "tailo_core": "m̂ kánn pùn ki thīn siā nâ"
+       }
+      ]
+     ],
+     "translation": "番石榴的籽還硬實，果肉還沒變軟；我不敢伸手摘下放進籃子裡；我配不上哥哥你，不敢高攀；就像裝塵土的畚箕，哪敢和裝禮品的竹圓籃相配。\n\n番石榴的籽還硬實，還沒熟到鬆軟；我不敢伸手摘來送給哥哥；是哥哥你金口難開，自己不敢開口來要；其實我早替哥哥留了一份，並不是沒替你準備。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       53,
+       54,
+       55,
+       56
+      ]
+     },
+     "note": "學它用害羞姑娘的口吻，借眼前的景物說出不敢明講的心意。"
+    },
+    "words": [
+     {
+      "han": "見笑",
+      "tailo": "kiàn-siàu",
+      "mandarin": "害羞",
+      "why": "你說自己害羞，這就是台語裡臉紅心跳的那種感覺。"
+     },
+     {
+      "han": "黃昏",
+      "tailo": "hông-hun",
+      "mandarin": "傍晚、黃昏",
+      "why": "你最喜歡黃昏，相褒歌裡常用它起興唱心事。"
+     },
+     {
+      "han": "相招",
+      "tailo": "sio-tsio",
+      "mandarin": "相約、邀約",
+      "why": "你每天期待見到某個人，學會這個詞就能約他。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 3 句「偷」讀音表裡沒有這個字（寫 thau），請確認讀音",
+      "第 4 句「關」讀音表裡沒有這個字（寫 kuan），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 2
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "偷",
+        "syllable": "thau"
+       },
+       "message": "第 3 句「偷」讀音表裡沒有這個字（寫 thau），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "關",
+        "syllable": "kuan"
+       },
+       "message": "第 4 句「關」讀音表裡沒有這個字（寫 kuan），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 20540,
+   "cost": 0.208625
+  },
+  {
+   "who": "從高雄來玩的外地遊客",
+   "answers": {
+    "self": "好奇",
+    "mood": "第一次來坪林，很新鮮",
+    "identity": "來玩的觀光客",
+    "environment": "海邊",
+    "emotion": "興奮",
+    "nostalgia": "旅行的時候",
+    "wish": "去旅行",
+    "share": "另一半",
+    "rhythm": "隨興",
+    "time": "下午",
+    "daily": "找好吃的小吃",
+    "gift": "霧",
+    "age": "25–39 歲",
+    "gender": "男生",
+    "home": "其他縣市"
+   },
+   "result": {
+    "song": {
+     "title": "海口阿哥看霧",
+     "lines": [
+      {
+       "han": "下晝茶山白雲浮",
+       "tailo": "ē tàu tê suann pe̍h hûn phû"
+      },
+      {
+       "han": "茶葉露水若珍珠",
+       "tailo": "tê hio̍h lōo tsuí ná tsin tsu"
+      },
+      {
+       "han": "阮對海邊來看霧",
+       "tailo": "guán tuì hái pinn lâi khuànn bū"
+      },
+      {
+       "han": "阿娘是阮掌中珠",
+       "tailo": "a niû sī guán tsióng tiong tsu"
+      }
+     ],
+     "translation": "下午的茶山上白雲飄浮；茶葉上的露水像一顆顆珍珠；我從海邊專程來看這山霧；可最珍貴的，還是你這顆捧在手心的明珠。",
+     "rhyme": "u"
+    },
+    "why": "你帶著好奇從海邊第一次來到坪林，最愛的下午正好遇上滿山的霧，這份新鮮感我幫你唱進歌裡了。看到這麼美的景，你第一個想到的還是另一半，所以最後一句就把她比成手心裡的珍珠。",
+    "reference": {
+     "id": "pinglin-055",
+     "title": "松柏落湖直溜溜",
+     "region": "坪林",
+     "place": "樹梅嶺",
+     "singer": {
+      "gender": "男",
+      "age": 72
+     },
+     "stanzas": [
+      [
+       {
+        "han": "松柏落湖直溜溜",
+        "tailo": "tsâng peh lo̍h ôo ti̍t liu liu",
+        "rhyme": "iu"
+       },
+       {
+        "han": "柴樠點火較光油",
+        "tailo": "tshâ miâ tiám hér khah kng iû",
+        "rhyme": "iu"
+       },
+       {
+        "han": "阿娘生媠白佮幼",
+        "tailo": "a niû sinn suí pe̍h kah iù",
+        "rhyme": "iu"
+       },
+       {
+        "han": "親像竹紙包紅綢",
+        "tailo": "tshin tshiūnn tik tsuá pau âng tiû",
+        "rhyme": "iu"
+       }
+      ]
+     ],
+     "translation": "松樹、柏樹生長在山谷的盆地裡，長得筆直挺拔；拿松脂來點火，比點油燈還要明亮。姑娘你生得漂亮，皮膚又白又細嫩；就像一層薄紙包著紅綢，白裡透著紅。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       124,
+       125,
+       126
+      ]
+     },
+     "note": "學它先用山中景物起興，再轉成男子對阿娘真心讚美的歡喜口吻。"
+    },
+    "words": [
+     {
+      "han": "霧",
+      "tailo": "bū",
+      "mandarin": "霧",
+      "why": "你送給坪林的字就是霧，正好拿來起興。"
+     },
+     {
+      "han": "海口",
+      "tailo": "hái-kháu",
+      "mandarin": "海邊",
+      "why": "你住在海邊，唱歌時可以用它介紹自己從哪裡來。"
+     },
+     {
+      "han": "四界",
+      "tailo": "sì-kè",
+      "mandarin": "到處",
+      "why": "你隨興愛旅行、到處找小吃，這個詞最像你。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「若」寫 ná，讀音表裡是 nā、lō",
+      "第 3 句「阮」寫 guán，讀音表裡是 gún、guá",
+      "第 4 句「阮」寫 guán，讀音表裡是 gún、guá",
+      "第 4 句「掌」讀音表裡沒有這個字（寫 tsióng），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 4
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "若",
+        "syllable": "ná",
+        "readings": [
+         "nā",
+         "lō"
+        ]
+       },
+       "message": "第 2 句「若」寫 ná，讀音表裡是 nā、lō"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "阮",
+        "syllable": "guán",
+        "readings": [
+         "gún",
+         "guá"
+        ]
+       },
+       "message": "第 3 句「阮」寫 guán，讀音表裡是 gún、guá"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "阮",
+        "syllable": "guán",
+        "readings": [
+         "gún",
+         "guá"
+        ]
+       },
+       "message": "第 4 句「阮」寫 guán，讀音表裡是 gún、guá"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "掌",
+        "syllable": "tsióng"
+       },
+       "message": "第 4 句「掌」讀音表裡沒有這個字（寫 tsióng），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 30467,
+   "cost": 0.07848060000000001
+  },
+  {
+   "who": "照顧公婆和小孩的媽媽",
+   "answers": {
+    "self": "溫柔",
+    "mood": "疲累",
+    "identity": "照顧家人的人",
+    "environment": "鄉下",
+    "emotion": "思念",
+    "nostalgia": "童年",
+    "wish": "家人平安",
+    "share": "另一半",
+    "rhythm": "忙碌",
+    "time": "深夜",
+    "daily": "睡覺",
+    "gift": "心",
+    "age": "40–64 歲",
+    "gender": "女生",
+    "home": "其他縣市"
+   },
+   "result": {
+    "song": {
+     "title": "半暝月照茶山",
+     "lines": [
+      {
+       "han": "半暝月娘照茶山",
+       "tailo": "puànn mê gue̍h niû tsiò tê suann"
+      },
+      {
+       "han": "一家大細阮來擔",
+       "tailo": "tsi̍t ke tuā sè gún lâi tann"
+      },
+      {
+       "han": "數念細漢阿母疼",
+       "tailo": "siàu liām sè hàn a bú thiànn"
+      },
+      {
+       "han": "保庇全家心免驚",
+       "tailo": "pó pì tsuân ke sim bián kiann"
+      }
+     ],
+     "translation": "半夜月亮照著茶山；一家大小都由我來扛；想念小時候被媽媽疼愛的日子；祈求全家平安，心裡不必再擔驚受怕。",
+     "rhyme": "ann"
+    },
+    "why": "你總是溫柔地照顧著一家人，忙到深夜才終於能喘口氣，就像月娘靜靜守著茶山。累的時候想起童年被疼愛的時光，心裡最大的願望就是家人平安，這首歌就是唱給這樣的你。",
+    "reference": {
+     "id": "pinglin-047",
+     "title": "爸母生我頇顢囝",
+     "region": "坪林",
+     "place": "金瓜寮",
+     "singer": {
+      "gender": "女",
+      "age": 71
+     },
+     "stanzas": [
+      [
+       {
+        "han": "爸母生我頇顢囝",
+        "tailo": "pē bú sinn guá hân bān kiánn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "頇顢小娘擔輸贏",
+        "tailo": "hân bān sió niû tam su iânn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "一身一擔家己領",
+        "tailo": "tsi̍t sin tsi̍t tànn kai kī niá",
+        "rhyme": "a"
+       },
+       {
+        "han": "毋敢向望別人兄",
+        "tailo": "m̂ kánn ǹg bāng pa̍t lâng hiann",
+        "rhyme": "ann"
+       }
+      ]
+     ],
+     "translation": "爸媽生下了我這個笨拙、沒才幹的孩子；我這個不靈巧的姑娘，卻敢一肩扛起成敗輸贏；與生俱來的重擔，我一個人自己承受；不敢指望別人家的情郎來幫忙。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       109,
+       110,
+       111
+      ]
+     },
+     "note": "學它用女子口吻，說自己一肩扛起整個家的重擔，押 ann 韻，語氣堅韌又溫柔。"
+    },
+    "words": [
+     {
+      "han": "疼惜",
+      "tailo": "thiànn-sioh",
+      "mandarin": "疼愛、珍惜",
+      "why": "你溫柔地疼惜家人，也值得被好好疼惜。"
+     },
+     {
+      "han": "平安",
+      "tailo": "pîng-an",
+      "mandarin": "平安",
+      "why": "這是你心裡最想替家人求的願望。"
+     },
+     {
+      "han": "半暝",
+      "tailo": "puànn-mê",
+      "mandarin": "半夜",
+      "why": "深夜是你忙完一天後最喜歡的安靜時刻。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu",
+      "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音",
+      "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 3
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 1,
+       "detail": {
+        "char": "照",
+        "syllable": "tsiò",
+        "readings": [
+         "tsiàu"
+        ]
+       },
+       "message": "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "保",
+        "syllable": "pó"
+       },
+       "message": "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "庇",
+        "syllable": "pì"
+       },
+       "message": "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 20670,
+   "cost": 0.0637056
+  },
+  {
+   "who": "退休的國小老師阿嬤",
+   "answers": {
+    "self": "愛說笑",
+    "mood": "開心",
+    "identity": "退休的國小老師",
+    "environment": "熱鬧",
+    "emotion": "感激",
+    "nostalgia": "在山上教書的那幾年",
+    "wish": "孫子快快長大",
+    "share": "家人",
+    "rhythm": "慢慢來",
+    "time": "清晨",
+    "daily": "去公園跳土風舞",
+    "gift": "山",
+    "age": "65 歲以上",
+    "gender": "女生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "孫仔緊大",
+     "lines": [
+      {
+       "han": "透早出門看青山",
+       "tailo": "thàu tsá tshut mn̂g khuànn tshenn suann"
+      },
+      {
+       "han": "公園跳舞笑大聲",
+       "tailo": "kong hn̂g thiàu bú tshiò tuā siann"
+      },
+      {
+       "han": "孫仔緊大予阮看",
+       "tailo": "sun á kín tuā hōo gún khuànn"
+      },
+      {
+       "han": "教伊做人正路行",
+       "tailo": "kà i tsò lâng tsiànn lōo kiânn"
+      }
+     ],
+     "translation": "清晨出門看著青翠的山；到公園跳舞笑得好大聲；孫子快快長大讓我看看；我要教他做人走正路。",
+     "rhyme": "ann"
+    },
+    "why": "你最愛清晨，每天開開心心去公園跳土風舞，笑聲一定傳遍整座山。當過老師的你，最大的心願是看孫子長大，這首歌就讓你像當年在山上教書一樣，把做人的道理唱給孫子聽。",
+    "reference": {
+     "id": "pinglin-002",
+     "title": "歲頭食甲九十兩",
+     "region": "坪林",
+     "place": "水聳淒坑",
+     "singer": {
+      "gender": "男",
+      "age": 62
+     },
+     "stanzas": [
+      [
+       {
+        "han": "講歲頭是食甲唎九十兩",
+        "tailo": "kóng hèr thâu sī tsia̍h kah terh káu tsa̍p nn̄g",
+        "rhyme": "ng",
+        "core": "歲頭食甲九十兩",
+        "tailo_core": "hèr thâu tsia̍h kah káu tsa̍p nn̄g"
+       },
+       {
+        "han": "喙來無齒唎頭無毛",
+        "tailo": "tshuì lâi bô khí terh thâu bô mn̂g",
+        "rhyme": "ng",
+        "core": "喙來無齒頭無毛",
+        "tailo_core": "tshuì lâi bô khí thâu bô mn̂g"
+       },
+       {
+        "han": "一塊肉皮佮人哺袂斷",
+        "tailo": "tsi̍t tèr bah phêr kah lâng pōo buē tn̄g",
+        "rhyme": "ng",
+        "core": "一塊肉皮哺袂斷",
+        "tailo_core": "tsi̍t tèr bah phêr pōo buē tn̄g"
+       },
+       {
+        "han": "囝孫你著食肉咱取啉湯",
+        "tailo": "kiánn sun lír to̍h tsia̍h bah lán tshú lim thng",
+        "rhyme": "ng",
+        "core": "囝孫食肉咱啉湯",
+        "tailo_core": "kiánn sun tsia̍h bah lán lim thng"
+       }
+      ]
+     ],
+     "translation": "年紀已經活到九十二歲；嘴裡牙齒掉光，頭上也沒了頭髮；就連一小塊肉皮也嚼不爛；兒孫們，肉讓你們吃，我喝湯就好。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       17,
+       18
+      ]
+     },
+     "note": "學它老人家用自嘲又疼惜囝孫的語氣，把歲月與家庭寫得歡喜溫暖。"
+    },
+    "words": [
+     {
+      "han": "透早",
+      "tailo": "thàu-tsá",
+      "mandarin": "清晨",
+      "why": "你最喜歡一天剛開始的清晨時光。"
+     },
+     {
+      "han": "歡喜",
+      "tailo": "huann-hí",
+      "mandarin": "開心",
+      "why": "你愛說笑、心情開心，歡喜就是你的模樣。"
+     },
+     {
+      "han": "孫",
+      "tailo": "sun",
+      "mandarin": "孫子",
+      "why": "你最大的願望就是孫子快快長大。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 0
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": []
+    }
+   },
+   "ms": 20327,
+   "cost": 0.0638956
+  },
+  {
+   "who": "愛熱鬧的大學男生",
+   "answers": {
+    "self": "開朗",
+    "mood": "開心",
+    "identity": "學生",
+    "environment": "熱鬧",
+    "emotion": "快樂",
+    "nostalgia": "學生時代",
+    "wish": "遇到對的人",
+    "share": "同學或同事",
+    "rhythm": "隨興",
+    "time": "深夜",
+    "daily": "運動",
+    "gift": "水",
+    "age": "16–24 歲",
+    "gender": "男生",
+    "home": "台北"
+   },
+   "result": {
+    "song": {
+     "title": "坪林溪水相褒歌",
+     "lines": [
+      {
+       "han": "坪林溪水清閣媠",
+       "tailo": "pînn nâ khe tsuí tshing koh suí"
+      },
+      {
+       "han": "少年走跳心肝開",
+       "tailo": "siàu liân tsáu thiàu sim kuann khui"
+      },
+      {
+       "han": "阿娘若肯來相對",
+       "tailo": "a niû nā khíng lâi sio tuì"
+      },
+      {
+       "han": "雙人相褒喙笑開",
+       "tailo": "siang lâng sio po tshuì tshiò khui"
+      }
+     ],
+     "translation": "坪林的溪水清澈又美麗；年輕人跑跑跳跳，心裡多開朗；姑娘若願意來和我相望對唱；兩個人你一句我一句，笑得合不攏嘴。",
+     "rhyme": "ui"
+    },
+    "why": "你開朗又快樂，像坪林的溪水一樣清亮，最愛在深夜動一動、跑一跑，心情就跟著敞開。這首歌替你唱出那個小小的願望：遇到對的人，兩個人一起笑著對唱下去。",
+    "reference": {
+     "id": "pinglin-055",
+     "title": "松柏落湖直溜溜",
+     "region": "坪林",
+     "place": "樹梅嶺",
+     "singer": {
+      "gender": "男",
+      "age": 72
+     },
+     "stanzas": [
+      [
+       {
+        "han": "松柏落湖直溜溜",
+        "tailo": "tsâng peh lo̍h ôo ti̍t liu liu",
+        "rhyme": "iu"
+       },
+       {
+        "han": "柴樠點火較光油",
+        "tailo": "tshâ miâ tiám hér khah kng iû",
+        "rhyme": "iu"
+       },
+       {
+        "han": "阿娘生媠白佮幼",
+        "tailo": "a niû sinn suí pe̍h kah iù",
+        "rhyme": "iu"
+       },
+       {
+        "han": "親像竹紙包紅綢",
+        "tailo": "tshin tshiūnn tik tsuá pau âng tiû",
+        "rhyme": "iu"
+       }
+      ]
+     ],
+     "translation": "松樹、柏樹生長在山谷的盆地裡，長得筆直挺拔；拿松脂來點火，比點油燈還要明亮。姑娘你生得漂亮，皮膚又白又細嫩；就像一層薄紙包著紅綢，白裡透著紅。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       124,
+       125,
+       126
+      ]
+     },
+     "note": "學它由男聲口吻先以眼前景物起興，再直接誇讚、對姑娘表露情意的歡喜語氣。"
+    },
+    "words": [
+     {
+      "han": "溪水",
+      "tailo": "khe-tsuí",
+      "mandarin": "溪水",
+      "why": "你送給坪林的字是「水」，溪水就是坪林最清亮的樣子。"
+     },
+     {
+      "han": "走跳",
+      "tailo": "tsáu-thiàu",
+      "mandarin": "跑跑跳跳、闖蕩",
+      "why": "你每天最期待運動，日子又隨興，正是少年人在走跳。"
+     },
+     {
+      "han": "緣份",
+      "tailo": "iân-hūn",
+      "mandarin": "緣分",
+      "why": "你希望遇到對的人，就把這份期待交給緣份吧。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 0
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": []
+    }
+   },
+   "ms": 17818,
+   "cost": 0.0644506
+  },
+  {
+   "who": "日夜顛倒的接案設計師",
+   "answers": {
+    "self": "想太多",
+    "mood": "煩惱",
+    "identity": "自由工作者",
+    "environment": "安靜",
+    "emotion": "焦慮",
+    "nostalgia": "剛開始工作",
+    "wish": "案子穩定，不用一直追款",
+    "share": "自己",
+    "rhythm": "日夜顛倒",
+    "time": "深夜",
+    "daily": "喝茶",
+    "gift": "雲",
+    "age": "25–39 歲",
+    "home": "台北"
+   },
+   "result": {
+    "song": {
+     "title": "半暝啉茶歌",
+     "lines": [
+      {
+       "han": "半暝啉茶心頭悶",
+       "tailo": "puànn mê lim tê sim thâu būn"
+      },
+      {
+       "han": "坪林山頂罩白雲",
+       "tailo": "pînn nâ suann tíng tà pe̍h hûn"
+      },
+      {
+       "han": "案仔無定袂好睏",
+       "tailo": "àn á bô tiānn bē hó khùn"
+      },
+      {
+       "han": "數尾收齊笑迎春",
+       "tailo": "siàu bué siu tsiâu tshiò ngiâ tshun"
+      }
+     ],
+     "translation": "半夜喝著茶，心裡悶悶的；坪林的山頂罩著一片白雲；案子來來去去不穩定，害我睡不好覺；等到尾款全都收齊，我就笑著迎接春天。",
+     "rhyme": "un"
+    },
+    "why": "你說最愛深夜和喝茶，又常為了案子和追款想太多，我就把你那杯半夜的茶、心頭那團像坪林白雲一樣散不開的煩惱唱進來。最後一句是我替你許的願：款收齊了，你就能安心笑著迎春。",
+    "reference": {
+     "id": "pinglin-033",
+     "title": "講甲挽茶誠艱苦",
+     "region": "坪林",
+     "place": "嶺腳坑",
+     "singer": {
+      "gender": "女",
+      "age": 57
+     },
+     "stanzas": [
+      [
+       {
+        "han": "講甲挽茶誠艱苦",
+        "tailo": "kóng kah bán tê tsiânn kan khóo",
+        "rhyme": "oo"
+       },
+       {
+        "han": "巴脊來向天講面向塗",
+        "tailo": "pa tsiah lai hiòng thinn kóng bīn hiòng thôo",
+        "rhyme": "oo",
+        "core": "巴脊向天面向塗",
+        "tailo_core": "pa tsiah hiòng thinn bīn hiòng thôo"
+       },
+       {
+        "han": "阮娘揣無好頭路",
+        "tailo": "gún niû tshēr bô hó thâu lōo",
+        "rhyme": "oo"
+       },
+       {
+        "han": "才著艱苦講茶欉摸",
+        "tailo": "tsiah tio̍h kan khóo kóng tê tsâng boo",
+        "rhyme": "oo",
+        "core": "才著艱苦茶欉摸",
+        "tailo_core": "tsiah tio̍h kan khóo tê tsâng boo"
+       }
+      ]
+     ],
+     "translation": "第一段：說起採茶真是辛苦，背朝著天、臉朝著地；我這姑娘是找不到好工作，才得辛辛苦苦地低頭摸著茶樹採茶。第二段：我這姑娘就是這麼不中用，才只能苦苦守著一行又一行的茶樹；非得靠採茶過活，真是可憐，採到汗水像雨一樣直流，滴得滿胸前都是。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       73,
+       74,
+       75
+      ]
+     },
+     "note": "學它以勞動者的口吻自嘆工作艱苦、頭路不穩，把辛酸直白唱出來。"
+    },
+    "words": [
+     {
+      "han": "雲霧",
+      "tailo": "hûn-bū",
+      "mandarin": "雲霧",
+      "why": "你送坪林一個「雲」字，雲霧也像你那些繞來繞去的念頭，唱出來就散了。"
+     },
+     {
+      "han": "啉茶",
+      "tailo": "lim-tê",
+      "mandarin": "喝茶",
+      "why": "你每天最期待喝茶，這是你在安靜深夜裡最好的陪伴。"
+     },
+     {
+      "han": "安心",
+      "tailo": "an-sim",
+      "mandarin": "安心",
+      "why": "你盼望案子穩定，願你早日放下焦慮，睡得安心。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 1 句「悶」讀音表裡沒有這個字（寫 būn），請確認讀音",
+      "第 3 句「案」讀音表裡沒有這個字（寫 àn），請確認讀音",
+      "第 4 句「尾」寫 bué，讀音表裡是 bér",
+      "第 4 句「齊」寫 tsiâu，讀音表裡是 tsâu",
+      "第 4 句「迎」寫 ngiâ，讀音表裡是 gîng"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 5
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 1,
+       "detail": {
+        "char": "悶",
+        "syllable": "būn"
+       },
+       "message": "第 1 句「悶」讀音表裡沒有這個字（寫 būn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "案",
+        "syllable": "àn"
+       },
+       "message": "第 3 句「案」讀音表裡沒有這個字（寫 àn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "尾",
+        "syllable": "bué",
+        "readings": [
+         "bér"
+        ]
+       },
+       "message": "第 4 句「尾」寫 bué，讀音表裡是 bér"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "齊",
+        "syllable": "tsiâu",
+        "readings": [
+         "tsâu"
+        ]
+       },
+       "message": "第 4 句「齊」寫 tsiâu，讀音表裡是 tsâu"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "迎",
+        "syllable": "ngiâ",
+        "readings": [
+         "gîng"
+        ]
+       },
+       "message": "第 4 句「迎」寫 ngiâ，讀音表裡是 gîng"
+      }
+     ]
+    }
+   },
+   "ms": 20853,
+   "cost": 0.06701560000000001
+  },
+  {
+   "who": "搬到新店養老的退休阿公",
+   "answers": {
+    "self": "認真",
+    "mood": "平靜",
+    "identity": "退休的人",
+    "environment": "安靜",
+    "emotion": "思念",
+    "nostalgia": "和家人在一起",
+    "wish": "家人平安",
+    "share": "寵物",
+    "rhythm": "悠閒",
+    "time": "清晨",
+    "daily": "喝茶",
+    "gift": "茶",
+    "age": "65 歲以上",
+    "gender": "男生",
+    "home": "新北其他地方"
+   },
+   "result": {
+    "song": {
+     "title": "透早茶芳數囝孫",
+     "lines": [
+      {
+       "han": "透早泡茶茶芳芳",
+       "tailo": "thàu tsá phàu tê tê phang phang"
+      },
+      {
+       "han": "細狗陪阮守門窗",
+       "tailo": "sè káu puê gún tsiú mn̂g thang"
+      },
+      {
+       "han": "數念囝孫心向望",
+       "tailo": "siàu liām kiánn sun sim ǹg bāng"
+      },
+      {
+       "han": "求神保庇厝內人",
+       "tailo": "kiû sîn pó pì tshù lāi lâng"
+      }
+     ],
+     "translation": "清晨泡一壺茶，茶香四溢；小狗陪著我守在門窗邊；心裡想念著兒孫，滿懷期盼；求神明保佑家裡每一個人平安。",
+     "rhyme": "ang"
+    },
+    "why": "你說最愛清晨喝一杯茶，日子悠閒平靜，心裡卻常想著家人。這首歌讓你在茶香裡陪著心愛的小狗，把最大的心願「家人平安」輕輕唱出來，這就是你的歌。",
+    "reference": {
+     "id": "pinglin-002",
+     "title": "歲頭食甲九十兩",
+     "region": "坪林",
+     "place": "水聳淒坑",
+     "singer": {
+      "gender": "男",
+      "age": 62
+     },
+     "stanzas": [
+      [
+       {
+        "han": "講歲頭是食甲唎九十兩",
+        "tailo": "kóng hèr thâu sī tsia̍h kah terh káu tsa̍p nn̄g",
+        "rhyme": "ng",
+        "core": "歲頭食甲九十兩",
+        "tailo_core": "hèr thâu tsia̍h kah káu tsa̍p nn̄g"
+       },
+       {
+        "han": "喙來無齒唎頭無毛",
+        "tailo": "tshuì lâi bô khí terh thâu bô mn̂g",
+        "rhyme": "ng",
+        "core": "喙來無齒頭無毛",
+        "tailo_core": "tshuì lâi bô khí thâu bô mn̂g"
+       },
+       {
+        "han": "一塊肉皮佮人哺袂斷",
+        "tailo": "tsi̍t tèr bah phêr kah lâng pōo buē tn̄g",
+        "rhyme": "ng",
+        "core": "一塊肉皮哺袂斷",
+        "tailo_core": "tsi̍t tèr bah phêr pōo buē tn̄g"
+       },
+       {
+        "han": "囝孫你著食肉咱取啉湯",
+        "tailo": "kiánn sun lír to̍h tsia̍h bah lán tshú lim thng",
+        "rhyme": "ng",
+        "core": "囝孫食肉咱啉湯",
+        "tailo_core": "kiánn sun tsia̍h bah lán lim thng"
+       }
+      ]
+     ],
+     "translation": "年紀已經活到九十二歲；嘴裡牙齒掉光，頭上也沒了頭髮；就連一小塊肉皮也嚼不爛；兒孫們，肉讓你們吃，我喝湯就好。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       17,
+       18
+      ]
+     },
+     "note": "學它用老人家的口吻講生活小事，最後把心意放在兒孫身上，溫厚又有家的味道。"
+    },
+    "words": [
+     {
+      "han": "茶芳",
+      "tailo": "tê-phang",
+      "mandarin": "茶香",
+      "why": "你每天最期待喝茶，清晨的茶香就是你的幸福。"
+     },
+     {
+      "han": "數念",
+      "tailo": "siàu-liām",
+      "mandarin": "思念",
+      "why": "你心裡常常浮現對家人的思念。"
+     },
+     {
+      "han": "平安",
+      "tailo": "pîng-an",
+      "mandarin": "平安",
+      "why": "你最大的願望就是家人平安。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「陪」讀音表裡沒有這個字（寫 puê），請確認讀音",
+      "第 2 句「守」讀音表裡沒有這個字（寫 tsiú），請確認讀音",
+      "第 4 句「求」讀音表裡沒有這個字（寫 kiû），請確認讀音",
+      "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音",
+      "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 5
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "陪",
+        "syllable": "puê"
+       },
+       "message": "第 2 句「陪」讀音表裡沒有這個字（寫 puê），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "守",
+        "syllable": "tsiú"
+       },
+       "message": "第 2 句「守」讀音表裡沒有這個字（寫 tsiú），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "求",
+        "syllable": "kiû"
+       },
+       "message": "第 4 句「求」讀音表裡沒有這個字（寫 kiû），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "保",
+        "syllable": "pó"
+       },
+       "message": "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "庇",
+        "syllable": "pì"
+       },
+       "message": "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 17172,
+   "cost": 0.0591806
+  },
+  {
+   "who": "回鄉接手茶園的年輕女茶農",
+   "answers": {
+    "self": "認真",
+    "mood": "有點累但很踏實",
+    "identity": "回鄉接手家裡茶園的第二代",
+    "environment": "山林",
+    "emotion": "怕今年的茶葉賣不好",
+    "nostalgia": "童年",
+    "wish": "讓更多人喝到坪林包種茶",
+    "share": "家人",
+    "rhythm": "忙碌",
+    "time": "清晨",
+    "daily": "喝茶",
+    "gift": "茶",
+    "age": "25–39 歲",
+    "gender": "女生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "轉來顧茶山",
+     "lines": [
+      {
+       "han": "透早霧罩茶園山",
+       "tailo": "thàu tsá bū tà tê hn̂g suann"
+      },
+      {
+       "han": "阮轉故鄉顧茶埕",
+       "tailo": "gún tńg kòo hiong kòo tê tiânn"
+      },
+      {
+       "han": "汗流雖忝心頭定",
+       "tailo": "kuānn lâu sui thiám sim thâu tiānn"
+      },
+      {
+       "han": "望阮包種傳好聲",
+       "tailo": "bāng gún pau tsióng thuân hó siann"
+      }
+     ],
+     "translation": "清晨霧氣籠罩著茶園山頭；我回到故鄉照顧家裡的茶埕；汗水直流雖然疲累，心裡卻很踏實；盼望我們的包種茶把好名聲傳出去。",
+     "rhyme": "ann"
+    },
+    "why": "你說最愛清晨，又是回鄉接手茶園的第二代，所以這首歌從霧裡的茶山唱起。累歸累，你的心是定的；最後一句，就替你把「讓更多人喝到坪林包種茶」的心願唱出去。",
+    "reference": {
+     "id": "pinglin-047",
+     "title": "爸母生我頇顢囝",
+     "region": "坪林",
+     "place": "金瓜寮",
+     "singer": {
+      "gender": "女",
+      "age": 71
+     },
+     "stanzas": [
+      [
+       {
+        "han": "爸母生我頇顢囝",
+        "tailo": "pē bú sinn guá hân bān kiánn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "頇顢小娘擔輸贏",
+        "tailo": "hân bān sió niû tam su iânn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "一身一擔家己領",
+        "tailo": "tsi̍t sin tsi̍t tànn kai kī niá",
+        "rhyme": "a"
+       },
+       {
+        "han": "毋敢向望別人兄",
+        "tailo": "m̂ kánn ǹg bāng pa̍t lâng hiann",
+        "rhyme": "ann"
+       }
+      ]
+     ],
+     "translation": "爸媽生下了我這個笨拙、沒才幹的孩子；我這個不靈巧的姑娘，卻敢一肩扛起成敗輸贏；與生俱來的重擔，我一個人自己承受；不敢指望別人家的情郎來幫忙。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       109,
+       110,
+       111
+      ]
+     },
+     "note": "學它年輕姑娘一肩扛起家業、不怕辛苦的口氣，並沿用 ann 韻收尾（擔輸贏、兄）的韻腳。"
+    },
+    "words": [
+     {
+      "han": "踏實",
+      "tailo": "ta̍h-si̍t",
+      "mandarin": "踏實",
+      "why": "你說自己有點累但很踏實，這就是你在茶山扎根的樣子。"
+     },
+     {
+      "han": "包種",
+      "tailo": "pau-tsióng",
+      "mandarin": "包種茶",
+      "why": "你最大的願望就是讓更多人喝到坪林包種茶。"
+     },
+     {
+      "han": "透早",
+      "tailo": "thàu-tsá",
+      "mandarin": "清晨",
+      "why": "你最喜歡清晨，正是茶山霧最美、最適合起興的時候。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 3 句「雖」讀音表裡沒有這個字（寫 sui），請確認讀音",
+      "第 4 句「傳」讀音表裡沒有這個字（寫 thuân），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 2
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "雖",
+        "syllable": "sui"
+       },
+       "message": "第 3 句「雖」讀音表裡沒有這個字（寫 sui），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "傳",
+        "syllable": "thuân"
+       },
+       "message": "第 4 句「傳」讀音表裡沒有這個字（寫 thuân），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 15696,
+   "cost": 0.0610506
+  },
+  {
+   "who": "和男友遠距離的上班族",
+   "answers": {
+    "self": "溫柔",
+    "mood": "想念",
+    "identity": "上班族",
+    "environment": "城市",
+    "emotion": "思念",
+    "nostalgia": "初戀",
+    "wish": "遇到對的人",
+    "share": "另一半",
+    "rhythm": "規律",
+    "time": "黃昏",
+    "daily": "見到某個人",
+    "gift": "雲",
+    "age": "25–39 歲",
+    "gender": "女生",
+    "home": "台北"
+   },
+   "result": {
+    "song": {
+     "title": "黃昏雲霧思君",
+     "lines": [
+      {
+       "han": "黃昏茶山罩白雲",
+       "tailo": "hông hun tê suann tà pe̍h hûn"
+      },
+      {
+       "han": "霧中想著初戀君",
+       "tailo": "bū tiong siūnn tio̍h tshoo luân kun"
+      },
+      {
+       "han": "溫柔心意等緣份",
+       "tailo": "un jiû sim ì tán iân hūn"
+      },
+      {
+       "han": "毋知佗日會見君",
+       "tailo": "m̄ tsai tó ji̍t ē kìnn kun"
+      }
+     ],
+     "translation": "黃昏時茶山被白雲籠罩；在雲霧裡想起初戀時的那個你；我把溫柔的心意留著，等待緣分；不知道哪一天才能見到對的你。",
+     "rhyme": "un"
+    },
+    "why": "你說自己溫柔，最愛黃昏，又把「雲」送給坪林，所以我讓這首歌從黃昏茶山的白雲唱起。你心裡懷念初戀、盼著遇見對的人，這份思念就藏在每一句的「君」裡，等你唱給那個人聽。",
+    "reference": {
+     "id": "pinglin-061",
+     "title": "這爿看去彼爿崙",
+     "region": "坪林",
+     "place": "樹梅嶺",
+     "singer": {
+      "gender": "女",
+      "age": 72
+     },
+     "stanzas": [
+      [
+       {
+        "han": "這爿看去彼爿崙",
+        "tailo": "tsit pîng khuànn khìr hit pîng lūn",
+        "rhyme": "un"
+       },
+       {
+        "han": "看著大路彎彎蜷",
+        "tailo": "khuànn tio̍h tuā lōo uan uan khûn",
+        "rhyme": "un"
+       },
+       {
+        "han": "𬦰甲半嶺歇一睏",
+        "tailo": "peh kah puànn niá hioh tsi̍t khùn",
+        "rhyme": "un"
+       },
+       {
+        "han": "欲等佇時通見君",
+        "tailo": "berh tán tīr sî thang kìnn kun",
+        "rhyme": "un"
+       }
+      ]
+     ],
+     "translation": "（第一段）從這邊望向那邊的小山丘；只見大路彎來彎去；爬到半山腰停下來歇一會兒；到底要等到什麼時候才能見到情郎？\n\n（第二段）從這邊望向那邊的山坡；看見一位英俊的哥哥；可是兩人八字一排卻合不來；我長得不好看，他看了也會怕。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       136,
+       137,
+       138
+      ]
+     },
+     "note": "學它爬山望遠、一路盼著見君的思念口吻，以及押 un 韻收在「君」字的寫法。"
+    },
+    "words": [
+     {
+      "han": "相思",
+      "tailo": "siunn-si",
+      "mandarin": "思念、相思",
+      "why": "你最近心裡滿滿的思念，正是相褒歌最常唱的相思。"
+     },
+     {
+      "han": "緣份",
+      "tailo": "iân-hūn",
+      "mandarin": "緣分",
+      "why": "你盼望遇到對的人，這個詞替你把願望交給緣份。"
+     },
+     {
+      "han": "白雲",
+      "tailo": "pe̍h-hûn",
+      "mandarin": "白雲",
+      "why": "你送給坪林一個「雲」字，白雲就是你和茶山的約定。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「初」寫 tshoo，讀音表裡是 tshere、tshue"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 1
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "初",
+        "syllable": "tshoo",
+        "readings": [
+         "tshere",
+         "tshue"
+        ]
+       },
+       "message": "第 2 句「初」寫 tshoo，讀音表裡是 tshere、tshue"
+      }
+     ]
+    }
+   },
+   "ms": 21436,
+   "cost": 0.0615806
+  },
+  {
+   "who": "從日本來的交換學生",
+   "answers": {
+    "self": "好奇",
+    "mood": "期待",
+    "identity": "從日本來的交換學生",
+    "environment": "很多山的小鎮",
+    "emotion": "有時候會想家",
+    "nostalgia": "和外婆一起做飯",
+    "wish": "台語可以講得更好",
+    "share": "家人",
+    "rhythm": "慢慢來",
+    "time": "吃飯的時候",
+    "daily": "吃飯",
+    "gift": "水",
+    "age": "16–24 歲",
+    "gender": "都可以",
+    "home": "國外"
+   },
+   "result": {
+    "song": {
+     "title": "山庄暗頓",
+     "lines": [
+      {
+       "han": "溪水彎彎過山庄",
+       "tailo": "khe tsuí uan uan kuè suann tsng"
+      },
+      {
+       "han": "雲霧輕輕罩茶園",
+       "tailo": "hûn bū khin khin tà tê hn̂g"
+      },
+      {
+       "han": "想起外媽煮暗頓",
+       "tailo": "siūnn khí guā má tsú àm tǹg"
+      },
+      {
+       "han": "一碗燒湯暖心腸",
+       "tailo": "tsi̍t uánn sio thng luán sim tn̂g"
+      }
+     ],
+     "translation": "溪水彎彎繞過山中小鎮；雲霧輕輕籠罩著茶園；想起外婆煮晚飯的樣子；一碗熱湯暖透了心。",
+     "rhyme": "ng"
+    },
+    "why": "你從日本來到這個滿是山的小鎮，送給坪林一個「水」字，所以歌從彎彎的溪水唱起。你最愛吃飯的時候，也懷念和外婆一起做飯，這碗熱湯就是精靈替你端上的想家滋味，慢慢唱、慢慢學，你的台語會越來越好。",
+    "reference": {
+     "id": "pinglin-099",
+     "title": "有心拍石石成磚",
+     "region": "坪林",
+     "place": "坪林街",
+     "singer": {
+      "gender": "女",
+      "age": 78
+     },
+     "stanzas": [
+      [
+       {
+        "han": "有心拍石石成磚",
+        "tailo": "ū sim phah tsio̍h tsio̍h tsiânn tsng",
+        "rhyme": "ng"
+       },
+       {
+        "han": "有心作山山成園",
+        "tailo": "ū sim tsoh suann suann tsiânn hn̂g",
+        "rhyme": "ng"
+       },
+       {
+        "han": "有心欲娘兜是無嫌遠",
+        "tailo": "ū sim berh niû tau sī bô hiâm hn̄g",
+        "rhyme": "ng",
+        "core": "有心娘兜無嫌遠",
+        "tailo_core": "ū sim niû tau bô hiâm hn̄g"
+       },
+       {
+        "han": "無嫌噢山嶺咧透天長",
+        "tailo": "bô hiâm o suann niá lerh thàu thinn tn̂g",
+        "rhyme": "ng",
+        "core": "無嫌山嶺透天長",
+        "tailo_core": "bô hiâm suann niá thàu thinn tn̂g"
+       }
+      ]
+     ],
+     "translation": "只要肯下功夫，石頭也能敲打成磚；只要肯下功夫，荒山也能開墾成田園；真心想到心上人家裡去，再遠的路也不嫌；不嫌山嶺連綿，一路長長地延伸到天邊。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       207,
+       208,
+       209
+      ]
+     },
+     "note": "學它用山、園、長路這些眼前景物起興，再一層層帶出想念與盼望，並押 ng 韻收得綿長。"
+    },
+    "words": [
+     {
+      "han": "外媽",
+      "tailo": "guā-má",
+      "mandarin": "外婆",
+      "why": "你懷念和外婆一起做飯，這個詞讓你在歌裡喊她。"
+     },
+     {
+      "han": "台語",
+      "tailo": "tâi-gí",
+      "mandarin": "台灣話",
+      "why": "你希望台語講得更好，就從唱這兩個字開始吧。"
+     },
+     {
+      "han": "慢慢",
+      "tailo": "bān-bān",
+      "mandarin": "慢慢地",
+      "why": "你的生活節奏是慢慢來，這個詞很適合放進你的歌。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 0
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": []
+    }
+   },
+   "ms": 19581,
+   "cost": 0.0665506
+  },
+  {
+   "who": "養家的中年爸爸",
+   "answers": {
+    "self": "愛說笑",
+    "mood": "疲累",
+    "identity": "上班族",
+    "environment": "熱鬧",
+    "emotion": "焦慮",
+    "nostalgia": "剛開始工作",
+    "wish": "存到錢",
+    "share": "家人",
+    "rhythm": "緊湊",
+    "time": "吃飯的時候",
+    "daily": "下班下課",
+    "gift": "山",
+    "age": "40–64 歲",
+    "gender": "男生",
+    "home": "新北其他地方"
+   },
+   "result": {
+    "song": {
+     "title": "上班兄仔趕公車",
+     "lines": [
+      {
+       "han": "坪林山頂白雲拖",
+       "tailo": "pînn nâ suann tíng pe̍h hûn thua"
+      },
+      {
+       "han": "逐日上班趕公車",
+       "tailo": "ta̍k ji̍t siōng pan kuánn kong tshia"
+      },
+      {
+       "han": "存錢毋敢食傷飽",
+       "tailo": "tshûn tsînn m̄ kánn tsia̍h siunn pá"
+      },
+      {
+       "han": "下班轉厝做伙食",
+       "tailo": "hā pan tńg tshù tsò hué tsia̍h"
+      }
+     ],
+     "translation": "坪林山頂白雲慢慢拖過；我每天上班趕著搭公車；為了存錢連吃飯都不敢吃太飽；下班回家再和家人一起好好吃一頓。",
+     "rhyme": "a"
+    },
+    "why": "你說自己愛說笑，又累又焦慮地趕著緊湊的上班日子，所以這首歌用男聲笑笑地自嘲「存錢不敢吃太飽」。最後一句留給你最愛的吃飯時間和家人，讓坪林的山和白雲陪你喘口氣。",
+    "reference": {
+     "id": "sanxia-024",
+     "title": "蜘蛛結網成蟧蜈",
+     "region": "三峽",
+     "place": "三峽安坑",
+     "singer": {
+      "gender": "男",
+      "age": 83
+     },
+     "stanzas": [
+      [
+       {
+        "han": "蜘蛛結網成蟧蜈",
+        "tailo": "ti tu kiat bóng sîng lâ giâ",
+        "rhyme": "a"
+       },
+       {
+        "han": "懸田無水踏水車",
+        "tailo": "kuân tshân bô tsuí ta̍h tsuí tshia",
+        "rhyme": "a"
+       },
+       {
+        "han": "兄仔有趁才有食",
+        "tailo": "hiann á ū thàn tsiah ū tsia̍h",
+        "rhyme": "ah"
+       },
+       {
+        "han": "毋是枋橋ê少爺",
+        "tailo": "m̄ sī pang kiô ê siàu iâ",
+        "rhyme": "a"
+       }
+      ]
+     ],
+     "translation": "蜘蛛結了網，看起來像長腳的蟧蜈；地勢高的田引不到水，只好用腳踩水車把水打上來；我這做哥哥的要先賺到錢，才有飯可吃；我可不是板橋林家的少爺啊。",
+     "source": {
+      "book": "三峽相褒歌",
+      "pages": [
+       54,
+       55,
+       56
+      ]
+     },
+     "note": "學它男聲自嘲做工趁錢、有趁才有食的戲謔口吻，用押 a 韻收在「食」字。"
+    },
+    "words": [
+     {
+      "han": "笑詼",
+      "tailo": "tshiò-khue",
+      "mandarin": "詼諧、愛開玩笑",
+      "why": "你形容自己愛說笑，這個詞就是你的招牌個性。"
+     },
+     {
+      "han": "儉錢",
+      "tailo": "khiām-tsînn",
+      "mandarin": "省錢、存錢",
+      "why": "你最想實現的願望就是存到錢。"
+     },
+     {
+      "han": "歇睏",
+      "tailo": "hioh-khùn",
+      "mandarin": "休息",
+      "why": "你最近好累，最期待下班，該好好歇睏一下。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「趕」讀音表裡沒有這個字（寫 kuánn），請確認讀音",
+      "第 3 句「存」讀音表裡沒有這個字（寫 tshûn），請確認讀音",
+      "第 4 句「伙」寫 hué，讀音表裡是 hér"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 3
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "趕",
+        "syllable": "kuánn"
+       },
+       "message": "第 2 句「趕」讀音表裡沒有這個字（寫 kuánn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "存",
+        "syllable": "tshûn"
+       },
+       "message": "第 3 句「存」讀音表裡沒有這個字（寫 tshûn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "伙",
+        "syllable": "hué",
+        "readings": [
+         "hér"
+        ]
+       },
+       "message": "第 4 句「伙」寫 hué，讀音表裡是 hér"
+      }
+     ]
+    }
+   },
+   "ms": 20012,
+   "cost": 0.0659106
+  },
+  {
+   "who": "照顧失智爸爸的女兒",
+   "answers": {
+    "self": "溫柔",
+    "mood": "累，但看到爸爸笑就好了",
+    "identity": "照顧家人的人",
+    "environment": "安靜",
+    "emotion": "感激",
+    "nostalgia": "小時候爸爸騎車載我去上學",
+    "wish": "家人平安",
+    "share": "家人",
+    "rhythm": "規律",
+    "time": "下午",
+    "daily": "陪爸爸散步",
+    "gift": "心",
+    "age": "40–64 歲",
+    "gender": "女生"
+   },
+   "result": {
+    "song": {
+     "title": "牽爸慢慢行",
+     "lines": [
+      {
+       "han": "下晝茶園風無聲",
+       "tailo": "ē tàu tê hn̂g hong bô siann"
+      },
+      {
+       "han": "阮牽阿爸慢慢行",
+       "tailo": "gún khan a pah bān bān kiânn"
+      },
+      {
+       "han": "細漢鐵馬爸載囝",
+       "tailo": "sè hàn thih bé pē tsài kiánn"
+      },
+      {
+       "han": "一家平安免著驚",
+       "tailo": "tsi̍t ke pîng an bián tio̍h kiann"
+      }
+     ],
+     "translation": "午後的茶園，風靜得沒有一點聲音；我牽著爸爸，慢慢地走；小時候是爸爸騎著腳踏車載我這個孩子；如今只願一家平安，什麼都不用害怕。",
+     "rhyme": "ann"
+    },
+    "why": "你說最期待的是陪爸爸散步，又最懷念小時候爸爸騎車載你上學，所以我讓這首歌從安靜的下午茶園走起，一路走回那台腳踏車。你這麼溫柔地照顧家人，累了也只要看到爸爸笑就好，這首歌就把你「家人平安」的願望唱給茶山聽。",
+    "reference": {
+     "id": "pinglin-047",
+     "title": "爸母生我頇顢囝",
+     "region": "坪林",
+     "place": "金瓜寮",
+     "singer": {
+      "gender": "女",
+      "age": 71
+     },
+     "stanzas": [
+      [
+       {
+        "han": "爸母生我頇顢囝",
+        "tailo": "pē bú sinn guá hân bān kiánn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "頇顢小娘擔輸贏",
+        "tailo": "hân bān sió niû tam su iânn",
+        "rhyme": "ann"
+       },
+       {
+        "han": "一身一擔家己領",
+        "tailo": "tsi̍t sin tsi̍t tànn kai kī niá",
+        "rhyme": "a"
+       },
+       {
+        "han": "毋敢向望別人兄",
+        "tailo": "m̂ kánn ǹg bāng pa̍t lâng hiann",
+        "rhyme": "ann"
+       }
+      ]
+     ],
+     "translation": "爸媽生下了我這個笨拙、沒才幹的孩子；我這個不靈巧的姑娘，卻敢一肩扛起成敗輸贏；與生俱來的重擔，我一個人自己承受；不敢指望別人家的情郎來幫忙。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       109,
+       110,
+       111
+      ]
+     },
+     "note": "學它用家常口吻唱女兒對爸母的心事，並用 ann 韻一路押到底，把擔起一家的心意唱得踏實。"
+    },
+    "words": [
+     {
+      "han": "疼惜",
+      "tailo": "thiànn-sioh",
+      "mandarin": "疼愛、珍惜",
+      "why": "你照顧爸爸的那份溫柔，就是台語說的疼惜。"
+     },
+     {
+      "han": "平安",
+      "tailo": "pîng-an",
+      "mandarin": "平安",
+      "why": "這是你現在最想實現的願望，唱出來就像在替家人祈福。"
+     },
+     {
+      "han": "鐵馬",
+      "tailo": "thih-bé",
+      "mandarin": "腳踏車",
+      "why": "爸爸騎車載你上學的回憶，就藏在這兩個字裡。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 0
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": []
+    }
+   },
+   "ms": 21009,
+   "cost": 0.06792060000000001
+  },
+  {
+   "who": "騎單車環島的自由工作者",
+   "answers": {
+    "self": "開朗",
+    "mood": "開心",
+    "identity": "自由工作者",
+    "environment": "海邊",
+    "emotion": "興奮",
+    "nostalgia": "旅行的時候",
+    "wish": "去旅行",
+    "share": "好朋友",
+    "rhythm": "隨興",
+    "time": "中午",
+    "daily": "運動",
+    "gift": "水",
+    "age": "25–39 歲",
+    "gender": "都可以",
+    "home": "其他縣市"
+   },
+   "result": {
+    "song": {
+     "title": "中晝海港歌",
+     "lines": [
+      {
+       "han": "中晝日頭照海港",
+       "tailo": "tiong tàu ji̍t thâu tsiò hái káng"
+      },
+      {
+       "han": "隨興過日無趕工",
+       "tailo": "suî hīng kuè ji̍t bô kuánn kang"
+      },
+      {
+       "han": "興奮出門有向望",
+       "tailo": "hing hùn tshut mn̂g ū ǹg bāng"
+      },
+      {
+       "han": "好事先報知心人",
+       "tailo": "hó sū sing pò ti sim lâng"
+      }
+     ],
+     "translation": "中午的太陽照著海港；我隨興過日子，不必趕工；興奮地出門，心裡滿是期待；有好事第一個先告訴知心好友。",
+     "rhyme": "ang"
+    },
+    "why": "你住在海邊、最愛中午的陽光，日子過得隨興又自在，這首歌就像你的自由工作者生活。心裡興奮想去旅行，有開心事還會第一個找好朋友分享，開朗的你，唱起來一定很合拍！",
+    "reference": {
+     "id": "pinglin-058",
+     "title": "挽茶一欉過一欉",
+     "region": "坪林",
+     "place": "樹梅嶺",
+     "singer": {
+      "gender": "女",
+      "age": 72
+     },
+     "stanzas": [
+      [
+       {
+        "han": "挽茶一欉過一欉",
+        "tailo": "bán tê tsi̍t tsâng kèr tsi̍t tsâng",
+        "rhyme": "ang"
+       },
+       {
+        "han": "叫哥鬥挽你無通",
+        "tailo": "kiò ko tàu bán lír bô thang",
+        "rhyme": "ang"
+       },
+       {
+        "han": "挽甲一把來相送",
+        "tailo": "bán kah tsi̍t pé lâi sio sàng",
+        "rhyme": "ang"
+       },
+       {
+        "han": "下昏來炒重倍芳",
+        "tailo": "i̋ng lâi tshá tîng pēr phang",
+        "rhyme": null
+       }
+      ]
+     ],
+     "translation": "（第一段）採茶採了一株又一株；請哥哥來幫忙採，你卻不肯；要是能採到一把，就拿來送你；今晚拿去炒，香氣會加倍。（第二段）採茶採了一叢又一叢；請哥哥來幫忙採，你一點也不願意；採到一把來送給我；今晚拿去炒，香味遠遠飄過河去。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       130,
+       131,
+       132
+      ]
+     },
+     "note": "學它用ang韻一路輕快押下去，語氣活潑帶點俏皮，把日常小事唱得歡歡喜喜。"
+    },
+    "words": [
+     {
+      "han": "海墘",
+      "tailo": "hái-kînn",
+      "mandarin": "海邊",
+      "why": "你生活在海邊，這個詞就是你每天的風景。"
+     },
+     {
+      "han": "𨑨迌",
+      "tailo": "thit-thô",
+      "mandarin": "遊玩、出去玩",
+      "why": "你最想去旅行，出門𨑨迌正是你的願望。"
+     },
+     {
+      "han": "歡喜",
+      "tailo": "huann-hí",
+      "mandarin": "開心",
+      "why": "你開朗又開心，歡喜兩個字最像你。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu",
+      "第 2 句「隨」讀音表裡沒有這個字（寫 suî），請確認讀音",
+      "第 2 句「興」讀音表裡沒有這個字（寫 hīng），請確認讀音",
+      "第 2 句「趕」讀音表裡沒有這個字（寫 kuánn），請確認讀音",
+      "第 3 句「興」讀音表裡沒有這個字（寫 hing），請確認讀音",
+      "第 3 句「奮」讀音表裡沒有這個字（寫 hùn），請確認讀音",
+      "第 4 句「知」寫 ti，讀音表裡是 tsai"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 7
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 1,
+       "detail": {
+        "char": "照",
+        "syllable": "tsiò",
+        "readings": [
+         "tsiàu"
+        ]
+       },
+       "message": "第 1 句「照」寫 tsiò，讀音表裡是 tsiàu"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "隨",
+        "syllable": "suî"
+       },
+       "message": "第 2 句「隨」讀音表裡沒有這個字（寫 suî），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "興",
+        "syllable": "hīng"
+       },
+       "message": "第 2 句「興」讀音表裡沒有這個字（寫 hīng），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "趕",
+        "syllable": "kuánn"
+       },
+       "message": "第 2 句「趕」讀音表裡沒有這個字（寫 kuánn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "興",
+        "syllable": "hing"
+       },
+       "message": "第 3 句「興」讀音表裡沒有這個字（寫 hing），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "奮",
+        "syllable": "hùn"
+       },
+       "message": "第 3 句「奮」讀音表裡沒有這個字（寫 hùn），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "知",
+        "syllable": "ti",
+        "readings": [
+         "tsai"
+        ]
+       },
+       "message": "第 4 句「知」寫 ti，讀音表裡是 tsai"
+      }
+     ]
+    }
+   },
+   "ms": 23115,
+   "cost": 0.0681506
+  },
+  {
+   "who": "坪林愛打球的國中男生",
+   "answers": {
+    "self": "愛說笑",
+    "mood": "開心",
+    "identity": "學生",
+    "environment": "鄉下",
+    "emotion": "期待放暑假",
+    "nostalgia": "國小畢業旅行",
+    "wish": "長高一點",
+    "share": "好朋友",
+    "rhythm": "忙碌",
+    "time": "中午",
+    "daily": "打籃球",
+    "gift": "雲",
+    "age": "15 歲以下",
+    "gender": "男生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "白雲茶山懸",
+     "lines": [
+      {
+       "han": "白雲歇佇茶山懸",
+       "tailo": "pe̍h hûn hioh tī tê suann kuân"
+      },
+      {
+       "han": "中晝拍球笑連連",
+       "tailo": "tiong tàu phah kiû tshiò liân liân"
+      },
+      {
+       "han": "毋驚身軀矮閣瘦",
+       "tailo": "m̄ kiann sin khu é koh sán"
+      },
+      {
+       "han": "熱天一到就抽懸",
+       "tailo": "jua̍h thinn tsi̍t kàu tō thiu kuân"
+      }
+     ],
+     "translation": "白雲停歇在高高的茶山上；中午打籃球笑個不停；不怕我現在身體又矮又瘦；夏天一到我就會長高。",
+     "rhyme": "an"
+    },
+    "why": "你說最愛中午打籃球，又期待暑假、希望長高一點，所以我讓坪林的白雲陪你在球場上笑。這首歌帶著你愛說笑的調皮，唱給好朋友聽剛剛好！",
+    "reference": {
+     "id": "sanxia-024",
+     "title": "蜘蛛結網成蟧蜈",
+     "region": "三峽",
+     "place": "三峽安坑",
+     "singer": {
+      "gender": "男",
+      "age": 83
+     },
+     "stanzas": [
+      [
+       {
+        "han": "蜘蛛結網成蟧蜈",
+        "tailo": "ti tu kiat bóng sîng lâ giâ",
+        "rhyme": "a"
+       },
+       {
+        "han": "懸田無水踏水車",
+        "tailo": "kuân tshân bô tsuí ta̍h tsuí tshia",
+        "rhyme": "a"
+       },
+       {
+        "han": "兄仔有趁才有食",
+        "tailo": "hiann á ū thàn tsiah ū tsia̍h",
+        "rhyme": "ah"
+       },
+       {
+        "han": "毋是枋橋ê少爺",
+        "tailo": "m̄ sī pang kiô ê siàu iâ",
+        "rhyme": "a"
+       }
+      ]
+     ],
+     "translation": "蜘蛛結了網，看起來像長腳的蟧蜈；地勢高的田引不到水，只好用腳踩水車把水打上來；我這做哥哥的要先賺到錢，才有飯可吃；我可不是板橋林家的少爺啊。",
+     "source": {
+      "book": "三峽相褒歌",
+      "pages": [
+       54,
+       55,
+       56
+      ]
+     },
+     "note": "學它男聲自嘲的戲謔口氣，用眼前景物起興，再笑自己的處境。"
+    },
+    "words": [
+     {
+      "han": "抽懸",
+      "tailo": "thiu-kuân",
+      "mandarin": "長高",
+      "why": "你最希望長高一點，這個詞就是你的願望。"
+     },
+     {
+      "han": "白雲",
+      "tailo": "pe̍h-hûn",
+      "mandarin": "白雲",
+      "why": "你送給坪林一個「雲」字，白雲就是你家鄉的畫面。"
+     },
+     {
+      "han": "熱天",
+      "tailo": "jua̍h-thinn",
+      "mandarin": "夏天",
+      "why": "你正期待放暑假，熱天就是你心裡最亮的季節。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 4 句「就」寫 tō，讀音表裡是 tio̍h、to̍h、tsiū"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 1
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "就",
+        "syllable": "tō",
+        "readings": [
+         "tio̍h",
+         "to̍h",
+         "tsiū"
+        ]
+       },
+       "message": "第 4 句「就」寫 tō，讀音表裡是 tio̍h、to̍h、tsiū"
+      }
+     ]
+    }
+   },
+   "ms": 17421,
+   "cost": 0.0637506
+  },
+  {
+   "who": "孩子都在外地的獨居阿嬤",
+   "answers": {
+    "self": "害羞",
+    "mood": "想念",
+    "identity": "退休的人",
+    "environment": "鄉下",
+    "emotion": "孤單",
+    "nostalgia": "和家人在一起",
+    "wish": "家人平安",
+    "share": "寵物",
+    "rhythm": "慢慢來",
+    "time": "黃昏",
+    "daily": "吃飯",
+    "gift": "霧",
+    "age": "65 歲以上",
+    "gender": "女生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "黃昏數念囝孫",
+     "lines": [
+      {
+       "han": "黃昏霧罩茶山庄",
+       "tailo": "hông hun bū tà tê suann tsng"
+      },
+      {
+       "han": "阮佮貓仔守厝門",
+       "tailo": "gún kah niau á tsiú tshù mn̂g"
+      },
+      {
+       "han": "囝孫出外路頭遠",
+       "tailo": "kiánn sun tshut guā lōo thâu hn̄g"
+      },
+      {
+       "han": "保庇平安福氣長",
+       "tailo": "pó pì pîng an hok khì tn̂g"
+      }
+     ],
+     "translation": "黃昏時分，霧氣籠罩著茶山的小村莊；我和貓兒一起守著家門；兒孫們出外打拚，路途遙遠；只求神明保佑他們平安，福氣綿長。",
+     "rhyme": "ng"
+    },
+    "why": "你說最喜歡黃昏，又把「霧」送給坪林，所以這首歌就從霧裡的黃昏唱起。你害羞、慢慢過日子，心裡想念家人，開心的事先說給寵物聽——就讓這首歌陪著你和貓兒，一起替遠方的家人祈求平安。",
+    "reference": {
+     "id": "pinglin-087",
+     "title": "阮娘蹛佇苦瓜園",
+     "region": "坪林",
+     "place": "九芎林",
+     "singer": {
+      "gender": "女",
+      "age": 78
+     },
+     "stanzas": [
+      [
+       {
+        "han": "阮娘蹛佇苦瓜園",
+        "tailo": "gún niû tuà tīr khóo kue hn̂g",
+        "rhyme": "ng"
+       },
+       {
+        "han": "無食苦瓜講嘛啉湯",
+        "tailo": "bô tsia̍h khóo kue kóng mā lim thng",
+        "rhyme": "ng",
+        "core": "無食苦瓜嘛啉湯",
+        "tailo_core": "bô tsia̍h khóo kue mā lim thng"
+       },
+       {
+        "han": "人來苦一兮阮苦兩",
+        "tailo": "lâng lâi khóo tsi̍t e gún khóo nn̄g",
+        "rhyme": "ng",
+        "core": "人來苦一阮苦兩",
+        "tailo_core": "lâng lâi khóo tsi̍t gún khóo nn̄g"
+       },
+       {
+        "han": "無人阮苦是遮十全",
+        "tailo": "bô lâng gún khóo sī tsiah tsa̍p tsn̂g",
+        "rhyme": "ng",
+        "core": "無人阮苦遮十全",
+        "tailo_core": "bô lâng gún khóo tsiah tsa̍p tsn̂g"
+       }
+      ]
+     ],
+     "translation": "我家就住在苦瓜園；就算不吃苦瓜，也免不了喝到苦瓜湯；別人只苦一份，我偏偏苦上兩份；論苦，誰也比不上我苦得這樣十足。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       189,
+       190
+      ]
+     },
+     "note": "學它以住家周遭的景物起興，用女子自述的口吻，把獨守家中的心事唱得含蓄又真切。"
+    },
+    "words": [
+     {
+      "han": "霧",
+      "tailo": "bū",
+      "mandarin": "霧",
+      "why": "你把這個字送給坪林，茶山起霧的黃昏正是你心裡的風景。"
+     },
+     {
+      "han": "數念",
+      "tailo": "siàu-liām",
+      "mandarin": "想念",
+      "why": "你現在的心情是想念，最懷念和家人在一起的時光。"
+     },
+     {
+      "han": "平安",
+      "tailo": "pîng-an",
+      "mandarin": "平安",
+      "why": "你最大的願望是家人平安，這個詞就是你的祝福。"
+     }
+    ],
+    "checks": {
+     "attempts": 2,
+     "warnings": [
+      "第 2 句「守」讀音表裡沒有這個字（寫 tsiú），請確認讀音",
+      "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音",
+      "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 3
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "守",
+        "syllable": "tsiú"
+       },
+       "message": "第 2 句「守」讀音表裡沒有這個字（寫 tsiú），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "保",
+        "syllable": "pó"
+       },
+       "message": "第 4 句「保」讀音表裡沒有這個字（寫 pó），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 4,
+       "detail": {
+        "char": "庇",
+        "syllable": "pì"
+       },
+       "message": "第 4 句「庇」讀音表裡沒有這個字（寫 pì），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 21381,
+   "cost": 0.0822078
+  },
+  {
+   "who": "剛下大夜班的護理師",
+   "answers": {
+    "self": "認真",
+    "mood": "剛下大夜班，很想睡",
+    "identity": "醫院的護理師",
+    "environment": "城市",
+    "emotion": "焦慮",
+    "nostalgia": "學生時代",
+    "wish": "好好睡一覺",
+    "share": "同學或同事",
+    "rhythm": "輪班，沒有固定",
+    "time": "清晨",
+    "daily": "睡覺",
+    "gift": "霧",
+    "age": "25–39 歲",
+    "gender": "女生",
+    "home": "新北其他地方"
+   },
+   "result": {
+    "song": {
+     "title": "大夜落班歌",
+     "lines": [
+      {
+       "han": "透早白霧罩山崙",
+       "tailo": "thàu tsá pe̍h bū tà suann lūn"
+      },
+      {
+       "han": "大夜落班若失魂",
+       "tailo": "tuā iā lo̍h pan ná sit hûn"
+      },
+      {
+       "han": "病房顧人袂得睏",
+       "tailo": "pēnn pâng kòo lâng bē tit khùn"
+      },
+      {
+       "han": "好眠一暝夢見君",
+       "tailo": "hó bîn tsi̍t mê bāng kìnn kun"
+      }
+     ],
+     "translation": "清晨白霧籠罩著山丘；下了大夜班，我恍恍惚惚像丟了魂；在病房照顧病人，整夜不能睡；只盼能好好睡上一晚，在夢裡見到你。",
+     "rhyme": "un"
+    },
+    "why": "你剛下大夜班、累得只想睡，就像清晨坪林的霧那樣迷迷濛濛。這首歌替認真照顧病人的你，唱出那份辛苦，也唱出你最想要的：好好睡一場甜甜的覺。",
+    "reference": {
+     "id": "pinglin-026",
+     "title": "目睭酸澀咧愛睏",
+     "region": "坪林",
+     "place": "坪林街",
+     "singer": {
+      "gender": "女",
+      "age": 66
+     },
+     "stanzas": [
+      [
+       {
+        "han": "目睭酸澀咧愛睏",
+        "tailo": "ba̍k tsiu sng siap terh ài khùn",
+        "rhyme": "un"
+       },
+       {
+        "han": "手捾君鞋咧思君",
+        "tailo": "tshiú kuānn kun uê terh sir kun",
+        "rhyme": "un"
+       },
+       {
+        "han": "目屎流著四五陣",
+        "tailo": "ba̍k sái lâu tioh sì gōo tsun",
+        "rhyme": "un"
+       },
+       {
+        "han": "滴落塗跤咧聽撐船",
+        "tailo": "tih lo̍h thôo kha leh thìng the tsûn",
+        "rhyme": "un",
+        "core": "滴落塗跤聽撐船",
+        "tailo_core": "tih lo̍h thôo kha thìng the tsûn"
+       }
+      ]
+     ],
+     "translation": "我的眼睛又酸又澀，睏得只想睡；手上提著情郎的鞋子，心裡一直掛念著他；眼淚已經一連流了四五回；淚水滴到地上，多得都可以划船了。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       62,
+       63,
+       64
+      ]
+     },
+     "note": "學它從「目睭酸澀咧愛睏」的疲倦起興，帶出女子的思念，並押 un 韻收在「君」。"
+    },
+    "words": [
+     {
+      "han": "霧",
+      "tailo": "bū",
+      "mandarin": "霧",
+      "why": "你送給坪林的字，也像你下班時朦朧的清晨。"
+     },
+     {
+      "han": "好眠",
+      "tailo": "hó-bîn",
+      "mandarin": "睡得好",
+      "why": "這是你此刻最想實現的願望。"
+     },
+     {
+      "han": "認真",
+      "tailo": "jīn-tsin",
+      "mandarin": "認真",
+      "why": "你這樣形容自己，守著病房的每一夜都是證明。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「夜」讀音表裡沒有這個字（寫 iā），請確認讀音",
+      "第 2 句「若」寫 ná，讀音表裡是 nā、lō",
+      "第 3 句「病」寫 pēnn，讀音表裡是 pīnn"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 3
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "夜",
+        "syllable": "iā"
+       },
+       "message": "第 2 句「夜」讀音表裡沒有這個字（寫 iā），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "若",
+        "syllable": "ná",
+        "readings": [
+         "nā",
+         "lō"
+        ]
+       },
+       "message": "第 2 句「若」寫 ná，讀音表裡是 nā、lō"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "病",
+        "syllable": "pēnn",
+        "readings": [
+         "pīnn"
+        ]
+       },
+       "message": "第 3 句「病」寫 pēnn，讀音表裡是 pīnn"
+      }
+     ]
+    }
+   },
+   "ms": 17901,
+   "cost": 0.0615806
+  },
+  {
+   "who": "等春茶開採的中年女茶農",
+   "answers": {
+    "self": "開朗",
+    "mood": "期待",
+    "identity": "茶農",
+    "environment": "山林",
+    "emotion": "快樂",
+    "nostalgia": "剛開始工作",
+    "wish": "存到錢",
+    "share": "另一半",
+    "rhythm": "忙碌",
+    "time": "清晨",
+    "daily": "喝茶",
+    "gift": "霧",
+    "age": "40–64 歲",
+    "gender": "女生",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "茶山霧中歌",
+     "lines": [
+      {
+       "han": "透早山霧罩茶欉",
+       "tailo": "thàu tsá suann bū tà tê tsâng"
+      },
+      {
+       "han": "阮娘挽穎滿手芳",
+       "tailo": "gún niû bán íng muá tshiú phang"
+      },
+      {
+       "han": "儉錢一角毋甘放",
+       "tailo": "khiām tsînn tsi̍t kak m̄ kam pàng"
+      },
+      {
+       "han": "歡喜先講予阮翁",
+       "tailo": "huann hí sing kóng hōo gún ang"
+      }
+     ],
+     "translation": "清晨山霧籠罩著茶樹；我採著嫩芽，滿手都是茶香；存下的錢一角都捨不得花；有了開心事，第一個先說給我老公聽。",
+     "rhyme": "ang"
+    },
+    "why": "你最愛清晨，坪林的霧一罩上茶園，就是你開朗又忙碌的一天開始。你一點一點存錢、期待願望成真，有好消息第一個就想跟另一半分享，這首歌就是唱你這樣甜甜的日子。",
+    "reference": {
+     "id": "pinglin-023",
+     "title": "一遍種茶十外欉",
+     "region": "坪林",
+     "place": "坪林街",
+     "singer": {
+      "gender": "女",
+      "age": 66
+     },
+     "stanzas": [
+      [
+       {
+        "han": "一遍種茶十外欉",
+        "tailo": "tsi̍t phiàn tsióng tê tsa̍p guā tsâng",
+        "rhyme": "ang"
+       },
+       {
+        "han": "捻來十穎鬥五雙",
+        "tailo": "liàm lâi tsa̍p iúnn tàu gōo sang",
+        "rhyme": "ang"
+       },
+       {
+        "han": "娘仔咧來挽君來弄",
+        "tailo": "niû á leh lâi bán kun lâi lāng",
+        "rhyme": "ang",
+        "core": "娘仔來挽君來弄",
+        "tailo_core": "niû á lâi bán kun lâi lāng"
+       },
+       {
+        "han": "弄起金條噢銀珠紅",
+        "tailo": "lāng khí kim tiâu oo gûn tsu âng",
+        "rhyme": "ang",
+        "core": "弄起金條銀珠紅",
+        "tailo_core": "lāng khí kim tiâu gûn tsu âng"
+       }
+      ]
+     ],
+     "translation": "這一片做包種茶的青心烏龍茶樹，種了十幾棵；用手採茶，摘下十個嫩芽湊成五對；姑娘我來採茶，郎君你來幫忙翻動茶菁；把茶菁翻得紅通通的，像金條、銀珠一樣發亮。",
+     "source": {
+      "book": "坪林相褒歌",
+      "pages": [
+       56,
+       57,
+       58
+      ]
+     },
+     "note": "學它在茶園裡夫妻同心勞動、以茶穎豐收帶出歡喜情意的起興寫法。"
+    },
+    "words": [
+     {
+      "han": "霧",
+      "tailo": "bū",
+      "mandarin": "霧",
+      "why": "你送給坪林的字，就是茶山清晨最美的樣子。"
+     },
+     {
+      "han": "儉錢",
+      "tailo": "khiām-tsînn",
+      "mandarin": "存錢",
+      "why": "你正努力存錢，這個詞陪你一步步靠近願望。"
+     },
+     {
+      "han": "阮翁",
+      "tailo": "gún-ang",
+      "mandarin": "我老公",
+      "why": "有開心事你第一個想告訴他，唱歌時就這樣叫他吧。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「穎」寫 íng，讀音表裡是 iúnn",
+      "第 3 句「儉」讀音表裡沒有這個字（寫 khiām），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 2
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "穎",
+        "syllable": "íng",
+        "readings": [
+         "iúnn"
+        ]
+       },
+       "message": "第 2 句「穎」寫 íng，讀音表裡是 iúnn"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "儉",
+        "syllable": "khiām"
+       },
+       "message": "第 3 句「儉」讀音表裡沒有這個字（寫 khiām），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 16761,
+   "cost": 0.061265599999999996
+  },
+  {
+   "who": "老街賣茶葉蛋的老闆娘",
+   "answers": {
+    "self": "嗓門大",
+    "mood": "生意好就開心",
+    "identity": "在老街賣茶葉蛋",
+    "environment": "熱鬧",
+    "emotion": "感激",
+    "nostalgia": "剛開始工作",
+    "wish": "存到錢",
+    "share": "另一半",
+    "rhythm": "忙碌",
+    "time": "黃昏",
+    "daily": "收攤後泡一壺茶",
+    "gift": "茶",
+    "age": "40–64 歲",
+    "gender": "都可以",
+    "home": "坪林"
+   },
+   "result": {
+    "song": {
+     "title": "老街賣卵歌",
+     "lines": [
+      {
+       "han": "老街鬧熱人客濟",
+       "tailo": "lāu ke lāu jia̍t lâng kheh tsē"
+      },
+      {
+       "han": "嚨喉大聲喝歸街",
+       "tailo": "nâ âu tuā siann huah kui ke"
+      },
+      {
+       "han": "一粒一粒儉家底",
+       "tailo": "tsi̍t lia̍p tsi̍t lia̍p khiām ka té"
+      },
+      {
+       "han": "感謝阿君泡燒茶",
+       "tailo": "kám siā a kun phàu sio tê"
+      }
+     ],
+     "translation": "老街熱熱鬧鬧，客人好多；我扯開大嗓門，叫賣聲響遍整條街；一顆一顆茶葉蛋，慢慢存起家底；收攤後感謝心愛的人，為我泡上一壺熱茶。",
+     "rhyme": "e"
+    },
+    "why": "你那副大嗓門，在老街一喊，整條街都聽得見，茶葉蛋一顆一顆賣，錢也一點一點存。黃昏收攤後和另一半泡一壺茶，那份感激就是這首歌最暖的尾巴。",
+    "reference": {
+     "id": "sanxia-070",
+     "title": "插角山頂茶山情歌",
+     "region": "三峽",
+     "place": "三峽插角",
+     "singer": {
+      "gender": "女",
+      "age": 104
+     },
+     "stanzas": [
+      [
+       {
+        "han": "朋友若聽免笑我",
+        "tailo": "pîng iú nā thiann bián tshiò guá",
+        "rhyme": "a"
+       },
+       {
+        "han": "逐家出門愛虛華",
+        "tailo": "ta̍k ke tshut muî ài hi hua",
+        "rhyme": "a"
+       },
+       {
+        "han": "茶寮挽茶樂暢代",
+        "tailo": "tê liâu bán tê lio̍k thiòng tāi",
+        "rhyme": "ai"
+       },
+       {
+        "han": "為著趁錢才有來",
+        "tailo": "uī tio̍h thàn tsînn tsiah ū lâi",
+        "rhyme": "ai"
+       },
+       {
+        "han": "無錢阿君激大派",
+        "tailo": "bô tsînn a kun kik tuā phài",
+        "rhyme": "ai"
+       },
+       {
+        "han": "有錢阿君激人才",
+        "tailo": "ū tsînn a kun kik lâng tsâi",
+        "rhyme": "ai"
+       }
+      ]
+     ],
+     "translation": "女：各位朋友聽了可別取笑我，\n人人出門都想熱鬧風光；\n在茶寮採茶本是件樂事，\n說到底是為了賺錢才來。\n沒錢的情郎裝出闊氣大方的樣子，\n有錢的情郎則裝成一表人才。\n（男）在茶寮採茶的姑娘可別跟她來往，那就像小孩子放風箏，（書上註明此處缺一句），風箏一飛出去就不會再回來。（女）郎君想走，我卻想把他留下；要留就把他的魂用紙包起來，每隔幾天打開來看看，郎君的魂就一直待在我家。（男）從這頭望到那頭的山，看見姑娘妳孤孤單單；姑娘這麼孤單可怎麼辦，一想到妳就撫著胸口心疼。（女）一條大路分出兩條岔路，路盡頭那間草屋就是我家；我這姑娘就是不懂禮數，只能請郎君來喝杯茶、拿筷子扒著吃。（男）從這頭望到那頭的海，看見姑娘從那邊走過來，\n看見姑娘淚流滿面，請問姑娘妳是從哪裡來的？（女）一條電線牽過了海，這頭說話那頭就聽得見；郎君問我有什麼事，我是要郎君更常來看我。",
+     "source": {
+      "book": "三峽相褒歌",
+      "pages": [
+       158,
+       159,
+       160,
+       161,
+       162,
+       163,
+       164,
+       165,
+       166
+      ]
+     },
+     "note": "學它大方唱出「為著趁錢才有來」的直爽，把做工趁錢唱得光明又有情。"
+    },
+    "words": [
+     {
+      "han": "大聲",
+      "tailo": "tuā-siann",
+      "mandarin": "大嗓門、聲音大",
+      "why": "你的嗓門就是老街最響亮的招牌。"
+     },
+     {
+      "han": "趁錢",
+      "tailo": "thàn-tsînn",
+      "mandarin": "賺錢",
+      "why": "你生意好就開心，一心想把錢存起來。"
+     },
+     {
+      "han": "收擔",
+      "tailo": "siu-tànn",
+      "mandarin": "收攤",
+      "why": "你最期待收攤後那壺茶的時光。"
+     }
+    ],
+    "checks": {
+     "attempts": 1,
+     "warnings": [
+      "第 2 句「嚨喉大聲喝歸街」用了華語字「喝」，台語寫「啉」比較道地（單字只提醒，不會退回）",
+      "第 2 句「嚨」讀音表裡沒有這個字（寫 nâ），請確認讀音",
+      "第 2 句「喉」讀音表裡沒有這個字（寫 âu），請確認讀音",
+      "第 2 句「喝」讀音表裡沒有這個字（寫 huah），請確認讀音",
+      "第 2 句「歸」讀音表裡沒有這個字（寫 kui），請確認讀音",
+      "第 3 句「儉」讀音表裡沒有這個字（寫 khiām），請確認讀音"
+     ],
+     "score": {
+      "max": 4,
+      "reasons": [
+       "以上都沒問題，四句都押：4 分（堪用）"
+      ],
+      "needsJudge": [
+       "語意",
+       "5 分"
+      ],
+      "counts": {
+       "fatal": 0,
+       "quality": 0,
+       "style": 0,
+       "note": 6
+      },
+      "mandarinWords": 0,
+      "rhymeLines": 4,
+      "bonus": [
+       "聲調合傳統"
+      ]
+     },
+     "accepted": false,
+     "issues": [
+      {
+       "code": "mandarin_char",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "word": "喝",
+        "tw": "啉"
+       },
+       "message": "第 2 句「嚨喉大聲喝歸街」用了華語字「喝」，台語寫「啉」比較道地（單字只提醒，不會退回）"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "嚨",
+        "syllable": "nâ"
+       },
+       "message": "第 2 句「嚨」讀音表裡沒有這個字（寫 nâ），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "喉",
+        "syllable": "âu"
+       },
+       "message": "第 2 句「喉」讀音表裡沒有這個字（寫 âu），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "喝",
+        "syllable": "huah"
+       },
+       "message": "第 2 句「喝」讀音表裡沒有這個字（寫 huah），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 2,
+       "detail": {
+        "char": "歸",
+        "syllable": "kui"
+       },
+       "message": "第 2 句「歸」讀音表裡沒有這個字（寫 kui），請確認讀音"
+      },
+      {
+       "code": "reading",
+       "level": "note",
+       "line": 3,
+       "detail": {
+        "char": "儉",
+        "syllable": "khiām"
+       },
+       "message": "第 3 句「儉」讀音表裡沒有這個字（寫 khiām），請確認讀音"
+      }
+     ]
+    }
+   },
+   "ms": 21101,
+   "cost": 0.0688456
+  }
+ ],
+ "traditional": [
+  {
+   "id": "sanxia-001",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-002",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-003",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-004",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-005",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 5
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-006",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-007",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-007",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-008",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-008",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-009",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-010",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-011",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-012",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-013",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-013",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-013",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-014",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-015",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-016",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-017",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-018",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-019",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 1、2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-020",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-021",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-022",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "sanxia-023",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-024",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "sanxia-025",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-026",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-027",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-028",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-029",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-030",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-031",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-032",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-033",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-034",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-035",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-036",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-037",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-038",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-039",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-039",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 2、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-039",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-040",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-040",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 1、2、3、4 句）：一律 1 分",
+     "台羅不對（第 1、2、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 11,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-041",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-042",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-043",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 1 句）：一律 1 分",
+     "台羅不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-046",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-046",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-047",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-048",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-049",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-050",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-050",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-051",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-052",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-054",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-055",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-056",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-057",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-058",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-059",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-060",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-061",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 3、4 句）：一律 1 分",
+     "台羅不對（第 3 句）：一律 1 分",
+     "四句中押韻的不到三句（第 1、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 7,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": []
+   }
+  },
+  {
+   "id": "sanxia-064",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-064",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 5
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-064",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-065",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-066",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-067",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-068",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-069",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-070",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-070",
+   "stanza": 4,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-070",
+   "stanza": 5,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2、4 句）：一律 1 分",
+     "台羅不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 5,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-070",
+   "stanza": 6,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-070",
+   "stanza": 7,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-071",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-071",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "sanxia-072",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-001",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-001",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-002",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-004",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-005",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-006",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-007",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-008",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-009",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-009",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-010",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-011",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 5
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-012",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-013",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-014",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-015",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "pinglin-016",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-016",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-017",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-018",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-019",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-020",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-021",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-021",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-022",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 1、3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-022",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-023",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-024",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 3 句）：一律 1 分",
+     "台羅不對（第 3 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-025",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-026",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "pinglin-027",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-028",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-029",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-030",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-031",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-032",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分",
+     "台羅不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-033",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-033",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-034",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-035",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-035",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-035",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-036",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-036",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 4,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 5,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 6,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 7,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 8,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 9,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 10,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 11,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-038",
+   "stanza": 12,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-039",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-039",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-040",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-041",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-042",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-042",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-043",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-043",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-044",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-045",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-046",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-047",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-048",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-048",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-049",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-049",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-051",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-052",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-053",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "pinglin-053",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-054",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-055",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-057",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-058",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-058",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "台羅不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-059",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-060",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-061",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-061",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-062",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-063",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-064",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-064",
+   "stanza": 2,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-065",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-065",
+   "stanza": 2,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-065",
+   "stanza": 3,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-066",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-067",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-068",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-068",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-070",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-071",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-072",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-073",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-074",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-076",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-077",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-077",
+   "stanza": 2,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-078",
+   "stanza": 1,
+   "score": {
+    "max": 3,
+    "reasons": [
+     "只押三句：最多 3 分"
+    ],
+    "needsJudge": [
+     "語意"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-079",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-081",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-082",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分",
+     "台羅不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 1,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 3,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-083",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "四句中押韻的不到三句（第 3、4 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 2,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 2,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-084",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-085",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-085",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-086",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-087",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-088",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-089",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-090",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 2 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 1,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-091",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-092",
+   "stanza": 1,
+   "score": {
+    "max": 1,
+    "reasons": [
+     "字數或句數不對（第 1 句）：一律 1 分",
+     "台羅不對（第 1 句）：一律 1 分"
+    ],
+    "needsJudge": [],
+    "counts": {
+     "fatal": 3,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-093",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-094",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-094",
+   "stanza": 2,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-095",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-096",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-097",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-098",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 1,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": []
+   }
+  },
+  {
+   "id": "pinglin-099",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  },
+  {
+   "id": "pinglin-100",
+   "stanza": 1,
+   "score": {
+    "max": 4,
+    "reasons": [
+     "以上都沒問題，四句都押：4 分（堪用）"
+    ],
+    "needsJudge": [
+     "語意",
+     "5 分"
+    ],
+    "counts": {
+     "fatal": 0,
+     "quality": 0,
+     "style": 0,
+     "note": 4
+    },
+    "mandarinWords": 0,
+    "rhymeLines": 4,
+    "bonus": [
+     "聲調合傳統"
+    ]
+   }
+  }
+ ]
+}

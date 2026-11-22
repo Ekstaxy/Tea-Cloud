@@ -1,0 +1,75 @@
+{
+  "photo": "IMG_9591.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 124,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 55,
+          "title": "兩个枕頭睏了了",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "兩个枕頭睏了了", "tailo_raw": "nn̄g ê tsím-thâu khùn liáu-liáu" },
+            { "han": "阿君若來睏手曲", "tailo_raw": "a-kun nā lâi khùn tshiú-khiau" },
+            { "han": "手曲來睏拄好軟", "tailo_raw": "tshiú-khiau lâi khùn tú-hó nńg" },
+            { "han": "喙顊來唚較甜糖", "tailo_raw": "tshuì-phué lâi tsim khah tinn thn̂g" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "手曲", "gloss": "手臂彎起來時，臂彎內側圍成的那一塊。" },
+            { "term": "喙顊", "gloss": "臉頰。" },
+            { "term": "唚", "gloss": "親吻。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "兩個枕頭都睡得一個不剩了；情郎要是來，我就枕在他的臂彎裡睡。枕著臂彎睡，軟得剛剛好；在臉頰上親一下，比糖還甜。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者形容這首歌直率大膽，寫的是情侶依偎共枕的甜蜜。起句說兩個枕頭都「睏了了」，不合常理卻妙在其中：意思是已經沒有枕頭可用，情郎一來，女子就只能枕著他的手臂；跟舊時的木枕、竹枕相比，……（續下頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 125,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "……情郎的手臂自然舒服得多，而最叫人歡喜的還是兩人肌膚相親；至於更進一步的親吻纏綿，作者點到為止，讓讀者自己去想像。作者也好奇這類褒歌實際是在什麼場合、什麼男女對唱的情境下唱出的，認為若能在長篇相褒中採集到這類題材的敘事，對相褒歌研究會是很大的推進。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p124 translation_own：「軟硬剛剛好」→「軟得剛剛好」（書上意思是枕起來正好柔軟，沒有講到硬）",
+      "p124 analysis_own：改寫，原句「情郎來時姑娘只好靠在他的臂彎裡；比起從前的木枕或竹枕…」與書上句子幾乎逐句對應",
+      "p125 analysis_own：開頭改寫以接上 p124 新的斷句，並拉開與書上原句的距離"
+    ],
+    "notes": "喙顊的「顊」放大比對後確認是 U+984A（左旁「卑」上方一豎出頭，是臺灣標準字形；不是 䫌 U+4ACC）。檔案用的就是 U+984A；轉錄者回報裡寫的 U+9844 是筆誤。",
+    "confidence": "high"
+  }
+}

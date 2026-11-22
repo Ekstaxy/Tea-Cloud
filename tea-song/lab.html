@@ -1,0 +1,2387 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>精靈實驗室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21c0-9 6-16 18-18-1 12-8 18-18 18z' fill='%2358893F'/%3E%3Cpath d='M3 21 19 5' stroke='%233B5C2D' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 精靈實驗室：只在本機用的檢查工具。配色、字型沿用網站（index.html）的米白紙色與茶綠。 */
+:root {
+  --paper: #F4EFE3;
+  --paper-2: #EAE2D0;
+  --card: #FBF8F0;
+  --ink: #2A2821;
+  --muted: #5F5A4C;
+  --line: #D9D1BE;
+  --tea-1: #B5CC97;
+  --tea-2: #86A964;
+  --tea-3: #5B8243;
+  --tea-4: #3B5C2D;
+  --seal: #B9402F;
+  --on-seal: #FFF6EE;
+  --err-bg: #FBE9E4;
+  --err-ink: #7A2A1E;
+  --amber-bg: #FBF0D6;
+  --amber-ink: #6B4A12;
+  --amber-line: #D9A93F;
+  --ok-bg: #E7EFDA;
+  --chosen: #F2E2AE;
+  --pad-line: #B4AC98;
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Noto Sans TC", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.7), transparent 50%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+}
+[hidden] { display: none !important; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--tea-4); }
+:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 48px; display: grid; gap: 16px; }
+/* 分頁與結果區：撐滿外層寬度（不置中、不隨內容縮放） */
+.stack { display: grid; gap: 16px; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.18em; color: var(--tea-4); font-weight: 600; }
+.mono { font-family: var(--font-mono); }
+.tl { font-family: var(--font-latin); }
+.kai { font-family: var(--font-kai); }
+
+/* 頁首與分頁 */
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.top h1 { font-family: var(--font-kai); font-size: 2rem; letter-spacing: 0.06em; }
+.top p { max-width: 70ch; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; background: var(--paper-2); font-size: 0.82rem; white-space: nowrap; }
+.pill.ok { background: var(--ok-bg); color: var(--tea-4); }
+.pill.bad { background: var(--err-bg); color: var(--err-ink); }
+.pill.warn { background: var(--amber-bg); color: var(--amber-ink); }
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.tabs button { border: 1.5px solid var(--tea-3); background: transparent; color: var(--tea-4); border-radius: 999px; padding: 6px 18px; font-weight: 700; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--tea-4); border-color: var(--tea-4); color: #fff; }
+
+/* 卡片 */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; min-width: 0; scroll-margin-top: 64px; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.card-head h2 { font-family: var(--font-kai); font-size: 1.25rem; }
+.card-head .actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { border: 0; border-radius: 999px; padding: 8px 20px; font-weight: 700; background: var(--tea-4); color: #fff; cursor: pointer; }
+.btn:hover { background: #2F4A24; }
+.btn.ghost { background: transparent; color: var(--tea-4); border: 1.5px solid var(--tea-3); padding: 6px 14px; }
+.btn.ghost:hover { background: rgba(134, 169, 100, 0.15); }
+.btn.danger { background: transparent; color: var(--seal); border: 1.5px solid var(--seal); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+input[type="text"], input[type="search"], input:not([type]), select, textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: #fff; min-width: 0;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--tea-3); outline: none; box-shadow: 0 0 0 3px rgba(91, 130, 67, 0.2); }
+label.field { display: grid; gap: 4px; font-size: 0.9rem; min-width: 0; }
+label.field > span { color: var(--muted); }
+
+/* 題目 */
+.qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px 18px; }
+.q { display: grid; gap: 3px; min-width: 0; }
+.q label { font-size: 0.88rem; }
+.q .id { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); margin-right: 6px; }
+.q .hint { font-size: 0.78rem; min-height: 1.3em; color: var(--muted); }
+.q .hint.tag { color: var(--tea-4); }
+.q .hint.free { color: var(--amber-ink); }
+.q .hint.bad { color: var(--err-ink); font-weight: 600; }
+.q-head { display: flex; gap: 8px; align-items: baseline; }
+.q-head label:first-child { flex: 1; min-width: 0; }
+.q .tick { display: inline-flex; align-items: center; gap: 3px; font-size: 0.78rem; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.q .tick input { accent-color: var(--tea-4); margin: 0; }
+.q.off > :not(.q-head), .q.off .q-head label:first-child { opacity: 0.4; }
+/* 題組與標籤涵蓋 */
+.qset { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
+.qset label.field { width: 18em; max-width: 100%; }
+.qset .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.qset p { flex: 1 1 100%; }
+.cover { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 4px 12px; font-size: 0.85rem; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--paper); }
+.cover dt { color: var(--muted); }
+.cover dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.settings { display: grid; grid-template-columns: 140px minmax(0, 1fr) 150px auto; gap: 12px 16px; align-items: end; }
+.settings .go { display: flex; gap: 8px; }
+.ref-note { grid-column: 1 / -1; font-size: 0.85rem; }
+
+/* 進度 */
+.progress ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 0.9rem; }
+.progress li { display: grid; grid-template-columns: 4.5em 1fr; gap: 8px; }
+.progress li .t { font-family: var(--font-latin); color: var(--muted); text-align: right; }
+.progress li.err { color: var(--err-ink); }
+.progress li.ok { color: var(--tea-4); font-weight: 700; }
+.spinner { display: inline-block; width: 0.9em; height: 0.9em; border: 2px solid var(--tea-2); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -0.1em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.banner { border-radius: 12px; padding: 12px 16px; font-weight: 500; }
+.banner.ok { background: var(--ok-bg); color: var(--tea-4); }
+.banner.bad { background: var(--err-bg); color: var(--err-ink); }
+.banner.warn { background: var(--amber-bg); color: var(--amber-ink); }
+
+/* 表格 */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tbl th { background: var(--paper-2); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
+.tbl td.num, .tbl th.num { text-align: right; font-family: var(--font-latin); white-space: nowrap; }
+.tbl tr.chosen td { background: var(--chosen); }
+.tbl .zero { color: #B4AC98; }
+.tbl tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+.badge { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--seal); color: var(--on-seal); margin-left: 4px; white-space: nowrap; }
+.badge.green { background: var(--tea-4); color: #fff; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { padding: 1px 8px; border-radius: 6px; background: var(--paper-2); font-size: 0.8rem; white-space: nowrap; }
+.tag b { font-family: var(--font-latin); color: var(--tea-4); margin-left: 2px; }
+
+/* 條件 */
+.cond { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 6px 12px; font-size: 0.9rem; }
+.cond dt { color: var(--muted); }
+.cond dd { margin: 0; }
+.answers-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; font-size: 0.85rem; }
+.answers-map div { display: flex; gap: 6px; min-width: 0; }
+.answers-map .a { font-weight: 600; }
+
+/* 逐句分析的格子 */
+table.grid { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.grid th { background: var(--paper-2); font-weight: 600; text-align: left; padding: 6px 8px; white-space: nowrap; }
+.grid td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.grid td.n { font-family: var(--font-latin); color: var(--muted); }
+/* 一句的字和切法排成一列（表格放在 .scroll 裡，太窄就橫向捲動） */
+@media (min-width: 761px) { .grid .chars { flex-wrap: nowrap; } .grid .nowrap { white-space: nowrap; } }
+.chars { display: flex; flex-wrap: wrap; gap: 2px; }
+.cell { display: inline-flex; flex-direction: column; align-items: center; min-width: 2.5em; padding: 2px 3px 3px; border-radius: 6px; border: 1px solid transparent; }
+.cell b { font-family: var(--font-kai); font-size: 1.45rem; line-height: 1.15; font-weight: 700; }
+.cell i { font-family: var(--font-latin); font-style: normal; font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+.cell.warn { background: var(--amber-bg); box-shadow: inset 0 -2px 0 var(--amber-line); }
+.cell.warn i { color: var(--amber-ink); }
+.cell.bad { background: var(--err-bg); box-shadow: inset 0 -2px 0 var(--seal); }
+.cell.bad b, .cell.bad i { color: var(--err-ink); }
+.cell.pad { border: 1px dashed var(--pad-line); }
+.cell.pad b { color: var(--muted); font-weight: 400; }
+.v-bad { color: var(--err-ink); font-weight: 700; }
+.v-warn { color: var(--amber-ink); font-weight: 600; }
+.v-ok { color: var(--tea-4); font-weight: 600; }
+.v-note { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 4px; vertical-align: -0.1em; }
+.legend .l-warn::before { background: var(--amber-bg); box-shadow: inset 0 -2px 0 var(--amber-line); }
+.legend .l-bad::before { background: var(--err-bg); box-shadow: inset 0 -2px 0 var(--seal); }
+.legend .l-pad::before { border: 1px dashed var(--pad-line); }
+.legend .l-none::before { display: none; }
+/* 問題的等級 */
+.lv { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; font-family: var(--font-latin); white-space: nowrap; vertical-align: 0.08em; }
+.lv-fatal { background: var(--seal); color: var(--on-seal); }
+.lv-quality { background: var(--amber-line); color: #3A2806; }
+.lv-note { background: var(--paper-2); color: var(--muted); }
+/* 預估分數 */
+.score { border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; border: 1px solid var(--line); background: #fff; }
+.score-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.score-head .max { font-size: 1.35rem; font-weight: 700; }
+.score.s4 { border-left: 5px solid var(--tea-3); }
+.score.s4 .max { color: var(--tea-4); }
+.score.s3, .score.s2 { border-left: 5px solid var(--amber-line); }
+.score.s3 .max, .score.s2 .max { color: var(--amber-ink); }
+.score.s1 { border-left: 5px solid var(--seal); }
+.score.s1 .max { color: var(--err-ink); }
+.score ul { margin: 0; padding-left: 1.2em; font-size: 0.9rem; }
+.score.compact { padding: 6px 10px; }
+.score.compact .max { font-size: 1.05rem; }
+.like small { display: block; color: var(--muted); }
+.like .src { font-family: var(--font-kai); }
+
+ul.msgs { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; font-size: 0.9rem; }
+ul.msgs.err li { color: var(--err-ink); }
+ul.msgs.warn li { color: var(--amber-ink); }
+ul.msgs.note li { color: var(--ink); }
+ul.msgs.err li::marker { content: "✗ "; }
+ul.msgs.warn li::marker { content: "△ "; }
+ul.msgs.note li::marker { content: "・"; }
+ul.msgs li b { font-weight: 600; margin-right: 4px; }
+.box-err { background: var(--err-bg); border-radius: 10px; padding: 10px 12px; }
+.box-warn { background: var(--amber-bg); border-radius: 10px; padding: 10px 12px; }
+.box-note { background: var(--paper); border-radius: 10px; padding: 10px 12px; }
+.box-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.box-head small { color: var(--muted); font-weight: 400; }
+.box-ok { background: var(--ok-bg); border-radius: 10px; padding: 10px 12px; color: var(--tea-4); font-weight: 600; }
+
+/* 每次嘗試 */
+.attempts { display: grid; gap: 12px; }
+.attempt { border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; background: #fff; min-width: 0; }
+.attempt.ok { border-left-color: var(--tea-3); }
+.attempt.fail { border-left-color: var(--seal); }
+.attempt h3 { font-size: 1rem; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.attempt h3 .meta { font-weight: 400; font-size: 0.82rem; color: var(--muted); font-family: var(--font-latin); }
+.raw-lines { margin: 0; padding-left: 1.6em; display: grid; gap: 2px; }
+.raw-lines .han { font-family: var(--font-kai); font-size: 1.15rem; margin-right: 10px; }
+.raw-lines .tl { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 0.8rem; background: var(--paper); border-radius: 8px; padding: 10px; max-height: 480px; overflow: auto; }
+details > summary { cursor: pointer; font-weight: 600; }
+details.card > summary { font-family: var(--font-kai); font-size: 1.15rem; }
+details.card[open] > summary { margin-bottom: 4px; }
+.repair { display: grid; gap: 4px; }
+.repair h4 { font-size: 0.88rem; color: var(--muted); }
+
+/* 最終結果 */
+.final-title { font-family: var(--font-kai); font-size: 1.6rem; }
+.why { font-family: var(--font-kai); font-size: 1.1rem; border-left: 4px solid var(--tea-2); padding: 4px 12px; background: var(--paper); border-radius: 0 8px 8px 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.ref-stanza { margin: 0; padding: 0; list-style: none; }
+.ref-stanza .han { font-family: var(--font-kai); font-size: 1.05rem; margin-right: 8px; }
+.ref-stanza .tl { color: var(--muted); font-size: 0.8rem; }
+.jump { margin-left: 8px; }
+
+/* 檢查 */
+.ck-rows { display: grid; gap: 8px; }
+.ck-row { display: grid; grid-template-columns: 1.6em minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 0.8fr) 8.5em; gap: 8px; align-items: center; }
+.ck-row .n { font-family: var(--font-latin); color: var(--muted); text-align: right; }
+.ck-row input.han, .ck-row input.sp { font-family: var(--font-kai); font-size: 1.15rem; }
+.ck-row .count { font-size: 0.8rem; color: var(--muted); font-family: var(--font-latin); }
+.ck-row .count.bad { color: var(--err-ink); font-weight: 700; }
+.ck-row .count.warn { color: var(--amber-ink); font-weight: 600; }
+.ck-opts { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.ck-opts .choice { max-width: 40ch; }
+
+/* 規則表 */
+.rules-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.stat { background: var(--paper); border-radius: 10px; padding: 8px 12px; }
+.stat b { display: block; font-size: 1.1rem; font-family: var(--font-latin); }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.rhymes { display: grid; gap: 8px; max-height: 560px; overflow: auto; }
+.rhyme { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 8px; padding-bottom: 6px; border-bottom: 1px dashed var(--line); }
+.rhyme h3 { font-family: var(--font-latin); font-size: 0.95rem; color: var(--tea-4); }
+.rhyme .chs { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.rhyme .ch { white-space: nowrap; }
+.rhyme .ch b { font-family: var(--font-kai); font-size: 1.1rem; }
+.rhyme .ch i { font-style: normal; font-family: var(--font-latin); font-size: 0.82rem; color: var(--muted); margin-left: 2px; }
+.rhyme .ch small { color: var(--muted); }
+mark { background: var(--chosen); color: inherit; border-radius: 3px; padding: 0 1px; }
+.tbl-box { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.readings { display: grid; gap: 6px; }
+.reading { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.reading > b { font-family: var(--font-kai); font-size: 1.6rem; width: 1.4em; }
+.ok-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.rubric td:first-child { white-space: nowrap; font-weight: 700; }
+.rules-list { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; font-size: 0.92rem; }
+.setting { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 0.9rem; }
+.setting code { font-family: var(--font-mono); font-size: 0.82rem; background: var(--paper-2); border-radius: 5px; padding: 0 6px; }
+.lk-form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
+.lk-form label.field { width: 12em; }
+.tones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.tones label { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-family: var(--font-latin); font-size: 0.88rem; cursor: pointer; }
+.tones label:has(input:checked) { background: var(--tea-4); border-color: var(--tea-4); color: #fff; }
+.tones input { accent-color: var(--tea-4); margin: 0; }
+.tones .btn.ghost { padding: 3px 10px; font-size: 0.8rem; }
+.lk-out { display: grid; gap: 10px; }
+.lk-list { display: flex; flex-wrap: wrap; gap: 6px 12px; max-height: 420px; overflow: auto; }
+.lk { white-space: nowrap; display: inline-flex; align-items: baseline; gap: 3px; }
+.lk b { font-family: var(--font-kai); font-size: 1.15rem; }
+.lk i { font-style: normal; font-family: var(--font-latin); font-size: 0.82rem; color: var(--muted); }
+.lk small { font-size: 0.72rem; color: var(--muted); font-family: var(--font-latin); }
+.lk.dict b { color: var(--muted); font-weight: 400; }
+
+/* 自由實驗 */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 999px; background: var(--paper-2); }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--tea-4); }
+.seg input:checked + span { background: var(--tea-4); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--seal); outline-offset: 1px; }
+.optgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 16px; align-items: start; }
+fieldset.opt { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 12px; margin: 0; display: grid; gap: 7px; min-width: 0; background: #fff; }
+fieldset.opt legend { font-weight: 700; font-size: 0.9rem; padding: 0 4px; color: var(--tea-4); }
+.choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; align-items: start; font-size: 0.92rem; cursor: pointer; }
+.choice input { margin: 0.3em 0 0; accent-color: var(--tea-4); }
+.choice small { grid-column: 2; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
+.opt .sub { display: grid; gap: 4px; padding-left: 22px; }
+.opt .sub[hidden] { display: none; }
+textarea { resize: vertical; line-height: 1.5; }
+textarea#frWords { font-family: var(--font-kai); font-size: 1.1rem; }
+.word-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 1.6em; }
+.word-chips .tag.bad { background: var(--err-bg); color: var(--err-ink); }
+.fr-go { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opt-sum { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.blend-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.blend-head .big { font-size: 1.35rem; font-weight: 700; font-family: var(--font-latin); }
+.meter { height: 8px; border-radius: 999px; background: var(--paper-2); overflow: hidden; max-width: 420px; flex: 1 1 160px; }
+.meter span { display: block; height: 100%; background: var(--tea-3); }
+.blend-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.bw { display: inline-grid; gap: 1px; padding: 4px 10px 5px; border-radius: 8px; border: 1px solid var(--line); min-width: 4.5em; }
+.bw b { font-family: var(--font-kai); font-size: 1.12rem; line-height: 1.25; }
+.bw small { font-size: 0.75rem; line-height: 1.35; }
+.bw.used { background: var(--ok-bg); border-color: var(--tea-2); }
+.bw.used small { color: var(--tea-4); }
+.bw.miss { background: var(--paper-2); color: #8C8573; }
+.bw .note { color: var(--amber-ink); font-size: 0.72rem; }
+.no-ref { padding: 10px 14px; border-radius: 10px; background: var(--paper); color: var(--muted); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .settings { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .settings .ref { grid-column: 1 / -1; order: -1; }
+  .settings .go { grid-column: 1 / -1; }
+  .rules-grid, .two { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .top h1 { font-size: 1.6rem; }
+  .tabs { flex-wrap: wrap; }
+  .tabs button { padding: 6px 13px; }
+  .qgrid { grid-template-columns: minmax(0, 1fr); }
+  .cond { grid-template-columns: 6em minmax(0, 1fr); }
+  table.grid thead { display: none; }
+  table.grid, .grid tbody, .grid tr, .grid td { display: block; }
+  .grid tr { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; background: #fff; }
+  .grid td { border: 0; padding: 3px 0; display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; }
+  .grid td::before { content: attr(data-label); color: var(--muted); font-size: 0.8rem; }
+  .grid td.lyr { grid-template-columns: minmax(0, 1fr); }
+  .grid td.lyr::before { display: none; }
+  .ck-row { grid-template-columns: 1.4em minmax(0, 1fr); }
+  .ck-row input.tl, .ck-row input.sp, .ck-row .count { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">茶山精靈 · 只在本機</p>
+      <h1>精靈實驗室</h1>
+      <p class="muted">自己給條件，跑一次和正式版一樣的生成流程，逐步看篩歌、送出的訊息、每次嘗試與檢查結果（含依評分標準預估的分數）；也可以手打歌詞（可標襯字），只跑檢查；或在「自由實驗」自己組合素材、融入程度、參考方式與押韻規則。</p>
+    </div>
+    <div class="status" id="status"><span class="pill">載入規則中…</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="功能">
+    <button role="tab" id="tab-gen" aria-controls="panel-gen" aria-selected="true" data-tab="gen">生成</button>
+    <button role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" data-tab="check">檢查</button>
+    <button role="tab" id="tab-rules" aria-controls="panel-rules" aria-selected="false" data-tab="rules">規則表</button>
+    <button role="tab" id="tab-free" aria-controls="panel-free" aria-selected="false" data-tab="free">自由實驗</button>
+  </nav>
+
+  <div id="loadError" class="banner bad" hidden></div>
+
+  <!-- ===================== 生成 ===================== -->
+  <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen" class="stack">
+    <form id="genForm" class="stack" autocomplete="off">
+      <div class="card">
+        <div class="card-head">
+          <h2>觀眾的答案</h2>
+          <span class="pill" id="answerCount">0 題</span>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="fillExample">填入範例</button>
+            <button type="button" class="btn ghost" id="clearAnswers">清空</button>
+          </div>
+        </div>
+        <p class="muted small" id="answerNote">可以從選項挑（有標籤，會影響篩歌），也可以自己寫（沒有標籤，交給精靈理解）。至少要答 3 題，和手機版一樣。手機上每題最多 10 個字（空白不算），碰到不雅詞名單也送不出去；實驗室照樣送（最多 40 字），只把會被擋的標出來。</p>
+        <div class="qset">
+          <label class="field"><span>題組（只送勾起來的題目）</span><select id="qSet"></select></label>
+          <div class="btns">
+            <button type="button" class="btn ghost" id="tickAll">全部勾</button>
+            <button type="button" class="btn ghost" id="tickNone">全部取消</button>
+          </div>
+          <p class="small muted" id="qSetNote"></p>
+        </div>
+        <dl class="cover" id="qCover" aria-label="勾起來的題目帶得出哪些標籤"></dl>
+        <div class="qgrid" id="questions"></div>
+      </div>
+      <div class="card settings">
+        <label class="field"><span>思考深度（effort）</span>
+          <select id="effort"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select>
+        </label>
+        <label class="field ref"><span>指定參考歌（選填，可打字搜尋歌名、id、地區）</span>
+          <input id="refInput" list="songList" placeholder="不指定：照正式版的篩歌結果，讓精靈自己挑">
+          <datalist id="songList"></datalist>
+        </label>
+        <label class="field"><span>最多修正幾次</span>
+          <select id="maxRepairs"><option value="2">2 次（正式版）</option><option value="1">1 次</option><option value="0">0 次（不修）</option></select>
+        </label>
+        <div class="go">
+          <button class="btn ghost" id="genPreview" type="button">預覽（不花錢）</button>
+          <button class="btn" id="genBtn" type="button">生成</button>
+          <button class="btn danger" id="stopBtn" type="button" hidden>停止</button>
+        </div>
+        <p class="ref-note muted" id="refNote">按「生成」會真的呼叫模型（要花錢，費用在下面「花費」）。時間預算和正式版一樣是 110 秒。</p>
+      </div>
+    </form>
+
+    <div class="card progress" id="progress" hidden>
+      <div class="card-head"><h2>進度</h2><span class="pill" id="elapsed"></span></div>
+      <ol id="progressList"></ol>
+    </div>
+    <div id="genSummary"></div>
+    <div id="genOut" class="stack"></div>
+  </section>
+
+  <!-- ===================== 檢查 ===================== -->
+  <section id="panel-check" role="tabpanel" aria-labelledby="tab-check" class="stack" hidden>
+    <form id="ckForm" class="card" autocomplete="off">
+      <div class="card-head">
+        <h2>手打歌詞，只跑檢查</h2>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="ckFill">填入傳統歌</button>
+          <button type="button" class="btn ghost" id="ckFillPad">填入有襯字的傳統歌</button>
+          <button type="button" class="btn ghost" id="ckFromGen" hidden>帶入剛剛生成的歌</button>
+          <button type="button" class="btn ghost" id="ckClear">清空</button>
+        </div>
+      </div>
+      <p class="muted small">和精靈交出的歌用同一套檢查（七字、2+2+3、一字一音節、韻式、華語詞、照抄、不雅詞、讀音表；句尾聲調只提醒），照評分標準預估分數，並標出接不接受；不要求 words、reference_id 與翻譯。台羅音節之間用空白或連字號隔開。</p>
+      <ul class="rules-list small muted">
+        <li>襯字：用〔〕或（）把襯字包起來，例如「緊〔來〕挽予伊一籠尖」。襯字不算字數、不參與 2+2+3、不當韻腳；台羅照唱的寫（襯字的音節也要寫）。</li>
+        <li>切法（2+2+3）選填，用「／」或空白分開，例如「早起／上山／來挽茶」。沒填就不檢查 2+2+3，只提醒「沒有提供切法」。</li>
+      </ul>
+      <label class="field"><span>歌名（選填，只檢查華語詞）</span><input id="ckTitle" maxlength="40"></label>
+      <div class="ck-rows" id="ckRows"></div>
+      <div class="ck-opts">
+        <label class="choice"><input type="checkbox" id="ckLoose"><span>襯字放寬</span><small>沒標襯字的 8、9 字句不算骨架錯，只提醒「可能有襯字」。</small></label>
+        <label class="choice"><input type="checkbox" id="ckCopy" checked><span>照抄檢查</span><small>連續 5 字和資料庫的歌詞相同就是格式錯：不算分，但接受不了。檢查傳統歌時可以關掉。</small></label>
+      </div>
+      <p class="muted small" id="ckSource"></p>
+      <div><button class="btn" type="submit" id="ckBtn">檢查</button></div>
+    </form>
+    <div id="ckOut" class="stack"></div>
+  </section>
+
+  <!-- ===================== 規則表 ===================== -->
+  <section id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" class="stack" hidden>
+    <div class="card">
+      <div class="card-head"><h2>目前的設定</h2></div>
+      <div class="stats" id="ruleStats"></div>
+    </div>
+    <div class="card" id="rubricCard">
+      <div class="card-head"><h2>評分標準（2026-10-28 版）</h2><span class="pill">分數看「要花多少工夫才能變堪用」，4 分＝堪用</span></div>
+      <div class="rules-grid">
+        <div class="stack" style="gap:8px">
+          <div class="scroll"><table class="tbl rubric"><thead><tr><th>分數</th><th>條件</th></tr></thead><tbody id="rubricBody"></tbody></table></div>
+          <ul class="rules-list" id="rubricNotes"></ul>
+        </div>
+        <div class="stack" style="gap:8px">
+          <h3 class="small muted">程式檢查的問題分三級（fatal 再分骨架錯與格式錯）</h3>
+          <div class="scroll"><table class="tbl"><thead><tr><th>等級</th><th>怎麼處理</th><th>問題</th></tr></thead><tbody id="levelBody"></tbody></table></div>
+          <p class="small" id="acceptNote"></p>
+          <ul class="rules-list small muted" id="notScored"></ul>
+        </div>
+      </div>
+    </div>
+    <div class="rules-grid">
+      <div class="card">
+        <div class="card-head"><h2>押韻判定與句尾聲調</h2></div>
+        <div class="stack" style="gap:6px" id="rhymeSettings"></div>
+        <h3 class="small muted">押韻（台語音讀；算分、擋接受）</h3>
+        <ul class="rules-list" id="rhymeRuleList"></ul>
+        <h3 class="small muted">傳統習慣（〈台北相褒歌傳習講義〉；只寫進指示當建議：不送回、不扣分、不算 5 分）</h3>
+        <ul class="rules-list" id="toneRuleList"></ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>聲韻調查詢</h2></div>
+        <p class="small muted">打韻母（ai、ue、ing、eh）或一個音節（lâi），勾要的聲調，列出可以放在句尾的字與兩字詞。來源：傳統歌詞（句尾出現幾次、歌裡出現幾次）與辭典。</p>
+        <form class="lk-form" id="lkForm" autocomplete="off">
+          <label class="field"><span>韻</span><input id="lkRhyme" list="lkClasses" placeholder="ai" spellcheck="false"></label>
+          <datalist id="lkClasses"></datalist>
+          <label class="field"><span>出處</span>
+            <select id="lkSource"><option value="">全部</option><option value="song">傳統歌詞</option><option value="dict">辭典</option></select>
+          </label>
+        </form>
+        <div class="tones" id="lkTones" role="group" aria-label="聲調"></div>
+        <div class="lk-out" id="lkOut"><p class="muted small">還沒查詢。</p></div>
+      </div>
+    </div>
+    <div class="rules-grid">
+      <div class="card">
+        <div class="card-head"><h2>禁用的華語詞</h2><span class="pill" id="forbidCount"></span></div>
+        <input type="search" id="forbidSearch" placeholder="搜尋華語詞、台語說法或異體寫法">
+        <div class="tbl-box"><table class="tbl"><thead><tr><th>華語詞</th><th>台語說法</th><th>其他寫法（也算）</th></tr></thead><tbody id="forbidBody"></tbody></table></div>
+        <div>
+          <p class="small muted">含禁用字、但本身是台語詞，檢查時先跳過：</p>
+          <div class="ok-words" id="okWords"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>讀音查詢</h2></div>
+        <input type="search" id="readSearch" placeholder="打幾個漢字，例如：花茶霧">
+        <div class="readings" id="readOut"><p class="muted small">讀音表的來源：資料庫歌詞（字與音節逐位對應）＋字典。寫的讀音不在表裡時，檢查會給警告。</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>押韻表（依押韻類合併，和系統指示一樣）</h2><span class="pill" id="rhymeCount"></span></div>
+      <input type="search" id="rhymeSearch" placeholder="搜尋韻（ue、eh）、字（花）或台羅（hue）">
+      <div class="rhymes" id="rhymeOut"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>華台對照</h2><span class="pill" id="lexCount"></span></div>
+      <input type="search" id="lexSearch" placeholder="搜尋華語、台語漢字或台羅（不用打聲調，例如 tsui）">
+      <div class="tbl-box"><table class="tbl"><thead><tr><th>華語</th><th>台語</th><th>台羅</th></tr></thead><tbody id="lexBody"></tbody></table></div>
+      <p class="small muted" id="lexMore"></p>
+    </div>
+    <details class="card" id="sysDetails">
+      <summary>系統指示全文</summary>
+      <pre id="sysText"></pre>
+    </details>
+  </section>
+
+  <!-- ===================== 自由實驗 ===================== -->
+  <section id="panel-free" role="tabpanel" aria-labelledby="tab-free" class="stack" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>素材</h2>
+        <div class="seg" role="radiogroup" aria-label="素材的種類">
+          <label><input type="radio" name="frSource" value="words" checked><span>一串詞</span></label>
+          <label><input type="radio" name="frSource" value="answers"><span>15 題的答案</span></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="frFill">填入範例單字</button>
+          <button type="button" class="btn ghost" id="frClear">清空</button>
+        </div>
+      </div>
+      <div id="frWordsBox" class="stack" style="gap:6px">
+        <label class="field"><span>詞（用 、，, 空白或換行分開；最多 30 個，每個最多 10 字）</span>
+          <textarea id="frWords" rows="3" placeholder="茶、霧、坪林、阿嬤、月娘…"></textarea>
+        </label>
+        <div class="word-chips" id="frWordChips"></div>
+      </div>
+      <div id="frAnswersBox" class="stack" style="gap:8px" hidden>
+        <p class="muted small">和「生成」分頁一樣的 15 題（選項的標籤會影響自動挑的參考歌），至少答 1 題。融入檢查把每一題的答案當成一項素材。</p>
+        <div class="qgrid" id="frQuestions"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>寫法</h2><div class="opt-sum" id="frOptSum"></div></div>
+      <div class="optgrid">
+        <fieldset class="opt">
+          <legend>融入</legend>
+          <label class="choice"><input type="radio" name="frBlend" value="inspire"><span>當靈感</span><small>抓得到畫面與心情就好，不必把詞寫進歌裡。</small></label>
+          <label class="choice"><input type="radio" name="frBlend" value="most" checked><span>盡量用上</span><small>能用就用（可以換成台語說法）；沒用上的只列警告。</small></label>
+          <label class="choice"><input type="radio" name="frBlend" value="all"><span>全部都要用</span><small>程式逐一核對每個詞有沒有出現在四句裡（用精靈回報的台語寫法比對），少一個就退回修正。</small></label>
+        </fieldset>
+        <fieldset class="opt">
+          <legend>參考</legend>
+          <label class="choice"><input type="radio" name="frRef" value="none"><span>不參考</span><small>不給任何老歌，自己寫。</small></label>
+          <label class="choice"><input type="radio" name="frRef" value="loose" checked><span>自動挑 1 首，只學語氣</span><small>學起興、語氣與用字，不學句型。</small></label>
+          <label class="choice"><input type="radio" name="frRef" value="rewrite"><span>指定 1 首，照著改寫</span><small>保留它第一段的句型與韻，把內容換成素材。</small></label>
+          <div class="sub" id="frRefBox" hidden>
+            <input id="frRefInput" list="songList" placeholder="打歌名、id 或地區，從清單挑一首" aria-label="要照著改寫的歌">
+            <span class="small muted" id="frRefNote"></span>
+          </div>
+          <label class="choice"><input type="radio" name="frRef" value="multi"><span>自動挑 3 首，自由取材</span><small>意象、句型、起興都可以混著用。</small></label>
+        </fieldset>
+        <fieldset class="opt">
+          <legend>韻式（硬規則）</legend>
+          <label class="choice"><input type="radio" name="frRhyme" value="pair" checked><span>四句同韻或兩兩押</span><small>AAAA，或 AABB（第 1、2 句同韻、第 3、4 句另一個韻）。ABAB、只押三句都不合格。</small></label>
+          <label class="choice"><input type="radio" name="frRhyme" value="all4"><span>只收四句同韻</span><small>AAAA；AABB 也不合格。</small></label>
+          <label class="choice"><input type="radio" name="frRhyme" value="none"><span>不要求押韻</span><small>不判韻式；七字四句、2+2+3、一字一音節照樣要求。</small></label>
+          <label class="choice"><input type="checkbox" id="frCopy" checked><span>照抄檢查</span><small id="frCopyHint">連續 5 字和資料庫的歌詞相同就退回。「照著改寫」時預設關。</small></label>
+          <label class="choice"><input type="checkbox" id="frMandarin" checked><span>華語詞檢查</span><small>兩個字以上的禁用華語詞要退回；關掉時只提醒。</small></label>
+        </fieldset>
+        <fieldset class="opt">
+          <legend>押韻判定（怎樣算押）</legend>
+          <label class="field"><span>介音（a、ia、ua）</span>
+            <select id="frMedial"><option value="keep">要一樣（suann 不押 kiann）</option><option value="ignore">a 前面的介音不算（舊規則）</option></select>
+          </label>
+          <label class="field"><span>口音韻和鼻化韻（i／inn）</span>
+            <select id="frNasal"><option value="merge">算押（指示裡建議分開）</option><option value="split">不押（硬規則）</option></select>
+          </label>
+          <label class="field"><span>-h 入聲（sio／tio̍h）</span>
+            <select id="frCheckedH"><option value="merge">和同韻母的舒聲押</option><option value="split">不押</option></select>
+          </label>
+          <small class="muted">一律：鼻音聲母 m、n、ng 後面只有母音的字算鼻化（娘 niû＝iunn）；-p、-t、-k 只和同一個入聲韻押；-m、-n、-ng 不互押。</small>
+        </fieldset>
+        <fieldset class="opt">
+          <legend>軟規則（寫進指示，不檢查）</legend>
+          <label class="field"><span>句尾聲調（第 2、4 句起懸調、第 3 句仄聲）</span>
+            <select id="frTone"><option value="off">不寫進指示（只在評分時看）</option><option value="soft">寫進指示當建議（不檢查）</option><option value="hard">當硬規則檢查</option></select>
+          </label>
+          <label class="choice"><input type="checkbox" id="frDict" checked><span>附常用韻腳字典</span><small>系統指示的附錄二：傳統歌句尾＋辭典常用字，依上面的押韻判定分組；只是建議，不檢查用了沒。</small></label>
+        </fieldset>
+        <fieldset class="opt">
+          <legend>其他</legend>
+          <label class="field"><span>思考深度（effort）</span>
+            <select id="frEffort"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select>
+          </label>
+          <label class="field"><span>最多修正幾次</span>
+            <select id="frMaxRepairs"><option value="0">0 次（不修）</option><option value="1">1 次</option><option value="2" selected>2 次</option><option value="3">3 次</option></select>
+          </label>
+        </fieldset>
+      </div>
+      <label class="field"><span>額外指示（選填，原樣加在給精靈的訊息最後）<span class="mono" id="frExtraCount"> 0／300</span></span>
+        <textarea id="frExtra" rows="2" maxlength="300" placeholder="例如：用男聲、唱給遠方的孩子聽；第一句要有「霧」"></textarea>
+      </label>
+      <div class="fr-go">
+        <button class="btn ghost" id="frPreview" type="button">預覽送出的訊息（不花錢）</button>
+        <button class="btn" id="frRun" type="button">開始實驗</button>
+        <button class="btn danger" id="frStop" type="button" hidden>停止</button>
+      </div>
+      <p class="muted small" id="frNote">按「開始實驗」會真的請精靈寫歌（要花錢，費用在下面「花費」）。</p>
+    </div>
+
+    <div class="card progress" id="frProgress" hidden>
+      <div class="card-head"><h2>進度</h2><span class="pill" id="frElapsed"></span></div>
+      <ol id="frProgressList"></ol>
+    </div>
+    <div id="frSummary"></div>
+    <div id="frOut" class="stack"></div>
+  </section>
+</div>
+
+<script src="/js/spirit-questions.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- 共用 ---------------- */
+  const $ = (id) => document.getElementById(id);
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]);
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US');
+  const usd = (n) => 'US$' + Number(n || 0).toFixed(4);
+  const sec = (ms) => (Number(ms || 0) / 1000).toFixed(1) + ' 秒';
+  const HAN = /\p{Script=Han}/u;
+  // split：模型回的（readReply 轉好的）是各段的陣列，手打的是字串
+  const splitText = (v) => (Array.isArray(v) ? v.join('／') : typeof v === 'string' ? v.trim() : '');
+  const STORE = 'spirit-lab-v1';
+  const state = { rules: null, songs: [], songById: new Map(), gen: null, lastSong: null };
+  const QUESTIONS = (window.XB && window.XB.spirit && window.XB.spirit.QUESTIONS) || [];
+  const chipOf = (id, a) => (window.XB && window.XB.spirit ? window.XB.spirit.chipOf(id, a) : null);
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function save(patch) {
+    try { localStorage.setItem(STORE, JSON.stringify(Object.assign(load(), patch))); } catch (e) { /* 私密視窗等情況存不了，沒關係 */ }
+  }
+
+  async function api(body) {
+    const res = await fetch('/api/lab', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw new Error((j && j.error) || ('HTTP ' + res.status));
+    return j;
+  }
+
+  function tagText(t) {
+    if (!t) return '';
+    const out = [];
+    for (const m of t.moods || []) out.push('情緒 ' + m);
+    for (const ty of t.types || []) out.push('類型 ' + ty);
+    if (t.age) out.push('年紀 ' + t.age);
+    if (t.job) out.push('工作 ' + t.job);
+    if (t.voice) out.push('口吻 ' + t.voice);
+    return out.join('、');
+  }
+
+  /* ---------------- 分頁 ---------------- */
+  const TABS = ['gen', 'check', 'rules', 'free'];
+  function showTab(name) {
+    if (!TABS.includes(name)) name = 'gen';
+    for (const t of TABS) {
+      $('tab-' + t).setAttribute('aria-selected', String(t === name));
+      $('panel-' + t).hidden = t !== name;
+    }
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  }
+  document.querySelector('.tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) showTab(b.dataset.tab);
+  });
+  document.querySelector('.tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const cur = TABS.findIndex((t) => $('tab-' + t).getAttribute('aria-selected') === 'true');
+    const next = TABS[(cur + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    showTab(next);
+    $('tab-' + next).focus();
+  });
+  showTab(location.hash.slice(1));
+
+  /* ---------------- 評分標準：問題等級與預估分數（生成、檢查、自由實驗共用） ---------------- */
+  const LEVELS = ['fatal', 'quality', 'note'];
+  // 等級的意思和 lib/spirit/score.js 一樣
+  const LEVEL_INFO = {
+    fatal: { name: '骨架／格式錯', text: '骨架錯一律 1 分，格式錯不算分；兩種都接受不了，要修正', box: 'box-err', list: 'err' },
+    quality: { name: '扣分', text: '一、兩個華語詞、只押三句；接受不了時送回修正', box: 'box-warn', list: 'warn' },
+    note: { name: '提醒', text: '只記錄：不送回、不擋接受、不扣分', box: 'box-note', list: 'note' },
+  };
+  const JUDGE_TEXT = { 語意: '語意（語意怪最多 2 分）', 整句華語語法: '整句華語語法（一律 1 分）' };
+  // 韻式（rhyme-rules.js 的 rhymePattern）
+  const PATTERN_TEXT = {
+    AAAA: '四句同韻（AAAA）', AABB: '前二後二（AABB）', AAA: '只押三句', ABAB: '交叉押（ABAB）', ABBA: '頭尾押（ABBA）', AA: '只有兩句同韻', none: '四句都不同韻',
+  };
+  const patternText = (p) => (p ? PATTERN_TEXT[p] || p : '算不出韻式');
+  /** 接受條件（score.js 的 acceptable），規則表與預估分數共用 */
+  function acceptRule() {
+    const s = state.rules && state.rules.score;
+    const min = s ? s.acceptMin : 3;
+    const pats = (s && s.completePatterns) || ['AAAA', 'AABB'];
+    return `沒有 fatal（骨架錯、格式錯、不雅詞）、預估至少 ${min} 分、押韻完整（${pats.map(patternText).join('或')}）`;
+  }
+  const lvBadge = (lv) => `<span class="lv lv-${esc(lv)}" title="${esc(LEVEL_INFO[lv] ? LEVEL_INFO[lv].name + '：' + LEVEL_INFO[lv].text : lv)}">${esc(lv)}</span>`;
+  function issueLabel(code) {
+    const codes = state.rules && state.rules.score && state.rules.score.codes;
+    return codes && codes[code] ? codes[code].label : code;
+  }
+  /** 聲調陣列 → 「第 1、5 聲，或入聲第 8 聲」（和 rhyme-rules.js 的 toneText 一樣） */
+  function toneText(tones) {
+    const list = tones || [];
+    const open = list.filter((t) => t !== 4 && t !== 8);
+    const checked = list.filter((t) => t === 4 || t === 8);
+    return [open.length ? `第 ${open.join('、')} 聲` : '', checked.length ? `入聲第 ${checked.join('、')} 聲` : ''].filter(Boolean).join('，或');
+  }
+  function toneSet(rule) {
+    const s = (state.rules && state.rules.rhymeRules && state.rules.rhymeRules.settings) || { tonesHigh: [1, 5, 8], tonesLow: [2, 3, 4, 7] };
+    return rule === 'high' ? s.tonesHigh : rule === 'low' ? s.tonesLow : null;
+  }
+
+  /**
+   * 依評分標準的預估分數（report.score，lib/spirit/score.js 的 estimateScore）；blocked（格式錯）另外標出來
+   * opts：{ acceptance（{ ok, reasons }：api/lab.js 的 acceptanceOf，自由實驗是 lab-free.js 的 acceptanceOf；沒給就不標接不接受）,
+   *         accepted（接受得了、還有扣分的問題就直接交出的那一次）, acceptedWhy（見 acceptedWhy）,
+   *         compact（每次嘗試裡用的小版）, rhymeMode（自由實驗的押韻選項） }
+   */
+  function scoreHtml(s, opts) {
+    if (!s) return '';
+    const o = opts || {};
+    const c = s.counts || {};
+    const counts = LEVELS.map((lv) => `${lvBadge(lv)} ${c[lv] || 0}`).join('　');
+    const rhyme = s.rhymePattern ? `韻式 ${patternText(s.rhymePattern)}（${s.rhymeComplete ? '押韻完整' : '押韻不完整'}）` : '算不出韻式';
+    const facts = [rhyme, `華語詞 ${s.mandarinWords || 0} 個（兩字以上才算）`];
+    const five = (state.rules && state.rules.score && state.rules.score.fivePoint) || [];
+    const judge = s.needsJudge && s.needsJudge.length
+      ? `程式判斷不了，需要人看：${s.needsJudge.map((j) => (j === '5 分' ? `5 分（${five.join('、') || '寫得較好'}）` : JUDGE_TEXT[j] || j)).join('、')}。`
+      : '已經是 1 分，語意與 5 分不影響。';
+    const tags = [];
+    if (s.max >= 4) tags.push('<span class="pill ok">堪用</span>');
+    const blocked = s.blocked || [];
+    // 一項一個 pill：pill 不換行，全部擠在一個裡手機寬度會超出去
+    for (const b of blocked) tags.push(`<span class="pill bad">格式錯：${esc(b)}</span>`);
+    const acc = o.acceptance;
+    if (acc) tags.push(acc.ok ? '<span class="pill ok">接受得了</span>' : '<span class="pill bad">接受不了</span>');
+    if (o.accepted) tags.push(`<span class="pill warn">接受：${esc(o.acceptedWhy || acceptedWhy(null))}</span>`);
+    const accLine = acc && !acc.ok
+      ? `<p class="small"><span class="v-bad">接受不了：</span>${esc(acc.reasons.join('；'))}${o.compact ? '' : `<span class="muted">（接受條件：${esc(acceptRule())}）</span>`}</p>`
+      : '';
+    const none = o.rhymeMode === 'none' ? '<p class="small muted">這次不要求押韻：預估分數照評分標準算韻式，但不影響接不接受。</p>' : '';
+    const blockedNote = blocked.length && !o.compact ? '<p class="small muted">格式錯不算分（評分標準只評這一葩的歌詞），但一樣要修正，也接受不了。</p>' : '';
+    return `<div class="score s${s.max}${o.compact ? ' compact' : ''}">
+      <div class="score-head"><span class="muted">依評分標準預估</span><span class="max">最多 ${s.max} 分</span>${tags.join('')}</div>
+      <ul>${(s.reasons || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+      <p class="small">${counts}<span class="muted">　${esc(facts.join('・'))}</span></p>
+      ${accLine}<p class="small muted">${esc(judge)}</p>${blockedNote}${none}
+    </div>`;
+  }
+
+  /* ---------------- 逐句分析的格子（生成與檢查共用） ---------------- */
+  function cellHtml(c) {
+    let cls = '';
+    let tip = '';
+    if (c.char === null) { cls = 'bad'; tip = '台羅多出來的音節（沒有對到字）'; }
+    else if (c.syllable === null) { cls = 'bad'; tip = '這個字沒有對到台羅音節'; }
+    else if (!c.han) { cls = 'bad'; tip = '不是漢字'; }
+    else if (c.valid === false) { cls = 'bad'; tip = '不是合法的台羅音節'; }
+    else if (c.reading === 'unknown') { cls = 'warn'; tip = '讀音表沒有這個字'; }
+    else if (c.reading === 'other') { cls = 'warn'; tip = '讀音表裡是：' + (c.readings || []).join('、'); }
+    else { tip = '讀音表：' + (c.readings || []).join('、'); }
+    if (c.rhyme) tip += `｜韻 ${c.rhyme}${c.rhymeClass && c.rhymeClass !== c.rhyme ? `（${c.rhymeClass} 類）` : ''}`;
+    if (c.tone) tip += `｜第 ${c.tone} 聲`;
+    if (c.padding) { cls += ' pad'; tip = '襯字：不算字數、不參與 2+2+3、不當韻腳｜' + tip; }
+    const ch = c.char === null ? '∅' : c.char === ' ' ? '␣' : c.char;
+    return `<span class="cell ${cls}" title="${esc(tip)}"><b>${esc(ch)}</b><i>${esc(c.syllable === null ? '∅' : c.syllable)}</i></span>`;
+  }
+
+  function likeHtml(l, copyLen) {
+    const x = l.longest;
+    if (!x) return '<span class="zero">沒有相同的字</span>';
+    const cls = x.length >= copyLen ? 'v-bad' : x.length >= copyLen - 1 ? 'v-warn' : '';
+    const src = x.source ? `<span class="src">〈${esc(x.source.title)}〉</span>${esc(x.source.id)}・第 ${x.source.stanza} 段第 ${x.source.line} 句` : '（不在參考歌庫的歌）';
+    return `<span class="${cls}">${x.length} 字「${esc(x.text)}」${x.length >= copyLen ? '＝照抄' : ''}</span><small>${esc(x.line)}</small><small>${src}</small>`;
+  }
+
+  /*
+   * 押韻和 checkSong 用同一個基準（rhyme-rules.js 的 rhymeGroups）：押韻類相同的最大一組，target 是那一組的押韻類、anchor 是組裡第一句；
+   * 韻式（rhymePattern）四句同韻或前二後二是押韻完整（4 分）；剛好三句同韻是只押三句（quality，最多 3 分，接受不了）；其他是押韻不到三句（fatal，1 分）。
+   * mode：'124'（預設，同正式版）｜'lab'（自由實驗，見下）
+   */
+  /*
+   * 自由實驗（mode 'lab'）：用實驗室的押韻判定（lib/spirit/lab-rules.js，逐句分析的 l.lab 與 an.lab）。
+   * group：AAAA 都是 A、AABB 是 A／B；inPattern false 是要改的句子（硬規則）
+   */
+  function labRhymeCellHtml(l, an) {
+    const x = l.lab || {};
+    const j = an.lab || {};
+    const txt = x.final ? `<span class="tl">${esc(x.final)}</span>${x.key && x.key !== x.final ? ` <small class="muted">→ ${esc(x.key)} 類</small>` : ''}` : '';
+    if (j.mode === 'none') return `<span class="zero">不要求押韻</span>${txt ? `<br><small class="muted">韻 ${txt}</small>` : ''}`;
+    if (!j.four) return '<span class="zero">—（不是四句，不判押韻）</span>';
+    if (!x.key) return '<span class="v-warn">算不出韻腳（台羅不對）</span>';
+    if (x.inPattern === false) return `<span class="v-bad">✗ 要改</span> ${lvBadge('fatal')}<br>${txt}`;
+    if (x.group) return `<span class="v-ok">✓ ${x.group}</span>　${txt}`;
+    // 韻式還沒合格，但這一句不用改（例如只押三句時押到的那三句）
+    if (x.inPattern === true) return `<span class="v-ok">✓ 不用改</span>　${txt}`;
+    return `<span class="v-warn">?</span> ${txt}`;
+  }
+  function labToneCellHtml(l, an) {
+    const x = l.lab || {};
+    const j = an.lab || {};
+    const head = x.tone ? `第 ${x.tone} 聲` : '讀不出聲調';
+    if (!j.four) return `<span class="zero">${head}（不是四句，不判）</span>`;
+    if (!x.toneRule) return `<span class="zero">${head}（第 1 句不限）</span>`;
+    const want = x.toneRule === 'high' ? '起懸調' : '仄聲';
+    if (x.toneOk === null) return `<span class="zero">${head}（不判）</span>`;
+    if (x.toneOk) return `<span class="v-ok">✓ ${head}（${want}）</span>`;
+    return j.toneMode === 'hard'
+      ? `<span class="v-bad">${head}：要${want}</span> ${lvBadge('fatal')}`
+      : `<span class="v-note">${head}：傳統用${want}</span><br><small class="muted">軟規則，不檢查</small>`;
+  }
+
+  function rhymeCellHtml(l, i, an, target, mode) {
+    if (mode === 'lab') return labRhymeCellHtml(l, an);
+    if (!target) return '<span class="zero">—（不是四句，不判押韻）</span>';
+    if (!l.rhyme) return '<span class="v-warn">算不出韻腳（不判）</span>';
+    const t = (k) => `<span class="tl">${esc(k)}</span> 類`;
+    if (an.rhymeComplete && an.rhymePattern === 'AABB') return `<span class="v-ok">✓ ${i < 2 ? '前二' : '後二'}押 ${t(l.rhymeClass)}</span>`;
+    if (an.rhymeComplete) return i === an.anchor - 1 ? `<span class="v-ok">基準（四句押 ${t(target)}）</span>` : `<span class="v-ok">✓ 押 ${t(target)}</span>`;
+    let main;
+    if (i === an.anchor - 1) main = `<span class="v-ok">基準（最多句押 ${t(target)}）</span>`;
+    else if (l.rhymesWithTarget) main = `<span class="v-ok">✓ 押 ${t(target)}</span>`;
+    else if (an.rhymeCount >= 3) main = `<span class="v-warn">✗ 沒押 ${t(target)}</span> ${lvBadge('quality')}<br><small class="muted">只押三句：最多 3 分，接受不了</small>`;
+    else main = `<span class="v-bad">✗ 沒押 ${t(target)}</span> ${lvBadge('fatal')}<br><small class="muted">押韻不到三句：1 分</small>`;
+    // 第 1 句不在押韻的那一組時，另外註明和第 1 句的關係，只是參考
+    if (i > 0 && an.firstRhyme && an.lines[0].rhymesWithTarget === false) main += `<br><small class="muted">和第 1 句${l.rhymesWithFirst ? '同' : '不同'}韻</small>`;
+    return main;
+  }
+
+  /** 句尾聲調：第 2、4 句起懸調、第 3 句仄聲、第 1 句不限；和傳統不同只是提醒（note），不送回、不扣分 */
+  function toneCellHtml(l, i, mode, four, an) {
+    if (mode === 'lab') return labToneCellHtml(l, an);
+    const head = l.tone ? `第 ${l.tone} 聲` : '讀不出聲調';
+    if (!four) return `<span class="zero">${head}（不是四句，不判）</span>`;
+    if (!l.toneRule) return `<span class="zero">${head}（第 1 句不限）</span>`;
+    const want = l.toneRule === 'high' ? '起懸調' : '仄聲';
+    if (l.toneOk === null) return `<span class="zero">${head}（不判）</span>`;
+    if (l.toneOk) return `<span class="v-ok">✓ ${head}（${want}）</span>`;
+    return `<span class="v-note">${head}：傳統用${want}</span> ${lvBadge('note')}<br><small class="muted">只提醒（${esc(toneText(toneSet(l.toneRule)))}）</small>`;
+  }
+
+  /** 2+2+3 的切法：requireSplit（精靈寫的歌）沒寫是 fatal，手打的只提醒 */
+  function splitCellHtml(l, lineChars, requireSplit) {
+    if (!l.split) return requireSplit ? `<span class="v-bad">沒寫切法</span> ${lvBadge('fatal')}` : `<span class="v-note">沒有提供切法（不檢查）</span> ${lvBadge('note')}`;
+    const shown = esc(l.split.join('／'));
+    if (l.splitOk) return `<span class="v-ok kai nowrap">✓ ${shown}</span>`;
+    if (l.hanCount !== lineChars) return `<span class="zero kai">${shown}</span><br><small class="muted">不是七字，沒有判</small>`;
+    // 照 splitCore 數字數：寫的切法（split）可能含襯字，襯字不參與 2+2+3
+    const sizes = (l.splitCore || []).map((p) => Array.from(p).length);
+    const why = sizes.join() === '2,2,3' ? '接起來和歌詞不一樣' : `切成 ${sizes.join('／')} 字，要 2／2／3`;
+    return `<span class="v-bad kai nowrap">✗ ${shown}</span> ${lvBadge('fatal')}<br><small class="muted">${esc(why)}</small>`;
+  }
+
+  /**
+   * opts（選填）：{ rhymeMode: '124'（預設，正式版的押韻）|'lab'（自由實驗：實驗室的押韻判定，看 an.lab）, copyCheck（預設 true；false 時最像的句子只列出來參考）,
+   *                requireSplit（精靈寫的歌：沒寫切法是骨架錯；手打的只提醒） }
+   */
+  function gridHtml(an, copyLen, rule, report, opts) {
+    const go = opts || {};
+    const mode = go.rhymeMode || '124';
+    const copyOn = go.copyCheck !== false;
+    const lineChars = (rule && rule.lineChars) || 7;
+    const fatalWords = (rule && rule.score && rule.score.mandarinFatal) || 3;
+    // 以 checkSong 的結果為準（報告裡的 rhyme，押韻類）；沒有報告時用逐句分析算的同一個值
+    const target = (report && report.rhyme) || an.target || null;
+    const words = an.lines.reduce((n, l) => n + l.mandarin.filter(([w]) => Array.from(w).length >= 2).length, 0);
+    const wordLevel = words >= fatalWords ? 'fatal' : 'quality';
+    const rows = an.lines.map((l, i) => {
+      const nonHan = l.charCount - l.hanCount - (l.paddingCount || 0);
+      const countCls = l.hanCount !== lineChars || nonHan ? 'v-bad' : 'v-ok';
+      // 音節只對漢字（含襯字，check.js 的 lineFacts）：標點、空白這些非漢字不佔音節，另外在字數報
+      const sylCls = l.syllableCount !== l.hanCount + (l.paddingCount || 0) || l.invalid.length ? 'v-bad' : 'v-ok';
+      const mand = l.mandarin.map(([w, tw]) => (Array.from(w).length >= 2
+        ? `<span class="${wordLevel === 'fatal' ? 'v-bad' : 'v-warn'}">「${esc(w)}」→ ${esc(tw)}</span> ${lvBadge(wordLevel)}`
+        : `<span class="v-note">華語字「${esc(w)}」→ ${esc(tw)}</span> ${lvBadge('note')}`));
+      if (l.hasBu) mand.push(`<span class="v-note">「不」（台語通常說毋、袂、無）</span> ${lvBadge('note')}`);
+      const reading = [];
+      if (l.unknownReadings.length) reading.push(`<span class="v-warn">讀音表沒有：${esc(l.unknownReadings.join(''))}</span>`);
+      for (const o of l.otherReadings) reading.push(`<span class="v-warn">${esc(o.char)} 寫 ${esc(o.syllable)}，表裡是 ${esc((o.readings || []).join('、'))}</span>`);
+      if (l.invalid.length) reading.push(`<span class="v-bad">不合法：${esc(l.invalid.join('、'))}</span>`);
+      const cls = l.rhymeClass && l.rhymeClass !== l.rhyme ? `<br><small class="muted">${esc(l.rhymeClass)} 類</small>` : '';
+      return `<tr>
+        <td class="n" data-label="句">${i + 1}</td>
+        <td class="lyr" data-label="歌詞"><div class="chars">${l.cells.map(cellHtml).join('') || '<span class="v-bad">（空的）</span>'}</div>${reading.length ? `<div class="small" style="margin-top:4px;display:grid;gap:1px">${reading.join('')}</div>` : ''}</td>
+        <td data-label="字／音節"><div><span class="${countCls}">${l.hanCount}</span>／<span class="${sylCls}">${l.syllableCount}</span>${l.paddingCount ? ` <small class="muted">＋${l.paddingCount} 襯字</small>` : ''}${nonHan > 0 ? ` <small class="v-bad">＋${nonHan} 個非漢字</small>` : ''}</div></td>
+        <td data-label="2+2+3"><div>${splitCellHtml(l, lineChars, go.requireSplit)}</div></td>
+        <td data-label="韻腳" class="tl"><div>${mode === 'lab' ? esc((l.lab && l.lab.syllable) || '—') : `${esc(l.rhyme || '—')}${cls}`}</div></td>
+        <td data-label="押韻"><div>${rhymeCellHtml(l, i, an, target, mode)}</div></td>
+        <td data-label="句尾聲調"><div>${toneCellHtml(l, i, mode, an.lines.length === 4, an)}</div></td>
+        <td data-label="華語詞"><div>${mand.length ? mand.join('<br>') : '<span class="zero">—</span>'}</div></td>
+        <td data-label="最像的資料庫句子" class="like"><div>${likeHtml(l, copyOn ? copyLen : Infinity)}</div></td>
+      </tr>`;
+    }).join('');
+    const lineList = (ns) => (ns.length ? `第 ${ns.join('、')} 句` : '沒有');
+    let rhymeSum;
+    if (mode === 'lab') {
+      const j = an.lab || {};
+      const pat = { AAAA: '四句同韻（AAAA）', AABB: '兩兩押（AABB）', other: '不是 AAAA 也不是 AABB', unknown: '有句子算不出韻腳' }[j.pattern] || '—';
+      const want = j.mode === 'all4' ? '這次只收 AAAA' : 'AAAA 或 AABB 才合格';
+      rhymeSum = j.mode === 'none' ? '這次不要求押韻（韻腳與聲調只列出來參考）。'
+        : !j.four ? '不是四句，不判押韻。'
+          : `韻式：${j.ok ? `<span class="v-ok">${esc(pat)}</span>` : `<span class="v-bad">${esc(pat)}</span> ${lvBadge('fatal')}`}${j.label ? `（<b class="tl">${esc(j.label)}</b>）` : ''}；${want}。<span class="muted">押韻照實驗室的押韻判定（介音、鼻音聲母、-h…見「這次的規則」）；句尾聲調${j.toneMode === 'hard' ? '這次是硬規則' : '是軟規則，只列出來參考'}。</span>`;
+    } else if (!target) rhymeSum = an.lines.length === 4 ? '四句都算不出韻腳。' : '不是四句，不判押韻與聲調。';
+    else {
+      const pat = an.rhymePattern;
+      const verdict = an.rhymeComplete ? `<span class="v-ok">${esc(patternText(pat))}，押韻完整</span>`
+        : an.rhymeCount === 3 ? `<span class="v-warn">只押三句</span> ${lvBadge('quality')}（最多 3 分；押韻不完整，接受不了）`
+          : `<span class="v-bad">${esc(patternText(pat))}</span> ${lvBadge('fatal')}（押韻不到三句：1 分）`;
+      const who = an.rhymeComplete && pat === 'AABB'
+        ? `第 1、2 句押 <b class="tl">${esc(target)}</b> 類、第 3、4 句押 <b class="tl">${esc(an.lines[2].rhymeClass)}</b> 類`
+        : `押 <b class="tl">${esc(target)}</b> 類的有${lineList(an.rhymingWithTarget)}`;
+      rhymeSum = `${who}：${verdict}。<span class="muted">四句同韻或前二後二算押韻完整；剛好三句同韻是只押三句；交叉押、頭尾押、只有兩句同韻都算押韻不到三句。</span>`;
+      const tone = an.toneOk === true ? '<span class="v-ok">句尾聲調都合傳統</span>（只是參考，不算分）'
+        : an.toneOk === false ? `<span class="v-note">有句尾聲調和傳統不同</span> ${lvBadge('note')}（只提醒：不送回、不扣分）`
+          : '<span class="muted">有句尾讀不出聲調，不判</span>';
+      rhymeSum += ` ${tone}。`;
+    }
+    const copySum = copyOn ? ` 連續 ${copyLen} 字和資料庫相同就算照抄。` : ' 這次照抄檢查關掉了，最像的資料庫句子只列出來參考。';
+    return `<p class="small">${rhymeSum}${copySum}</p>
+      <div class="scroll"><table class="grid"><thead><tr><th>句</th><th>歌詞（字／台羅）</th><th>字／音節</th><th>2+2+3</th><th>韻腳</th><th>押韻</th><th>句尾聲調</th><th>華語詞</th><th>最像的資料庫句子</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="legend"><span class="l-warn">讀音不在讀音表（只提醒）</span><span class="l-bad">非漢字、台羅不合法或字音對不上</span><span class="l-pad">襯字</span><span class="l-none">等級：${LEVELS.map(lvBadge).join(' ')}</span><span class="l-none">滑鼠移到字上看讀音、韻與聲調</span></div>`;
+  }
+
+  /** 檢查報告：問題依等級分組（report.issues）；舊的形狀（只有 errors／warnings）照舊列 */
+  function reportHtml(report) {
+    if (!report) return '';
+    const parts = [];
+    const rhyme = !report.rhyme ? ''
+      : report.rhymePattern === 'AABB' ? `（${esc(patternText('AABB'))}，前二押 <span class="tl">${esc(report.rhyme)}</span> 類）`
+        : `（押 <span class="tl">${esc(report.rhyme)}</span> 類${report.rhymePattern ? '・' + esc(patternText(report.rhymePattern)) : ''}）`;
+    if (!Array.isArray(report.issues)) {
+      if (report.ok) parts.push(`<div class="box-ok">✓ 檢查通過${rhyme}</div>`);
+      if (report.errors && report.errors.length) parts.push(`<div class="box-err"><b>錯誤 ${report.errors.length} 個</b><ul class="msgs err">${report.errors.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`);
+      if (report.warnings && report.warnings.length) parts.push(`<div class="box-warn"><b>警告 ${report.warnings.length} 個</b><ul class="msgs warn">${report.warnings.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>`);
+      return parts.join('');
+    }
+    const by = Object.fromEntries(LEVELS.map((lv) => [lv, report.issues.filter((i) => i.level === lv)]));
+    if (!by.fatal.length && !by.quality.length) {
+      parts.push(`<div class="box-ok">✓ 檢查通過${rhyme}${by.note.length ? `；另有 ${by.note.length} 個提醒` : ''}</div>`);
+    }
+    for (const lv of LEVELS) {
+      const list = by[lv];
+      if (!list.length) continue;
+      const info = LEVEL_INFO[lv];
+      parts.push(`<div class="${info.box}"><div class="box-head">${lvBadge(lv)}<b>${esc(info.name)} ${list.length} 個</b><small>${esc(info.text)}</small></div>
+        <ul class="msgs ${info.list}">${list.map((i) => `<li><b>${esc(issueLabel(i.code))}</b>${esc(i.message)}</li>`).join('')}</ul></div>`);
+    }
+    return parts.join('');
+  }
+
+  /* ---------------- 生成：題目表單 ---------------- */
+  const EXAMPLES = [
+    { self: '認真', mood: '想念', identity: '茶農', environment: '山林', emotion: '感激', nostalgia: '和家人在一起', wish: '今年春茶好收成',
+      share: '另一半', rhythm: '忙碌', time: '清晨', daily: '傍晚陪阿母泡茶', gift: '霧', age: '40–64 歲', gender: '女生', home: '坪林' },
+    { self: '好奇', mood: '期待', identity: '學生', environment: '城市', emotion: '焦慮', nostalgia: '童年', wish: '考試順利',
+      share: '好朋友', rhythm: '緊湊', time: '深夜', daily: '下班下課', gift: '雲', age: '16–24 歲', gender: '男生', home: '台北' },
+    { self: '愛唱歌', mood: '平靜', identity: '退休的人', environment: '鄉下', emotion: '思念', nostalgia: '初戀', wish: '再去北勢溪看螢火蟲',
+      share: '自己', rhythm: '慢慢來', time: '黃昏', daily: '喝茶', gift: '茶', age: '65 歲以上', gender: '都可以', home: '新北其他地方' },
+  ];
+  let exampleIndex = 0;
+
+  /*
+   * 題組：手機問哪一組題目還沒定，js/spirit-questions.js 的 SETS（{ 組名: { label, ids } }，手機網址 ?set=組名）列成選單，
+   * 預設是手機的 DEFAULT_SET；也可以自己勾。只送勾起來的題目。
+   */
+  const CUSTOM_SET = '';
+  function questionSets() {
+    const api = window.XB && window.XB.spirit;
+    const raw = api && api.SETS;
+    if (!raw || typeof raw !== 'object') return [];
+    const known = new Set(QUESTIONS.map((q) => q.id));
+    return Object.entries(raw).map(([key, s]) => ({
+      id: key, label: String((s && s.label) || key), ids: ((s && s.ids) || []).filter((id) => known.has(id)), isDefault: key === api.DEFAULT_SET,
+    })).filter((s) => s.ids.length);
+  }
+  const SETS = questionSets();
+
+  // 條件裡的四種標籤（filter.js 的 conditionFrom）：哪幾題的選項帶得出來
+  const COVER = [
+    ['類型', (t) => (t.types || []).length > 0],
+    ['情緒', (t) => (t.moods || []).length > 0],
+    ['年紀／工作', (t) => Boolean(t.age || t.job)],
+    ['口吻', (t) => Boolean(t.voice)],
+  ];
+
+  const ticked = (id) => { const el = $('t-' + id); return Boolean(el && el.checked); };
+
+  function renderQuestions() {
+    if (!QUESTIONS.length) {
+      $('questions').innerHTML = '<p class="v-bad">讀不到 /js/spirit-questions.js：請從 dev server 打開這一頁（http://localhost:5183/lab）。</p>';
+      return;
+    }
+    $('qSet').innerHTML = SETS.map((s) => `<option value="${esc(s.id)}">${esc(s.label)}（${s.ids.length} 題${s.isDefault ? '・手機預設' : ''}）</option>`).join('') +
+      `<option value="${CUSTOM_SET}">自己勾（從全部 ${QUESTIONS.length} 題挑）</option>`;
+    $('questions').innerHTML = QUESTIONS.map((q) => `
+      <div class="q" id="qc-${q.id}">
+        <div class="q-head">
+          <label for="q-${q.id}"><span class="id">${esc(q.id)}</span>${esc(q.prompt)}</label>
+          <label class="tick"><input type="checkbox" id="t-${q.id}" data-tick="${esc(q.id)}" checked>答這題</label>
+        </div>
+        <input id="q-${q.id}" data-q="${esc(q.id)}" list="dl-${q.id}" maxlength="40" placeholder="${esc(q.chips.map((c) => c.label).slice(0, 3).join('、'))}…">
+        <datalist id="dl-${q.id}">${q.chips.map((c) => `<option value="${esc(c.label)}">${esc(tagText(c.tags) || '沒有標籤')}</option>`).join('')}</datalist>
+        <div class="hint" id="h-${q.id}"></div>
+      </div>`).join('');
+    const saved = load();
+    const answers = saved.answers || {};
+    for (const q of QUESTIONS) $('q-' + q.id).value = answers[q.id] || '';
+    const set = SETS.find((s) => s.id === saved.qset);
+    if (set) applySet(set.id);
+    else if (saved.qset === CUSTOM_SET && Array.isArray(saved.ticks)) {
+      $('qSet').value = CUSTOM_SET;
+      for (const q of QUESTIONS) $('t-' + q.id).checked = saved.ticks.includes(q.id);
+    } else {
+      const def = SETS.find((s) => s.isDefault);
+      if (def) applySet(def.id);
+      else $('qSet').value = CUSTOM_SET;
+    }
+    updateHints();
+  }
+
+  /** 選題組 → 只勾那一組的題目；自己勾時不動 */
+  function applySet(id) {
+    $('qSet').value = id;
+    const set = SETS.find((s) => s.id === id);
+    if (set) for (const q of QUESTIONS) $('t-' + q.id).checked = set.ids.includes(q.id);
+  }
+
+  function collectAnswers() {
+    const out = {};
+    for (const q of QUESTIONS) {
+      if (!ticked(q.id)) continue;
+      const v = $('q-' + q.id).value.trim();
+      if (v) out[q.id] = v;
+    }
+    return out;
+  }
+
+  /** 勾起來的題目帶得出哪些標籤（選項的 tags）；某一種一題都沒有時標紅 */
+  function renderCover() {
+    const on = QUESTIONS.filter((q) => ticked(q.id));
+    $('qCover').innerHTML = COVER.map(([name, has]) => {
+      const qs = on.filter((q) => q.chips.some((c) => c.tags && has(c.tags)));
+      const dd = qs.length ? qs.map((q) => `<span class="tag mono">${esc(q.id)}</span>`).join('') : '<span class="v-bad">勾的題目都帶不出這種標籤</span>';
+      return `<dt>${esc(name)}</dt><dd>${dd}</dd>`;
+    }).join('');
+    const set = SETS.find((s) => s.id === $('qSet').value);
+    $('qSetNote').textContent = set
+      ? `${set.label}（手機網址 ?set=${set.id}）：${set.ids.join('、')}`
+      : SETS.length ? `自己勾了 ${on.length} 題。` : `js/spirit-questions.js 還沒有題組，自己勾要答的題目（勾了 ${on.length} 題）。`;
+  }
+
+  function updateHints() {
+    const answers = collectAnswers();
+    const max = (state.rules && state.rules.visitorAnswerChars) || 10;
+    for (const q of QUESTIONS) {
+      const h = $('h-' + q.id);
+      const on = ticked(q.id);
+      $('qc-' + q.id).classList.toggle('off', !on);
+      const a = on ? answers[q.id] : null;
+      if (!a) { h.textContent = on ? '' : '不答（沒勾）'; h.className = 'hint'; continue; }
+      // 和 filter.js 的 answerProblem 一樣數：空白以外的字
+      const long = Array.from(a.replace(/\s/g, '')).length > max;
+      const c = chipOf(q.id, a);
+      if (long) { h.textContent = `超過 ${max} 個字：手機上送不出去（實驗室照樣送）`; h.className = 'hint bad'; }
+      else if (c) { h.textContent = '選項 → ' + (tagText(c.tags) || '沒有標籤（只當文字）'); h.className = 'hint tag'; }
+      else { h.textContent = '自己寫的：沒有標籤，交給精靈理解'; h.className = 'hint free'; }
+    }
+    const n = Object.keys(answers).length;
+    const min = (state.rules && state.rules.minAnswers) || 3;
+    $('answerCount').textContent = `${n} 題` + (n < min ? `（至少 ${min} 題）` : '');
+    $('answerCount').className = 'pill ' + (n < min ? 'warn' : 'ok');
+    renderCover();
+    const all = {};
+    for (const q of QUESTIONS) { const v = $('q-' + q.id).value.trim(); if (v) all[q.id] = v; }
+    save({ answers: all, qset: $('qSet').value, ticks: QUESTIONS.filter((q) => ticked(q.id)).map((q) => q.id) });
+  }
+  $('questions').addEventListener('input', updateHints);
+  $('questions').addEventListener('change', (e) => {
+    // 手動改勾選：不再是那個題組
+    if (e.target.dataset && e.target.dataset.tick) $('qSet').value = CUSTOM_SET;
+    updateHints();
+  });
+  $('qSet').addEventListener('change', () => { applySet($('qSet').value); updateHints(); });
+  for (const [id, on] of [['tickAll', true], ['tickNone', false]]) {
+    $(id).addEventListener('click', () => {
+      for (const q of QUESTIONS) $('t-' + q.id).checked = on;
+      $('qSet').value = CUSTOM_SET;
+      updateHints();
+    });
+  }
+  $('fillExample').addEventListener('click', () => {
+    const ex = EXAMPLES[exampleIndex++ % EXAMPLES.length];
+    for (const q of QUESTIONS) $('q-' + q.id).value = ex[q.id] || '';
+    updateHints();
+  });
+  $('clearAnswers').addEventListener('click', () => {
+    for (const q of QUESTIONS) $('q-' + q.id).value = '';
+    updateHints();
+  });
+
+  const songLabel = (s) => `${s.id}〈${s.title}〉${s.region}`;
+  /**
+   * 指定參考歌的欄位 → { id, matches }：id 是 null（沒填）、歌的 id，或 undefined（找不到或不只一首，matches 是符合的歌）。
+   * 依序比：開頭是歌的 id（不分大小寫）→ 歌名完全相同 → 「id〈歌名〉地區」裡含有這段字（不分大小寫）
+   */
+  function resolveRef(inputId) {
+    const v = $(inputId || 'refInput').value.trim();
+    if (!v) return { id: null, matches: [] };
+    const lower = v.toLowerCase();
+    const m = lower.match(/^([a-z0-9-]+)/);
+    if (m && state.songById.has(m[1])) return { id: m[1], matches: [state.songById.get(m[1])] };
+    const title = v.replace(/^〈|〉$/g, '');
+    const exact = state.songs.filter((s) => s.title === title);
+    if (exact.length === 1) return { id: exact[0].id, matches: exact };
+    const hits = exact.length ? exact : state.songs.filter((s) => songLabel(s).toLowerCase().includes(lower));
+    return hits.length === 1 ? { id: hits[0].id, matches: hits } : { id: undefined, matches: hits };
+  }
+  const refId = () => resolveRef().id;
+  const REF_LIST = 8;
+  function updateRefNote() {
+    const { id, matches } = resolveRef();
+    const base = '按「生成」會真的呼叫模型（要花錢，費用在下面「花費」）。時間預算和正式版一樣是 ' + (state.rules ? state.rules.timeBudgetMs / 1000 : 110) + ' 秒。「預覽」只篩歌、組出第一則訊息，不花錢。';
+    if (id === null) { $('refNote').textContent = base; return; }
+    if (id === undefined) {
+      if (!matches.length) { $('refNote').innerHTML = '<span class="v-bad">找不到這首歌，請從清單裡挑。</span>'; return; }
+      const more = matches.length > REF_LIST ? `……還有 ${matches.length - REF_LIST} 首` : '';
+      $('refNote').innerHTML = `<span class="v-bad">有 ${matches.length} 首符合，請打得更完整或從清單裡挑一首：</span>${matches.slice(0, REF_LIST).map((s) => `<span class="mono">${esc(songLabel(s))}</span>`).join('、')}${more}`;
+      return;
+    }
+    const s = state.songById.get(id);
+    $('refNote').innerHTML = `指定 <span class="mono">${esc(s.id)}</span>〈${esc(s.title)}〉${esc(s.region)}：${esc(s.summary)}。這首會排在候選第 1 首，並請精靈用它當參考。 ` + esc(base);
+  }
+  $('refInput').addEventListener('input', () => { updateRefNote(); save({ ref: $('refInput').value }); });
+  // effort 不記住：每次打開都從 low 開始，免得用過一次 high 就一直花大錢
+  $('maxRepairs').addEventListener('change', () => save({ maxRepairs: $('maxRepairs').value }));
+
+  /* ---------------- 生成：執行與串流 ---------------- */
+  let controller = null;
+  let timer = null;
+
+  // listId／parentId 選填：自由實驗分頁用自己的進度清單與結果區
+  function progress(text, cls, t, listId) {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    li.innerHTML = `<span class="t">${t == null ? '' : (t / 1000).toFixed(1) + 's'}</span><span>${text}</span>`;
+    $(listId || 'progressList').appendChild(li);
+    return li;
+  }
+
+  function section(id, title, extraClass, parentId) {
+    let el = $(id);
+    if (!el) {
+      el = document.createElement('section');
+      el.id = id;
+      el.className = 'card ' + (extraClass || '');
+      $(parentId || 'genOut').appendChild(el);
+    }
+    el.innerHTML = `<div class="card-head"><h2>${title}</h2></div>`;
+    return el;
+  }
+
+  function resetGen() {
+    state.gen = { condition: null, candidates: [], prompt: null, responses: {}, attempts: {}, repairs: {}, chosen: null };
+    $('genOut').innerHTML = '';
+    $('genSummary').innerHTML = '';
+    $('progressList').innerHTML = '';
+    $('progress').hidden = false;
+    // 照流程順序先把位置排好，內容到了再填
+    for (const [id, title] of [['g-cond', '條件'], ['g-cands', '候選歌'], ['g-attempts', '每次嘗試'], ['g-final', '最終結果'], ['g-cost', '花費']]) {
+      section(id, title).hidden = true;
+    }
+    for (const id of ['g-msgs', 'g-system']) {
+      const d = document.createElement('details');
+      d.id = id;
+      d.className = 'card';
+      d.hidden = true;
+      $('genOut').appendChild(d);
+    }
+  }
+
+  /** visitor（選填）：這組答案在手機上會被擋的原因（api/lab.js 的 visitorOf） */
+  function renderCondition(c, visitor) {
+    const el = section('g-cond', '條件');
+    el.hidden = false;
+    if (visitor) el.insertAdjacentHTML('beforeend', `<div class="box-warn">手機上會被擋：${esc(visitor.message)}。實驗室照樣跑。</div>`);
+    const counted = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${esc(k)}<b>×${n}</b></span>`).join('') || '<span class="zero">不限</span>';
+    const answers = state.gen.answers;
+    const map = QUESTIONS.filter((q) => answers[q.id]).map((q) => {
+      const ch = chipOf(q.id, answers[q.id]);
+      return `<div><span class="id mono small muted">${esc(q.id)}</span><span class="a">${esc(answers[q.id])}</span><span class="${ch ? 'v-ok' : 'v-warn'} small">${ch ? esc(tagText(ch.tags) || '選項・沒有標籤') : '自己寫的'}</span></div>`;
+    }).join('');
+    el.insertAdjacentHTML('beforeend', `
+      <dl class="cond">
+        <dt>歌的類型</dt><dd class="tags">${counted(c.types)}</dd>
+        <dt>情緒</dt><dd class="tags">${counted(c.moods)}</dd>
+        <dt>年紀</dt><dd>${esc(c.age || '不限')}</dd>
+        <dt>工作</dt><dd>${esc(c.job || '不限')}</dd>
+        <dt>口吻</dt><dd>${esc(c.voice || '不限')}</dd>
+        <dt>自己寫的答案</dt><dd>${c.free && c.free.length ? c.free.map((t) => `「${esc(t)}」`).join('、') : '<span class="zero">沒有</span>'}</dd>
+      </dl>
+      <details><summary class="small">每個答案對到的標籤</summary><div class="answers-map" style="margin-top:6px">${map}</div></details>`);
+  }
+
+  const PARTS = [['types', '類型'], ['moods', '情緒'], ['age', '年紀'], ['job', '工作'], ['voice', '口吻'], ['region', '坪林'], ['imagery', '意象']];
+  function renderCandidates() {
+    const g = state.gen;
+    const el = section('g-cands', `候選歌（${g.candidates.length} 首，照給精靈的順序）`);
+    el.hidden = false;
+    const rows = g.candidates.map((c) => `
+      <tr class="${c.id === g.chosen ? 'chosen' : ''}">
+        <td class="num">${c.rank}</td>
+        <td><b class="kai">〈${esc(c.title)}〉</b>${c.forced ? '<span class="badge">指定</span>' : ''}${c.id === g.chosen ? '<span class="badge green">精靈挑的</span>' : ''}<br><span class="mono small muted">${esc(c.id)}</span> <span class="small muted">${esc(c.region)}${c.place && c.place !== c.region ? '・' + esc(c.place) : ''}</span><br><span class="small">${esc(c.summary)}</span></td>
+        <td class="small">${esc((c.types || []).join('、'))}<br><span class="muted">${esc((c.moods || []).join('、'))}</span><br><span class="muted">${esc([c.voice, c.age, c.job].filter(Boolean).join('・'))}</span></td>
+        <td class="num"><b>${c.score.total}</b></td>
+        ${PARTS.map(([k]) => `<td class="num ${c.score[k] ? '' : 'zero'}">${c.score[k]}</td>`).join('')}
+      </tr>`).join('');
+    el.insertAdjacentHTML('beforeend', `
+      <p class="small muted">分數：類型每次 +3、情緒每次 +2、年紀 +2、工作 +2、口吻 +1、坪林 +1、意象和答案有同字（最多 +2）。每 5 首留 1 首（至少 1 首）給「不是最主要類型」的歌，照分數排在後面。</p>
+      <div class="scroll"><table class="tbl"><thead><tr><th class="num">#</th><th>歌</th><th>標籤</th><th class="num">總分</th>${PARTS.map(([, t]) => `<th class="num">${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`);
+  }
+
+  /**
+   * 交出的那次為什麼是「接受」（不是「通過」）：接受得了、但還有扣分的問題，速度要緊就直接交出不再修；
+   * 或之後的呼叫出錯（recover 紀錄）、改交之前接受得了的那一次（compose 的保險，照現在的接受條件碰不到）
+   */
+  function acceptedWhy(g) {
+    return g && g.recover ? `第 ${g.recover.attempt} 次呼叫出錯，改交之前的` : '還有扣分的問題，直接交出不再修';
+  }
+
+  /** 卡片要列的嘗試：有回應、有檢查、等待中，或呼叫出錯的那一次 */
+  function attemptNumbers(g) {
+    const keys = [...Object.keys(g.responses), ...Object.keys(g.attempts), ...(g.waiting ? [String(g.waiting)] : []), ...(g.recover ? [String(g.recover.attempt)] : [])];
+    return [...new Set(keys)].map(Number).sort((a, b) => a - b);
+  }
+
+  /** 一次嘗試的卡片。g 選填（預設「生成」分頁的 state.gen）；free：自由實驗分頁（reference_id 可以是 none，另外列出 used） */
+  function attemptHtml(n, g, free) {
+    g = g || state.gen;
+    const r = g.responses[n];
+    const a = g.attempts[n];
+    const rep = g.repairs[n];
+    const rec = g.recover && g.recover.attempt === n ? g.recover : null;
+    const issues = a && Array.isArray(a.report.issues) ? a.report.issues : [];
+    const hard = a ? (a.report.issues ? issues.some((i) => i.level === 'fatal' || i.level === 'quality') : !a.report.ok) : false;
+    // 接受條件：生成是 api/lab.js 的 acceptanceOf，自由實驗是 lab-free.js 的 acceptanceOf（同一套，另外加上這次的硬規則）
+    const acc = a ? a.report.acceptance : null;
+    const ok = a && (!hard || g.accepted === n || Boolean(acc && acc.ok));
+    let status = '';
+    if (a) {
+      if (g.accepted === n) status = ` <span class="v-warn">接受（${esc(acceptedWhy(g))}）</span>`;
+      else if (!hard) status = ' <span class="v-ok">通過</span>';
+      else if (acc && acc.ok) status = ' <span class="v-warn">接受得了（還有扣分的問題）</span>';
+      else status = ` <span class="v-bad">${acc ? '接受不了' : '不合格'}</span>`;
+    }
+    const meta =r ? `${sec(r.latencyMs)} · ${esc(r.stopReason || '?')}${r.model && state.rules && r.model !== state.rules.model ? ' · 由 ' + esc(r.model) + ' 回答' : ''} · 輸入 ${fmt(r.cost.tokens.input)}｜快取讀 ${fmt(r.cost.tokens.cacheRead)}｜快取寫 ${fmt(r.cost.tokens.cacheWrite)}｜輸出 ${fmt(r.cost.tokens.output)} · ${usd(r.cost.usd)}${r.cost.estimated ? '（以 Opus 5.5 價格估算）' : ''}` : '';
+    let body = '';
+    if (a) {
+      const o = a.output || {};
+      const song = o.song || {};
+      const ref = state.songById.get(o.reference_id);
+      const refText = free && o.reference_id === 'none' ? ' <span class="muted">（不參考）</span>'
+        : ref ? ` <span class="kai">〈${esc(ref.title)}〉</span>` : ' <span class="v-bad">（不是參考歌）</span>';
+      body += `<p>歌名：<b class="kai">${esc(song.title || '（沒有）')}</b>　reference_id：<span class="mono">${esc(o.reference_id || '（沒有）')}</span>${refText}</p>`;
+      body += `<ol class="raw-lines">${(song.lines || []).map((l) => `<li><span class="han">${esc(l && l.han)}</span><span class="tl">${esc(l && l.tailo)}</span> <span class="small muted">切法 <span class="kai">${esc(splitText(l && l.split) || '（沒寫）')}</span></span></li>`).join('')}</ol>`;
+      if (song.translation) body += `<p class="small muted">翻譯：${esc(song.translation)}</p>`;
+      if (free) {
+        const used = Array.isArray(o.used) ? o.used : [];
+        const b = a.report.blend;
+        body += `<p class="small"><span class="muted">精靈回報的 used：</span>${used.length ? used.map((u) => `${esc(u.input)} → ${u.tw ? `<b class="kai">${esc(u.tw)}</b>（第 ${esc(u.line)} 句）` : '<span class="zero">沒用</span>'}`).join('、') : '<span class="zero">（空的）</span>'}${b ? `　<span class="${b.usedCount === b.total ? 'v-ok' : 'v-warn'}">程式核對：用上 ${b.usedCount}／${b.total}</span>` : ''}</p>`;
+      }
+      body += scoreHtml(a.report.score, { compact: true, acceptance: acc, accepted: g.accepted === n, acceptedWhy: acceptedWhy(g), rhymeMode: free && g.options ? g.options.rhyme : null });
+      body += reportHtml(a.report);
+      body += `<details><summary class="small">模型回的完整 JSON</summary><pre>${esc(JSON.stringify(o, null, 2))}</pre></details>`;
+    } else if (r) {
+      body += `<p class="v-bad">回應沒辦法讀成歌（stop_reason：${esc(r.stopReason)}；區塊：${esc((r.blocks || []).join('、'))}）</p>`;
+      if (r.text) body += `<pre>${esc(r.text)}</pre>`;
+    } else if (!rec) {
+      body += '<p class="muted"><span class="spinner"></span> 等精靈回應…</p>';
+    }
+    if (rec) body += `<p class="v-warn">這次呼叫出錯（${esc(rec.error ? rec.error.kind : '?')}），改交之前堪用的第 ${esc(rec.pick)} 次</p>`;
+    if (rep) body += `<div class="repair"><h4>送回去的修正訊息</h4><pre>${esc(rep.message)}</pre></div>`;
+    const scorePill = a && a.report.score ? ` <span class="pill">最多 ${a.report.score.max} 分</span>` : '';
+    return `<article class="attempt ${a ? (ok ? 'ok' : 'fail') : r || rec ? 'fail' : ''}"><h3>第 ${n} 次${status}${scorePill}<span class="meta">${meta}</span></h3>${body}</article>`;
+  }
+
+  function renderAttempts() {
+    const g = state.gen;
+    const ns = attemptNumbers(g);
+    const el = section('g-attempts', '每次嘗試');
+    el.hidden = !ns.length;
+    el.insertAdjacentHTML('beforeend', `<div class="attempts">${ns.map((n) => attemptHtml(n)).join('')}</div>`);
+  }
+
+  /** g、ids 選填（預設「生成」分頁）：ids = { msgs, system } 兩個 <details> 的 id */
+  function renderMessages(g, ids) {
+    g = g || state.gen;
+    const id = ids || { msgs: 'g-msgs', system: 'g-system' };
+    if (!g.prompt) return;
+    const d = $(id.msgs);
+    d.hidden = false;
+    const reps = Object.keys(g.repairs).map(Number).sort((a, b) => a - b);
+    d.innerHTML = `<summary>送給精靈的訊息（送出 ${1 + reps.length} 則）</summary>
+      <h3 class="small">第一則使用者訊息${g.prompt.overridden ? '（指定參考歌：候選順序已調整，並加了最後一行指示）' : ''}</h3>
+      <pre>${esc(g.prompt.user)}</pre>
+      ${reps.map((n) => `<h3 class="small">第 ${n} 次之後的修正訊息（前面接著第 ${n} 次的回應原文）</h3><pre>${esc(g.repairs[n].message)}</pre>`).join('')}`;
+    const s = $(id.system);
+    s.hidden = false;
+    s.innerHTML = `<summary>系統指示（${fmt(g.prompt.systemChars)} 字，每次都一樣、有快取）</summary><pre>${esc(g.prompt.system)}</pre>`;
+  }
+
+  /** id、parentId 選填（預設「生成」分頁的 g-cost） */
+  function renderCost(attempts, total, id, parentId) {
+    const el = section(id || 'g-cost', '花費', '', parentId);
+    el.hidden = !attempts.length;
+    if (!attempts.length) return;
+    const p = (state.rules && state.rules.prices) || {};
+    const row = (label, a, t) => `<tr><td>${label}</td><td class="num">${fmt(t.input)}</td><td class="num">${fmt(t.cacheRead)}</td><td class="num">${fmt(t.cacheWrite1h)}</td><td class="num">${fmt(t.cacheWrite5m)}</td><td class="num">${fmt(t.output)}</td><td class="num">${sec(a.latencyMs)}</td><td class="num"><b>${usd(a.usd)}</b>${a.estimated ? ' <span class="v-warn">估</span>' : ''}</td></tr>`;
+    const label = (a) => '第 ' + a.attempt + ' 次' + (a.cost.estimated ? `<br><small class="v-warn">由 ${esc(a.cost.model || a.model || '?')} 回答</small>` : '');
+    const assumed = attempts.some((a) => a.cost.assumed1h);
+    const estimated = attempts.some((a) => a.cost.estimated);
+    el.insertAdjacentHTML('beforeend', `
+      <div class="scroll"><table class="tbl"><thead><tr><th>嘗試</th><th class="num">輸入</th><th class="num">快取讀</th><th class="num">快取寫 1h</th><th class="num">快取寫 5m</th><th class="num">輸出（含思考）</th><th class="num">延遲</th><th class="num">費用</th></tr></thead>
+      <tbody>${attempts.map((a) => row(label(a), { latencyMs: a.latencyMs, usd: a.cost.usd, estimated: a.cost.estimated }, a.cost.tokens)).join('')}</tbody>
+      <tfoot>${row('合計', { latencyMs: total.latencyMs, usd: total.usd, estimated }, total.tokens)}</tfoot></table></div>
+      <p class="small muted">Opus 5.5 每百萬 token：輸入 $${p.input}、輸出 $${p.output}、快取讀 $${p.cacheRead}、快取寫 1 小時 $${p.cacheWrite1h}、5 分鐘 $${p.cacheWrite5m}。${assumed ? '有一次回應沒有快取寫入的細項，全部當 1 小時算（偏高估）。' : ''}${estimated ? '<span class="v-warn">標「估」的那次是伺服器端 fallback 改由別的模型回答，費用仍以 Opus 5.5 價格估算，實際金額可能不同。</span>' : ''}</p>`);
+  }
+
+  /** 「第 2 次接受（還有扣分的問題…）」：attempt 是交出的那一次，attempts 是一共試了幾次（不一樣時另外寫出來） */
+  function acceptedText(attempt, attempts, accepted, g) {
+    const tried = attempts && attempts !== attempt ? `，共試 ${attempts} 次` : '';
+    return `第 ${attempt} 次${accepted ? `接受（${acceptedWhy(g)}${tried}）` : '通過'}`;
+  }
+
+  function renderFinal(msg) {
+    const r = msg.result;
+    const el = section('g-final', '最終結果');
+    el.hidden = false;
+    const ref = r.reference;
+    const accepted = Boolean(r.checks.accepted);
+    // 前二後二時第 3、4 句押另一個韻（song.rhyme 是第 1、2 句的）
+    const second = r.song.rhymePattern === 'AABB' && msg.analysis && msg.analysis.lines[2] ? msg.analysis.lines[2].rhymeClass : null;
+    const rhymePill = second
+      ? `前二後二：<span class="tl">${esc(r.song.rhyme)}</span>／<span class="tl">${esc(second)}</span> 類`
+      : `押 <span class="tl">${esc(r.song.rhyme || '—')}</span> 類${r.song.rhymePattern ? '・' + esc(patternText(r.song.rhymePattern)) : ''}`;
+    el.insertAdjacentHTML('beforeend', `
+      <div class="card-head"><span class="final-title">${esc(r.song.title)}</span><span class="pill">${rhymePill}</span><span class="pill ${accepted ? 'warn' : 'ok'}">${esc(acceptedText(r.checks.attempt, r.checks.attempts, accepted, state.gen))}</span>
+        <div class="actions"><button type="button" class="btn ghost" id="toCheck">帶到檢查頁修改</button></div></div>
+      ${scoreHtml(r.checks.score || (msg.report && msg.report.score), { acceptance: msg.report && msg.report.acceptance, accepted, acceptedWhy: acceptedWhy(state.gen) })}
+      ${gridHtml(msg.analysis, msg.copyLen, state.rules, msg.report, { requireSplit: true })}
+      ${reportHtml(msg.report)}
+      <p><span class="muted">白話翻譯：</span>${esc(r.song.translation)}</p>
+      <div class="why">${esc(r.why)}</div>
+      <div class="two">
+        <div>
+          <h3 class="small muted">參考的傳統歌</h3>
+          <p><b class="kai">〈${esc(ref.title)}〉</b> <span class="mono small">${esc(ref.id)}</span> <span class="small muted">${esc([ref.region, ref.place].filter(Boolean).join('・'))}${ref.singer ? '・' + esc(ref.singer.gender || '') + (ref.singer.age ? ref.singer.age + ' 歲' : '') : ''}</span>${msg.referenceId ? (msg.referenceId === ref.id ? ' <span class="badge green">照指定</span>' : ' <span class="badge">沒照指定</span>') : ''}</p>
+          <p class="small"><span class="muted">精靈說學到：</span>${esc(ref.note)}</p>
+          <ul class="ref-stanza">${(ref.stanzas[0] || []).map((l) => `<li><span class="han">${esc(l.han)}</span><span class="tl">${esc(l.tailo)}</span></li>`).join('')}</ul>
+        </div>
+        <div>
+          <h3 class="small muted">送給觀眾的三個詞</h3>
+          <div class="scroll"><table class="tbl"><thead><tr><th>台語</th><th>台羅</th><th>華語</th><th>為什麼</th></tr></thead><tbody>
+          ${r.words.map((w) => `<tr><td class="kai" style="font-size:1.15rem">${esc(w.han)}</td><td class="tl">${esc(w.tailo)}</td><td>${esc(w.mandarin)}</td><td class="small">${esc(w.why)}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>
+      </div>`);
+    $('toCheck').addEventListener('click', () => { fillCheck(r.song.lines, r.song.title, '來源：剛剛生成的歌'); showTab('check'); });
+  }
+
+  function handle(msg) {
+    const g = state.gen;
+    const t = msg.t;
+    if (msg.trace) {
+      const tr = msg.trace;
+      if (tr.type === 'condition') { g.condition = tr.condition; renderCondition(tr.condition, tr.visitor); }
+      else if (tr.type === 'candidates') { g.candidates = tr.candidates; renderCandidates(); }
+      else if (tr.type === 'prompt') { g.prompt = tr; g.waiting = 1; renderMessages(); renderAttempts(); }
+      else if (tr.type === 'response') {
+        g.responses[tr.attempt] = tr;
+        progress(`第 ${tr.attempt} 次回應：${sec(tr.latencyMs)}、${usd(tr.cost.usd)}${tr.cost.estimated ? '（估算：由 ' + esc(tr.model) + ' 回答）' : ''}（stop_reason ${esc(tr.stopReason)}）`, '', t);
+        renderAttempts();
+      } else if (tr.type === 'attempt') {
+        g.attempts[tr.attempt] = tr;
+        if (tr.output && tr.output.reference_id) { g.chosen = tr.output.reference_id; renderCandidates(); }
+        renderAttempts();
+      } else if (tr.type === 'repair') {
+        g.repairs[tr.attempt] = { message: tr.message };
+        g.waiting = tr.attempt + 1;
+        renderAttempts();
+        renderMessages();
+      } else if (tr.type === 'recover') {
+        g.recover = tr;
+        progress(recoverText(tr), 'err', t);
+        renderAttempts();
+      }
+      return;
+    }
+    switch (msg.stage) {
+      case 'filter': progress(`篩出 ${msg.count} 首候選歌`, '', t); break;
+      case 'write': progress('精靈開始寫歌', '', t); break;
+      case 'check': progress(checkText(msg, g), msg.ok ? 'ok' : 'err', t); break;
+      case 'repair': progress(`請精靈修正（第 ${msg.attempt} 次修正）`, '', t); break;
+      case 'done': finish(msg, true); break;
+      case 'error': finish(msg, false); break;
+      default: break;
+    }
+  }
+
+  /**
+   * 進度裡的「檢查」：通過、接受得了（還有扣分的問題，直接交出），或要修的問題數（compose 與自由實驗的 check 事件一樣）。
+   * g：這個分頁的狀態；之後的呼叫出錯（recover）時，接受的事件和一般的一樣，從 g.recover 分辨
+   */
+  function checkText(msg, g) {
+    if (msg.accepted && g && g.recover) return `交出之前接受得了的第 ${g.recover.pick} 次`;
+    if (msg.accepted) return `接受得了（${acceptRule()}）：還有扣分的問題，直接交出不再修`;
+    if (msg.ok) return '檢查通過';
+    return `檢查沒過：${msg.errors.length} 個要修的問題`;
+  }
+
+  /** recover 紀錄（compose、自由實驗一樣）→ 進度的一行（progress 用 innerHTML，所以要 esc） */
+  function recoverText(tr) {
+    return `第 ${esc(tr.attempt)} 次呼叫出錯（${esc(tr.error ? tr.error.kind : '?')}），之前已經有堪用的第 ${esc(tr.pick)} 次`;
+  }
+
+  function finish(msg, ok) {
+    const g = state.gen;
+    g.waiting = null;
+    if (ok && msg.result.checks.accepted) g.accepted = msg.result.checks.attempt;
+    renderAttempts();
+    renderCost(msg.attempts || [], msg.total || { tokens: {}, usd: 0, latencyMs: 0 });
+    if (ok) {
+      const r = msg.result;
+      const accepted = Boolean(r.checks.accepted);
+      g.chosen = r.reference.id;
+      renderCandidates();
+      renderFinal(msg);
+      state.lastSong = { title: r.song.title, lines: r.song.lines };
+      $('ckFromGen').hidden = false;
+      progress(`完成：共 ${sec(msg.elapsedMs)}、${usd(msg.total.usd)}${msg.total.estimated ? '（估算）' : ''}`, 'ok', msg.t);
+      const head = `${accepted ? '△' : '✓'} ${esc(acceptedText(r.checks.attempt, r.checks.attempts, accepted, g))}`;
+      const max = r.checks.score ? ` · 預估最多 ${r.checks.score.max} 分` : '';
+      $('genSummary').innerHTML = `<div class="banner ${accepted ? 'warn' : 'ok'}">${head}${max} · effort ${esc(msg.effort)} · 共 ${sec(msg.elapsedMs)} · ${usd(msg.total.usd)}${msg.total.estimated ? '（估算）' : ''} · 參考〈${esc(r.reference.title)}〉<a class="jump" href="#g-final">看最終結果 ↓</a></div>`;
+    } else {
+      const detail = msg.error && Array.isArray(msg.error.detail) ? msg.error.detail : null;
+      progress(`失敗：${esc(msg.message)}`, 'err', msg.t);
+      let html = `<div class="banner bad">✗ ${esc(msg.message)}（${esc(msg.error ? msg.error.kind : '')}）${msg.attempts ? ' · 已花 ' + usd(msg.total.usd) + (msg.total.estimated ? '（估算）' : '') : ''}`;
+      if (msg.error && (msg.error.status || msg.error.message || msg.error.request_id)) html += `<br><span class="small mono">${esc([msg.error.status, msg.error.name, msg.error.message, msg.error.request_id].filter(Boolean).join(' · '))}</span>`;
+      if (detail) html += `<ul class="msgs err">${detail.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`;
+      html += '</div>';
+      $('genSummary').innerHTML = html;
+      if (msg.analysis) {
+        const el = section('g-final', '最後一次嘗試的逐句分析（沒有通過）');
+        el.hidden = false;
+        el.insertAdjacentHTML('beforeend', scoreHtml(msg.report && msg.report.score, { acceptance: msg.report && msg.report.acceptance }) + gridHtml(msg.analysis, msg.copyLen, state.rules, msg.report, { requireSplit: true }) + reportHtml(msg.report));
+      }
+    }
+  }
+
+  async function runGenerate() {
+    if (controller) return;
+    const answers = collectAnswers();
+    const min = (state.rules && state.rules.minAnswers) || 3;
+    if (Object.keys(answers).length < min) { $('genSummary').innerHTML = `<div class="banner bad">至少要回答 ${min} 題。</div>`; return; }
+    const ref = refId();
+    if (ref === undefined) { $('genSummary').innerHTML = '<div class="banner bad">指定的參考歌找不到或不只一首，請從清單裡挑或清空。</div>'; return; }
+    if ($('effort').value === 'high' && !window.confirm('effort high 比較慢、也比較貴（思考的 token 算輸出價）。確定要用 high 生成嗎？')) return;
+    resetGen();
+    state.gen.answers = answers;
+    const body = { action: 'generate', answers, effort: $('effort').value, maxRepairs: Number($('maxRepairs').value), referenceId: ref };
+    controller = new AbortController();
+    $('genBtn').disabled = true;
+    $('genPreview').disabled = true;
+    $('stopBtn').hidden = false;
+    const started = Date.now();
+    $('elapsed').innerHTML = '<span class="spinner"></span> 0.0 秒';
+    timer = setInterval(() => { $('elapsed').innerHTML = `<span class="spinner"></span> ${sec(Date.now() - started)}`; }, 200);
+    progress(`送出：effort ${esc(body.effort)}、最多修正 ${body.maxRepairs} 次${ref ? '、指定 ' + esc(ref) : ''}`, '', 0);
+    try {
+      const res = await fetch('/api/lab', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
+      if (!res.ok || !String(res.headers.get('content-type') || '').includes('ndjson')) {
+        const j = await res.json().catch(() => null);
+        throw new Error((j && j.error) || ('HTTP ' + res.status));
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (line) handle(JSON.parse(line));
+        }
+      }
+      if (buf.trim()) handle(JSON.parse(buf));
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        progress('已停止（伺服器端的模型呼叫也會一起中止）', 'err', Date.now() - started);
+        $('genSummary').innerHTML = '<div class="banner bad">已停止。已經送出的呼叫照樣會計費。</div>';
+      } else {
+        progress('失敗：' + esc(err.message), 'err', Date.now() - started);
+        $('genSummary').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`;
+      }
+    } finally {
+      clearInterval(timer);
+      $('elapsed').textContent = sec(Date.now() - started);
+      controller = null;
+      $('genBtn').disabled = false;
+      $('genPreview').disabled = false;
+      $('stopBtn').hidden = true;
+    }
+  }
+  /** 預覽（generate 的 dryRun）：和「生成」一樣篩歌、組第一則訊息，不呼叫模型 */
+  async function previewGenerate() {
+    if (controller) return;
+    const answers = collectAnswers();
+    const min = (state.rules && state.rules.minAnswers) || 3;
+    if (Object.keys(answers).length < min) { $('genSummary').innerHTML = `<div class="banner bad">至少要回答 ${min} 題。</div>`; return; }
+    const ref = refId();
+    if (ref === undefined) { $('genSummary').innerHTML = '<div class="banner bad">指定的參考歌找不到或不只一首，請從清單裡挑或清空。</div>'; return; }
+    $('genPreview').disabled = true;
+    try {
+      const j = await api({ action: 'generate', dryRun: true, answers, referenceId: ref });
+      resetGen();
+      $('progress').hidden = true;
+      const g = state.gen;
+      g.answers = answers;
+      renderCondition(j.condition, j.visitor);
+      g.candidates = j.candidates;
+      renderCandidates();
+      g.prompt = { user: j.user, system: state.rules ? state.rules.system : '', systemChars: j.systemChars, overridden: Boolean(j.forced) };
+      renderMessages();
+      $('g-msgs').open = true;
+      $('genSummary').innerHTML = `<div class="banner ok">這只是預覽：條件、${j.candidates.length} 首候選歌和第一則訊息都和「生成」一樣，沒有呼叫精靈、沒有花錢。</div>`;
+    } catch (err) {
+      $('genSummary').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`;
+    } finally {
+      $('genPreview').disabled = false;
+    }
+  }
+
+  // 只有按「生成」鈕才會呼叫模型（要花錢）。表單沒有 submit 鈕，在欄位裡按 Enter 就算觸發送出，也只是被擋掉
+  $('genPreview').addEventListener('click', previewGenerate);
+  $('genBtn').addEventListener('click', runGenerate);
+  $('genForm').addEventListener('submit', (e) => e.preventDefault());
+  $('stopBtn').addEventListener('click', () => { if (controller) controller.abort(); });
+
+  /* ---------------- 檢查 ---------------- */
+  const PAD_OPEN = '〔（(';
+  const PAD_CLOSE = '〕）)';
+  const SYL_SPLIT = /[\s\-‐-―]+/;
+  function renderCheckRows() {
+    $('ckRows').innerHTML = [1, 2, 3, 4].map((n) => `
+      <div class="ck-row">
+        <span class="n">${n}</span>
+        <input class="han" id="ck-han-${n}" maxlength="24" placeholder="第 ${n} 句：七個漢字" aria-label="第 ${n} 句漢字">
+        <input class="tl" id="ck-tl-${n}" placeholder="台羅：tsit ji it im tsiat" aria-label="第 ${n} 句台羅">
+        <input class="sp" id="ck-sp-${n}" maxlength="30" placeholder="切法（選填）：早起／上山／來挽茶" aria-label="第 ${n} 句的 2+2+3 切法">
+        <span class="count" id="ck-c-${n}"></span>
+      </div>`).join('');
+    const saved = load().check;
+    if (saved) {
+      fillCheck(saved.lines || [], saved.title || '', saved.source || '');
+      if (typeof saved.loose === 'boolean') $('ckLoose').checked = saved.loose;
+      if (typeof saved.copy === 'boolean') $('ckCopy').checked = saved.copy;
+    }
+    updateCounts();
+  }
+  function checkLines() {
+    return [1, 2, 3, 4].map((n) => ({ han: $('ck-han-' + n).value.trim(), tailo: $('ck-tl-' + n).value.trim(), split: $('ck-sp-' + n).value.trim() }));
+  }
+  /** 一句的字數（和 check.js 一樣：〔〕（）包起來的是襯字，括號本身不算） → { core, pad, all } */
+  function countChars(han) {
+    let depth = 0;
+    const out = { core: 0, pad: 0, all: 0 };
+    for (const c of Array.from(han)) {
+      if (PAD_OPEN.includes(c)) { depth++; continue; }
+      if (PAD_CLOSE.includes(c) && depth) { depth--; continue; }
+      out.all++;
+      if (HAN.test(c)) out[depth ? 'pad' : 'core']++;
+    }
+    return out;
+  }
+  function updateCounts() {
+    const lines = checkLines();
+    const loose = $('ckLoose').checked;
+    const max = (state.rules && state.rules.score && state.rules.score.paddingMax) || 9;
+    lines.forEach((l, i) => {
+      const c = countChars(l.han);
+      const syl = l.tailo ? l.tailo.split(SYL_SPLIT).filter(Boolean).length : 0;
+      const el = $('ck-c-' + (i + 1));
+      el.textContent = l.han || l.tailo ? `${c.core} 字${c.pad ? `＋${c.pad} 襯字` : ''}／${syl} 音節` : '';
+      const off = syl !== c.all || (c.core !== 7 && !(loose && c.core > 7 && c.core <= max));
+      el.className = 'count' + ((l.han || l.tailo) && off ? ' bad' : (l.han && c.core !== 7) ? ' warn' : '');
+    });
+    save({ check: { lines, title: $('ckTitle').value, source: $('ckSource').textContent, loose, copy: $('ckCopy').checked } });
+  }
+  function fillCheck(lines, title, source) {
+    for (let n = 1; n <= 4; n++) {
+      const l = lines[n - 1] || {};
+      $('ck-han-' + n).value = l.han || '';
+      $('ck-tl-' + n).value = l.tailo || '';
+      $('ck-sp-' + n).value = splitText(l.split);
+    }
+    $('ckTitle').value = title || '';
+    $('ckSource').textContent = source || '';
+    updateCounts();
+  }
+  /** 照唱的句子（含襯字）與去掉襯字的版本 → 用〔〕標出襯字（去掉襯字的版本是照唱的子序列）；對不上回傳 null */
+  function markPadding(sung, core) {
+    const b = Array.from(core);
+    let j = 0;
+    let open = false;
+    let out = '';
+    for (const c of Array.from(sung)) {
+      const keep = j < b.length && c === b[j];
+      if (keep) j++;
+      if (!keep && !open) { out += '〔'; open = true; }
+      if (keep && open) { out += '〕'; open = false; }
+      out += c;
+    }
+    if (open) out += '〕';
+    return j === b.length ? out : null;
+  }
+  $('ckRows').addEventListener('input', updateCounts);
+  $('ckTitle').addEventListener('input', updateCounts);
+  $('ckLoose').addEventListener('change', updateCounts);
+  $('ckCopy').addEventListener('change', updateCounts);
+  const COPY_HINT = '傳統歌一定會被判照抄（格式錯：不算分，但接受不了）；要看它接不接受得了，把「照抄檢查」關掉。';
+  $('ckFill').addEventListener('click', () => {
+    // 挑每句剛好七個漢字、七個音節的段落，畫面上只會剩「照抄」這類值得看的錯誤
+    const clean = (l) => { const c = Array.from(l.han); return c.length === 7 && c.every((x) => HAN.test(x)) && l.tailo.split(SYL_SPLIT).filter(Boolean).length === 7; };
+    const four = state.songs.filter((s) => s.stanza && s.stanza.length === 4);
+    const tidy = four.filter((s) => s.stanza.every(clean));
+    const pool = tidy.length ? tidy : four;
+    if (!pool.length) return;
+    const s = pool[Math.floor(Math.random() * pool.length)];
+    const sung = s.stanza.some((l) => l.sung);
+    fillCheck(s.stanza, s.title, `來源：〈${s.title}〉${s.id}・${s.region} 第一段${sung ? '（有襯字的句子用去掉襯字的版本）' : ''}。${COPY_HINT}`);
+  });
+  $('ckFillPad').addEventListener('click', () => {
+    // 第一段四句、至少一句有襯字，每句照唱的字數和台羅音節數對得上
+    const marked = (l) => (l.sung ? { han: markPadding(l.sung, l.han), tailo: l.sungTailo || '' } : { han: l.han, tailo: l.tailo });
+    const fits = (l) => l.han && Array.from(l.han.replace(/[〔〕]/g, '')).length === l.tailo.split(SYL_SPLIT).filter(Boolean).length;
+    const pool = state.songs
+      .filter((s) => s.stanza && s.stanza.length === 4 && s.stanza.some((l) => l.sung))
+      .map((s) => ({ s, lines: s.stanza.map(marked) }))
+      .filter((x) => x.lines.every(fits));
+    if (!pool.length) return;
+    const { s, lines } = pool[Math.floor(Math.random() * pool.length)];
+    fillCheck(lines, s.title, `來源：〈${s.title}〉${s.id}・${s.region} 第一段，照唱的寫，〔〕是襯字（和資料庫去掉襯字的版本比對出來的）。${COPY_HINT}把〔〕拿掉再勾「襯字放寬」，可以看沒標襯字的 8、9 字句怎麼判。`);
+  });
+  $('ckFromGen').addEventListener('click', () => { if (state.lastSong) fillCheck(state.lastSong.lines, state.lastSong.title, '來源：剛剛生成的歌'); });
+  $('ckClear').addEventListener('click', () => fillCheck([], '', ''));
+  $('ckForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('ckBtn').disabled = true;
+    try {
+      const j = await api({ action: 'check', lines: checkLines(), title: $('ckTitle').value, paddingLoose: $('ckLoose').checked, copyCheck: $('ckCopy').checked });
+      const opts = [j.options.paddingLoose ? '襯字放寬：開' : '襯字放寬：關', j.options.copyCheck ? '照抄檢查：開' : '照抄檢查：關'].map((t) => `<span class="pill">${t}</span>`).join('');
+      $('ckOut').innerHTML = `<section class="card"><div class="card-head"><h2>檢查結果</h2>${opts}</div>${scoreHtml(j.report.score, { acceptance: j.report.acceptance })}${reportHtml(j.report)}${gridHtml(j.analysis, j.copyLen, state.rules, j.report, { copyCheck: j.options.copyCheck })}</section>`;
+    } catch (err) {
+      $('ckOut').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`;
+    } finally {
+      $('ckBtn').disabled = false;
+    }
+  });
+
+  /* ---------------- 規則表 ---------------- */
+  const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function hl(text, q) {
+    const t = String(text);
+    if (!q) return esc(t);
+    const i = fold(t).indexOf(fold(q));
+    // 去掉聲調後長度可能不同，只在長度一致時標出位置
+    if (i < 0 || fold(t).length !== t.length) return esc(t);
+    return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
+  }
+
+  function renderStats(r) {
+    const items = [
+      [r.model, '模型'],
+      [r.effortDefault, '預設 effort' + (r.effortFromEnv ? '（來自 SPIRIT_EFFORT）' : '')],
+      [r.maxRepairs + ' 次', '最多修正'],
+      [r.candidates + ' 首', '候選歌'],
+      [r.minAnswers + ' 題', '最少答題'],
+      [(r.visitorAnswerChars || 10) + ' 字', '手機上每題最多（空白不算）'],
+      [r.lineChars + ' 字', '每句字數'],
+      [r.copyLen + ' 字', '連續相同就算照抄'],
+      [fmt(r.systemChars) + ' 字', '系統指示長度'],
+      [fmt(r.counts.songs) + ' 首', '參考歌'],
+      [fmt(r.counts.lines) + ' 句', '照抄比對的歌詞'],
+      [fmt(r.counts.readings) + ' 字', '讀音表'],
+      [fmt(r.counts.lexicon) + ' 筆', '華台對照'],
+      [r.timeBudgetMs / 1000 + ' 秒', '時間預算'],
+      [String(r.generated || '').slice(0, 10), 'data.json 產生日期'],
+    ];
+    if (r.score) {
+      items.splice(8, 0,
+        [`≥ ${r.score.acceptMin} 分`, `接受（另外要沒有 fatal、韻式 ${(r.score.completePatterns || []).join('／')}）`],
+        [`${r.score.mandarinFatal} 個`, '華語詞幾個以上一律 1 分'],
+        [`${r.lineChars + 1}–${r.score.paddingMax} 字`, '「襯字放寬」只提醒的句子長度']);
+    }
+    $('ruleStats').innerHTML = items.map(([v, k]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+    $('status').innerHTML = `<span class="pill">${esc(r.model)}</span><span class="pill">預設 effort ${esc(r.effortDefault)}</span><span class="pill ${r.hasKey ? 'ok' : 'bad'}">${r.hasKey ? '已讀到金鑰' : '沒有金鑰：生成會失敗'}</span>`;
+  }
+
+  function renderForbidden() {
+    const r = state.rules;
+    if (!r) return;
+    const q = $('forbidSearch').value.trim();
+    const rows = r.forbidden.filter((f) => !q || [f.word, f.tw, ...f.variants].some((x) => x.includes(q)));
+    $('forbidCount').textContent = `${r.forbidden.length} 個詞`;
+    $('forbidBody').innerHTML = rows.map((f) => `<tr><td class="kai" style="font-size:1.1rem">${hl(f.word, q)}</td><td>${hl(f.tw, q)}</td><td class="small">${f.variants.map((v) => hl(v, q)).join('、') || '<span class="zero">—</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">沒有符合的</td></tr>';
+    $('okWords').innerHTML = r.taiwaneseOk.map((w) => `<span class="tag">${esc(w)}</span>`).join('');
+  }
+
+  /** 押韻表：依押韻類合併（rhyme-rules.js 的 groupRhymeTable），沒有的時候退回原本一個韻腳一組 */
+  function renderRhymes() {
+    const r = state.rules;
+    if (!r) return;
+    const q = $('rhymeSearch').value.trim();
+    const fq = fold(q);
+    const groups = (r.rhymeRules && r.rhymeRules.groups) || Object.keys(r.rhymes).map((k) => ({ key: k, members: [k], label: k, list: r.rhymes[k] }));
+    $('rhymeCount').textContent = `${groups.length} 個押韻類（${Object.keys(r.rhymes).length} 個韻腳）`;
+    const html = groups.map((g) => {
+      const keyHit = !q || g.members.includes(fq);
+      const hits = g.list.filter(([c, t, w]) => !q || c.includes(q) || fold(t).includes(fq) || (w && w.includes(q)));
+      if (!keyHit && !hits.length) return '';
+      const show = keyHit ? g.list : hits;
+      return `<div class="rhyme"><h3>${esc(g.label)}</h3><div class="chs">${show.map(([c, t, w]) => `<span class="ch"><b>${hl(c, q)}</b><i>${hl(t, q)}</i>${w ? `<small>（${esc(w)}）</small>` : ''}</span>`).join('')}</div></div>`;
+    }).join('');
+    $('rhymeOut').innerHTML = html || '<p class="muted">沒有符合的</p>';
+  }
+
+  /** 評分標準與問題等級（lib/spirit/score.js） */
+  function renderRubric() {
+    const s = state.rules && state.rules.score;
+    if (!s) { $('rubricCard').hidden = true; return; }
+    $('rubricBody').innerHTML = s.rubric.map((x) => `<tr><td>${esc(x.label)}</td><td>${esc(x.text)}</td></tr>`).join('');
+    $('rubricNotes').innerHTML = s.notes.map((t) => `<li>${esc(t)}</li>`).join('') +
+      `<li>5 分的條件：${esc(s.fivePoint.join('、'))}（程式判斷不了，要人看；「語意怪」「整句華語語法」也一樣）</li>`;
+    const codes = Object.entries(s.codes);
+    const tag = ([k, v]) => `<span class="tag" title="${esc(k)}">${esc(v.label)}</span>`;
+    // fatal 分成骨架錯（一律 1 分）與格式錯（score.js 的 format：不算分，但一樣擋接受）
+    const rows = [
+      ['fatal', '骨架錯', '一律 1 分；接受不了，要修正', [...codes.filter(([, v]) => v.level === 'fatal' && !v.format).map(tag), `<span class="tag">華語詞 ${s.mandarinFatal} 個以上</span>`]],
+      ['fatal', '格式錯', '不算分（評分標準只評這一葩的歌詞），另外列出；一樣接受不了，要修正', codes.filter(([, v]) => v.level === 'fatal' && v.format).map(tag)],
+      ...s.levels.filter((lv) => lv !== 'fatal').map((lv) => [lv, LEVEL_INFO[lv].name, LEVEL_INFO[lv].text, codes.filter(([, v]) => v.level === lv).map(tag)]),
+    ];
+    $('levelBody').innerHTML = rows.map(([lv, name, text, list]) => `<tr><td>${lvBadge(lv)}<br><b class="small">${esc(name)}</b></td><td class="small">${esc(text)}</td><td><div class="tags">${list.join('')}</div></td></tr>`).join('');
+    $('acceptNote').innerHTML = `<b>接受條件：</b>${esc(acceptRule())}。每次檢查之後接受得了就當下交出（3 分也一樣，不再修正，速度要緊）；接受不了、還有修正次數（最多 ${state.rules.maxRepairs} 次）與時間，就把 fatal 與 quality 的問題送回去修正；用完就失敗。note 從不送回。中央模式、自由實驗一樣（自由實驗的寫歌規則是自己的一套，韻式、聲調當硬規則、素材全部用上這些不合是 fatal）。`;
+    $('notScored').innerHTML = [
+      '不算分：句尾聲調、口音韻和鼻化韻混押、單字華語字（吃、不、很…）、臺華共同詞與教育部辭典有收的詞',
+      '格式錯（歌名、台羅、照抄、不雅詞、words、參考歌、缺欄位、觀眾的詞、重複…）不算分，但接受不了',
+    ].map((t) => `<li>${esc(t)}</li>`).join('');
+  }
+
+  /** 押韻判定與句尾聲調的設定（lib/spirit/rhyme-rules.js 的 RHYME_RULES） */
+  function renderRhymeRules() {
+    const rr = state.rules && state.rules.rhymeRules;
+    if (!rr) return;
+    const st = rr.settings;
+    const onoff = (v) => (v ? '<span class="v-ok">算押</span>' : '<span class="v-bad">不押</span>');
+    $('rhymeSettings').innerHTML = [
+      ['checkedH', '-h 入聲字和同韻字（e＝eh、a＝ah）', onoff(st.checkedH)],
+      ['nasal', '口音韻和鼻化韻（i 和 inn、a 和 ann）', onoff(st.nasal)],
+      ['iauIo', '-iau 和 -io', onoff(st.iauIo)],
+      ['COMPLETE_PATTERNS', '押韻完整的韻式', esc((rr.completePatterns || []).map(patternText).join('、'))],
+      ['tonesHigh', '第 2、4 句的句尾（起懸調，只提醒）', esc(toneText(st.tonesHigh))],
+      ['tonesLow', '第 3 句的句尾（仄聲，只提醒）', esc(toneText(st.tonesLow))],
+    ].map(([k, t, v]) => `<div class="setting"><code>${esc(k)}</code><span>${esc(t)}：</span><span>${v}</span></div>`).join('') +
+      '<p class="small muted">設定在 lib/spirit/rhyme-rules.js；改了之後檢查、系統指示、押韻表與查詢都跟著變。</p>';
+    $('rhymeRuleList').innerHTML = [
+      ...rr.rules,
+      '四句同韻（AAAA），或前二後二（AABB：第 1、2 句一個韻，第 3、4 句另一個韻）＝押韻完整',
+      '剛好三句同韻＝只押三句：最多 3 分，押韻不完整、接受不了（送回修正）',
+      '其他（交叉押 ABAB、頭尾押 ABBA、只有兩句同韻）＝四句押韻不到三句：一律 1 分',
+      '有句子讀不出韻腳（台羅不對）時那一句不算押，另外是格式錯',
+    ].map((t) => `<li>${esc(t)}</li>`).join('');
+    $('toneRuleList').innerHTML = [...(rr.preferences || []), ...rr.tones, '讀不出聲調的音節（部分泉腔寫法）不判']
+      .map((t) => `<li>${esc(t)}</li>`).join('');
+    $('lkClasses').innerHTML = rr.classes.map((c) => `<option value="${esc(c.cls)}">${esc(c.label)}</option>`).join('');
+  }
+
+  /* 聲韻調查詢（action 'rhyme'，lib/spirit/rhyme-index.js） */
+  const LK_TONES = [1, 2, 3, 4, 5, 7, 8];
+  let lkTimer = null;
+  let lkSeq = 0;
+  function renderToneBoxes() {
+    const saved = load().lookup || {};
+    const on = new Set(Array.isArray(saved.tones) ? saved.tones : [1, 5, 8]);
+    $('lkTones').innerHTML = '<span class="small muted">聲調</span>' +
+      LK_TONES.map((t) => `<label><input type="checkbox" value="${t}"${on.has(t) ? ' checked' : ''}>${t}</label>`).join('') +
+      '<button type="button" class="btn ghost" data-preset="high">起懸調</button><button type="button" class="btn ghost" data-preset="low">仄聲</button><button type="button" class="btn ghost" data-preset="all">全部</button>';
+    $('lkRhyme').value = saved.rhyme || '';
+    $('lkSource').value = saved.source || '';
+  }
+  const lkTones = () => [...$('lkTones').querySelectorAll('input:checked')].map((x) => Number(x.value));
+  function lkEntry(e) {
+    // 兩字詞只記句尾的次數（count 只算單字）
+    const src = e.source === 'song' ? `句尾 ${e.end}${e.count ? `・歌裡 ${e.count}` : ''}` : '辭典';
+    return `<span class="lk ${e.source === 'dict' ? 'dict' : ''}" title="${esc(e.source === 'song' ? '傳統歌詞' : '辭典')}${e.word ? '｜只在「' + e.word + '」這個詞裡這樣讀' : ''}"><b>${esc(e.han)}</b><i>${esc(e.tailo)}</i><small>${e.tone} 聲・${esc(src)}</small>${e.word ? `<small>（${esc(e.word)}）</small>` : ''}</span>`;
+  }
+  async function runLookup() {
+    const rhyme = $('lkRhyme').value.trim();
+    const tones = lkTones();
+    save({ lookup: { rhyme, tones, source: $('lkSource').value } });
+    if (!rhyme) { $('lkOut').innerHTML = '<p class="muted small">打一個韻母或音節。</p>'; return; }
+    const seq = ++lkSeq;
+    try {
+      const j = await api({ action: 'rhyme', rhyme, tones, source: $('lkSource').value || undefined });
+      if (seq !== lkSeq) return;
+      if (!j.cls) { $('lkOut').innerHTML = `<p class="v-bad small">認不得「${esc(rhyme)}」：請打韻母（ai、ue、ing、eh）或一個台羅音節（lâi）。</p>`; return; }
+      const more = (n, total) => (total > n ? `<span class="small muted">（共 ${total} 個，只列前 ${n} 個）</span>` : '');
+      const block = (title, list, total) => `<div><h3 class="small muted">${title} ${total} 個 ${more(list.length, total)}</h3>${list.length ? `<div class="lk-list">${list.map(lkEntry).join('')}</div>` : '<p class="zero small">沒有</p>'}</div>`;
+      $('lkOut').innerHTML = `<p><b class="tl">${esc(j.label)}</b>・<span class="small">${esc(toneText(j.tones))}</span>${j.members.length > 1 ? ` <span class="small muted">（同一類的韻腳：${esc(j.members.join('、'))}）</span>` : ''}</p>
+        ${block('字', j.chars, j.totals.chars)}${block('兩字詞', j.words, j.totals.words)}
+        <p class="small muted">排序：押韻表的順序 → 在句尾出現的次數 → 在歌裡出現的次數；灰色的只在辭典裡。</p>`;
+    } catch (err) {
+      if (seq === lkSeq) $('lkOut').innerHTML = `<p class="v-bad small">${esc(err.message)}</p>`;
+    }
+  }
+  function queueLookup() {
+    clearTimeout(lkTimer);
+    lkTimer = setTimeout(runLookup, 250);
+  }
+  $('lkForm').addEventListener('submit', (e) => { e.preventDefault(); runLookup(); });
+  $('lkRhyme').addEventListener('input', queueLookup);
+  $('lkSource').addEventListener('change', runLookup);
+  $('lkTones').addEventListener('change', runLookup);
+  $('lkTones').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-preset]');
+    if (!b) return;
+    const want = b.dataset.preset === 'all' ? LK_TONES : toneSet(b.dataset.preset);
+    for (const x of $('lkTones').querySelectorAll('input')) x.checked = want.includes(Number(x.value));
+    runLookup();
+  });
+
+  const LEX_LIMIT = 200;
+  function renderLexicon() {
+    const r = state.rules;
+    if (!r) return;
+    const q = $('lexSearch').value.trim();
+    const fq = fold(q);
+    const rows = r.lexicon.filter(([m, tw, tl]) => !q || m.includes(q) || tw.includes(q) || fold(tl).includes(fq));
+    $('lexCount').textContent = `${r.lexicon.length} 筆`;
+    $('lexBody').innerHTML = rows.slice(0, LEX_LIMIT).map(([m, tw, tl]) => `<tr><td>${hl(m, q)}</td><td class="kai" style="font-size:1.05rem">${hl(tw, q)}</td><td class="tl">${hl(tl, q)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">沒有符合的</td></tr>';
+    $('lexMore').textContent = rows.length > LEX_LIMIT ? `符合 ${rows.length} 筆，只列前 ${LEX_LIMIT} 筆，請再縮小搜尋。` : (q ? `符合 ${rows.length} 筆。` : '');
+  }
+
+  const READ_HINT = $('readOut').innerHTML;
+  function renderReadings() {
+    const r = state.rules;
+    if (!r) return;
+    const chars = [...new Set(Array.from($('readSearch').value).filter((c) => HAN.test(c)))].slice(0, 30);
+    if (!chars.length) { $('readOut').innerHTML = READ_HINT; return; }
+    $('readOut').innerHTML = chars.map((c) => {
+      const list = Object.prototype.hasOwnProperty.call(r.readings, c) ? r.readings[c] : null;
+      const tones = r.syllableTones || {};
+      const body = list ? list.map((t) => `<span class="tag"><span class="tl">${esc(t)}</span><b>${esc(r.syllableRhymes[t] || '?')}</b>${tones[t] ? ` <small class="muted">${tones[t]} 聲</small>` : ''}</span>`).join('') : '<span class="v-warn">讀音表沒有這個字（用了會有提醒）</span>';
+      return `<div class="reading"><b>${esc(c)}</b><span class="tags">${body}</span></div>`;
+    }).join('') + '<p class="small muted">綠色是那個讀音的韻腳，後面是聲調。</p>';
+  }
+
+  for (const [id, fn] of [['forbidSearch', renderForbidden], ['rhymeSearch', renderRhymes], ['lexSearch', renderLexicon], ['readSearch', renderReadings]]) {
+    $(id).addEventListener('input', fn);
+  }
+
+  /* ---------------- 自由實驗 ---------------- */
+  const FREE_WORDS = [
+    '茶、霧、坪林、阿嬤、月娘、溪水、等待、思念、山歌、露水',
+    '春茶、清晨、挽茶、歌聲、日頭、汗水',
+    '台北、捷運、加班、想家、阿母、炒米粉、月娘',
+  ];
+  const FREE_IDS = { msgs: 'f-msgs', system: 'f-system' };
+  const LABEL = {
+    source: { words: '一串詞', answers: '15 題的答案' },
+    blend: { inspire: '當靈感', most: '盡量用上', all: '全部都要用' },
+    reference: { none: '不參考', loose: '自動 1 首（只學語氣）', rewrite: '照著改寫', multi: '自動 3 首（自由取材）' },
+    rhyme: { pair: '韻式 AAAA／AABB', all4: '韻式只收 AAAA', none: '不要求押韻' },
+    medial: { keep: '介音要一樣', ignore: 'a 前介音不算' },
+    nasal: { merge: '口鼻算押', split: '口鼻分押' },
+    checkedH: { merge: '-h 併入', split: '-h 分開' },
+    tone: { soft: '聲調：軟規則', hard: '聲調：硬規則', off: '聲調：不提' },
+  };
+  const WORD_SPLIT = /[、，,\s]+/u;
+  const radio = (name) => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
+  const setRadio = (name, v) => { const el = document.querySelector(`input[name="${name}"][value="${v}"]`); if (el) el.checked = true; };
+  let freeExample = 0;
+  let copyTouched = false;
+  let frController = null;
+  let frTimer = null;
+
+  function freeLimits() {
+    return (state.rules && state.rules.free) || { maxWords: 30, maxWordChars: 10, maxExtraChars: 300, maxRepairs: 3, timeBudgetMs: 300000 };
+  }
+
+  /** 和 lib/spirit/lab-free.js 的 parseWords 一樣的切法（畫面上先預覽，送出後以伺服器為準） */
+  function parseFreeWords(text) {
+    const words = [];
+    for (const p of String(text || '').split(WORD_SPLIT)) {
+      const w = p.replace(/[「」『』]/g, '').trim();
+      if (w && !words.includes(w)) words.push(w);
+    }
+    return words;
+  }
+
+  function renderFreeQuestions() {
+    $('frQuestions').innerHTML = QUESTIONS.map((q) => `
+      <div class="q">
+        <label for="fq-${q.id}"><span class="id">${esc(q.id)}</span>${esc(q.prompt)}</label>
+        <input id="fq-${q.id}" list="dl-${q.id}" maxlength="40" placeholder="${esc(q.chips.map((c) => c.label).slice(0, 3).join('、'))}…">
+      </div>`).join('');
+  }
+  function collectFreeAnswers() {
+    const out = {};
+    for (const q of QUESTIONS) {
+      const v = $('fq-' + q.id).value.trim();
+      if (v) out[q.id] = v;
+    }
+    return out;
+  }
+
+  function freeRules() {
+    return {
+      medial: $('frMedial').value, nasal: $('frNasal').value, checkedH: $('frCheckedH').value, tone: $('frTone').value,
+      dict: $('frDict').checked ? 'on' : 'off', mandarin: $('frMandarin').checked,
+    };
+  }
+  function freeOptions() {
+    return {
+      source: radio('frSource'), blend: radio('frBlend'), reference: radio('frRef'), rhyme: radio('frRhyme'), rules: freeRules(),
+      copyCheck: $('frCopy').checked, extra: $('frExtra').value, effort: $('frEffort').value, maxRepairs: Number($('frMaxRepairs').value),
+    };
+  }
+
+  function optSumHtml(o) {
+    const r = o.rules || {};
+    const rhyme = o.rhyme === 'none' ? [] : [LABEL.medial[r.medial], LABEL.nasal[r.nasal], LABEL.checkedH[r.checkedH]];
+    return [
+      `素材：${LABEL.source[o.source]}`, `融入：${LABEL.blend[o.blend]}`, `參考：${LABEL.reference[o.reference]}`,
+      LABEL.rhyme[o.rhyme] || o.rhyme, ...rhyme, LABEL.tone[r.tone], `常用字典：${r.dict === 'off' ? '不附' : '附'}`,
+      `照抄檢查：${o.copyCheck ? '開' : '關'}`, `華語詞：${r.mandarin === false ? '只提醒' : '檢查'}`, `effort ${o.effort}`, `最多修正 ${o.maxRepairs} 次`,
+    ].filter(Boolean).map((t) => `<span class="pill">${esc(t)}</span>`).join('') + (o.extra && o.extra.trim() ? '<span class="pill warn">有額外指示</span>' : '');
+  }
+
+  /** 這次的規則（lab-rules.js 的 ruleSummary）：硬規則（檢查）、送進去的軟規則、押韻判定 */
+  function rulesHtml(s) {
+    if (!s) return '';
+    const li = (list) => list.map((t) => `<li>${esc(typeof t === 'string' ? t : t.text)}</li>`).join('');
+    return `<div class="optgrid">
+      <div><h3 class="small">硬規則（程式檢查；接受條件和正式版一樣：沒有 fatal、預估至少 3 分、韻式合格就交出，接受不了就退回修正，用完還接受不了就失敗）</h3><ol class="small">${li(s.hard)}</ol></div>
+      <div><h3 class="small">押韻判定（硬規則的一部分）</h3>${s.rhyme.length ? `<ul class="small">${li(s.rhyme)}</ul>` : '<p class="small muted">這次不要求押韻。</p>'}</div>
+      <div><h3 class="small">軟規則（寫進系統指示，程式不檢查）</h3><ul class="small">${li(s.prompt)}</ul></div>
+    </div>`;
+  }
+
+  function updateFreeForm() {
+    const lim = freeLimits();
+    const o = freeOptions();
+    $('frWordsBox').hidden = o.source !== 'words';
+    $('frAnswersBox').hidden = o.source !== 'answers';
+    $('frFill').textContent = o.source === 'words' ? '填入範例單字' : '填入範例答案';
+    $('frRefBox').hidden = o.reference !== 'rewrite';
+    // 照抄檢查：沒有手動改過就跟著參考方式走（照著改寫預設關）
+    if (!copyTouched) $('frCopy').checked = o.reference !== 'rewrite';
+    o.copyCheck = $('frCopy').checked;
+
+    const words = parseFreeWords($('frWords').value);
+    const long = words.filter((w) => Array.from(w).length > lim.maxWordChars);
+    const tooMany = words.length > lim.maxWords;
+    $('frWordChips').innerHTML = words.length
+      ? `<span class="pill ${tooMany || long.length ? 'bad' : 'ok'}">${words.length}／${lim.maxWords} 個詞</span>` +
+        words.map((w) => `<span class="tag ${Array.from(w).length > lim.maxWordChars ? 'bad' : ''}" title="${Array.from(w).length > lim.maxWordChars ? '超過 ' + lim.maxWordChars + ' 個字' : ''}">${esc(w)}</span>`).join('') +
+        (long.length ? `<span class="small v-bad">有 ${long.length} 個詞超過 ${lim.maxWordChars} 個字</span>` : '') +
+        (o.blend === 'all' && words.join('').length > 28 ? '<span class="small v-warn">詞加起來超過 28 個字，全部用上幾乎不可能</span>' : '')
+      : '<span class="small muted">還沒有詞</span>';
+
+    const ref = resolveRef('frRefInput');
+    if (o.reference === 'rewrite') {
+      if (ref.id) {
+        const s = state.songById.get(ref.id);
+        $('frRefNote').innerHTML = `<span class="v-ok">〈${esc(s.title)}〉${esc(s.region)}</span>：${esc(s.summary)}`;
+      } else if (ref.id === null) $('frRefNote').innerHTML = '<span class="v-warn">還沒指定要改寫哪一首</span>';
+      else $('frRefNote').innerHTML = ref.matches.length ? `<span class="v-bad">有 ${ref.matches.length} 首符合，請打得更完整或從清單挑</span>` : '<span class="v-bad">找不到這首歌</span>';
+    }
+    $('frCopyHint').textContent = o.reference === 'rewrite'
+      ? '照著改寫時預設關：保留原歌句型，本來就會和原歌重疊。' + (o.copyCheck ? '（現在是開的）' : '')
+      : '連續 5 字和資料庫的歌詞相同就退回。「照著改寫」時預設關。';
+    $('frExtraCount').textContent = ` ${Array.from($('frExtra').value).length}／${lim.maxExtraChars}`;
+    $('frOptSum').innerHTML = optSumHtml(o);
+    $('frNote').textContent = `按「開始實驗」會真的請精靈寫歌（要花錢，費用在下面「花費」），時間預算 ${lim.timeBudgetMs / 1000} 秒；「預覽」只組出要送的訊息，不花錢。`;
+    save({ free: { source: o.source, words: $('frWords').value, answers: collectFreeAnswers(), blend: o.blend, reference: o.reference, ref: $('frRefInput').value, rhyme: o.rhyme, rules: o.rules, copyCheck: copyTouched ? o.copyCheck : null, extra: $('frExtra').value, maxRepairs: o.maxRepairs } });
+  }
+
+  function restoreFree() {
+    const f = load().free;
+    if (!f) return;
+    if (f.source) setRadio('frSource', f.source);
+    if (f.blend) setRadio('frBlend', f.blend);
+    if (f.reference) setRadio('frRef', f.reference);
+    if (f.rhyme) setRadio('frRhyme', f.rhyme);
+    const r = f.rules || {};
+    const setSel = (id, v) => { if (v && Array.from($(id).options).some((op) => op.value === v)) $(id).value = v; };
+    setSel('frMedial', r.medial); setSel('frNasal', r.nasal); setSel('frCheckedH', r.checkedH); setSel('frTone', r.tone);
+    if (r.dict) $('frDict').checked = r.dict !== 'off';
+    if (typeof r.mandarin === 'boolean') $('frMandarin').checked = r.mandarin;
+    $('frWords').value = f.words || '';
+    $('frExtra').value = f.extra || '';
+    $('frRefInput').value = f.ref || '';
+    if (f.maxRepairs != null) $('frMaxRepairs').value = String(f.maxRepairs);
+    for (const q of QUESTIONS) $('fq-' + q.id).value = (f.answers || {})[q.id] || '';
+    if (typeof f.copyCheck === 'boolean') { copyTouched = true; $('frCopy').checked = f.copyCheck; }
+  }
+
+  /** 請求 body；回傳 { body } 或 { error } */
+  function freeBody(dryRun) {
+    const o = freeOptions();
+    const body = Object.assign({ action: 'free' }, o);
+    if (o.source === 'words') body.words = $('frWords').value;
+    else body.answers = collectFreeAnswers();
+    if (o.reference === 'rewrite') {
+      const ref = resolveRef('frRefInput');
+      if (!ref.id) return { error: '「照著改寫」要先指定一首歌（從清單挑）。' };
+      body.referenceId = ref.id;
+    }
+    if (dryRun) body.dryRun = true;
+    return { body };
+  }
+
+  function resetFree(options) {
+    state.free = { options, responses: {}, attempts: {}, repairs: {}, prompt: null, candidates: [], chosen: null, waiting: null };
+    $('frOut').innerHTML = '';
+    $('frSummary').innerHTML = '';
+    $('frProgressList').innerHTML = '';
+    for (const [id, title] of [['f-cond', '條件'], ['f-refs', '參考'], ['f-attempts', '每次嘗試'], ['f-blend', '融入報告'], ['f-final', '最終結果'], ['f-cost', '花費']]) {
+      section(id, title, '', 'frOut').hidden = true;
+    }
+    for (const id of [FREE_IDS.msgs, FREE_IDS.system]) {
+      const d = document.createElement('details');
+      d.id = id;
+      d.className = 'card';
+      d.hidden = true;
+      $('frOut').appendChild(d);
+    }
+  }
+
+  function renderFreeCond(info) {
+    const o = state.free.options;
+    const el = section('f-cond', '條件', '', 'frOut');
+    el.hidden = false;
+    const counted = (x) => Object.entries(x || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${esc(k)}<b>×${n}</b></span>`).join('') || '<span class="zero">不限</span>';
+    const c = info.condition;
+    el.insertAdjacentHTML('beforeend', `
+      <div class="opt-sum">${optSumHtml(o)}</div>
+      <dl class="cond">
+        <dt>素材（${info.material.length} 項）</dt><dd class="tags">${info.material.map((w, i) => `<span class="tag"><b>${i + 1}</b> ${esc(w)}</span>`).join('') || '<span class="zero">沒有</span>'}</dd>
+        ${c ? `<dt>歌的類型</dt><dd class="tags">${counted(c.types)}</dd><dt>情緒</dt><dd class="tags">${counted(c.moods)}</dd>
+        <dt>年紀／工作／口吻</dt><dd>${esc([c.age || '不限', c.job || '不限', c.voice || '不限'].join('／'))}</dd>` : ''}
+        ${o.extra && o.extra.trim() ? `<dt>額外指示</dt><dd>${esc(o.extra.trim())}</dd>` : ''}
+      </dl>
+      ${(info.notes || []).map((n) => `<div class="box-warn">${esc(n)}</div>`).join('')}`);
+  }
+
+  const WORD_PARTS = [['imagery', '意象'], ['summary', '摘要'], ['region', '坪林']];
+  function renderFreeRefs(list, opts) {
+    const f = state.free;
+    const o = f.options;
+    const el = section('f-refs', o.reference === 'rewrite' ? '參考（照著改寫這一首）' : list.length ? `參考（${list.length} 首）` : '參考', '', 'frOut');
+    el.hidden = false;
+    if (!list.length) { el.insertAdjacentHTML('beforeend', '<p class="no-ref">這次沒有參考老歌。</p>'); return; }
+    const parts = o.reference === 'rewrite' ? [] : o.source === 'words' ? WORD_PARTS : PARTS;
+    const stanza = (c) => `<ul class="ref-stanza">${(c.stanza || []).map((l) => `<li><span class="han">${esc(l.han)}</span><span class="tl">${esc(l.tailo)}</span></li>`).join('')}</ul>`;
+    const rows = list.map((c) => `
+      <tr class="${c.id === f.chosen ? 'chosen' : ''}">
+        <td class="num">${c.rank}</td>
+        <td><b class="kai">〈${esc(c.title)}〉</b>${o.reference === 'rewrite' ? '<span class="badge">指定</span>' : ''}${c.id === f.chosen ? '<span class="badge green">精靈填的</span>' : ''}<br><span class="mono small muted">${esc(c.id)}</span> <span class="small muted">${esc(c.region)}${c.place && c.place !== c.region ? '・' + esc(c.place) : ''}</span><br><span class="small">${esc(c.summary)}</span>
+          ${o.reference === 'rewrite' ? stanza(c) : `<details><summary class="small">第一段</summary>${stanza(c)}</details>`}</td>
+        <td class="small">${esc((c.types || []).join('、'))}<br><span class="muted">${esc((c.moods || []).join('、'))}</span><br><span class="muted">意象 ${esc((c.imagery || []).join('、'))}</span></td>
+        ${c.score ? `<td class="num"><b>${c.score.total}</b></td>${parts.map(([k]) => `<td class="num ${c.score[k] ? '' : 'zero'}">${c.score[k]}</td>`).join('')}` : ''}
+      </tr>`).join('');
+    const head = parts.length ? `<th class="num">總分</th>${parts.map(([, t]) => `<th class="num">${t}</th>`).join('')}` : '';
+    const note = o.reference === 'rewrite'
+      ? `原歌第一段${opts && opts.referenceRhyme ? `押 <span class="tl">${esc(opts.referenceRhyme)}</span> 韻` : '的韻算不出來'}；請精靈保留句型與韻、把內容換成素材。`
+      : o.source === 'words'
+        ? '一串詞的分數：每個意象含有某個詞 +2、只有同一個字 +1；詞原樣出現在摘要 +2；坪林的歌 +1。'
+        : `分數和正式版一樣：類型每次 +3、情緒每次 +2、年紀 +2、工作 +2、口吻 +1、坪林 +1、意象和答案有同字（最多 +2）。取正式版 ${state.rules ? state.rules.candidates : ''} 首候選的前幾首。`;
+    el.insertAdjacentHTML('beforeend', `<p class="small muted">${note}</p>
+      <div class="scroll"><table class="tbl"><thead><tr><th class="num">#</th><th>歌</th><th>標籤</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>`);
+  }
+
+  function renderFreeAttempts() {
+    const f = state.free;
+    const ns = attemptNumbers(f);
+    const el = section('f-attempts', '每次嘗試', '', 'frOut');
+    el.hidden = !ns.length;
+    el.insertAdjacentHTML('beforeend', `<div class="attempts">${ns.map((n) => attemptHtml(n, f, true)).join('')}</div>`);
+  }
+
+  function renderBlend(b, final) {
+    const o = state.free.options;
+    const el = section('f-blend', final ? '融入報告' : '融入報告（最近一次嘗試）', '', 'frOut');
+    el.hidden = false;
+    const pct = b.total ? Math.round((b.usedCount / b.total) * 100) : 0;
+    const rule = o.blend === 'all' ? '這次「全部都要用」：沒用上的會當錯誤送回修正。' : o.blend === 'most' ? '這次「盡量用上」：沒用上的只給警告。' : '這次「當靈感」：不要求寫進歌裡，下面只是統計。';
+    const item = (it) => it.used
+      ? `<span class="bw used" title="${esc(it.note)}"><b>${esc(it.input)}</b><small>→ <span class="kai">${esc(it.tw)}</span>・第 ${it.line} 句</small>${it.note ? `<small class="note">${esc(it.note)}</small>` : ''}</span>`
+      : `<span class="bw miss" title="${esc(it.note)}"><b>${esc(it.input)}</b><small>沒用上</small>${it.note ? `<small class="note">${esc(it.note)}</small>` : ''}</span>`;
+    el.insertAdjacentHTML('beforeend', `
+      <div class="blend-head"><span>用上 <span class="big">${b.usedCount}</span>／${b.total} 個</span><span class="meter" aria-hidden="true"><span style="width:${pct}%"></span></span><span class="muted">${pct}%</span></div>
+      <p class="small muted">${rule}用上＝精靈回報的台語寫法真的出現在四句漢字裡（沒回報、但素材原樣出現也算）。</p>
+      <div class="blend-list">${b.items.map(item).join('')}</div>`);
+  }
+
+  function renderFreeFinal(msg) {
+    const r = msg.result;
+    const o = msg.options;
+    const el = section('f-final', r.ok ? '最終結果' : '最後一次嘗試（沒有通過）', '', 'frOut');
+    el.hidden = false;
+    const ref = r.reference;
+    const refHtml = o.reference === 'none'
+      ? '<p class="no-ref">這次沒有參考老歌。</p>'
+      : ref
+        ? `<p><b class="kai">〈${esc(ref.title)}〉</b> <span class="mono small">${esc(ref.id)}</span> <span class="small muted">${esc([ref.region, ref.place].filter(Boolean).join('・'))}</span></p>
+           <p class="small"><span class="muted">精靈說：</span>${esc(ref.note)}</p>
+           <ul class="ref-stanza">${(ref.stanza || []).map((l) => `<li><span class="han">${esc(l.han)}</span><span class="tl">${esc(l.tailo)}</span></li>`).join('')}</ul>`
+        : `<p class="v-bad">reference_id「${esc(r.output && r.output.reference_id)}」不是這次給的參考歌。</p>`;
+    const status = !r.ok ? `${r.attempts} 次都沒通過` : acceptedText(r.attempt, r.attempts, r.accepted, state.free);
+    el.insertAdjacentHTML('beforeend', `
+      <div class="card-head"><span class="final-title">${esc(r.song.title || '（沒有歌名）')}</span>
+        <span class="pill">${o.rhyme === 'none' ? '不要求押韻' : '押 <span class="tl">' + esc(r.song.rhyme || '—') + '</span>' + (r.report && r.report.lab ? '（' + esc(r.report.lab.pattern) + '）' : '')}</span>
+        <span class="pill ${!r.ok ? 'bad' : r.accepted ? 'warn' : 'ok'}">${esc(status)}</span>
+        <div class="actions"><button type="button" class="btn ghost" id="frToCheck">帶到檢查頁</button></div></div>
+      ${scoreHtml(r.score || (r.report && r.report.score), { acceptance: r.report && r.report.acceptance, accepted: r.accepted, acceptedWhy: acceptedWhy(state.free), rhymeMode: o.rhyme })}
+      ${gridHtml(msg.analysis, msg.copyLen, state.rules, msg.report, { rhymeMode: 'lab', copyCheck: o.copyCheck, requireSplit: true })}
+      ${reportHtml(r.report)}
+      <p><span class="muted">白話翻譯：</span>${esc(r.song.translation)}</p>
+      <div><h3 class="small muted">參考</h3>${refHtml}</div>
+      ${r.rules ? `<details><summary class="small">這次的規則（硬規則／押韻判定／軟規則）</summary>${rulesHtml(r.rules)}</details>` : ''}`);
+    $('frToCheck').addEventListener('click', () => { fillCheck(r.song.lines, r.song.title, '來源：自由實驗'); showTab('check'); });
+  }
+
+  function handleFree(msg) {
+    const f = state.free;
+    const t = msg.t;
+    const P = (text, cls) => progress(text, cls, t, 'frProgressList');
+    if (msg.trace) {
+      const tr = msg.trace;
+      if (tr.type === 'condition') renderFreeCond(tr);
+      else if (tr.type === 'candidates') { f.candidates = tr.candidates; f.refOpts = { referenceRhyme: tr.referenceRhyme }; renderFreeRefs(f.candidates, f.refOpts); }
+      else if (tr.type === 'prompt') { f.prompt = tr; f.waiting = 1; renderMessages(f, FREE_IDS); renderFreeAttempts(); }
+      else if (tr.type === 'response') {
+        f.responses[tr.attempt] = tr;
+        P(`第 ${tr.attempt} 次回應：${sec(tr.latencyMs)}、${usd(tr.cost.usd)}${tr.cost.estimated ? '（估算：由 ' + esc(tr.model) + ' 回答）' : ''}（stop_reason ${esc(tr.stopReason)}）`);
+        renderFreeAttempts();
+      } else if (tr.type === 'attempt') {
+        f.attempts[tr.attempt] = tr;
+        if (tr.output && tr.output.reference_id && f.candidates.length) { f.chosen = tr.output.reference_id; renderFreeRefs(f.candidates, f.refOpts); }
+        if (tr.report && tr.report.blend) renderBlend(tr.report.blend, false);
+        renderFreeAttempts();
+      } else if (tr.type === 'repair') {
+        f.repairs[tr.attempt] = { message: tr.message };
+        f.waiting = tr.attempt + 1;
+        renderFreeAttempts();
+        renderMessages(f, FREE_IDS);
+      } else if (tr.type === 'recover') {
+        f.recover = tr;
+        P(recoverText(tr), 'err');
+        renderFreeAttempts();
+      }
+      return;
+    }
+    switch (msg.stage) {
+      case 'filter': P(msg.count ? `參考歌 ${msg.count} 首` : '不參考老歌'); break;
+      case 'write': P('精靈開始寫歌'); break;
+      case 'check': P(checkText(msg, f), msg.ok ? 'ok' : 'err'); break;
+      case 'repair': P(`請精靈修正（第 ${msg.attempt} 次修正）`); break;
+      case 'done': case 'error': finishFree(msg); break;
+      default: break;
+    }
+  }
+
+  function finishFree(msg) {
+    const f = state.free;
+    f.waiting = null;
+    if (msg.stage === 'done' && msg.result && msg.result.accepted) f.accepted = msg.result.attempt;
+    renderFreeAttempts();
+    renderCost(msg.attempts || [], msg.total || { tokens: {}, usd: 0, latencyMs: 0 }, 'f-cost', 'frOut');
+    const spent = msg.attempts && msg.attempts.length ? ` · ${usd(msg.total.usd)}${msg.total.estimated ? '（估算）' : ''}` : '';
+    if (msg.blend) renderBlend(msg.blend, true);
+    if (msg.stage === 'done') {
+      renderFreeFinal(msg);
+      const b = msg.blend;
+      const blendText = b ? ` · 用上 ${b.usedCount}／${b.total}` : '';
+      const sc = msg.result && msg.result.score ? ` · 預估最多 ${msg.result.score.max} 分` : '';
+      const accepted = msg.ok && msg.result.accepted;
+      progress(`${msg.ok ? '完成' : '沒有通過'}：共 ${sec(msg.elapsedMs)}${spent}`, msg.ok ? 'ok' : 'err', msg.t, 'frProgressList');
+      $('frSummary').innerHTML = msg.ok
+        ? `<div class="banner ${accepted ? 'warn' : 'ok'}">${accepted ? '△' : '✓'} ${esc(acceptedText(msg.result.attempt, msg.result.attempts, accepted, f))}${sc}${blendText} · effort ${esc(msg.options.effort)} · 共 ${sec(msg.elapsedMs)}${spent}<a class="jump" href="#f-final">看結果 ↓</a></div>`
+        : `<div class="banner bad">✗ ${esc(msg.message)}${sc}${blendText}${spent}<a class="jump" href="#f-final">看最後一次 ↓</a></div>`;
+      return;
+    }
+    progress(`失敗：${esc(msg.message)}`, 'err', msg.t, 'frProgressList');
+    let html = `<div class="banner bad">✗ ${esc(msg.message)}（${esc(msg.error ? msg.error.kind : '')}）${spent}`;
+    if (msg.error && (msg.error.status || msg.error.message || msg.error.request_id)) html += `<br><span class="small mono">${esc([msg.error.status, msg.error.name, msg.error.message, msg.error.request_id].filter(Boolean).join(' · '))}</span>`;
+    $('frSummary').innerHTML = html + '</div>';
+    if (msg.analysis) {
+      const el = section('f-final', '最後一次嘗試的逐句分析（沒有通過）', '', 'frOut');
+      el.hidden = false;
+      el.insertAdjacentHTML('beforeend', scoreHtml(msg.report && msg.report.score, { acceptance: msg.report && msg.report.acceptance, rhymeMode: msg.options.rhyme }) +
+        gridHtml(msg.analysis, msg.copyLen, state.rules, msg.report, { rhymeMode: 'lab', copyCheck: msg.options.copyCheck, requireSplit: true }) + reportHtml(msg.report));
+    }
+  }
+
+  async function previewFree() {
+    const { body, error } = freeBody(true);
+    $('frProgress').hidden = true;
+    if (error) { $('frSummary').innerHTML = `<div class="banner bad">${esc(error)}</div>`; return; }
+    try {
+      const j = await api(body);
+      resetFree(j.options);
+      renderFreeCond(j);
+      renderFreeRefs(j.candidates, { referenceRhyme: j.referenceRhyme });
+      const el = section('f-preview', '預覽：要送給精靈的訊息（還沒送出）', '', 'frOut');
+      $('frOut').insertBefore(el, $('frOut').firstChild);
+      el.insertAdjacentHTML('beforeend', `<h3 class="small">這次的規則</h3>${rulesHtml(j.rules)}<details><summary class="small">系統指示（實驗室自己的一份，${fmt(j.systemChars)} 字，和正式版分開）</summary><pre>${esc(j.system)}</pre></details><p class="small muted">下面是這次的使用者訊息全文。輸出用自由實驗自己的格式（四句＋used，沒有 why、words）。</p><pre>${esc(j.user)}</pre>`);
+      $('frSummary').innerHTML = '<div class="banner ok">這只是預覽，沒有呼叫精靈、沒有花錢。</div>';
+    } catch (err) {
+      $('frSummary').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function runFree() {
+    if (frController) return;
+    const { body, error } = freeBody(false);
+    if (error) { $('frSummary').innerHTML = `<div class="banner bad">${esc(error)}</div>`; return; }
+    if (body.effort === 'high' && !window.confirm('effort high 比較慢、也比較貴（思考的 token 算輸出價）。確定要用 high 嗎？')) return;
+    resetFree(body);
+    frController = new AbortController();
+    $('frRun').disabled = true;
+    $('frPreview').disabled = true;
+    $('frStop').hidden = false;
+    $('frProgress').hidden = false;
+    const started = Date.now();
+    $('frElapsed').innerHTML = '<span class="spinner"></span> 0.0 秒';
+    frTimer = setInterval(() => { $('frElapsed').innerHTML = `<span class="spinner"></span> ${sec(Date.now() - started)}`; }, 200);
+    progress(`送出：${esc(LABEL.blend[body.blend])}、${esc(LABEL.reference[body.reference])}、${esc(LABEL.rhyme[body.rhyme])}、effort ${esc(body.effort)}、最多修正 ${body.maxRepairs} 次`, '', 0, 'frProgressList');
+    try {
+      const res = await fetch('/api/lab', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: frController.signal });
+      if (!res.ok || !String(res.headers.get('content-type') || '').includes('ndjson')) {
+        const j = await res.json().catch(() => null);
+        throw new Error((j && j.error) || ('HTTP ' + res.status));
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, i).trim();
+          buf = buf.slice(i + 1);
+          if (line) handleFree(JSON.parse(line));
+        }
+      }
+      if (buf.trim()) handleFree(JSON.parse(buf));
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        progress('已停止（伺服器端的呼叫也會一起中止）', 'err', Date.now() - started, 'frProgressList');
+        $('frSummary').innerHTML = '<div class="banner bad">已停止。已經送出的呼叫照樣會計費。</div>';
+      } else {
+        progress('失敗：' + esc(err.message), 'err', Date.now() - started, 'frProgressList');
+        $('frSummary').innerHTML = `<div class="banner bad">${esc(err.message)}</div>`;
+      }
+    } finally {
+      clearInterval(frTimer);
+      $('frElapsed').textContent = sec(Date.now() - started);
+      frController = null;
+      $('frRun').disabled = false;
+      $('frPreview').disabled = false;
+      $('frStop').hidden = true;
+    }
+  }
+
+  document.querySelector('#panel-free').addEventListener('input', (e) => {
+    if (e.target.id === 'frCopy') copyTouched = true;
+    updateFreeForm();
+  });
+  document.querySelector('#panel-free').addEventListener('change', updateFreeForm);
+  $('frFill').addEventListener('click', () => {
+    if (radio('frSource') === 'words') $('frWords').value = FREE_WORDS[freeExample++ % FREE_WORDS.length];
+    else { const ex = EXAMPLES[freeExample++ % EXAMPLES.length]; for (const q of QUESTIONS) $('fq-' + q.id).value = ex[q.id] || ''; }
+    updateFreeForm();
+  });
+  $('frClear').addEventListener('click', () => {
+    if (radio('frSource') === 'words') $('frWords').value = '';
+    else for (const q of QUESTIONS) $('fq-' + q.id).value = '';
+    updateFreeForm();
+  });
+  // 只有按「開始實驗」才會呼叫精靈（要花錢）；這一區沒有 <form>，在欄位裡按 Enter 不會送出
+  $('frRun').addEventListener('click', runFree);
+  $('frPreview').addEventListener('click', previewFree);
+  $('frStop').addEventListener('click', () => { if (frController) frController.abort(); });
+
+  /* ---------------- 開始 ---------------- */
+  async function init() {
+    renderQuestions();
+    renderCheckRows();
+    renderToneBoxes();
+    renderFreeQuestions();
+    restoreFree();
+    updateFreeForm();
+    const saved = load();
+    try {
+      const [rules, songs] = await Promise.all([api({ action: 'rules' }), api({ action: 'songs' })]);
+      state.rules = rules;
+      state.songs = songs.songs;
+      state.songById = new Map(songs.songs.map((s) => [s.id, s]));
+      $('songList').innerHTML = songs.songs.map((s) => `<option value="${esc(s.id)}〈${esc(s.title)}〉${esc(s.region)}">${esc(s.summary)}</option>`).join('');
+      $('effort').value = 'low';
+      if (saved.maxRepairs != null) $('maxRepairs').value = String(saved.maxRepairs);
+      if (saved.ref) $('refInput').value = saved.ref;
+      updateRefNote();
+      updateHints();
+      updateFreeForm();
+      renderStats(rules);
+      renderRubric();
+      renderRhymeRules();
+      renderForbidden();
+      renderRhymes();
+      renderLexicon();
+      updateCounts();
+      if ($('lkRhyme').value.trim()) runLookup();
+      $('sysDetails').querySelector('summary').textContent = `系統指示全文（${fmt(rules.systemChars)} 字）`;
+      $('sysText').textContent = rules.system;
+    } catch (err) {
+      $('loadError').hidden = false;
+      $('loadError').textContent = '讀不到 /api/lab：' + err.message + '。請確認是從本機 dev server（node --env-file=.env.local tools/dev-server.js）打開這一頁。';
+      $('status').innerHTML = '<span class="pill bad">連不到 /api/lab</span>';
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

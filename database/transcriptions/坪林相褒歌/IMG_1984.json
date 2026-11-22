@@ -1,0 +1,32 @@
+{
+  "photo": "IMG_1984.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 86,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "lyrics", "lines": [
+          { "stanza_break": true },
+          { "speaker": "女", "han": "欲招〔咧〕阿君挽仝逝", "tailo_raw": "berh4tsio1〔lerh4〕a1kun1 # ban2kang5tsua7 #" },
+          { "han": "我靠挽茶咧生活", "tailo_raw": "gua2kho3ban2te5 # terh4sing1uah8 #" },
+          { "han": "這稜〔咧〕挽了別稜紲", "tailo_raw": "tsit4ling5 # 〔lerh4〕ban2liau2 # pat8ling5 # sua3 #" },
+          { "han": "〔我〕日頭較大〔嘛〕毋驚熱", "tailo_raw": "〔gua2〕jit8thau5 # khah4tua7 # 〔ma7〕m5kiann1juah8 #" },
+          { "stanza_break": true },
+          { "speaker": "男", "han": "娘來招哥挽仝逝", "tailo_raw": "niu5 # lai5tsio1ko1 # ban2kang5tsua7 #" },
+          { "han": "予阮心頭齊快活", "tailo_raw": "hoo7gun2sim1thau5 # tsau5khuinn3uah8 #" },
+          { "han": "會得佮娘〔你〕行相倚", "tailo_raw": "e7tit4kah4niu5 # 〔lir2〕kiann5sio1ua2 #" },
+          { "han": "據在日曝〔講〕毋驚熱", "tailo_raw": "kir3tsai7jit8phak8 # 〔kong2〕m5kiann1luah8 #" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "欲招〔咧〕阿君挽仝欉", "tailo_raw": "berh4tsio1〔lerh4〕a1kun1 # ban2kang5tsang5 #" },
+          { "han": "佮哥〔你〕開講〔是〕規半工", "tailo_raw": "kah4ko1 # 〔lir2〕khai1kang2 # 〔si7〕kui1puann3kang1 #" }
+        ] },
+        { "type": "other", "text": "本頁沒有歌名，是上一頁那首男女對唱採茶歌的延續（女「仝逝」、男「仝逝」兩段，以及女「仝欉」段的前兩句，後兩句續見第87頁）。右側可見紙背透過來的字與隔壁頁的頁緣，未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

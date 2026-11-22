@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_2039.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 140,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 63, "title": "燒酒溫佇茶鈷內",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.26",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "燒酒溫佇茶鈷內", "tailo_raw": "sio1tsiu2 # un1tir7te5koo2lai7 #" },
+          { "han": "大隻閹雞掠來刣", "tailo_raw": "tua7tsiah4iam1kue1 # liah8lai5thai5 #" },
+          { "han": "差人落街去買菜", "tailo_raw": "tshe1lang5loh8kue1 # khir3bue2tshai3 #" },
+          { "han": "心愛哥花猶未來", "tailo_raw": "sim1ai3ko1hue1 # ia2ber7lai5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "茶鈷", "gloss": "茶壺。" },
+          { "term": "閹雞", "gloss": "閹割過的公雞。" },
+          { "term": "刣", "gloss": "宰殺。" },
+          { "term": "落街", "gloss": "到街上去。" },
+          { "term": "猶未", "gloss": "還沒、尚未。" }
+        ] },
+        { "type": "translation_own", "text": "酒正放在茶壺裡溫著；把那隻大閹雞抓來宰了；又叫人上街去買菜；可是我心上那位俊俏的阿哥，到這時還不見人影。" },
+        { "type": "analysis_own", "text": "這首用賦的手法，一件件鋪陳女子為情郎張羅的一桌酒菜：茶壺裡溫著酒，忙著殺閹雞下酒，又吩咐人上街買菜。作者指出歌者接連用了「溫佇」「掠來」「差人」「落街」「買菜」這些動作詞，讓畫面像動畫一樣活起來；酒、雞、菜按順序一道道端出（賞析續見第141頁）。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第141頁）左半，內容見 IMG_2040，未重複轉錄；本頁紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p140 translation_own：末句「心愛的英俊哥哥，到現在還沒來」與書上釋義幾乎相同，改寫為「心上那位俊俏的阿哥，到這時還不見人影」"
+    ],
+    "confidence": "high"
+  }
+}

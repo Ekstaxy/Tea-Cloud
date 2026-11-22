@@ -1,0 +1,1175 @@
+<title>大家的相褒歌</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 投影端：夜晚的茶山。中間是精靈用觀眾的詞寫的四句歌（每字下方台羅），右邊是剛送上山的詞與 QR code。 */
+/* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。只做夜色一套配色。 */
+:root {
+  --night: #0F2A1C;
+  --night-2: #0A1D13;
+  --night-3: #163A27;
+  --cream: #F4EFE3;
+  --cream-2: #DDD6C4;
+  --tl: #C4C9B4;
+  --muted: #A6AE98;
+  --gold: #F2CF8A;
+  --gold-light: #FBE7BC;
+  --gold-dim: #CDB27A;
+  --gold-wash: rgba(242, 207, 138, 0.15);
+  --gold-line: rgba(242, 207, 138, 0.42);
+  --seal: #B9402F;
+  --seal-bright: #E0654F;
+  --on-seal: #FFF6EE;
+  --tea: #B5CC97;
+  --panel: rgba(244, 239, 227, 0.05);
+  --panel-line: rgba(244, 239, 227, 0.11);
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background-color: var(--night-2);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 32% 0%, rgba(38, 92, 62, 0.55), transparent 65%),
+    linear-gradient(180deg, var(--night) 0%, #0C2318 62%, #08170F 100%);
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+h1, h2, p { margin: 0; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- 夜空與山（裝飾，固定在背景） ---------- */
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.stars { position: absolute; inset: 0 0 35% 0; width: 100%; height: 65%; }
+.stars circle { fill: #FFF8E6; }
+.stars .tw { animation: twinkle var(--tw, 5s) ease-in-out infinite; animation-delay: var(--td, 0s); }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.moon {
+  position: absolute; top: 3vh; right: 31vw; width: 15vh; height: 15vh; border-radius: 50%;
+  background: radial-gradient(circle at 46% 44%, rgba(255, 246, 222, 0.5) 0 18%, rgba(242, 207, 138, 0.16) 40%, transparent 70%);
+}
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
+.mist {
+  position: absolute; left: -25%; right: -25%; bottom: 12vh; height: 20vh;
+  background:
+    radial-gradient(ellipse 30% 50% at 28% 55%, rgba(214, 228, 206, 0.075), transparent 70%),
+    radial-gradient(ellipse 26% 45% at 72% 45%, rgba(214, 228, 206, 0.06), transparent 70%);
+  animation: mist 70s ease-in-out infinite alternate;
+}
+@keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.fly {
+  position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 10px 3px rgba(242, 207, 138, 0.45); opacity: 0;
+  animation: fly var(--dur) ease-in-out var(--delay) infinite;
+}
+@keyframes fly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  25% { opacity: 0.75; }
+  55% { opacity: 0.35; transform: translate(var(--dx), var(--dy)); }
+  80% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.7), calc(var(--dy) * -0.3)); }
+}
+
+/* ---------- 版面 ---------- */
+.stage {
+  position: relative; z-index: 1; box-sizing: border-box;
+  height: 100vh; height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(250px, 22vw, 50vw);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "head side" "song side" "foot side";
+  column-gap: 3vw; row-gap: 1.2vh;
+  padding: 3vh max(16px, 3vw) 2.2vh;
+}
+.stage.calm { cursor: none; }
+
+.head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: 0.6vh 1.4vw; }
+.brand { display: flex; align-items: center; gap: 0.9vw; }
+.mark {
+  flex: none; display: grid; place-items: center; width: 5.2vh; height: 5.2vh; min-width: 34px; min-height: 34px;
+  border-radius: 7px; background: var(--seal); color: var(--on-seal); transform: rotate(-6deg);
+  font-family: var(--font-kai); font-weight: 700; font-size: max(11px, 1.7vh); line-height: 1.02; text-align: center;
+}
+.head h1 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.5rem, 4.2vh, 6rem); letter-spacing: 0.08em; line-height: 1.15; }
+.lede { color: var(--muted); font-size: clamp(0.85rem, 1.9vh, 2.6rem); }
+
+/* ---------- 歌 ---------- */
+.song-area {
+  grid-area: song; position: relative; min-height: 0; overflow: hidden;
+  display: grid; align-content: center; justify-items: center;
+  container-type: inline-size;
+}
+.song {
+  /* --fit 由 fitSong() 設定：歌區高度不夠時（720p 遇上很長的翻譯）整首等比例縮一點 */
+  --fit: 1;
+  --han: calc(min(7.6vh, 6.4vw) * var(--fit));
+  width: 100%; display: grid; justify-items: center;
+  transition: opacity 1.1s ease, filter 1.1s ease;
+}
+@supports (width: 1cqi) { .song { --han: calc(min(7.6vh, 9.9cqi) * var(--fit)); } }
+.song.dim { opacity: 0.22; filter: blur(2px) saturate(0.7); }
+
+.song-head { display: flex; align-items: center; gap: calc(var(--han) * 0.3); margin-bottom: calc(var(--han) * 0.4); max-width: 100%; }
+.seal {
+  flex: none; display: grid; place-items: center;
+  width: calc(var(--han) * 0.64); height: calc(var(--han) * 0.64); border-radius: calc(var(--han) * 0.09);
+  background: var(--seal); color: var(--on-seal); transform: rotate(-6deg);
+  font-family: var(--font-kai); font-weight: 700; font-size: max(11px, calc(var(--han) * 0.22)); line-height: 1;
+}
+.song-head > div { min-width: 0; }
+.song-title {
+  font-family: var(--font-kai); font-weight: 700; color: var(--gold);
+  font-size: max(18px, calc(var(--han) * 0.48)); letter-spacing: 0.06em; line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.song-time { display: block; color: var(--muted); font-size: max(12px, calc(var(--han) * 0.155)); letter-spacing: 0.04em; }
+
+.lines { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: calc(var(--han) * 0.3); }
+.line { display: grid; justify-items: center; }
+.cells { display: flex; justify-content: center; gap: calc(var(--han) * 0.08); }
+.cell {
+  position: relative; display: grid; justify-items: center; align-content: start;
+  width: calc(var(--han) * 1.3);
+  padding: calc(var(--han) * 0.06) 0 calc(var(--han) * 0.09);
+}
+.cell .han {
+  font-family: var(--font-kai); font-weight: 700; font-size: var(--han); line-height: 1.12;
+  color: var(--cream); text-shadow: 0 0 0.4em rgba(242, 207, 138, 0.14);
+}
+.cell .tl {
+  font-family: var(--font-latin); font-style: normal; white-space: nowrap; line-height: 1.3;
+  font-size: max(10px, calc(var(--han) * 0.25)); color: var(--tl); letter-spacing: 0.01em;
+}
+.tl-line { font-family: var(--font-latin); color: var(--tl); font-size: max(10px, calc(var(--han) * 0.25)); text-align: center; }
+/* 押韻字：下方小紅點 */
+.cell.rhyme::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--han) * -0.08);
+  width: calc(var(--han) * 0.09); height: calc(var(--han) * 0.09); margin-left: calc(var(--han) * -0.045);
+  border-radius: 50%; background: var(--seal-bright);
+}
+/* 前二後二（AABB）的第二組韻：綠圈（同手機），和第一組的紅點用形狀也分得出來 */
+.cell.rhyme.rhyme-b::after {
+  box-sizing: border-box; width: calc(var(--han) * 0.12); height: calc(var(--han) * 0.12); margin-left: calc(var(--han) * -0.06);
+  background: transparent; border: max(2px, calc(var(--han) * 0.025)) solid var(--tea);
+}
+/* 觀眾送上來的詞：淡金色底＋「來自觀眾」 */
+.aud {
+  position: relative; display: flex; gap: calc(var(--han) * 0.08);
+  border-radius: calc(var(--han) * 0.2);
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 1px var(--gold-line), 0 0 calc(var(--han) * 0.5) rgba(242, 207, 138, 0.13);
+}
+.aud .han { color: var(--gold-light); text-shadow: 0 0 0.45em rgba(242, 207, 138, 0.4); }
+.aud .tl { color: var(--gold); }
+.aud-tag {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -58%);
+  font-style: normal; font-family: var(--font-sans); font-weight: 500; white-space: nowrap; line-height: 1;
+  font-size: max(14px, calc(var(--han) * 0.2)); letter-spacing: 0.1em;
+  padding: 0.32em 0.75em; border-radius: 999px;
+  background: var(--night); color: var(--gold); border: 1px solid var(--gold-line);
+}
+
+.translation {
+  margin-top: calc(var(--han) * 0.5); max-width: 36em; text-align: center; text-wrap: balance;
+  font-size: max(18px, calc(var(--han) * 0.3)); line-height: 1.6; color: var(--cream-2);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.meta {
+  margin-top: calc(var(--han) * 0.22); display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 0.3em 1.6em; font-size: max(18px, calc(var(--han) * 0.28)); color: var(--gold-dim);
+}
+.meta .used { display: inline-flex; align-items: center; gap: 0.45em; }
+.meta .swatch { width: 1.1em; height: 0.75em; border-radius: 0.2em; background: var(--gold-wash); box-shadow: inset 0 0 0 1px var(--gold-line); }
+
+.empty { display: grid; justify-items: center; gap: 1.6vh; text-align: center; max-width: min(100%, 76vh); box-sizing: border-box; padding: 0 2vw; }
+.empty b { font-family: var(--font-kai); font-size: clamp(1.6rem, 5.4vh, 8rem); color: var(--gold); letter-spacing: 0.06em; line-height: 1.25; }
+.empty span { color: var(--cream-2); font-size: clamp(1rem, 2.4vh, 3.6rem); line-height: 1.6; text-wrap: balance; }
+
+/* 新歌浮現：一句一句、一個字一個字，台羅跟著字出現（--d 是每個字的延遲） */
+@keyframes ink-in { from { opacity: 0; transform: translateY(0.2em) scale(0.96); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
+@keyframes glow-in { from { opacity: 0; box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-18deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg); } }
+.song.reveal .seal { animation: stamp 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.song.reveal .song-head > div { animation: rise-in 0.7s var(--ease-out) 0.15s both; }
+.song.reveal .cell .han { animation: ink-in 0.75s var(--ease-out) both; animation-delay: var(--d); }
+.song.reveal .cell .tl { animation: rise-in 0.6s var(--ease-out) both; animation-delay: calc(var(--d) + 0.2s); }
+.song.reveal .cell.rhyme::after { animation: pop-in 0.4s var(--ease-out) both; animation-delay: calc(var(--d) + 0.45s); }
+.song.reveal .aud { animation: glow-in 0.9s ease-out both; animation-delay: var(--d); }
+.song.reveal .after { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--end); }
+
+/* ---------- 精靈寫歌中 ---------- */
+.conjure {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; align-content: center; justify-items: center; gap: 2.4vh; text-align: center;
+  --halo: min(30vh, 46vw);
+  --orb-fs: clamp(1rem, 3vh, 4rem);
+  /* 繞圈的詞離光圈中心 0.72 × halo，會超出光圈邊緣 0.22 × halo 再加半個字高（行高 1.5）。
+     光圈上下都讓出這段，下面那句說明才不會被繞過來的詞蓋到，整組也還是置中。 */
+  --orb-out: calc(var(--halo) * 0.22 + var(--orb-fs) * 0.8);
+  opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+}
+.conjure.on { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
+.halo { position: relative; width: var(--halo); height: var(--halo); margin: var(--orb-out) 0; }
+.ring { position: absolute; inset: 0; animation: spin 7s linear infinite; }
+.ring.r2 { animation-duration: 11s; animation-direction: reverse; }
+.ring i {
+  position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
+  background: radial-gradient(circle, #FFF9E6 0 22%, var(--gold) 52%, rgba(242, 207, 138, 0) 72%);
+  box-shadow: 0 0 calc(var(--s) * 1.2) rgba(242, 207, 138, 0.55);
+  opacity: var(--o); transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spirit {
+  position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%;
+  filter: drop-shadow(0 0 calc(var(--halo) * 0.05) rgba(242, 207, 138, 0.8));
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
+.orbit { position: absolute; inset: -22%; --R: calc(var(--halo) * 0.72); animation: spin 26s linear infinite reverse; }
+.orbit .arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)); }
+.orbit .arm span { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-50% - var(--R))) rotate(calc(var(--a) * -1)); }
+.orbit .arm b {
+  display: block; animation: spin 26s linear infinite; white-space: nowrap;
+  font-family: var(--font-kai); font-weight: 700; color: var(--gold-light);
+  font-size: var(--orb-fs); line-height: 1.5; text-shadow: 0 0 0.6em rgba(242, 207, 138, 0.55);
+}
+.conjure-text {
+  font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.08em;
+  font-size: clamp(1.2rem, 3.6vh, 5.4rem); color: var(--cream);
+  text-shadow: 0 0 1em rgba(242, 207, 138, 0.35);
+}
+
+/* ---------- 右欄：送上茶山的詞＋QR ---------- */
+.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
+.words-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+.words-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.words-head h2 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.1rem, 2.8vh, 4rem); color: var(--gold); letter-spacing: 0.06em; }
+.count { color: var(--muted); font-size: clamp(0.8rem, 1.7vh, 2.4rem); font-variant-numeric: tabular-nums; }
+.words {
+  flex: 1; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 1.1vh;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+}
+.word {
+  flex: none; display: flex; align-items: center; gap: 0.8vw; min-width: 0;
+  padding: 0.9vh 1vw; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--panel-line);
+}
+.word svg { flex: none; width: 2.2vh; height: 2.2vh; min-width: 14px; min-height: 14px; }
+.word .leaf { fill: var(--tea); opacity: 0.7; }
+.word .vein { stroke: var(--night); stroke-width: 1.4; fill: none; }
+.word .h { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.15rem, 3.3vh, 5rem); line-height: 1.2; color: var(--cream); white-space: nowrap; }
+.word .t { font-family: var(--font-latin); font-size: clamp(0.78rem, 1.75vh, 2.6rem); color: var(--tl); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.word.newest { border-color: var(--gold-line); background: var(--gold-wash); }
+.word.newest .leaf { fill: var(--gold); opacity: 1; }
+.word.newest .h { color: var(--gold-light); }
+.words-empty { color: var(--muted); font-size: clamp(0.9rem, 2vh, 2.6rem); }
+
+.qr-card {
+  flex: none; display: grid; justify-items: center; gap: 1.1vh; text-align: center;
+  padding: 2vh 1.2vw; border-radius: 18px; background: var(--panel); border: 1px solid var(--panel-line);
+}
+.qr {
+  box-sizing: border-box; width: clamp(120px, 21vh, 560px); height: clamp(120px, 21vh, 560px);
+  border-radius: 12px; background: var(--cream);
+  display: grid; place-items: center;
+}
+/* 留白（quiet zone）畫在 SVG 裡，剛好 4 格，外框不再另加 padding */
+.qr svg { width: 100%; height: 100%; display: block; }
+.qr .fallback { padding: 8%; color: var(--night); font-family: var(--font-latin); font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
+.qr-cap { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1rem, 2.6vh, 3.6rem); line-height: 1.35; color: var(--cream); text-wrap: balance; }
+.qr-host { font-family: var(--font-latin); font-size: clamp(0.75rem, 1.6vh, 2.2rem); color: var(--muted); overflow-wrap: anywhere; }
+
+.foot { grid-area: foot; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: clamp(0.8rem, 1.75vh, 2.4rem); color: var(--muted); }
+.conn { display: inline-flex; align-items: center; gap: 0.5em; }
+.conn::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--muted); }
+.conn.ok::before { background: var(--tea); }
+.conn.demo::before { background: var(--gold); }
+.conn.error::before { background: var(--seal-bright); }
+.hint { transition: opacity 0.6s ease; }
+.calm .hint { opacity: 0; }
+
+/* ---------- 窄螢幕或直立：上下排、可以往下捲 ---------- */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .stage {
+    height: auto; min-height: 100vh; min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: "head" "song" "side" "foot";
+    row-gap: 3vh; padding-top: max(20px, 3vh);
+  }
+  .song-area { min-height: 52vh; padding: 2vh 0; }
+  .song { --han: min(6.4vh, 9.5vw); }
+  @supports (width: 1cqi) { .song { --han: min(6.4vh, 9.9cqi); } }
+  .conjure { --halo: min(26vh, 52vw); }
+  .conjure-text { font-size: clamp(1.1rem, 6vw, 2.2rem); padding: 0 8px; }
+  .words { max-height: 42vh; min-height: 18vh; }
+  .word { padding: 8px 12px; gap: 10px; }
+  .qr-card { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; align-items: center; column-gap: 16px; padding: 14px; }
+  .qr-card .qr { grid-row: span 2; width: 128px; height: 128px; }
+  .moon { right: -5vh; top: -4vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .fly { opacity: 0.5; }
+}
+</style>
+
+<div class="sky" aria-hidden="true">
+  <svg class="stars" id="stars" preserveAspectRatio="none" viewBox="0 0 1000 650"></svg>
+  <div class="moon"></div>
+  <div class="mist"></div>
+  <svg class="hills" viewBox="0 0 1600 400" preserveAspectRatio="none">
+    <path fill="#143A25" d="M0 205C120 168 205 118 305 138c100 20 160-40 262-50 100-10 158 60 258 50 120-12 180-70 300-60 120 10 182 70 282 55 80-12 140-26 193-16V400H0Z"/>
+    <path fill="#10301E" d="M0 262c140-30 222-62 342-47 120 15 180-35 300-40 120-5 180 55 320 50 140-5 200-45 320-35 120 10 220 50 318 40V400H0Z"/>
+    <g fill="none" stroke="rgba(181,204,151,0.07)" stroke-width="2">
+      <path d="M90 300c170-22 330-30 470-14"/><path d="M130 318c160-18 320-24 470-10"/><path d="M1020 290c160-20 310-18 470-2"/><path d="M1060 308c150-16 300-14 440 0"/>
+    </g>
+    <path fill="#0B2416" d="M0 322c200-30 362-22 522-12 180 12 300-30 480-25 180 5 300 35 598 15V400H0Z"/>
+  </svg>
+  <div id="flies"></div>
+</div>
+
+<div class="stage" id="stage">
+  <header class="head">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">相褒</span>
+      <h1>大家的相褒歌</h1>
+    </div>
+    <p class="lede">每個人送上茶山的詞，精靈把它們寫成一首歌</p>
+  </header>
+
+  <main class="song-area" aria-label="精靈寫的相褒歌">
+    <article class="song" id="song"></article>
+    <div class="conjure" id="conjure" aria-hidden="true">
+      <div class="halo">
+        <div class="ring" id="ring-1"></div>
+        <div class="ring r2" id="ring-2"></div>
+        <div class="orbit" id="orbit"></div>
+        <svg class="spirit" viewBox="0 0 24 24">
+          <defs>
+            <linearGradient id="spirit-fill" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#E3B65E"/><stop offset="0.6" stop-color="#F2CF8A"/><stop offset="1" stop-color="#FFF6DC"/>
+            </linearGradient>
+          </defs>
+          <path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="url(#spirit-fill)"/>
+          <path d="M3 21 19 5" stroke="#8A6A2C" stroke-width="0.9" fill="none" opacity="0.6"/>
+        </svg>
+      </div>
+      <p class="conjure-text">精靈正在把大家的詞寫成歌……</p>
+    </div>
+  </main>
+
+  <aside class="side">
+    <section class="words-panel" aria-labelledby="words-h">
+      <header class="words-head">
+        <h2 id="words-h">送上茶山的詞</h2>
+        <span class="count" id="count"></span>
+      </header>
+      <ol class="words" id="words" aria-live="off"></ol>
+    </section>
+    <section class="qr-card" aria-label="手機掃描">
+      <div class="qr" id="qr"></div>
+      <p class="qr-cap">掃描，讓精靈為你唱一首</p>
+      <p class="qr-host" id="qr-host"></p>
+    </section>
+  </aside>
+
+  <footer class="foot">
+    <span class="conn" id="conn">連線中…</span>
+    <span class="hint">按 F 全螢幕</span>
+  </footer>
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" integrity="sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- 設定 ----------
+  const params = new URLSearchParams(location.search);
+  // ?demo=1 用內建假資料；?demo=empty 從還沒有歌開始；?demo=fail 第一次寫歌失敗；?demo=busy 第一次遇到別台正在寫
+  // 不是從網站打開（本機檔案、預覽快照）就沒有 /api 可以問，直接放示範
+  const DEMO = params.has('demo') ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? null : '1');
+  // 每 30 秒一次（從這一次開始時算，不是寫完歌才算）：問伺服器有沒有新詞（有就請精靈寫一首帶著這些詞的新歌），
+  // 沒有新歌就換下一首之前的歌。閒置時也照樣每 30 秒問（一次 GET 3 個 Redis 指令，一小時約 360 個）
+  const TICK_MS = DEMO ? 8000 : 30000;
+  const WAIT_POLL_MS = DEMO ? 3000 : 8000;    // 別台正在寫（POST 回 202 或狀態說 generating）時，等新歌的輪詢間隔
+  const LOCK_MS = 150000;                     // 與伺服器的生成鎖同長
+  const STALE_MS = 20000;                     // CDN 快取最多舊 15 秒：等別台寫歌時，這段時間內的「沒在寫」可能是舊的
+  const ROTATE_MAX = 10;                      // 輪流目前這首＋之前 9 首
+  const GET_TIMEOUT_MS = 15000;
+  const POST_TIMEOUT_MS = 130000;             // 函式最長 120 秒
+  const SITE_FALLBACK = 'https://tea-song.vercel.app/';
+  const STEP = 0.12, LINE_PAUSE = 0.45, START = 0.55; // 浮現節奏（秒）
+
+  const $ = (s) => document.querySelector(s);
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => reducedQuery.matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- 狀態（只改這裡，再 render） ----------
+  const view = {
+    central: null,      // 最新的一首 { song, wordsUsed, reference, at }
+    recent: [],         // 之前的幾首（新的在前，同樣的形狀）
+    showIdx: 0,         // 正在顯示輪流清單 [central, ...recent] 的第幾首；0 是最新的
+    words: [],          // 新到舊，最多 24 個
+    pending: [],        // 等著寫進歌裡的詞（最舊的在前）
+    total: 0,
+    rev: 0,             // 伺服器的詞庫版本（送上或拿掉一個詞就加一），用來認出 CDN 的舊快取
+    conn: DEMO ? 'demo' : 'connecting',
+    generating: false,
+    note: '',           // 頁尾的小提醒（例如這次沒寫成）
+  };
+
+  // ---------- 與伺服器 ----------
+  async function fetchJSON(url, opts, timeoutMs) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, Object.assign({ cache: 'no-store', signal: ctl.signal }, opts));
+      const body = await res.json().catch(() => null);
+      return { status: res.status, body };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const realApi = {
+    async get() {
+      const r = await fetchJSON('/api/central', { method: 'GET' }, GET_TIMEOUT_MS);
+      if (r.status !== 200 || !r.body) throw new Error('GET /api/central ' + r.status);
+      return r.body;
+    },
+    post() {
+      return fetchJSON('/api/central', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      }, POST_TIMEOUT_MS);
+    },
+  };
+  const api = DEMO ? demoApi(DEMO) : realApi;
+
+  // ---------- 合併伺服器的狀態（只動 view 與 waitUntil；test/central.test.js 把這一段單獨拿出來跑） ----------
+  function toMs(x) {
+    if (typeof x === 'number' && isFinite(x)) return x;
+    const t = Date.parse(x);
+    return isFinite(t) ? t : 0;
+  }
+  const wordKey = (w) => (w.han || '') + '|' + toMs(w.at);
+  const songKey = (c) => toMs(c.at) + '|' + ((c.song && c.song.lines) || []).map((l) => l && l.han).join('/');
+  const newestAt = (list) => list.reduce((m, w) => Math.max(m, toMs(w.at)), 0);
+
+  const songOf = (c) => (c && c.song && Array.isArray(c.song.lines)
+    ? { song: c.song, wordsUsed: c.wordsUsed || [], reference: c.reference || null, at: toMs(c.at) } : null);
+
+  // 把伺服器回來的狀態併進 view。CDN 快取可能回舊資料，所以靠詞庫版本 rev 分新舊：
+  //   rev 比手上的舊 → 整份都是舊快取，不用（歌和 rev 在伺服器的同一個 MGET 裡讀，舊 rev 不會帶著更新的歌）
+  //   rev 一樣 → 詞照伺服器（之後才加進不雅詞名單的詞也會消失）；歌只往前走（同一個 rev 之下歌可能新可能舊）
+  //   rev 比較新 → 全部照伺服器：工作人員拿掉的詞跟著消失，就算它是最新的那個；目前的歌被刪掉就不再放它
+  // 沒有 rev 的回應（舊版伺服器）照以前：詞看最新的時間、歌看 at。
+  // → { arrived（來了一首更新的歌）, current（這份狀態至少和手上的一樣新，裡面的 recent、pending、generating 可以信） }
+  function apply(data) {
+    if (!data || typeof data !== 'object') return { arrived: false, current: false };
+    const rev = typeof data.rev === 'number' && isFinite(data.rev) ? data.rev : null;
+    if (rev !== null && rev < view.rev) return { arrived: false, current: false };
+    const newer = rev !== null && rev > view.rev;
+    if (rev !== null) view.rev = rev;
+    const total = data.total != null && isFinite(Number(data.total)) ? Number(data.total) : null;
+    if (Array.isArray(data.words)) {
+      const incoming = data.words.filter((w) => w && w.han).slice(0, 24);
+      if (rev !== null || newestAt(incoming) >= newestAt(view.words)) {
+        view.words = incoming;
+        if (total !== null) view.total = total;
+      }
+    } else if (total !== null) {
+      view.total = Math.max(view.total, total);
+    }
+    const cur = view.central;
+    const next = songOf(data);
+    const current = newer || !cur || (next ? next.at >= cur.at : rev === null);
+    let arrived = false;
+    if (newer && !next && cur) {
+      view.central = null;       // 目前的歌被工作人員刪掉了：改輪流之前的歌，等下一首
+      view.showIdx = 0;
+    } else if (next && (!cur || (newer ? songKey(next) !== songKey(cur) : next.at > cur.at || (!next.at && songKey(next) !== songKey(cur))))) {
+      view.central = next;
+      view.showIdx = 0;          // 新歌馬上放
+      view.generating = false;   // 新歌到了（自己請的，或別台請的），寫歌動畫就收起來
+      waitUntil = 0;
+      arrived = true;
+    }
+    if (current) {
+      if (Array.isArray(data.recent)) view.recent = data.recent.map(songOf).filter(Boolean);
+      if (Array.isArray(data.pending)) view.pending = data.pending.filter((w) => typeof w === 'string' && w);
+    }
+    // 「這次沒寫成」的提醒：新歌來了，或已經沒有要再試的（沒有待寫的詞，也不是還在等第一首）就收起來
+    const retrying = view.pending.length > 0 || (!next && view.total > 0);
+    if (arrived || (current && Array.isArray(data.pending) && !retrying)) view.note = '';
+    return { arrived, current };
+  }
+
+  // 輪流清單：最新的一首在前，之後是之前的幾首（去重）
+  function rotation() {
+    const list = [], seen = new Set();
+    for (const c of [view.central, ...view.recent]) {
+      if (!c) continue;
+      const k = songKey(c);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      list.push(c);
+    }
+    return list.slice(0, ROTATE_MAX);
+  }
+  // ---------- 合併到這裡 ----------
+
+  // ---------- 輪詢 ----------
+  let timer = 0, busy = false, postBlockedUntil = 0, waitUntil = 0, waitSince = 0, lastFetchAt = 0, shownAt = 0, lastPostAt = 0;
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    timer = 0;
+    if (!document.hidden) timer = setTimeout(tick, ms);
+  }
+  function startWaiting() {
+    if (!waitUntil) waitSince = Date.now();
+    waitUntil = Date.now() + LOCK_MS;
+    view.generating = true;
+  }
+  function stopWaiting() {
+    waitUntil = 0;
+    view.generating = false;
+  }
+  // 沒有新歌時換下一首之前的歌（只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算
+  function rotate() {
+    const n = rotation().length;
+    if (n < 2 || Date.now() - shownAt < TICK_MS - 2000) return;
+    view.showIdx = (view.showIdx + 1) % n;
+  }
+  async function tick() {
+    clearTimeout(timer);
+    timer = 0;
+    if (busy || document.hidden) return;
+    busy = true;
+    const began = Date.now();
+    let arrived = false;
+    try {
+      if (waitUntil || Date.now() - lastFetchAt >= TICK_MS - 1000) {
+        lastFetchAt = Date.now();
+        const data = await api.get();
+        const got = apply(data);
+        arrived = got.arrived;
+        setConn('ok');
+        if (got.current && data.generating === true) {
+          startWaiting();   // 別台正在寫：顯示寫歌中，等新歌
+        } else if (waitUntil && (Date.now() > waitUntil || (got.current && data.generating === false && Date.now() - waitSince > STALE_MS))) {
+          stopWaiting();    // 別台沒寫成（或鎖過期了）
+        }
+        if (data.due === true && !view.generating && Date.now() >= postBlockedUntil) {
+          render();
+          arrived = (await generate()) || arrived;
+        }
+      }
+    } catch (e) {
+      console.warn('投影端：讀不到中央的歌', e);
+      setConn('error');
+    } finally {
+      if (!arrived && !view.generating) rotate();
+      busy = false;
+      render();
+      // 下一次從這次開始（這次有請寫歌就從請的那一刻）算 30 秒：寫歌花的時間不會讓節奏拖慢，
+      // 下一次也剛好過了 postBlockedUntil（兩次請寫歌至少隔 30 秒）
+      const anchor = Math.max(began, lastPostAt);
+      schedule(waitUntil ? WAIT_POLL_MS : Math.max(1000, anchor + TICK_MS - Date.now()));
+    }
+  }
+
+  // 請精靈寫一首（把等著的詞寫進去）→ 有沒有來一首新歌
+  async function generate() {
+    // 兩次請寫歌至少隔 30 秒：伺服器每個 IP 每分鐘只收 2 次
+    lastPostAt = Date.now();
+    postBlockedUntil = lastPostAt + TICK_MS;
+    view.generating = true;
+    view.note = '';
+    render();
+    let res = null, arrived = false;
+    try {
+      res = await api.post();
+    } catch (e) {
+      console.warn('投影端：請精靈寫歌失敗', e);
+    }
+    if (res && res.status === 202) {
+      // 另一台正在寫：繼續顯示寫歌中，等新歌出現或鎖過期
+      startWaiting();
+      postBlockedUntil = Date.now() + (DEMO ? 20000 : 60000);
+    } else if (res && res.status >= 200 && res.status < 300 && res.body) {
+      arrived = apply(res.body).arrived;
+      view.generating = false;
+    } else {
+      view.generating = false;
+      if (res && res.status === 429) postBlockedUntil = Date.now() + 60000;
+      view.note = '精靈這次沒寫成，等一下會再試';
+      if (res) console.warn('投影端：POST /api/central', res.status, res.body);
+    }
+    // 結束後重新 GET 一次，拿最新的詞與狀態
+    try {
+      arrived = apply(await api.get()).arrived || arrived;
+      setConn('ok');
+    } catch (e) {
+      setConn('error');
+    }
+    return arrived;
+  }
+
+  function setConn(c) { if (!DEMO) view.conn = c; }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(timer);
+      timer = 0;
+    } else {
+      keepAwake();
+      tick();
+    }
+  });
+
+  // ---------- 畫面 ----------
+  const shown = { songKey: null, wordsSig: null, generating: false, conn: null };
+
+  function render() {
+    renderSong();
+    renderWords();
+    renderConjure();
+    renderFoot();
+  }
+
+  function syllablesOf(tailo) {
+    return String(tailo || '').trim().split(/[\s\u00a0]+|-+/).filter(Boolean);
+  }
+  function usedWords(list) {
+    const out = [];
+    for (const w of list || []) {
+      const han = typeof w === 'string' ? w : (w && w.han);
+      if (han && !out.includes(han)) out.push(han);
+    }
+    return out;
+  }
+  // 在一句裡找出觀眾詞的位置（長的詞先找，不重疊）；seen 記錄哪些詞已經標過「來自觀眾」
+  function marksFor(chars, words, seen) {
+    const taken = chars.map(() => false);
+    const marks = [];
+    const sorted = usedWords(words).sort((a, b) => Array.from(b).length - Array.from(a).length);
+    for (const w of sorted) {
+      const wc = Array.from(w);
+      for (let i = 0; i + wc.length <= chars.length; i++) {
+        if (wc.every((ch, k) => chars[i + k] === ch && !taken[i + k])) {
+          for (let k = 0; k < wc.length; k++) taken[i + k] = true;
+          marks.push({ start: i, len: wc.length, first: !seen.has(w) });
+          seen.add(w);
+          i += wc.length - 1;
+        }
+      }
+    }
+    return marks.sort((a, b) => a.start - b.start);
+  }
+  function fmtTime(ms) {
+    try {
+      return new Date(ms).toLocaleTimeString('zh-TW', { hour: 'numeric', minute: '2-digit' });
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function renderSong() {
+    const list = rotation();
+    if (view.showIdx >= list.length) view.showIdx = 0;
+    const c = list[view.showIdx] || null;
+    const latest = Boolean(c) && c === view.central;   // 目前的歌被刪掉時，輪流的第一首是之前的歌，印章寫「再唱」
+    const coming = view.pending.length > 0 || view.total > 0;
+    const key = c ? songKey(c) + (latest ? '' : '#again') : 'empty:' + coming;
+    if (key === shown.songKey) return;
+    shown.songKey = key;
+    shownAt = Date.now();
+    const box = $('#song');
+    box.replaceChildren();
+    box.className = view.generating ? 'song dim' : 'song';
+    if (!c) {
+      const empty = el('div', 'empty');
+      empty.append(
+        el('b', null, '茶山還在等第一首歌'),
+        el('span', null, coming
+          ? '詞送上來了，精靈馬上就來寫歌。'
+          : '掃描 QR code，回答幾個問題，把一個詞送上茶山，精靈就會把它寫成歌。'),
+      );
+      box.append(empty);
+      return;
+    }
+    if (!reduced()) box.classList.add('reveal');
+    const song = c.song;
+    const lines = song.lines.slice(0, 4);
+    // 押韻的句子（四句同韻或前二後二）；舊的紀錄沒有 rhymingLines 就照以前標第 1、2、4 句。
+    // 前二後二的第 3、4 句是另一組韻，畫綠圈（同手機）
+    const rhymeSet = Array.isArray(song.rhymingLines) ? new Set(song.rhymingLines) : null;
+    const pairB = song.rhymePattern === 'AABB';
+
+    const head = el('header', 'song-head');
+    const seal = el('span', 'seal', latest ? '新歌' : '再唱');
+    seal.setAttribute('aria-hidden', 'true');
+    const titleBox = el('div');
+    titleBox.append(el('h2', 'song-title', song.title ? `〈${song.title}〉` : '茶山的新歌'));
+    if (c.at) titleBox.append(el('span', 'song-time', '寫於 ' + fmtTime(c.at)));
+    head.append(seal, titleBox);
+    box.append(head);
+
+    const ol = el('ol', 'lines');
+    const seen = new Set();
+    let t = START;
+    lines.forEach((line, li) => {
+      const chars = Array.from(String((line && line.han) || '')).filter((ch) => ch.trim());
+      const syl = syllablesOf(line && line.tailo);
+      const aligned = syl.length === chars.length;
+      const rhymeLine = rhymeSet ? rhymeSet.has(li + 1) : lines.length === 4 && li !== 2;
+      const marks = marksFor(chars, c.wordsUsed, seen);
+      const lineStart = t;
+      const cellAt = (k) => {
+        const cell = el('span', 'cell');
+        cell.style.setProperty('--d', (lineStart + k * STEP).toFixed(2) + 's');
+        if (rhymeLine && k === chars.length - 1) cell.classList.add('rhyme');
+        if (rhymeLine && k === chars.length - 1 && pairB && li >= 2) cell.classList.add('rhyme-b');
+        cell.append(el('b', 'han', chars[k]), el('i', 'tl', aligned ? syl[k] : '\u00a0'));
+        return cell;
+      };
+      const item = el('li', 'line');
+      item.append(el('span', 'sr-only', chars.join('') + (line && line.tailo ? `（${line.tailo}）` : '')));
+      const row = el('span', 'cells');
+      row.setAttribute('aria-hidden', 'true');
+      let i = 0, mi = 0;
+      while (i < chars.length) {
+        const m = marks[mi];
+        if (m && m.start === i) {
+          const group = el('span', 'aud');
+          group.style.setProperty('--d', (lineStart + i * STEP).toFixed(2) + 's');
+          for (let k = i; k < i + m.len; k++) group.append(cellAt(k));
+          if (m.first) group.append(el('em', 'aud-tag', '來自觀眾'));
+          row.append(group);
+          i += m.len;
+          mi++;
+        } else {
+          row.append(cellAt(i));
+          i++;
+        }
+      }
+      item.append(row);
+      if (!aligned && line && line.tailo) {
+        const tl = el('span', 'tl-line', line.tailo);
+        tl.setAttribute('aria-hidden', 'true');
+        item.append(tl);
+      }
+      ol.append(item);
+      t += chars.length * STEP + LINE_PAUSE;
+    });
+    box.append(ol);
+    box.style.setProperty('--end', t.toFixed(2) + 's');
+
+    if (song.translation) box.append(el('p', 'translation after', song.translation));
+    const meta = el('p', 'meta after');
+    if (c.reference && c.reference.title) meta.append(el('span', 'ref', `參考：〈${c.reference.title}〉`));
+    const used = usedWords(c.wordsUsed);
+    if (used.length) {
+      const u = el('span', 'used');
+      u.append(el('i', 'swatch'), document.createTextNode('來自觀眾的詞：' + used.join('、')));
+      meta.append(u);
+    }
+    if (meta.childNodes.length) box.append(meta);
+    fitSong();
+
+    $('#live').textContent = `${latest ? '新的相褒歌' : '再唱一次'}${song.title ? '〈' + song.title + '〉' : ''}：` +
+      lines.map((l) => l && l.han).filter(Boolean).join('，') + '。';
+  }
+
+  // 投影版面的歌區高度是固定的，歌太高就把 --han 等比例縮小（有些字級有下限，所以多量幾次）。
+  // 窄螢幕時歌區跟著內容長高，量起來一定放得下，這裡就不會動。
+  function fitSong() {
+    const box = $('#song'), area = box.parentElement;
+    box.style.removeProperty('--fit');
+    let fit = 1;
+    for (let k = 0; k < 4; k++) {
+      const room = area.clientHeight, need = box.offsetHeight;
+      if (!room || need <= room) break;
+      fit = Math.max(0.6, fit * (room / need) * 0.99);
+      box.style.setProperty('--fit', fit.toFixed(3));
+    }
+  }
+
+  const LEAF_SVG ='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="leaf" d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z"/><path class="vein" d="M3 21 19 5"/></svg>';
+  function wordEl(w) {
+    const li = el('li', 'word');
+    li.insertAdjacentHTML('afterbegin', LEAF_SVG);
+    li.append(el('span', 'h', w.han));
+    if (w.tailo) li.append(el('span', 't', w.tailo));
+    return li;
+  }
+
+  // 新到的詞從底部飄上來，舊的往上讓位（FLIP）；最上面的漸漸淡出
+  function renderWords() {
+    const list = view.words.slice(0, 24).reverse();   // 舊 → 新，新詞在最下面
+    const seenKeys = new Map();
+    const keys = list.map((w) => {   // 同一個詞同一個時間（或沒有時間）也要分得開
+      const k = wordKey(w);
+      const n = (seenKeys.get(k) || 0) + 1;
+      seenKeys.set(k, n);
+      return n > 1 ? k + '#' + n : k;
+    });
+    const sig = keys.join(',');
+    $('#count').textContent = view.total ? `共 ${view.total} 個` : '';
+    if (sig === shown.wordsSig) return;
+    const first = shown.wordsSig === null;
+    shown.wordsSig = sig;
+    const ol = $('#words');
+    const prev = new Map();
+    for (const node of ol.querySelectorAll('.word')) prev.set(node.dataset.key, { node, top: node.getBoundingClientRect().top });
+    const nodes = [], fresh = [];
+    list.forEach((w, i) => {
+      const old = prev.get(keys[i]);
+      const node = old ? old.node : wordEl(w);
+      node.dataset.key = keys[i];
+      node.classList.toggle('newest', i === list.length - 1);
+      if (!old) fresh.push(node);
+      nodes.push(node);
+    });
+    if (!nodes.length) {
+      ol.replaceChildren(el('li', 'words-empty', '還沒有人送詞上來'));
+      return;
+    }
+    ol.replaceChildren(...nodes);
+    if (reduced() || typeof Element.prototype.animate !== 'function') return;
+    for (const node of nodes) {
+      const old = prev.get(node.dataset.key);
+      if (!old) continue;
+      const dy = old.top - node.getBoundingClientRect().top;
+      if (Math.abs(dy) < 1) continue;
+      node.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' });
+    }
+    fresh.forEach((node, i) => {
+      node.animate([
+        { opacity: 0, transform: 'translateY(110px) rotate(-4deg) scale(0.9)' },
+        { opacity: 1, offset: 0.55 },
+        { opacity: 1, transform: 'none' },
+      ], { duration: first ? 900 : 1700, delay: first ? i * 50 : i * 450, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)', fill: 'backwards' });
+    });
+  }
+
+  function renderConjure() {
+    const on = view.generating;
+    if (on === shown.generating) return;
+    shown.generating = on;
+    $('#conjure').classList.toggle('on', on);
+    $('#song').classList.toggle('dim', on);
+    if (on) {
+      // 精靈身邊繞著這次要寫進去的詞（最舊的 3 個待寫詞），再補上大家剛送上來的
+      const orbit = $('#orbit');
+      orbit.replaceChildren();
+      // 圈圈反轉、每個詞正轉，兩邊要同時起跑，詞才會一直是正的（不然會歪一個固定的角度）
+      orbit.style.animation = 'none';
+      void orbit.offsetWidth;
+      orbit.style.animation = '';
+      const picks = usedWords([...view.pending.slice(0, 3), ...view.words]).slice(0, 6);
+      picks.forEach((han, i) => {
+        const arm = el('span', 'arm');
+        arm.style.setProperty('--a', Math.round((360 / picks.length) * i + 18) + 'deg');
+        const pos = el('span');
+        pos.append(el('b', null, han));
+        arm.append(pos);
+        orbit.append(arm);
+      });
+      $('#live').textContent = '精靈正在把大家的詞寫成歌。';
+    }
+  }
+
+  function renderFoot() {
+    const label = view.conn === 'demo' ? '示範模式（假資料）'
+      : view.conn === 'error' ? '連不上茶山，稍後自動重試'
+      : view.conn === 'ok' ? '已連上茶山'
+      : '連線中…';
+    const waiting = view.pending.length && !view.generating && view.conn !== 'error'
+      ? `還有 ${view.pending.length} 個詞等著寫進歌裡` : '';
+    const text = [label, waiting, view.note].filter(Boolean).join(' · ');
+    const conn = $('#conn');
+    conn.className = 'conn ' + view.conn;
+    if (conn.textContent !== text) conn.textContent = text;
+  }
+
+  // ---------- QR code（指向網站首頁） ----------
+  function drawQR() {
+    const url = /^https?:$/.test(location.protocol) ? location.origin + '/' : SITE_FALLBACK;
+    $('#qr-host').textContent = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const box = $('#qr');
+    if (typeof window.qrcode !== 'function') {
+      box.replaceChildren(el('span', 'fallback', url));
+      return;
+    }
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      const n = qr.getModuleCount();
+      let d = '';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+      }
+      const q = 4; // 四格留白，投影反光時也掃得到
+      box.innerHTML = `<svg viewBox="${-q} ${-q} ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" role="img" aria-label="QR code：${url}"><path fill="#13261A" d="${d}"/></svg>`;
+    } catch (e) {
+      console.warn('投影端：QR code 畫不出來', e);
+      box.replaceChildren(el('span', 'fallback', url));
+    }
+  }
+
+  // ---------- 背景：星星、螢火、寫歌的光點 ----------
+  function decorate() {
+    const rnd = mulberry32(20261108);
+    let stars = '';
+    for (let i = 0; i < 70; i++) {
+      const x = (rnd() * 1000).toFixed(1), y = (rnd() * 600).toFixed(1);
+      const r = (0.6 + rnd() * 1.3).toFixed(2);
+      const o = (0.25 + rnd() * 0.55).toFixed(2);
+      const tw = i % 4 === 0 ? ` class="tw" style="--tw:${(3 + rnd() * 5).toFixed(1)}s;--td:${(rnd() * 5).toFixed(1)}s"` : '';
+      stars += `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"${tw}/>`;
+    }
+    $('#stars').innerHTML = stars;
+    const flies = $('#flies');
+    for (let i = 0; i < 8; i++) {
+      const f = el('i', 'fly');
+      f.style.cssText = `--x:${(5 + rnd() * 90).toFixed(1)}%;--y:${(52 + rnd() * 40).toFixed(1)}%;` +
+        `--dx:${(rnd() * 120 - 60).toFixed(0)}px;--dy:${(-30 - rnd() * 90).toFixed(0)}px;` +
+        `--dur:${(9 + rnd() * 9).toFixed(1)}s;--delay:${(rnd() * -12).toFixed(1)}s`;
+      flies.append(f);
+    }
+    const ring = (id, count, radius, base) => {
+      const host = $(id);
+      for (let i = 0; i < count; i++) {
+        const k = (count - i) / count;   // 越前面越大越亮，像拖著尾巴
+        const dot = el('i');
+        dot.style.cssText = `--a:${((360 / count) * i).toFixed(1)}deg;--r:calc(var(--halo) * ${radius});` +
+          `--s:calc(var(--halo) * ${(base * (0.35 + 0.65 * k)).toFixed(4)});--o:${(0.25 + 0.75 * k).toFixed(2)}`;
+        host.append(dot);
+      }
+    };
+    ring('#ring-1', 14, 0.44, 0.07);
+    ring('#ring-2', 8, 0.29, 0.05);
+  }
+
+  // ---------- 投影機操作：F 全螢幕、滑鼠不動就藏起游標、螢幕不休眠 ----------
+  function operator() {
+    const stage = $('#stage');
+    let calmTimer = 0;
+    const wake = () => {
+      stage.classList.remove('calm');
+      clearTimeout(calmTimer);
+      calmTimer = setTimeout(() => stage.classList.add('calm'), 3000);
+    };
+    document.addEventListener('mousemove', wake, { passive: true });
+    wake();
+    const toggleFull = () => {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      } catch (e) { /* 有些瀏覽器不給全螢幕，就算了 */ }
+    };
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) toggleFull();
+    });
+    document.addEventListener('dblclick', toggleFull);
+  }
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if (!('wakeLock' in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+    } catch (e) { /* 不支援或不允許就算了 */ }
+  }
+
+  // ---------- 示範模式：假的 /api/central（同樣的回應格式，加上延遲） ----------
+  function demoApi(mode) {
+    const L = (han, tailo) => ({ han, tailo });
+    // 三首都照 checkCentral 檢查過：接受得了（四句同韻或前二後二），第二首是前二後二，看得到綠圈
+    const SONGS = [
+      {
+        song: {
+          title: '霧水沃茶芽',
+          lines: [
+            L('透早起來去挽茶', 'thàu tsá khí lâi khì bán tê'),
+            L('茶園霧水沃茶芽', 'tê hn̂g bū tsuí ak tê gê'),
+            L('阿娘歌聲軟又細', 'a niû kua siann nńg iū sè'),
+            L('唱甲月娘落山下', 'tshiùnn kah gue̍h niû lo̍h suann ē'),
+          ],
+          translation: '一大早起來去採茶，茶園裡的霧水滋潤著新芽；姑娘的歌聲又柔又細，一路唱到月亮落到山腳下。',
+          rhyme: 'e',
+          rhymePattern: 'AAAA',
+          rhymingLines: [1, 2, 3, 4],
+        },
+        wordsUsed: ['霧', '月娘'],
+        reference: { id: 'pinglin-023', title: '一遍種茶十外欉' },
+      },
+      {
+        song: {
+          title: '雲對山頂飛',
+          lines: [
+            L('雲對山頂慢慢飛', 'hûn tuì suann tíng bān bān pue'),
+            L('茶園開滿白茶花', 'tê hn̂g khui buán pe̍h tê hue'),
+            L('阿君問我心按怎', 'a kun mn̄g guá sim án tsuánn'),
+            L('親像茶湯滿一碗', 'tshin tshiūnn tê thng muá tsi̍t uánn'),
+          ],
+          translation: '雲從山頂慢慢飄過，茶園開滿了白色的茶花；心上人問我心裡怎麼樣，就像一碗滿滿的茶湯。',
+          rhyme: 'ue',
+          rhymePattern: 'AABB',
+          rhymingLines: [1, 2, 3, 4],
+        },
+        wordsUsed: ['雲', '茶花', '茶湯'],
+        reference: { id: 'pinglin-038', title: '茶園相褒' },
+      },
+      {
+        song: {
+          title: '月娘浮出東爿山',
+          lines: [
+            L('月娘浮出東爿山', 'gue̍h niû phû tshut tang pîng suann'),
+            L('溪水清清予人看', 'khe tsuí tshing tshing hōo lâng khuànn'),
+            L('一條歌仔唱袂煞', 'tsi̍t tiâu kua á tshiùnn bē suah'),
+            L('唱予茶山暖心肝', 'tshiùnn hōo tê suann luán sim kuann'),
+          ],
+          translation: '月亮從東邊的山頭升起，溪水清澈，看得見底；一首歌唱也唱不完，唱給茶山聽，暖了每個人的心。',
+          rhyme: 'uann',
+          rhymePattern: 'AAAA',
+          rhymingLines: [1, 2, 3, 4],
+        },
+        wordsUsed: ['溪水', '歌', '心肝'],
+        reference: { id: 'pinglin-019', title: '欲去哥兜路頭遠' },
+      },
+    ];
+    const W = (han, tailo, mandarin) => ({ han, tailo, mandarin });
+    const POOL = [
+      W('茶', 'tê', '茶'), W('霧', 'bū', '霧'), W('月娘', 'gue̍h-niû', '月亮'), W('山', 'suann', '山'),
+      W('雲', 'hûn', '雲'), W('茶花', 'tê-hue', '茶花'), W('暗暝', 'àm-mî', '夜晚'), W('茶湯', 'tê-thng', '茶湯'),
+      W('透早', 'thàu-tsá', '清晨'), W('溪水', 'khe-tsuí', '溪水'), W('歌', 'kua', '歌'), W('心肝', 'sim-kuann', '心愛的人'),
+      W('歡喜', 'huann-hí', '開心'), W('阿母', 'a-bú', '媽媽'), W('好天', 'hó-thinn', '晴天'), W('厝', 'tshù', '家'),
+      W('相思', 'siunn-si', '想念'), W('日頭', 'ji̍t-thâu', '太陽'), W('風', 'hong', '風'), W('朋友', 'pîng-iú', '朋友'),
+      W('啉茶', 'lim-tê', '喝茶'), W('鳥仔', 'tsiáu-á', '小鳥'), W('平安', 'pîng-an', '平安'), W('露水', 'lōo-tsuí', '露水'),
+    ];
+    const now = Date.now();
+    const words = [];
+    let pending = [], recent = [];
+    let total = 0, rev = 0, poolIdx = 0, songIdx = -1, central = null, lastStart = 0, lockUntil = 0;
+    let failNext = mode === 'fail', busyNext = mode === 'busy';
+    const addWord = (at) => {
+      const w = POOL[poolIdx++ % POOL.length];
+      words.unshift(Object.assign({}, w, { at }));
+      if (words.length > 40) words.length = 40;
+      total++;
+      rev++;
+      if (!pending.includes(w.han)) pending.push(w.han);
+    };
+    // 示範的歌是寫死的，用到的詞對不上：寫好一首就當作最舊的 3 個待寫詞用掉了
+    const compose = () => {
+      if (central) recent = [central, ...recent].slice(0, ROTATE_MAX - 1);
+      songIdx = (songIdx + 1) % SONGS.length;
+      central = Object.assign({}, SONGS[songIdx], { at: Date.now() });
+      pending = pending.slice(3);
+    };
+    if (mode !== 'empty') {
+      for (let i = 10; i > 0; i--) addWord(now - i * 95000);
+      total += 117;
+      for (let i = 0; i < SONGS.length; i++) compose();
+      [central, ...recent].forEach((c, i) => { c.at = now - 30000 - i * 240000; });
+      lastStart = now - 40000;
+      pending = [];
+    }
+    // 詞送得比投影端問得慢一點：有時候寫新歌，有時候輪流之前的歌
+    (function arrive() {
+      setTimeout(() => { addWord(Date.now()); arrive(); }, TICK_MS * (1 + Math.random() * 2));
+    })();
+    const due = () => Date.now() >= lockUntil && (central ? pending.length > 0 && Date.now() - lastStart >= TICK_MS * 0.8 : total > 0);
+    const snapshot = () => ({
+      song: central ? central.song : null,
+      wordsUsed: central ? central.wordsUsed : [],
+      reference: central ? central.reference : null,
+      at: central ? central.at : 0,
+      recent: recent.map((c) => Object.assign({}, c)),
+      words: words.slice(0, 24).map((w) => Object.assign({}, w)),
+      total,
+      rev,
+      pending: pending.slice(),
+      generating: Date.now() < lockUntil,
+      due: due(),
+    });
+    return {
+      async get() {
+        await wait(220 + Math.random() * 380);
+        return snapshot();
+      },
+      async post() {
+        await wait(300);
+        if (!due()) return { status: 200, body: Object.assign(snapshot(), { generated: false }) };
+        lastStart = Date.now();
+        if (busyNext) {
+          busyNext = false;
+          lockUntil = Date.now() + 9000;
+          setTimeout(compose, 9000);
+          return { status: 202, body: { generating: true } };
+        }
+        await wait(6500 + Math.random() * 3500);
+        if (failNext) {
+          failNext = false;
+          return { status: 500, body: { error: '精靈這次沒唱好' } };
+        }
+        compose();
+        return { status: 200, body: Object.assign(snapshot(), { generated: true }) };
+      },
+    };
+  }
+
+  // ---------- 開始 ----------
+  decorate();
+  drawQR();
+  operator();
+  keepAwake();
+  render();
+  let fitTimer = 0;
+  const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSong, 120); };
+  window.addEventListener('resize', refit);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+  // 等字型載好再放第一首（不然浮現到一半會換字型）
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, wait(2500)]).then(tick);
+})();
+</script>

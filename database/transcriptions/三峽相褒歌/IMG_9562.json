@@ -1,0 +1,52 @@
+{
+  "photo": "IMG_9562.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 66,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 30, "title": "新做風水安金字",
+          "meta": { "唸唱者": "周輝霖（男，76歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "新做風水安金字", "tailo_raw": "sin tserè hong-suí an-kim-lī" },
+          { "han": "兩隻獅仔頭敧敧", "tailo_raw": "nn̄g tsiah sai-á thâu khi-khi" },
+          { "han": "親像阿君飼夥計", "tailo_raw": "tshin-tshiūnn a-kun tshī hér-kì" },
+          { "han": "一頭擔雞雙頭啼", "tailo_raw": "tsi̍t thâu tann kere sang thâu thî" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "風水", "gloss": "這裡指墳墓。" },
+          { "term": "敧敧", "gloss": "歪歪斜斜、傾向一邊的樣子。" },
+          { "term": "飼夥計", "gloss": "在外面包養情婦。" },
+          { "term": "一頭擔雞雙頭啼", "gloss": "一根扁擔挑雞，兩頭都在叫，比喻兩邊都得顧、左右為難。" }
+        ] },
+        { "type": "translation_own", "text": "新修好的墳墓刻上了金字；墓前兩隻石獅子歪著頭；這就好比情郎在外頭養了情婦；像一根扁擔挑著雞，兩頭都在啼叫，叫他顧此失彼、兩邊為難。" },
+        { "type": "analysis_own", "text": "「新……安金字」是褒歌常見的開頭套語，造墳、蓋屋或修廟都能套用；用「安金字」收尾，一來押「字」韻，二來也帶出體面喜氣的感覺。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 67,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "第二句寫墳墓「護龍」柱頭上兩隻歪頭的石獅，乍看只是與正事無關的起興；到第三句用「親像」才點明，石獅是拿來比喻阿君在外養情婦。唱者沒有正面批評，只借俗諺「一頭擔雞雙頭啼」取笑他夾在兩個女人之間難以兼顧，前面那對歪頭石獅也就成了男人無精打采的寫照，相當有趣。" },
+        { "type": "other", "text": "照片；圖說：左起：林金城、周輝霖先生、黃芳吉先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 66, "where": "lyrics line 2 第 7–8 字；notes 第 2 項", "kind": "glyph",
+      "what": "印成左「奇」右「攴」（上卜下又）的字，寫作「敧」（U+6567）；若原意是右旁作「支」的「攲」（U+6532），兩者為異體。" }
+  ],
+  "verified": {
+    "changes": [
+      "p67 analysis_own：石獅位置由「墳前柱頭」改為書上說的墳墓「護龍」柱頭"
+    ],
+    "confidence": "high"
+  }
+}

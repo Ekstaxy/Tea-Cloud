@@ -1,0 +1,72 @@
+{
+  "photo": "IMG_9576.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 94,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 42,
+          "title": "雞翁相拍喙拄喙",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "雞翁相拍喙拄喙", "tailo_raw": "kere-ang sio-phah tshuì tú tshuì" },
+            { "han": "鳥鼠peh壁免用梯", "tailo_raw": "niáu-tshír peh piah bián īng thui" },
+            { "han": "阿君生緣免生媠", "tailo_raw": "a-kun sinn-iân bián sinn-suí" },
+            { "han": "生媠無緣真克虧", "tailo_raw": "sinn-suí bô-iân tsin khik-khui" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "雞翁", "gloss": "公雞。" },
+            { "term": "相拍", "gloss": "互相打鬥。" },
+            { "term": "鳥鼠", "gloss": "老鼠。" },
+            { "term": "peh", "gloss": "爬、往上攀。" },
+            { "term": "喙", "gloss": "嘴巴。" },
+            { "term": "媠", "gloss": "好看、漂亮。" },
+            { "term": "克虧", "gloss": "可憐、受委屈。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "公雞打起架來嘴對著嘴互啄，老鼠爬牆用不著梯子；阿君只要和我有緣，長得好不好看都不要緊，若是長得俊俏卻沒有緣分，那才真叫人可憐委屈。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者從「緣定三生」說起：男女因緣分相識，進而相知相惜。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 95,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "日久生情才可能結為眷屬，因此緣分是關鍵，長相反倒其次；俗話說擇婿首重「一錢、二緣、三媠」，也可見緣分比容貌重要。本首由女子發聲，也能反過來讀：男子即使相貌出眾，無緣相守更教人心痛。起興兩句取材於公雞相啄、老鼠爬牆這類昔日隨處可見的生活景象，只為押韻湊趣而不必硬加解釋，正顯出民歌質樸活潑的本色。"
+        },
+        { "type": "other", "text": "照片圖說：洪惟仁教授採訪王秦玉燕女士（2001 林金城攝）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

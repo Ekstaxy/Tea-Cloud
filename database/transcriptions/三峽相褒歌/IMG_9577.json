@@ -1,0 +1,76 @@
+{
+  "photo": "IMG_9577.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 96,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 43,
+          "title": "身穿紅衫紅iann-iann",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "身穿紅衫紅iann-iann", "tailo_raw": "sin tshīng âng sann âng iann-iann" },
+            { "han": "路頭路尾搝契兄", "tailo_raw": "lōo-thâu lōo-bér khiú kherè-hiann" },
+            { "han": "搝著一个散凶囝", "tailo_raw": "khiú tio̍h tsi̍k-gê sàn-liong-kiánn" },
+            { "han": "欲知莫搝嘛較贏", "tailo_raw": "berh tsai mài khiú mā khah iânn" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "紅iann-iann", "gloss": "形容紅得很鮮豔。" },
+            { "term": "搝", "gloss": "拉、扯。" },
+            { "term": "契兄", "gloss": "姘夫、情夫。" },
+            { "term": "散凶", "gloss": "貧窮、窮困。" },
+            { "term": "較贏", "gloss": "比較好、還強些。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "身上穿著紅通通的紅衣裳，在大街小巷四處拉攏情夫；結果拉到的是個窮小子，早知如此，不去拉還比較好。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先說，嫁入好人家、飛上枝頭恐怕不只是未嫁女子的夢想，已嫁作人婦的也可能想另找有錢的情夫，可惜往往事與願違。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 97,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "人生不如意本是常態，人有美醜之別，也不是隨手撿到就算數。作者認為這首歌應是褒歌者以旁觀者角度，嘲諷那些行為不檢、打扮招搖的女子，而不是女子自己的埋怨；歌中雖沒有明說主詞，「契兄」（即情夫）一詞本身就帶著鄙薄的意味。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 96,
+      "where": "lyrics line 3",
+      "kind": "book_typo",
+      "what": "台羅照印抄作 sàn-liong-kiánn；「散凶」一般讀 sàn-hiong，liong 可能是誤植，也可能是唸唱者的口音，請核對。"
+    }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

@@ -1,0 +1,52 @@
+{
+  "photo": "IMG_9532.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 6,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 3, "title": "稻仔好割綠豆色",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "稻仔好割綠豆色", "tailo_raw": "tiū-á hó-kuah li̍k-tāu-sik" },
+          { "han": "若欲收成用鐮𠠝", "tailo_raw": "nā berh siu-sîng iōng liâm-li̍k" },
+          { "han": "提哥ê錢面慄色", "tailo_raw": "the̍h ko ê tsînn bīn lik-sik" },
+          { "han": "各人心肝愛明白", "tailo_raw": "kóo-lâng sim-kuann ài bîng-pi̍k" } ] },
+        { "type": "notes", "items": [
+          { "term": "好割", "gloss": "稻子已經成熟，可以收割。" },
+          { "term": "鐮𠠝", "gloss": "割稻用的鐮刀。" },
+          { "term": "慄色", "gloss": "生氣、變了臉色。" },
+          { "term": "各人心肝愛明白", "gloss": "意指要看清情勢、懂得分寸，即「識時務」的意思。" } ] },
+        { "type": "translation_own", "text": "稻子長成綠豆般的顏色，正該收割了；要收成，就得拿鐮刀來割。拿了阿哥的錢，惹得他臉色一沉；各人自己心裡要清楚明白。" },
+        { "type": "analysis_own", "text": "評者先撇開歌意，指出這首用入聲字收韻腳，在褒歌裡很少見：入聲字數量不多，可用的字自然有限，而且字音收尾短促。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 7,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）急促的收尾讓情緒聽來更強烈，若再對照褒歌的旋律，或許值得當成專題來研究。歌意很明白：女子開口向男子拿錢，對方不高興，她自己也心知肚明；但歌詞離開了當初一來一往對唱的情境，很難斷定女子是在回應男子還是在勸別人，這正是今天採錄、解讀褒歌時免不了的難題。" },
+        { "type": "other", "text": "照片（唸唱者獨照），圖說：范金蓮女士（2001年林金城攝）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 6, "where": "lyrics line 2 第 7 字；notes term 2 第 2 字", "kind": "glyph", "what": "書上印「⿰歷刂」，用 Unicode 擴充 B 區的「𠠝」（U+2081D）表示；部分字型可能顯示不出來。對應台羅 li̍k。" },
+    { "page": 7, "where": "analysis", "kind": "book_typo", "what": "賞析引用末句作「個人心肝愛明白」，但 p6 歌詞印「各人心肝愛明白」（台羅印 kóo-lâng）；歌詞照印「各人」。" }
+  ],
+  "verified": {
+    "changes": [
+      "p6 analysis_own：改寫，減少與原文「入聲字原本就較少，能發揮的選擇自然不多」的字面重疊",
+      "p7 analysis_own：改寫，減少與原文「或許也能成為褒歌研究的一個專題」「褒歌採錄詮釋上必然面對的困難」等句的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 6/7、4 句歌詞漢字（含歌詞裡印的羅馬字 ê、慄）與 tailo_raw（li̍k-tāu-sik、liâm-li̍k、the̍h、lik-sik、bîng-pi̍k）、註解詞條、translation_own、延續旗標、p7 圖說；glyph「⿰歷刂」放大確認下半是「止」，以 MingLiU-ExtB 渲染 U+2081D 字形一致；uncertain「個人心肝愛明白」已在照片確認"
+    ],
+    "confidence": "high"
+  }
+}

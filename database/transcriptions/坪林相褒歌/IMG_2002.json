@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2002.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 103,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 44, "title": "大樹剉倒頭會漚",
+          "meta": { "唸唱者": "陳世義（男，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕大樹〔咧〕剉倒頭會漚", "tailo_raw": "〔kong2〕tua7tshiu7 # 〔lerh4〕tsho3to2thau5 # e7au3 #" },
+          { "han": "樹葉四散滿跤兜", "tailo_raw": "tshiu7hioh8 # si3suann3 # mua2kha1tau1 #" },
+          { "han": "〔講〕囡仔〔咧〕思奶都會吼〔噢〕", "tailo_raw": "〔kong2〕gin2a2 # 〔lerh4〕sir1lin1 # too1e7hau2 #〔oo0〕" },
+          { "han": "〔我〕君仔〔兮〕思娘目屎〔兮〕流", "tailo_raw": "〔gua2〕kun1a2 # 〔e0〕sir1niu5 # bak8sai2 # 〔e0〕lau5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "剉", "gloss": "用刀斧砍。" },
+          { "term": "漚", "gloss": "腐爛、爛掉。" },
+          { "term": "跤兜", "gloss": "地上、地面一帶。" },
+          { "term": "吼", "gloss": "哭。" }
+        ] },
+        { "type": "translation_own", "text": "大樹被砍倒以後，留下的樹頭就會爛掉；樹葉四處飄散，落得滿地都是；小娃娃想吃奶的時候，總會放聲大哭；我這個郎君想念娘子，想得眼淚直流。" },
+        { "type": "analysis_own", "text": "以大樹被砍、樹頭腐朽、枝葉凋零起興，帶出萬物都思念根源的意象。接著用嬰兒哭著要母乳作比，轉入「君仔思娘目屎流」的主旨，男子一改平日的含蓄，把藏在心底的深情盡情傾吐（賞析續見第104頁）。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第102頁）右側幾行文字的局部，完整內容見 IMG_2001，不另列。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_2092.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 193,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 90, "title": "世間的人真罕有",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕世間的人真罕有", "tailo_raw": "〔kong2〕se3kan1 # e5lang5 # tsin1han2iu2 #" },
+          { "han": "四跤落地是兩跤虯", "tailo_raw": "si3kha1 # loh8tue7 # si7nng7kha1 # khiu5 #" },
+          { "han": "若欲是牛〔是〕毋食稻", "tailo_raw": "na7berh4si7gu5 # 〔si7〕m5tsiah8tiu7 #" },
+          { "han": "若欲田猴〔講〕無尾溜", "tailo_raw": "na7berh4tshan5kau5 # 〔kong2〕bo5ber2liu1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "跤", "gloss": "腳。" },
+          { "term": "虯", "gloss": "縮起來、彎曲蜷著。" },
+          { "term": "田猴", "gloss": "猴子。" },
+          { "term": "尾溜", "gloss": "尾巴。" }
+        ] },
+        { "type": "translation_own", "text": "說起來，世上這種人可真是少見；四肢都貼在地上，其中兩條腿還蜷縮著；說他是牛嘛，他又不吃稻子；說他是猴子嘛，又沒有尾巴。" },
+        { "type": "analysis_own", "text": "作者說明，從前農夫種稻，插秧後過一段時間田裡長出雜草，就得跪在水田中用手把草拔掉；手腳全貼著地、渾身沾滿爛泥的樣子，成了鬥歌時取笑的題材。歌者再用排比句開玩笑，說農夫像牛卻不吃稻、像猴子又沒尾巴，把調侃的趣味發揮到極點。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第192頁）右緣文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 193, "where": "lyrics line 2", "kind": "book_typo", "what": "「四跤落地是兩跤虯」的「是」印成正文大字（共8字），而第3句「若欲是牛〔是〕毋食稻」的第二個「是」印成小字襯字；可能是排版不一致，照印的抄，未加〔〕。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

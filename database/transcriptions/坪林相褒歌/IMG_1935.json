@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_1935.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 37,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 14, "title": "枵鬼查埔食食叫",
+          "meta": { "唸唱者": "黃桂英（女，51歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講彼號〕枵鬼〔兮〕查埔〔是〕食食叫", "tailo_raw": "〔kong2hit4lo7〕iau1kui2〔e0〕tsa1poo1 # 〔si7〕tsiah8tsiah8kio3 #" },
+          { "han": "〔講〕親像七月〔兮〕普無著", "tailo_raw": "〔kong2〕tshin1tshiunn7tshit4gerh8 # 〔e0〕phoo2bo5tioh8 #" },
+          { "han": "〔啊〕咧做〔噢〕枵鬼〔是〕誠可惜", "tailo_raw": "〔iah4〕terh4tsere3〔oo0〕iau1kui2 # 〔si7〕tsiann5kho2sioh4 #" },
+          { "han": "〔啊〕無著去買天金〔講〕天公燒", "tailo_raw": "〔iah4〕bo5 # tioh8khi3bue2thian1kim1 # 〔kong2〕thinn1kong1sio1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "枵鬼", "gloss": "嘴饞、貪吃。" },
+          { "term": "查埔", "gloss": "男人、男生。" },
+          { "term": "食食叫", "gloss": "成天嚷著要吃，暗指男人對性的需求沒有節制。" },
+          { "term": "普", "gloss": "即普渡：傳說農曆七月陰間開門、無主的鬼魂都跑到人間，人們備供品祭祀它們，這種祭典叫普渡，也簡稱「普」。" },
+          { "term": "枵鬼", "gloss": "（第3句）餓鬼。" },
+          { "term": "天金", "gloss": "祭拜天公或三界公時燒的金紙。" }
+        ] },
+        { "type": "translation_own", "text": "那種貪吃的男人老是嚷著要吃；就像農曆七月普渡時沒被祭拜到的孤魂。當個餓鬼實在太可惜了；不如去買拜天公用的金紙，當作是天公燒給自己吧。" },
+        { "type": "analysis_own", "text": "這是一首女方和男方鬥嘴的褒歌，女歌者用直述的手法，露骨地點出男人性需求永不滿足，藉此大大取笑、挖苦對方一番。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p37 notes「普」gloss：改寫（原句幾乎逐句照抄書上註解）", "p37 translation_own 第3句：「太可憐了」→「太可惜了」（對應歌詞「誠可惜」）" ], "confidence": "high" }
+}

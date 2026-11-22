@@ -1,0 +1,57 @@
+{
+  "photo": "IMG_9536.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 14,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 7, "title": "新起瓦厝二丈八",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "speaker": "男", "han": "新起瓦厝二丈八", "tailo_raw": "sin khí hiā-tshù lī tn̄g pueh" },
+          { "han": "交椅漆桌安金花", "tailo_raw": "kau-í tshat-toh an kim-hue" },
+          { "han": "夥計若好某來賣", "tailo_raw": "hér-kì nā hó bóo lâi buē" },
+          { "han": "名聲較芳玉蘭花", "tailo_raw": "miâ-siann khah phang gio̍h-lân-hue" },
+          { "stanza_break": true },
+          { "speaker": "女", "han": "新起瓦厝三層樓", "tailo_raw": "sin khí hiā-tshù sann tsàn lâu" },
+          { "han": "新開鼓井掛水溝", "tailo_raw": "sin khui kóo-tsínn kuà tsuí-kau" },
+          { "han": "阿兄恁厝有家後", "tailo_raw": "a-hiann lín tshù ū ke-āu" },
+          { "han": "致蔭小娘袂透流", "tailo_raw": "tì-ìm sió-niû buē thàu-lâu" } ] },
+        { "type": "notes", "items": [
+          { "term": "交椅", "gloss": "帶扶手的椅子。" },
+          { "term": "夥計", "gloss": "指婚外的情婦。" },
+          { "term": "某", "gloss": "妻子、老婆。" } ] }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 15,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "notes", "items": [
+          { "term": "芳", "gloss": "香氣好聞、令人愉快。" },
+          { "term": "鼓井", "gloss": "水井。" },
+          { "term": "家後", "gloss": "妻子。" },
+          { "term": "致蔭", "gloss": "庇護照顧；指靠自己的名望與勢力讓別人得到好處。" },
+          { "term": "透流", "gloss": "從頭到尾、始終如一。" } ] },
+        { "type": "translation_own", "text": "（男）新蓋起一座二丈八的瓦房，屋裡的交椅和漆桌還鑲著金花。只要和情婦處得好，連老婆都能賣掉；我的名聲比玉蘭花還香。\n\n（女）新蓋的瓦房有三層樓，新挖的水井還接著水溝。阿哥你家裡已經有妻子了，要照顧我這個小姑娘，終究沒辦法長長久久。" },
+        { "type": "analysis_own", "text": "「相褒」就是男女互相褒唱、一來一往地應答，這兩段正是這種形式。男子以新蓋瓦房、交椅漆桌來誇富，可能真是蓋新屋要迎娶，也可能只是借套語起興，用意是討好新歡、甚至不惜拋棄元配；末句誇口自己名聲比玉蘭花還香，評者也忍不住納悶這份自信從何而來。女子的頭腦清楚得多，套用相同的開頭回唱「新起瓦厝三層樓」，第二句再以「新」字起頭。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p15 translation_own 男段第 1、2 句：「新蓋的瓦房有二丈八那麼高，屋裡擺著交椅和漆桌，還裝飾著金花」→「新蓋起一座二丈八的瓦房，屋裡的交椅和漆桌還鑲著金花」（書上釋義只說「二丈八」，沒說是高度；「鈿金花」是鑲嵌金花）",
+      "p15 analysis_own：改寫末兩句，修正語病「更顯得自負得令人玩味」，並減少與原文「以近似的句式回褒」「類疊新字」的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 14/15、兩段共 8 句歌詞漢字（夥、恁、蔭）與 tailo_raw（tn̄g、hér-kì、gio̍h-lân-hue、tsàn、kóo-tsínn）、speaker 男/女只印在各段首句、stanza_break、p14 與 p15 註解詞條、延續旗標"
+    ],
+    "confidence": "high"
+  }
+}

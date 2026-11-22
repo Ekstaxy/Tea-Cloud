@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_1965.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 67,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 29, "title": "娘仔毋嫁佈田兄",
+          "meta": { "唸唱者": "俞郭棗（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "娘仔毋嫁佈田兄", "tailo_raw": "niu5a2 # m5ke3poo3tshan5hiann1 #" },
+          { "han": "佈田〔噢〕曲痀〔咧〕倒退行", "tailo_raw": "poo3tshan5 # 〔oo0〕khiau1ku1 # 〔leh4〕to3ther3kiann5 #" },
+          { "han": "驚了生著曲痀囝", "tailo_raw": "kiann1liau2sinn1tioh8khiau1ku1kiann2 #" },
+          { "han": "敗了阿娘〔仔〕的名聲", "tailo_raw": "pai7liau2a1niu5〔a2〕 # ge5mia5siann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "佈田", "gloss": "插秧；書中提到《臺灣閩南語常用詞辭典》把這個詞寫成「播田」。" },
+          { "term": "曲痀", "gloss": "彎腰駝背。" }
+        ] },
+        { "type": "translation_own", "text": "我這姑娘才不嫁給種田插秧的男人；插秧時要彎著腰、駝著背一路往後退；我怕將來生出駝背的孩子；那就壞了我這姑娘的名聲。" },
+        { "type": "analysis_own", "text": "過去務農收入微薄、田地也賣不了好價錢，工作又累，所以不少年輕姑娘談婚事時寧可不嫁給務農人家。這首歌用賦的手法，第一句就把「不嫁農夫」說得斬釘截鐵；可是姑娘不好意思直說自己怕吃苦，怕被人笑懶惰，就搬出插秧會駝背、會生下駝背孩子、會壞了名聲這種毫無道理的藉口，還說得振振有詞（賞析續見第68頁）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p67 analysis_own：改寫全段，避免貼近書上「刻意避開家有田產的種田郎」「毫無科學根據、荒謬至極的理由」等原句",
+      "歌詞漢字、台羅、襯字〔噢〕〔咧〕〔仔〕〔a2〕逐字核對無誤"
+    ],
+    "confidence": "high"
+  }
+}

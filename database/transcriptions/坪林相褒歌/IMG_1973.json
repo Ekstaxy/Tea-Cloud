@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_1973.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 75,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 34, "title": "一欉大樹好蔭影",
+          "meta": { "唸唱者": "黃王菊英（女，70歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "一欉大樹〔是〕好蔭影", "tailo_raw": "tsit8tsang3tua7tshiu7 # 〔si7〕ho2im3ng2 #" },
+          { "han": "〔啊〕一个大鏡〔講〕好梳妝", "tailo_raw": "〔ah4〕tsit8ge5tua7kiann3 # 〔kong2〕ho2sue1tsng1 #" },
+          { "han": "君仔愛來無愛轉", "tailo_raw": "kun1a2 # ai3lai5 # bo5ai3tng2 #" },
+          { "han": "〔啊〕親像胡蠅〔講〕咧舐糖", "tailo_raw": "〔ah4〕tshin1tshiunn7hoo5sin5 # 〔kong2〕terh4tsng7thng5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "蔭影", "gloss": "遮住陽光，可以乘涼。" },
+          { "term": "轉", "gloss": "回去、回家。" },
+          { "term": "胡蠅", "gloss": "蒼蠅。" },
+          { "term": "舐", "gloss": "用舌尖一點一點地舔著吃。" }
+        ] },
+        { "type": "translation_own", "text": "一棵大樹正好遮蔭乘涼；一面大鏡子正好拿來梳妝打扮。情郎喜歡到我這裡來，卻不想回自己家；就像蒼蠅停在糖上舔著吃一樣。" },
+        { "type": "analysis_own", "text": "本首是男女情歌，開頭兩句「一欉大樹好蔭影」「一个大鏡好梳妝」句式對稱，拿來起興：視線從屋外的樹轉到屋內的鏡子，一步步往裡推，安排得很巧。依作者的解讀，替屋子遮蔭的大樹一面顯示此處清涼宜人，一面也透露這裡是情人幽會、不易被人看見的地方；至於那面梳妝鏡，則暗指屋主（下頁續）" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第74頁）右側的一小條，內容見 IMG_1972。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 75, "where": "lyrics lines 2 與 4 han 句首小字襯字", "kind": "unreadable", "what": "兩處句首的小字襯字印得很小又模糊，只看得出左口、右像「可」的輪廓；依輪廓、台羅 ah4 與本書他處用字（IMG_1975 第77頁同樣讀 ah4 的小字可清楚看出是「啊」）判讀為〔啊〕，請核對。核對者放大約 10 倍：兩處都是左口、中間一道往下伸長的豎筆（像「阝」）、右邊「可」的豎鉤，與第77頁 line 6、8 較清楚的「啊」同形，不像只有兩個部件的「呵」；仍屬模糊小字，維持〔啊〕。" }
+  ],
+  "verified": {
+    "changes": [
+      "p75 translation_own 末句：刪去書上沒有的「黏著不肯走」，改為貼近釋義的「就像蒼蠅停在糖上舔著吃一樣」",
+      "p75 analysis_own：改寫，原稿緊貼賞析原文（由外而內、手法巧妙不落俗套、男女…的隱密處所等）",
+      "p75 uncertain 小字襯字：補記核對者放大後的字形觀察（維持〔啊〕）"
+    ],
+    "confidence": "medium"
+  }
+}

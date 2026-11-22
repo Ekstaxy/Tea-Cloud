@@ -1,0 +1,39 @@
+{
+  "photo": "IMG_1970.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 72,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 32, "title": "大蟬咧吼吱吱叫",
+          "meta": { "唸唱者": "俞郭棗（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "大蟬咧吼吱吱叫", "tailo_raw": "tua7sian5 # teh4hau2 # ki1ki1kio3 #" },
+          { "han": "囡仔愛挃掠袂著", "tailo_raw": "gin2a2 # ai3tih8 # liah8bue7tioh8 #" },
+          { "han": "跋落樹跤反吊笑", "tailo_raw": "puah8loh8tshiu7kha1 # ping2tiau3tshio3 #" },
+          { "han": "狗蟻扛去「好咯了」", "tailo_raw": "kau2hia7 # kng1khir3hau7ko1lioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "大蟬", "gloss": "指熊蟬。" },
+          { "term": "挃", "gloss": "想要。" },
+          { "term": "反吊笑", "gloss": "仰面朝天躺著、翻不過身；一般多說成「反坦笑」（ping2than2tshio3）。" },
+          { "term": "好咯了", "reading": "hau7ko1lioh8", "gloss": "料理、收拾、處置掉的意思；也有人說「好了」（hau7lioh8），可能是從官話借來的說法。" }
+        ] },
+        { "type": "translation_own", "text": "大蟬在樹上吱吱地叫個不停；小孩子很想要，卻怎麼也抓不到。結果從樹上跌下來，四腳朝天翻不過身；最後只好任憑螞蟻扛走，拿去收拾料理掉。" },
+        { "type": "analysis_own", "text": "全首用直敘的賦體寫成：以蟬聲開場，接著寫小孩想上樹抓蟬卻失手摔下、四腳朝天，最後佔到好處的竟是螞蟻，把東西搬回去大吃一頓，讀來充滿孩子氣的趣味。韻腳方面，單數句「叫」「笑」收 io，雙數句「著」「了」收帶喉塞的 ioh；作者指出唱的人並不把這種喉入聲當成入聲，能和 io 通押，因此整首算一韻到底。" },
+        { "type": "other", "text": "照片右側拍到下一頁（第73頁）左半，可見第33首歌名與台羅的開頭，完整內容見 IMG_1971。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p72 analysis_own：改寫，原稿逐句跟著賞析原文（跌到樹下仰躺在地、反倒便宜了螞蟻、喉入聲在歌者聽來不算入聲等）"
+    ],
+    "confidence": "high"
+  }
+}

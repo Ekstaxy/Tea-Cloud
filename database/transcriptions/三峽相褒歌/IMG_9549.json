@@ -1,0 +1,49 @@
+{
+  "photo": "IMG_9549.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 40,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 17, "title": "為哥掛吊烏焦瘦",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "為哥掛吊烏焦瘦", "tailo_raw": "uī ko kuà-tiàu oo-ta-sán" },
+          { "han": "褲帶燒烌準爐丹", "tailo_raw": "khòo-tuà sio hu tsún lôo-tan" },
+          { "han": "褲帶燒烌食會好", "tailo_raw": "khòo-tuà sio hu tsia̍h ē hó" },
+          { "han": "藥店賺水食都無", "tailo_raw": "io̍h-tiàm tsuán tsuí tsia̍h to bô" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "掛吊", "gloss": "心裡牽掛、思念愛慕對方。" },
+          { "term": "烏焦瘦", "gloss": "皮膚黝黑、身形乾瘦憔悴的模樣。" },
+          { "term": "烌", "gloss": "東西燒過以後剩下的灰或粉末。" },
+          { "term": "爐丹", "gloss": "燒香後留在香爐裡的香灰，舊時人們相信它能治病。" },
+          { "term": "賺水食都無", "gloss": "形容賺的錢少到連買水喝都不夠。" } ] },
+        { "type": "translation_own", "text": "為了思念哥哥，我變得又黑又乾瘦；\n把褲帶燒成灰，拿來當作香爐裡的仙丹；\n褲帶燒成的灰要是吃了真能治好病，\n藥店恐怕連買水喝的錢都賺不到了。" },
+        { "type": "analysis_own", "text": "作者把這首看作前一首〈為哥掛吊險險死〉的姊妹作：題材一樣、寫法各異，前一首誇寫相思到茶飯不思，這一首則寫為情消瘦憔悴。費解的是第二句把褲帶燒灰當藥，作者推測女子愛恨交加、一時氣憤，眼看腰帶一天比一天鬆，索性一把火燒了圖個眼不見為淨。後兩句說這種灰若真有效、藥店就沒生意了，是在反諷相思病根本無藥可醫，正是不合常理卻耐人尋味的寫法。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 41,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 17 首【賞析】續文（重點已併入第 40 頁的 analysis_own）；其後本頁空白，背面透過來的字與圖框未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 41, "where": "analysis（賞析）第 2 段", "kind": "book_typo", "what": "賞析引用歌詞作「為君掛吊烏焦瘦」，但歌詞與標題都是「為哥掛吊烏焦瘦」；歌詞照印的抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p40 analysis_own：「又愛又恨」「把腰帶丟進爐裡」與原文過近→改寫"
+    ],
+    "confidence": "high"
+  }
+}

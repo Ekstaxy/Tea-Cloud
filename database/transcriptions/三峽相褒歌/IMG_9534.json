@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9534.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 10,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 5, "title": "跤踏人影午時中",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "跤踏人影午時中", "tailo_raw": "kha ta̍h lâng-iánn gōo-sî-tiong" },
+          { "han": "午時過了反陰陽", "tailo_raw": "gōo-sî kuè-liáu huán im-iông" },
+          { "han": "身邊無錢袂樂暢", "tailo_raw": "sin-pinn bô-tsînn buē lio̍k-thiòng" },
+          { "han": "不時煩惱較四常", "tailo_raw": "put-sî huân-hó khah sìr-siông" } ] },
+        { "type": "notes", "items": [
+          { "term": "反陰陽", "gloss": "過了正午就輪到陰間活躍，像民間普渡好兄弟就多在下午進行。" },
+          { "term": "樂暢", "gloss": "快活、暢快。" },
+          { "term": "煩惱", "reading": "huân-hó", "gloss": "憂愁掛心；這裡的讀音是泉州腔。" },
+          { "term": "四常", "gloss": "經常、平時。" } ] },
+        { "type": "translation_own", "text": "正午時分，腳踩著自己的影子；過了午時，陰陽便要翻轉。身上沒錢，日子怎麼也快活不起來；時時刻刻煩心的事比平常還多。" },
+        { "type": "analysis_own", "text": "首句描寫正午大太陽下，人影縮到只剩腳底一團的畫面；日頭一過正午就偏西，慢慢走向黃昏，歌就拿這個自然現象起興。次句用頂真接住上句的「午時」，唸起來輕快順口。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 11,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）「反陰陽」形容陽氣漸消、陰氣漸長，是很生動的民間說法。主題就是沒錢寸步難行：「樂暢」是道地臺語，指歡喜暢快，第三句說沒錢便快活不起來，末句再說時時煩惱，從反面加重缺錢的苦。「四常」與「不時」意思重疊，但民歌本不講究修飾，押韻成趣就夠了。" },
+        { "type": "other", "text": "照片（唸唱者與主編合影），圖說：范金蓮女士與本書主編林金城" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p10 analysis_own：改寫，減少與原文「自己的身影幾乎就是整個被踩在腳底下」「次句頂真讓結奏輕快流暢」的字面重疊",
+      "核對無誤：song_header 各欄、頁碼 10/11、4 句歌詞漢字（跤、袂、樂暢、四常）與 tailo_raw（ta̍h、lio̍k-thiòng、sìr-siông）、註解詞條與 reading huân-hó、translation_own、p11 analysis_own、延續旗標、p11 圖說"
+    ],
+    "confidence": "high"
+  }
+}

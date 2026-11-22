@@ -1,0 +1,163 @@
+{
+  "photo": "IMG_9544.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 30,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 13,
+          "title": "路邊一欉相思部",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在第一段歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "han": "路邊一欉相思部",
+              "tailo_raw": "lōo-pinn tsi̍t tsâng siu-si-phō"
+            },
+            {
+              "han": "相思病落熱熇熇",
+              "tailo_raw": "siu-si pīnn lo̍h lia̍t-ho-ho"
+            },
+            {
+              "han": "先生來看講袂好",
+              "tailo_raw": "sian-sinn lâi khuànn kóng buē hó"
+            },
+            {
+              "han": "貼心來看會𨑨迌",
+              "tailo_raw": "tah-sim lâi khuànn ē thit-thô"
+            },
+            {
+              "stanza_break": true
+            },
+            {
+              "han": "路邊一欉相思欉",
+              "tailo_raw": "lōo-pinn tsi̍t tsâng siu-si-tsâng"
+            },
+            {
+              "han": "相思病落毋知人",
+              "tailo_raw": "siu-si pīnn lo̍h m̄-tsail-âng"
+            },
+            {
+              "han": "先生來看講無望",
+              "tailo_raw": "sian-sinn lâi khuànn kóng bô-bāng"
+            },
+            {
+              "han": "貼心來看好噹噹",
+              "tailo_raw": "tah-sim lâi khuànn hó-tang-tang"
+            }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 31,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "stanza_break": true
+            },
+            {
+              "han": "路邊一欉相思樹",
+              "tailo_raw": "lōo-pinn tsi̍t tsâng siu-si-tshiū"
+            },
+            {
+              "han": "相思病落直溜溜",
+              "tailo_raw": "siu-si pīnn lo̍h ti̍t-liu-liu"
+            },
+            {
+              "han": "先生來看講無救",
+              "tailo_raw": "sian-sinn lâi khuànn kóng bô kiù"
+            },
+            {
+              "han": "貼心來看好溜溜",
+              "tailo_raw": "tah-sim lâi khuànn hó-liu-liu"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "部",
+              "gloss": "量詞，用來計算一叢叢生長的竹子或一綹頭髮。"
+            },
+            {
+              "term": "相思",
+              "reading": "siu-si",
+              "gloss": "這裡唸 siu-si，而不是一般腔調的 siunn-si；南港、平溪一帶也有老一輩這樣唸。"
+            },
+            {
+              "term": "熱熇熇",
+              "gloss": "形容發燒燒得熱烘烘。"
+            },
+            {
+              "term": "先生",
+              "gloss": "醫生。"
+            },
+            {
+              "term": "貼心",
+              "gloss": "情意相投的知心人。"
+            },
+            {
+              "term": "𨑨迌",
+              "gloss": "遊玩、玩耍。"
+            },
+            {
+              "term": "毋知人",
+              "gloss": "昏迷，不省人事。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "路邊長著一叢相思，\n害了相思病，全身燒得熱烘烘；\n醫生來看了說情況不妙，\n心上人一來看，就有精神出去玩了。\n\n路邊長著一叢相思，\n相思病發作到不省人事；\n醫生來看了說已經沒希望，\n心上人一來看，馬上就好得很。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 30,
+      "where": "lyrics 第二段第 2 句（相思病落毋知人）tailo_raw",
+      "kind": "book_typo",
+      "what": "書上台羅印成「m̄-tsail-âng」，音節切分錯位，應為 m̄-tsai-lâng；照印抄作 m̄-tsail-âng。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "uncertain：刪除 p30 歌詞與 p31 註解兩筆 glyph 紀錄——「迌」(U+8FCC) 本身就是「辶＋月」（MingLiU、微軟正黑體、標楷體都這樣顯示），書上印的就是 𨑨迌，轉錄用字無誤",
+      "uncertain：刪除 p31「釋義第二段首句作相思樹」的 book_typo——釋義是華語意譯（相思部→相思木、相思欉→相思樹），不是引用歌詞；賞析引用「相思栽」的不一致已記在 IMG_9545",
+      "uncertain：新增 p30 第二段第 2 句台羅「m̄-tsail-âng」的 book_typo（應為 m̄-tsai-lâng，照印保留）"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1956.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 58,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 24, "title": "菅尾開花較直筆",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.6.8",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "菅尾開花較直筆", "tailo_raw": "kuann1ber2 # khui1hue1 # khah4tit8pit4 #" },
+          { "han": "梧桐大欉〔噢〕欲遮日", "tailo_raw": "goo5tong5 # tua7tsang5 # 〔oo0〕berh4jia1jit8 #" },
+          { "han": "娘仔〔來〕無閒欲作穡", "tailo_raw": "niu5a2 # bo5ing5 # berh4tsoh4sit4 #" },
+          { "han": "若欲唸歌著後日", "tailo_raw": "na7berh4liam7kua1 # toh8au7jit8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "菅尾", "gloss": "芒草，屬禾本科植物。" },
+          { "term": "大欉", "gloss": "長得高大的植物。" },
+          { "term": "作穡", "gloss": "原指種田等農事，後來泛指做工作。" },
+          { "term": "後日", "gloss": "日後、以後。" }
+        ] },
+        { "type": "translation_own", "text": "芒草開了花，花莖比筆還要直挺；梧桐樹長高了，正好拿來遮太陽；姑娘我忙著做工，一點空閒也沒有；要是想唱褒歌，得等改天再說。" },
+        { "type": "analysis_own", "text": "賞析先交代兩種植物的背景：芒草（菅尾）莖桿挺直、秋天抽穗開花，鄉間拿來編蓆、紮掃帚，早年也用來修屋頂；梧桐則是樹幹挺直的高大落葉樹，用處很多。這首褒歌就借芒草花莖挺直、梧桐長大能遮陽這兩個景象起興。（賞析續見第59頁）" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 58, "where": "lyrics line 3", "kind": "book_typo", "what": "漢字行在「娘仔」與「無閒」之間印有小字襯字「來」，但台羅行 niu5a2 # bo5ing5 # … 沒有對應的音節；漢字與台羅都照印抄錄，台羅未加〔〕。第59頁賞析引此句作「娘仔無閒欲作穡」（不含「來」），可佐證「來」是襯字。" },
+    { "page": 58, "where": "lyrics line 2", "kind": "unreadable", "what": "「大欉」與「欲」之間的小字襯字印得很模糊，依字形輪廓與台羅 oo0（本書他處 oo0 皆印「噢」）判讀為「噢」，請核對。" }
+  ],
+  "verified": {
+    "changes": [
+      "p58 analysis_own：改寫植物介紹部分（原稿逐項跟著書上百科式描述，如「禾本科芒屬植物的統稱」「莖中空筆直、葉片細長銳利」，貼近原文），縮成自己的話的重點",
+      "p58 uncertain lyrics line 3：補記第59頁賞析引句不含「來」"
+    ],
+    "confidence": "medium"
+  }
+}

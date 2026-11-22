@@ -1,0 +1,21 @@
+{
+  "photo": "IMG_1977.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 79,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "這是一首自我貶損的三段式褒歌，每段都先直說自己長得醜，再拿東西來比，點出主旨。首段用「貓貓蛀蛀」這種 AABB 疊字寫滿臉坑疤，把自己比作佛手柑，並以「比樣」「比並」兩個相近的詞前後銜接，誇說找不到人能相比、只能和月桃與薑相比。次段誇張自己矮得不如三塊豆乾、又沒人緣，最後用反問把醜陋歸給命運；末段只把首句換一個字成「毋成鬼」，說五官擠成一堆，再拿表面粗糙的松樹毬果自比，把自嘲推到極點。" },
+        { "type": "other", "text": "照片左側只見前一頁的頁緣，無文字；紙背透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

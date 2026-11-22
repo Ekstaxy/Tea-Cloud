@@ -1,0 +1,80 @@
+{
+  "photo": "IMG_9578.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 98,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 44,
+          "title": "雙跤行去菱潭埤",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "雙跤行去菱潭埤", "tailo_raw": "sang kha kiânn khìr Lîng-thâm-pi" },
+            { "han": "拄著一个客婆膣", "tailo_raw": "tú-tio̍h tsi̍t ê Kheh-pô-tsi" },
+            { "han": "客婆放尿黏黐黐", "tailo_raw": "Kheh-pô pàng-jiō liâm-thi-thi" },
+            { "han": "沃蒜仔袂大枝", "tailo_raw": "ak suàn-á buē tuā-ki" },
+            { "han": "沃韭菜連片死", "tailo_raw": "ak kú-tshài liân phiàn sí" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "菱潭埤", "gloss": "就是現在龍潭的大池。" },
+            { "term": "拄著", "gloss": "碰到、遇上。" },
+            { "term": "膣", "gloss": "女性陰部；常拿來罵人，相當粗俗。" },
+            { "term": "黏黐黐", "gloss": "黏答答的，形容又黏又溼的樣子。" },
+            { "term": "沃", "gloss": "澆、淋。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "兩條腿一路走到了菱潭埤，碰上一個客家女人；那客家女人撒的尿黏黏稠稠，拿去澆蒜，蒜長不大；拿去澆韭菜，韭菜整片枯死。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者坦言，用今天的眼光看，這首歌既牽涉族群對立、又不合性別平等，算是「政治不正確」；但他接著要讀者回到清代移民社會的背景來理解（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 99,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "清領時期各族群之間摩擦激烈，閩客、漳泉對立之外，連艋舺和大稻埕的人也互相敵視；懂得這段歷史才能公允地看這類作品，作品本身也成了那段歷史的見證。歌中的菱潭埤即現今桃園龍潭一帶，屬客家聚落，地名後來由「菱潭」換成「龍潭」，可見當政者想把土名改得文雅；首句用慣見的「雙跤行去……」開場，把聽眾帶到現場遇見客家婦人，「膣」字雖然粗鄙，至今仍有人拿來當稱呼女性的詞尾。後面幾句純粹是嘲弄，最特別的是結尾：全首多出一句，打破一般七言四句的格局，最後兩句各六個字、句式平行又重複用字，聽起來倒像從前的童謠「囡仔歌」。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 98,
+      "where": "lyrics line 4–5",
+      "kind": "book_typo",
+      "what": "書上把「沃蒜仔袂大枝」「沃韭菜連片死」（台羅 ak suàn-á buē tuā-ki ／ ak kú-tshài liân phiàn sí）印在同一行、中間空格；賞析說這是兩句六言、全首共五句，所以拆成兩筆。兩句都是 6 字，不是 7 字，並非漏字。"
+    }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

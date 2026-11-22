@@ -1,0 +1,36 @@
+{
+  "photo": "IMG_1983.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 85,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 38, "title": "茶園相褒",
+          "meta": { "唸唱者": "方陳對、王黃寶桂", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "speaker": "女", "han": "阮娘〔咧〕挽茶在山頂", "tailo_raw": "gun2niu5 # 〔lerh4〕ban2 te5 # tsai7suann1ting2 #" },
+          { "han": "〔講〕想欲招哥〔你〕挽仝稜", "tailo_raw": "〔kong2〕siunn7berh4tsio1ko1 # 〔lir2〕ban2kang5ling5 #" },
+          { "han": "共阮〔咧〕鬥挽〔是〕肯毋肯", "tailo_raw": "kang7gun2〔lerh4〕tau3ban2 # 〔si7〕khing2 # m5khing2 #" },
+          { "han": "〔講〕也著共阮說分明", "tailo_raw": "〔kong2〕ia7tioh8kang7gun2serh4hun1bing5 #" },
+          { "stanza_break": true },
+          { "speaker": "男", "han": "娘來招哥挽仝稜", "tailo_raw": "niu5 # lai5tsio1ko1 # ban2kang5ling5 #" },
+          { "han": "予哥心頭齊精英", "tailo_raw": "hoo7ko1 # sim1thau5 # tsau5tsing1ing1 #" },
+          { "han": "〔欲〕會得佮娘〔你〕睏𫝛枕", "tailo_raw": "〔berh4〕e7tit4kah4niu5 # 〔lir2〕khun3sang5tsim2 #" },
+          { "han": "〔我〕發願燃茶眾人啉", "tailo_raw": "〔gua2〕huat4guan7 # hiann5te5 # tsing3lang5lim1 #" }
+        ] },
+        { "type": "other", "text": "照片左側只見前一頁的頁緣，無文字；紙背透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 85, "where": "lyrics line 7 han 去襯字後第6字", "kind": "glyph", "what": "字形是「相」疊在「同」上的合字（左上木、右上目，下接同），對應台羅 sang5（相同），抄作「𫝛」（U+2B75B，Unicode 擴充D區）；多數字型可能顯示不出來。書上此字與「枕」之間空隙較寬，應只是排版間距，不是缺字。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

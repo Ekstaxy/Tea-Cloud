@@ -1,0 +1,3539 @@
+{
+ "sanxia-001": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "家庭"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "紅茄",
+   "胡椒",
+   "菜",
+   "厝",
+   "兄弟"
+  ],
+  "summary": "女子盼心愛阿哥願意入贅她家",
+  "reference_ok": true
+ },
+ "sanxia-002": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "蟼蜍",
+   "蠓",
+   "五穀",
+   "厝",
+   "竹圍"
+  ],
+  "summary": "女子勸俊俏阿哥早日找對象成家",
+  "reference_ok": true
+ },
+ "sanxia-003": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "稻仔",
+   "綠豆",
+   "鐮𠠝",
+   "錢",
+   "心肝"
+  ],
+  "summary": "女子拿了阿哥的錢惹他變臉",
+  "reference_ok": true
+ },
+ "sanxia-004": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "芹菜",
+   "弓蕉",
+   "母欉",
+   "名聲"
+  ],
+  "summary": "女子怨沒拿阿哥多少卻壞了名聲",
+  "reference_ok": true
+ },
+ "sanxia-005": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "跤",
+   "人影",
+   "午時",
+   "陰陽",
+   "錢"
+  ],
+  "summary": "嘆身邊無錢，時時煩惱快活不起來",
+  "reference_ok": true
+ },
+ "sanxia-006": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "思念",
+   "害羞"
+  ],
+  "imagery": [
+   "桃花",
+   "潭仔",
+   "朋友",
+   "枴"
+  ],
+  "summary": "女子為君痴狂涉潭，被朋友撞見羞慌",
+  "reference_ok": true
+ },
+ "sanxia-007": {
+  "voice": "對唱",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "瓦厝",
+   "交椅",
+   "漆桌",
+   "金花",
+   "玉蘭花",
+   "鼓井"
+  ],
+  "summary": "有婦之夫誇富求愛，女子婉拒",
+  "reference_ok": true
+ },
+ "sanxia-008": {
+  "voice": "對唱",
+  "persona_age": "不明",
+  "job": "農夫",
+  "types": [
+   "勞動",
+   "戲謔"
+  ],
+  "moods": [
+   "勞累",
+   "調侃"
+  ],
+  "imagery": [
+   "柴",
+   "擔",
+   "牛",
+   "樹跤",
+   "天光",
+   "日暗"
+  ],
+  "summary": "看牛與抾柴互相羨慕對方輕鬆",
+  "reference_ok": true
+ },
+ "sanxia-009": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "時代"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "韭菜",
+   "芹菜",
+   "花",
+   "日本",
+   "跤"
+  ],
+  "summary": "埋怨日本人強迫纏足婦女放足",
+  "reference_ok": true
+ },
+ "sanxia-010": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "時代"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "白紙",
+   "青紙",
+   "尪仔頭",
+   "郵便"
+  ],
+  "summary": "女子寫信寄郵便叫阿哥來家",
+  "reference_ok": true
+ },
+ "sanxia-011": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "大石",
+   "石仔",
+   "人情"
+  ],
+  "summary": "女子盼阿哥栽培，出頭必先報答",
+  "reference_ok": true
+ },
+ "sanxia-012": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "含笑",
+   "花",
+   "花主",
+   "錢",
+   "娘仔"
+  ],
+  "summary": "郎君捨得花錢，再美姑娘也留不住",
+  "reference_ok": true
+ },
+ "sanxia-013": {
+  "voice": "不明",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "歡喜"
+  ],
+  "imagery": [
+   "路邊",
+   "相思樹",
+   "相思欉",
+   "先生",
+   "貼心"
+  ],
+  "summary": "相思病醫生難救，心上人一來就好",
+  "reference_ok": true
+ },
+ "sanxia-014": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "哀怨"
+  ],
+  "imagery": [
+   "粗盤",
+   "幼碟",
+   "山貓",
+   "海魚"
+  ],
+  "summary": "女大男小，女子自嘆高攀不上",
+  "reference_ok": true
+ },
+ "sanxia-015": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "火車",
+   "鐵枝",
+   "木枋",
+   "庄"
+  ],
+  "summary": "女子爽快說郎君不要就放手",
+  "reference_ok": true
+ },
+ "sanxia-016": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "枴仔",
+   "米",
+   "泔糜",
+   "湯匙"
+  ],
+  "summary": "女子為哥相思成病，茶飯不思",
+  "reference_ok": true
+ },
+ "sanxia-017": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "褲帶",
+   "烌",
+   "爐丹",
+   "藥店"
+  ],
+  "summary": "女子為情消瘦，嘲相思無藥可醫",
+  "reference_ok": true
+ },
+ "sanxia-018": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "歡喜"
+  ],
+  "imagery": [
+   "烏鶖",
+   "岫",
+   "厝角頭",
+   "日頭",
+   "飯碗"
+  ],
+  "summary": "女子想搬到郎君隔壁，天暗就相會",
+  "reference_ok": true
+ },
+ "sanxia-019": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "期待",
+   "調侃"
+  ],
+  "imagery": [
+   "溪仔底",
+   "蝦仔",
+   "溪水",
+   "翁"
+  ],
+  "summary": "有夫之婦藉口掠蝦，到溪邊會情郎",
+  "reference_ok": true
+ },
+ "sanxia-020": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "其他",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "牛仔",
+   "火炭",
+   "火薰",
+   "水泉",
+   "金山"
+  ],
+  "summary": "放牛的改行燒炭，收入勝過掘金",
+  "reference_ok": true
+ },
+ "sanxia-021": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "期待",
+   "哀怨"
+  ],
+  "imagery": [
+   "仙公廟",
+   "金紙",
+   "桮",
+   "雙跤"
+  ],
+  "summary": "到仙公廟燒金擲筊，神意不明",
+  "reference_ok": true
+ },
+ "sanxia-022": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "調侃"
+  ],
+  "imagery": [
+   "溪",
+   "阿娘",
+   "衫",
+   "工錢"
+  ],
+  "summary": "男子見阿娘洗衫，藉請洗衣搭訕",
+  "reference_ok": true
+ },
+ "sanxia-023": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "尖山",
+   "鴟鴞喙",
+   "石頭",
+   "路",
+   "燒瓷"
+  ],
+  "summary": "男子約姑娘農閒去尖山看燒瓷",
+  "reference_ok": true
+ },
+ "sanxia-024": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "勞動",
+   "戲謔"
+  ],
+  "moods": [
+   "勞累",
+   "調侃"
+  ],
+  "imagery": [
+   "蜘蛛",
+   "蟧蜈",
+   "懸田",
+   "水車",
+   "枋橋"
+  ],
+  "summary": "男子踏水車做工，自嘲非少爺",
+  "reference_ok": true
+ },
+ "sanxia-025": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "期待"
+  ],
+  "imagery": [
+   "時鐘",
+   "日",
+   "暝",
+   "花債"
+  ],
+  "summary": "女子自認貌醜，求郎君莫嫌",
+  "reference_ok": true
+ },
+ "sanxia-026": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "時代"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "雞胿",
+   "總督",
+   "火車",
+   "枋橋",
+   "家伙"
+  ],
+  "summary": "吹牛誇說總督是孫、火車有份",
+  "reference_ok": true
+ },
+ "sanxia-027": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "時代"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "銀票",
+   "五箍",
+   "十箍"
+  ],
+  "summary": "姑娘自嘆命苦，沒見過鈔票",
+  "reference_ok": true
+ },
+ "sanxia-028": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "甘蔗",
+   "䈄",
+   "湯",
+   "阿娘"
+  ],
+  "summary": "甘蔗比阿娘，有心的才久長",
+  "reference_ok": true
+ },
+ "sanxia-029": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "內山",
+   "松柏",
+   "坑溝",
+   "蝦",
+   "少年家"
+  ],
+  "summary": "取笑姑娘未大想嫁，迷倒少年家",
+  "reference_ok": true
+ },
+ "sanxia-030": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "風水",
+   "金字",
+   "獅仔",
+   "雞"
+  ],
+  "summary": "取笑阿君養夥計，一頭擔雞雙頭啼",
+  "reference_ok": true
+ },
+ "sanxia-031": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "時代"
+  ],
+  "moods": [
+   "歡喜",
+   "期待"
+  ],
+  "imagery": [
+   "大豬",
+   "下港",
+   "車頭",
+   "銅牌",
+   "鬧熱"
+  ],
+  "summary": "五月十三鬧熱，掛銅牌大豬運到車頭",
+  "reference_ok": true
+ },
+ "sanxia-032": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "天頂",
+   "雨",
+   "雷公",
+   "溪",
+   "魚",
+   "媒人"
+  ],
+  "summary": "取笑姑娘想嫁不敢講，請不到媒人",
+  "reference_ok": true
+ },
+ "sanxia-033": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "菜籃",
+   "水",
+   "石頭"
+  ],
+  "summary": "拆穿阿娘虛情，如菜籃提水",
+  "reference_ok": true
+ },
+ "sanxia-034": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "家庭"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "船仔",
+   "鹽埕",
+   "粗鹽",
+   "媠某",
+   "褲帶"
+  ],
+  "summary": "取笑娶到美妻的人怕被搶，緊黏不放",
+  "reference_ok": true
+ },
+ "sanxia-035": {
+  "voice": "男聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "火車",
+   "十八輪",
+   "車頭",
+   "白煙"
+  ],
+  "summary": "勸阿娘別炫耀美貌，總有更年輕的",
+  "reference_ok": true
+ },
+ "sanxia-036": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "農夫",
+  "types": [
+   "戲謔",
+   "勞動"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "內山",
+   "禽獸",
+   "牛仔",
+   "稻",
+   "猴仔",
+   "尾溜"
+  ],
+  "summary": "猜謎取笑跪在田裡挲草的農人",
+  "reference_ok": true
+ },
+ "sanxia-037": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "戇蠓",
+   "佛公",
+   "血",
+   "金喙"
+  ],
+  "summary": "笑傻蚊子叮佛像，吸不肥",
+  "reference_ok": true
+ },
+ "sanxia-038": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "魚",
+   "紅鰱",
+   "翁婿",
+   "桶枋",
+   "神主牌"
+  ],
+  "summary": "女子回絕阿君，譏他不成材",
+  "reference_ok": true
+ },
+ "sanxia-039": {
+  "voice": "女聲",
+  "persona_age": "中年",
+  "job": "茶農",
+  "types": [
+   "勞動",
+   "家庭"
+  ],
+  "moods": [
+   "哀怨",
+   "期待"
+  ],
+  "imagery": [
+   "茶仔",
+   "零星",
+   "鐵樹",
+   "牡丹",
+   "米",
+   "鹽"
+  ],
+  "summary": "妻子寧去採茶賺錢，不向阿君伸手",
+  "reference_ok": true
+ },
+ "sanxia-040": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "草厝",
+   "天窗",
+   "白米",
+   "番薯",
+   "豬肉",
+   "頭人"
+  ],
+  "summary": "拆穿膨風阿君裝富，其實家徒四壁",
+  "reference_ok": true
+ },
+ "sanxia-041": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "錢",
+   "破鞋",
+   "米菜"
+  ],
+  "summary": "女子譏窮阿君裝闊又空手上門",
+  "reference_ok": true
+ },
+ "sanxia-042": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "雞翁",
+   "喙",
+   "鳥鼠",
+   "壁",
+   "梯"
+  ],
+  "summary": "阿君有緣就好，長相不要緊",
+  "reference_ok": true
+ },
+ "sanxia-043": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "紅衫",
+   "路頭",
+   "路尾",
+   "契兄"
+  ],
+  "summary": "譏招搖女子四處拉情夫，拉到窮漢",
+  "reference_ok": true
+ },
+ "sanxia-044": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "菱潭埤",
+   "客婆",
+   "尿",
+   "蒜仔",
+   "韭菜"
+  ],
+  "summary": "粗俗嘲弄菱潭埤客家婦人",
+  "reference_ok": false
+ },
+ "sanxia-045": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "鹹菜甕",
+   "客人",
+   "講話",
+   "半句"
+  ],
+  "summary": "到鹹菜甕聽不懂客家話氣死人",
+  "reference_ok": false
+ },
+ "sanxia-046": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "戶橂",
+   "雙跤",
+   "面色",
+   "某",
+   "翁"
+  ],
+  "summary": "女子笑情郎怕老婆，叫他別再來",
+  "reference_ok": true
+ },
+ "sanxia-047": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "神魂",
+   "紙包",
+   "君仔",
+   "咱兜"
+  ],
+  "summary": "情郎要走，女子把他魂魄用紙包起來留",
+  "reference_ok": true
+ },
+ "sanxia-048": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "思念"
+  ],
+  "imagery": [
+   "耳空",
+   "心",
+   "溪",
+   "海"
+  ],
+  "summary": "耳癢知情郎在念她，怪他光想不來",
+  "reference_ok": true
+ },
+ "sanxia-049": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "好花",
+   "城牆",
+   "南風",
+   "麝香",
+   "母親"
+  ],
+  "summary": "女子自貶貌醜，婉拒俊俏男子追求",
+  "reference_ok": true
+ },
+ "sanxia-050": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "好花",
+   "湖",
+   "兩蕊",
+   "指甲"
+  ],
+  "summary": "以白花自比，警告情郎變心就沒命",
+  "reference_ok": true
+ },
+ "sanxia-051": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "死貓",
+   "灶頭",
+   "草厝",
+   "鳥鼠",
+   "拳頭"
+  ],
+  "summary": "取笑懶貓只顧吃，連老鼠都敢打牠",
+  "reference_ok": true
+ },
+ "sanxia-052": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "水雞",
+   "鼓井",
+   "天",
+   "落雨"
+  ],
+  "summary": "青蛙掉進井底，盼下雨才能出頭天",
+  "reference_ok": true
+ },
+ "sanxia-053": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "菜瓜",
+   "狗",
+   "罵"
+  ],
+  "summary": "被人無端罵，回咒對方死了被狗拖",
+  "reference_ok": false
+ },
+ "sanxia-054": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "蠓捽",
+   "蠓",
+   "蠓罩",
+   "哥"
+  ],
+  "summary": "女子趕蚊放蚊帳，怕蚊子叮情哥",
+  "reference_ok": true
+ },
+ "sanxia-055": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜",
+   "期待"
+  ],
+  "imagery": [
+   "枕頭",
+   "手曲",
+   "喙顊",
+   "糖"
+  ],
+  "summary": "沒枕頭就枕情郎臂彎，親吻比糖甜",
+  "reference_ok": true
+ },
+ "sanxia-056": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "孤星",
+   "牛郎",
+   "織女",
+   "七月初七",
+   "山伯",
+   "英臺"
+  ],
+  "summary": "以牛郎織女、梁祝比喻有情人難聚",
+  "reference_ok": true
+ },
+ "sanxia-057": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "雙跤",
+   "房",
+   "翁",
+   "阮兜"
+  ],
+  "summary": "女子說自己未嫁，要男方擔得起養她",
+  "reference_ok": true
+ },
+ "sanxia-058": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "坵",
+   "豆",
+   "茄",
+   "弓蕉"
+  ],
+  "summary": "以田中作物起興，嘆與情郎無緣",
+  "reference_ok": true
+ },
+ "sanxia-059": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "時代"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "含笑",
+   "弓蕉",
+   "茶菜",
+   "鼎",
+   "錢"
+  ],
+  "summary": "缺錢想做歹囝，又怕被人恥笑",
+  "reference_ok": true
+ },
+ "sanxia-060": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "含笑",
+   "弓蕉",
+   "母欉",
+   "名聲"
+  ],
+  "summary": "分手後被情郎張揚，怕壞一世名聲",
+  "reference_ok": true
+ },
+ "sanxia-061": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "菜豆",
+   "開花",
+   "豉鹹",
+   "糜"
+  ],
+  "summary": "女子怨情郎喜新厭舊",
+  "reference_ok": true
+ },
+ "sanxia-062": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "哀怨"
+  ],
+  "imagery": [
+   "沉船",
+   "東京",
+   "福建",
+   "番仔",
+   "四腿"
+  ],
+  "summary": "女子咒負心郎沉船被番仔刣",
+  "reference_ok": false
+ },
+ "sanxia-063": {
+  "voice": "對唱",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "細姨",
+   "門口埕",
+   "契兄",
+   "某囝"
+  ],
+  "summary": "男欲娶細姨，女約他門口咒誓",
+  "reference_ok": false
+ },
+ "sanxia-064": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "其他",
+  "types": [
+   "時代",
+   "勞動"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "煙花",
+   "抄本",
+   "牌",
+   "目屎",
+   "狗",
+   "門"
+  ],
+  "summary": "女子為家貧淪落煙花的辛酸",
+  "reference_ok": true
+ },
+ "sanxia-065": {
+  "voice": "男聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "窩",
+   "翁",
+   "娘兜"
+  ],
+  "summary": "男子探問女方丈夫在否欲上門",
+  "reference_ok": true
+ },
+ "sanxia-066": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "田螺",
+   "旋鰡",
+   "鱗",
+   "塗"
+  ],
+  "summary": "情郎轉去娶某，女子怨無依靠",
+  "reference_ok": true
+ },
+ "sanxia-067": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "竹筍",
+   "塗",
+   "芹菜",
+   "開花"
+  ],
+  "summary": "女子無名分，憂情有頭無尾",
+  "reference_ok": true
+ },
+ "sanxia-068": {
+  "voice": "不明",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "菝仔",
+   "九芎",
+   "鼠麴",
+   "芙蓉",
+   "𪁎雞",
+   "松茸"
+  ],
+  "summary": "兩人食飽相望，甜過雞燉松茸",
+  "reference_ok": true
+ },
+ "sanxia-069": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "後壁溝",
+   "菅尾",
+   "號頭"
+  ],
+  "summary": "約會暗號被人解開，女子怨嘆",
+  "reference_ok": true
+ },
+ "sanxia-070": {
+  "voice": "對唱",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "愛情",
+   "勞動"
+  ],
+  "moods": [
+   "思念",
+   "期待"
+  ],
+  "imagery": [
+   "茶寮",
+   "風吹",
+   "草厝",
+   "電線",
+   "海",
+   "山"
+  ],
+  "summary": "茶寮男女對唱，女盼情郎常來",
+  "reference_ok": true
+ },
+ "sanxia-071": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "思念"
+  ],
+  "imagery": [
+   "牡丹花",
+   "京城",
+   "犀牛",
+   "月",
+   "山貓",
+   "海魚"
+  ],
+  "summary": "女子自嘆生穤，高攀不起俊郎",
+  "reference_ok": true
+ },
+ "sanxia-072": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "愛情",
+   "勞動"
+  ],
+  "moods": [
+   "思念",
+   "期待"
+  ],
+  "imagery": [
+   "茶仔",
+   "寮",
+   "衫",
+   "目屎"
+  ],
+  "summary": "採茶季散，女子含淚留君再來",
+  "reference_ok": true
+ },
+ "sanxia-073": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "勞動",
+   "愛情"
+  ],
+  "moods": [
+   "調侃",
+   "歡喜"
+  ],
+  "imagery": [
+   "茶篧",
+   "山頂",
+   "茶葉",
+   "手"
+  ],
+  "summary": "女子挽茶挽少，怪阿君愛講笑",
+  "reference_ok": false
+ },
+ "pinglin-001": {
+  "voice": "對唱",
+  "persona_age": "不明",
+  "job": "農夫",
+  "types": [
+   "勞動",
+   "戲謔"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "水田",
+   "霜",
+   "稻",
+   "菜園",
+   "菜"
+  ],
+  "summary": "作田與作園互訴收成歹",
+  "reference_ok": true
+ },
+ "pinglin-002": {
+  "voice": "不明",
+  "persona_age": "老人",
+  "job": "不明",
+  "types": [
+   "家庭",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "歡喜"
+  ],
+  "imagery": [
+   "齒",
+   "毛",
+   "肉皮",
+   "湯",
+   "囝孫"
+  ],
+  "summary": "九十二歲老人無齒，肉予囝孫食",
+  "reference_ok": true
+ },
+ "pinglin-003": {
+  "voice": "對唱",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "弓蕉",
+   "番薯",
+   "夥計",
+   "契兄",
+   "蒂頭"
+  ],
+  "summary": "男女以弓蕉番薯互虧對方情人不忠",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-004": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "番薯",
+   "肉",
+   "湯",
+   "嶺",
+   "跤"
+  ],
+  "summary": "女子煮番薯湯讓情郎吃飽好爬嶺",
+  "reference_ok": true
+ },
+ "pinglin-005": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "菜瓜",
+   "先生",
+   "半路",
+   "烏痧"
+  ],
+  "summary": "女子笑男方老相並回咒他半路發痧",
+  "reference_ok": true
+ },
+ "pinglin-006": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "內山",
+   "江某",
+   "漚柴",
+   "木耳菇",
+   "眠床"
+  ],
+  "summary": "情郎不來女子嘴硬說床寬好翻身",
+  "reference_ok": true
+ },
+ "pinglin-007": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "蝦仔",
+   "鬚",
+   "水面",
+   "鱟桸",
+   "油"
+  ],
+  "summary": "女子激情郎既然敢來就要敢擔當",
+  "reference_ok": true
+ },
+ "pinglin-008": {
+  "voice": "不明",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "頭殼",
+   "腹肚",
+   "心肝",
+   "愛人仔",
+   "先生",
+   "藥"
+  ],
+  "summary": "相思成病只要愛人來看就不用醫藥",
+  "reference_ok": true
+ },
+ "pinglin-009": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "好花",
+   "湖",
+   "垵",
+   "箛",
+   "花味",
+   "心肝"
+  ],
+  "summary": "男子想摘好花卻日夜有人看守",
+  "reference_ok": true
+ },
+ "pinglin-010": {
+  "voice": "不明",
+  "persona_age": "老人",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "面皮",
+   "溝",
+   "胡蠅",
+   "碗頭"
+  ],
+  "summary": "老人自嘲皺紋深到夾死整碗胡蠅",
+  "reference_ok": true
+ },
+ "pinglin-011": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "芋葉",
+   "真珠",
+   "雞母",
+   "娘厝",
+   "穡頭"
+  ],
+  "summary": "男子想念姑娘家想得做不好農事",
+  "reference_ok": true
+ },
+ "pinglin-012": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "調侃"
+  ],
+  "imagery": [
+   "林菝仔欉",
+   "林菝",
+   "黃",
+   "空"
+  ],
+  "summary": "女子仰慕俊俏情郎卻被眾人撩弄",
+  "reference_ok": true
+ },
+ "pinglin-013": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "歡喜"
+  ],
+  "imagery": [
+   "塗豆",
+   "紅柑",
+   "十二月",
+   "唸歌",
+   "狗"
+  ],
+  "summary": "邀愛唸歌的人來同唱別獨自哀號",
+  "reference_ok": true
+ },
+ "pinglin-014": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "查埔",
+   "七月",
+   "普",
+   "天金",
+   "天公"
+  ],
+  "summary": "女子笑貪吃查埔像七月沒拜到的餓鬼",
+  "reference_ok": true
+ },
+ "pinglin-015": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "害羞"
+  ],
+  "imagery": [
+   "楓仔",
+   "五角",
+   "菜瓜",
+   "四句",
+   "姊妹"
+  ],
+  "summary": "歌者自謙四句不熟請姊妹幫忙唱",
+  "reference_ok": true
+ },
+ "pinglin-016": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "勞動",
+   "戲謔"
+  ],
+  "moods": [
+   "勞累",
+   "調侃"
+  ],
+  "imagery": [
+   "腹肚",
+   "火薰",
+   "米",
+   "頭家",
+   "飯",
+   "菜"
+  ],
+  "summary": "做工的人餓肚子等不到頭家送飯",
+  "reference_ok": true
+ },
+ "pinglin-017": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "柴仔",
+   "君仔",
+   "目尾"
+  ],
+  "summary": "女子比較兩個情郎一直一彎",
+  "reference_ok": true
+ },
+ "pinglin-018": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "勞動",
+   "愛情"
+  ],
+  "moods": [
+   "歡喜",
+   "勞累"
+  ],
+  "imagery": [
+   "鋤頭",
+   "股",
+   "藤"
+  ],
+  "summary": "男女合力種番薯藤，一日多種兩千",
+  "reference_ok": true
+ },
+ "pinglin-019": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "期待"
+  ],
+  "imagery": [
+   "哥兜",
+   "路頭",
+   "山仔",
+   "庄"
+  ],
+  "summary": "女子盼移開隔山，與情郎同庄",
+  "reference_ok": true
+ },
+ "pinglin-020": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞"
+  ],
+  "imagery": [
+   "含笑",
+   "弓蕉",
+   "白菜",
+   "鼎",
+   "雞",
+   "鴟鴞"
+  ],
+  "summary": "怕爸母管，假裝呼雞暗叫情郎",
+  "reference_ok": true
+ },
+ "pinglin-021": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "豆仔",
+   "藤",
+   "薑",
+   "月桃"
+  ],
+  "summary": "比人豆薑都好，嘆自己情郎放無",
+  "reference_ok": true
+ },
+ "pinglin-022": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "期待"
+  ],
+  "imagery": [
+   "林菝",
+   "籃",
+   "畚箕",
+   "𣛮籃"
+  ],
+  "summary": "自比未熟林菝，暗留一份予哥",
+  "reference_ok": true
+ },
+ "pinglin-023": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "勞動",
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "茶",
+   "穎",
+   "金條",
+   "銀珠"
+  ],
+  "summary": "娘採茶君浪菁，茶菁翻紅豐收",
+  "reference_ok": true
+ },
+ "pinglin-024": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "勞累"
+  ],
+  "imagery": [
+   "菅尾",
+   "筆",
+   "梧桐",
+   "日"
+  ],
+  "summary": "娘仔作穡無閒，唸歌改日再講",
+  "reference_ok": true
+ },
+ "pinglin-025": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "風鼓",
+   "鈴瑯",
+   "茅草",
+   "風颱",
+   "南風"
+  ],
+  "summary": "譏哥仔嘴甜善變，忽冷忽熱",
+  "reference_ok": true
+ },
+ "pinglin-026": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "目睭",
+   "君鞋",
+   "目屎",
+   "塗跤",
+   "船"
+  ],
+  "summary": "捾君鞋思君，目屎多到通撐船",
+  "reference_ok": true
+ },
+ "pinglin-027": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "火車",
+   "鐵枝",
+   "釘"
+  ],
+  "summary": "警告哥若變心，娘先翻面",
+  "reference_ok": true
+ },
+ "pinglin-028": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "猫仔",
+   "猫吊",
+   "神魂",
+   "跤",
+   "手"
+  ],
+  "summary": "男子被娘辜負，失魂跤痠手軟",
+  "reference_ok": true
+ },
+ "pinglin-029": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "家庭",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "佈田",
+   "曲痀",
+   "倒退行",
+   "囝"
+  ],
+  "summary": "姑娘不嫁作田人，怕生曲痀囝",
+  "reference_ok": true
+ },
+ "pinglin-030": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "哀怨"
+  ],
+  "imagery": [
+   "鉸刀",
+   "錢",
+   "鐵樹",
+   "牡丹"
+  ],
+  "summary": "嫌新交阿兄寒酸，討錢一拖再拖",
+  "reference_ok": true
+ },
+ "pinglin-031": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "哀怨"
+  ],
+  "imagery": [
+   "佛祖廟",
+   "菜碗",
+   "金",
+   "桮"
+  ],
+  "summary": "到佛祖廟跋桮問姻緣，總無著",
+  "reference_ok": true
+ },
+ "pinglin-032": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "歡喜",
+   "調侃"
+  ],
+  "imagery": [
+   "大蟬",
+   "囡仔",
+   "樹跤",
+   "狗蟻"
+  ],
+  "summary": "囡仔掠蟬掠袂著，狗蟻撿便宜",
+  "reference_ok": true
+ },
+ "pinglin-033": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "勞累",
+   "哀怨"
+  ],
+  "imagery": [
+   "茶欉",
+   "茶稜",
+   "天",
+   "塗",
+   "汗",
+   "胸前"
+  ],
+  "summary": "採茶女自嘆命苦，彎腰採茶汗流滿胸",
+  "reference_ok": true
+ },
+ "pinglin-034": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "歡喜"
+  ],
+  "imagery": [
+   "大樹",
+   "蔭影",
+   "大鏡",
+   "胡蠅",
+   "糖"
+  ],
+  "summary": "情郎貪戀女子，如蒼蠅舔糖不肯回家",
+  "reference_ok": true
+ },
+ "pinglin-035": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "哀怨"
+  ],
+  "imagery": [
+   "香櫞",
+   "月桃",
+   "薑",
+   "豆乾",
+   "松柏橊"
+  ],
+  "summary": "女子自嘲生得醜，拿佛手柑和薑來比",
+  "reference_ok": true
+ },
+ "pinglin-036": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "期待"
+  ],
+  "imagery": [
+   "衫",
+   "褲",
+   "灶",
+   "被單",
+   "茶"
+  ],
+  "summary": "窮姑娘靠採茶買衣，虧情郎沒本事",
+  "reference_ok": true
+ },
+ "pinglin-037": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "破裘",
+   "頭毛",
+   "油",
+   "跤胴",
+   "椅仔",
+   "眠床"
+  ],
+  "summary": "誇張挖苦又懶又髒的女人",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-038": {
+  "voice": "對唱",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "愛情",
+   "勞動"
+  ],
+  "moods": [
+   "歡喜",
+   "期待"
+  ],
+  "imagery": [
+   "茶園",
+   "茶欉",
+   "枕",
+   "日頭",
+   "數簿",
+   "春茶"
+  ],
+  "summary": "男女在茶園邀約同採茶，互訴情意",
+  "reference_ok": true
+ },
+ "pinglin-039": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "孔子飯",
+   "孔子廟",
+   "學堂",
+   "溪",
+   "橋"
+  ],
+  "summary": "嘆父母沒讓自己上學，如有溪無橋",
+  "reference_ok": true
+ },
+ "pinglin-040": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "調侃"
+  ],
+  "imagery": [
+   "魚",
+   "釣",
+   "潭",
+   "網"
+  ],
+  "summary": "借釣魚撒網比喻追求心上人",
+  "reference_ok": true
+ },
+ "pinglin-041": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "茶農",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "勞累"
+  ],
+  "imagery": [
+   "茶篧",
+   "腰",
+   "茶山",
+   "茶葉",
+   "錢"
+  ],
+  "summary": "綁茶簍上茶山，汗濕全身為賺錢",
+  "reference_ok": true
+ },
+ "pinglin-042": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "孤鳥",
+   "孤枝",
+   "孤絡",
+   "兄",
+   "弟"
+  ],
+  "summary": "嘆自己無兄無弟，像孤鳥受人欺",
+  "reference_ok": true
+ },
+ "pinglin-043": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "大厝",
+   "玻璃窗",
+   "玻璃鏡",
+   "骨頭",
+   "跤",
+   "手"
+  ],
+  "summary": "望見情郎大厝不見人，相思成病",
+  "reference_ok": true
+ },
+ "pinglin-044": {
+  "voice": "男聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "大樹",
+   "樹葉",
+   "囡仔",
+   "奶",
+   "目屎"
+  ],
+  "summary": "以嬰兒哭奶比郎君思娘淚流",
+  "reference_ok": true
+ },
+ "pinglin-045": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "大船",
+   "小港",
+   "小船",
+   "大帆"
+  ],
+  "summary": "門戶不配，女方未交往就想放手",
+  "reference_ok": true
+ },
+ "pinglin-046": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "調侃"
+  ],
+  "imagery": [
+   "日頭",
+   "雺霧",
+   "雞母",
+   "壁跤",
+   "掩身符"
+  ],
+  "summary": "郎君暗戀深居美人，恨無隱身符",
+  "reference_ok": true
+ },
+ "pinglin-047": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "勞累",
+   "哀怨"
+  ],
+  "imagery": [
+   "爸母",
+   "小娘",
+   "擔",
+   "輸贏",
+   "兄"
+  ],
+  "summary": "笨拙姑娘一肩扛家，不靠別家郎君",
+  "reference_ok": true
+ },
+ "pinglin-048": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "褲帶",
+   "爐丹",
+   "藥店",
+   "糜飯",
+   "飯碗"
+  ],
+  "summary": "女子為君相思病瘦，茶飯不思",
+  "reference_ok": true
+ },
+ "pinglin-049": {
+  "voice": "不明",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "歡喜"
+  ],
+  "imagery": [
+   "後郊",
+   "相思欉",
+   "相思樹",
+   "醫生"
+  ],
+  "summary": "相思病重醫生無救，情人一看就好",
+  "reference_ok": true
+ },
+ "pinglin-050": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "弓蕉",
+   "莢",
+   "大錢"
+  ],
+  "summary": "十個情郎走光，剩下的也變心",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-051": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "弓蕉",
+   "囝",
+   "花",
+   "莢",
+   "枇"
+  ],
+  "summary": "女子單戀，他不想我我想他",
+  "reference_ok": true
+ },
+ "pinglin-052": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "蟬仔",
+   "人影",
+   "中晝",
+   "雞"
+  ],
+  "summary": "與君難分難捨，分離兩頭傷心",
+  "reference_ok": true
+ },
+ "pinglin-053": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃",
+   "害羞"
+  ],
+  "imagery": [
+   "金針",
+   "豆醬甕",
+   "豆仔",
+   "豆酺",
+   "菇",
+   "房"
+  ],
+  "summary": "女子以非夫妻為由婉拒同房",
+  "reference_ok": true
+ },
+ "pinglin-054": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "船仔",
+   "篙",
+   "外海",
+   "大風"
+  ],
+  "summary": "撐船出海遊玩，遇大風險喪命",
+  "reference_ok": true
+ },
+ "pinglin-055": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "松柏",
+   "湖",
+   "柴樠",
+   "火",
+   "竹紙",
+   "紅綢"
+  ],
+  "summary": "讚美姑娘白嫩美麗如紅綢",
+  "reference_ok": true
+ },
+ "pinglin-056": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "害羞",
+   "調侃"
+  ],
+  "imagery": [
+   "歌詩",
+   "煮菜",
+   "鹽",
+   "腹肚"
+  ],
+  "summary": "自謙不會唸歌，請人莫嫌",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-057": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "菜豆",
+   "引",
+   "花",
+   "莢",
+   "眠床"
+  ],
+  "summary": "姑娘不來也罷，床闊好翻身",
+  "reference_ok": true
+ },
+ "pinglin-058": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "勞動",
+   "愛情"
+  ],
+  "moods": [
+   "調侃",
+   "歡喜"
+  ],
+  "imagery": [
+   "茶",
+   "欉",
+   "篰",
+   "河"
+  ],
+  "summary": "採茶叫哥幫忙不肯，摘茶相送",
+  "reference_ok": true
+ },
+ "pinglin-059": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "好花",
+   "金菊",
+   "年冬",
+   "米"
+  ],
+  "summary": "當初與哥立約，如今沒有結果",
+  "reference_ok": true
+ },
+ "pinglin-060": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "歡喜"
+  ],
+  "imagery": [
+   "桂花",
+   "花味",
+   "路頭"
+  ],
+  "summary": "有緣不必美貌，只嫌路途遙遠",
+  "reference_ok": true
+ },
+ "pinglin-061": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "崙",
+   "大路",
+   "半嶺",
+   "坪",
+   "阿兄"
+  ],
+  "summary": "爬山盼見君，見了又八字不合",
+  "reference_ok": true
+ },
+ "pinglin-062": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "家庭"
+  ],
+  "moods": [
+   "哀怨",
+   "期待"
+  ],
+  "imagery": [
+   "韭菜",
+   "芹菜",
+   "花",
+   "毬",
+   "牽手",
+   "爸母"
+  ],
+  "summary": "想嫁情郎，婚事卻由父母作主",
+  "reference_ok": true
+ },
+ "pinglin-063": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待",
+   "哀怨"
+  ],
+  "imagery": [
+   "燒酒",
+   "茶鈷",
+   "閹雞",
+   "菜",
+   "哥花"
+  ],
+  "summary": "備好酒菜等情郎，情郎卻遲遲未來",
+  "reference_ok": true
+ },
+ "pinglin-064": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "茶農",
+  "types": [
+   "愛情",
+   "勞動"
+  ],
+  "moods": [
+   "思念",
+   "期待"
+  ],
+  "imagery": [
+   "茶仔",
+   "衫",
+   "目屎",
+   "夏茶",
+   "穎"
+  ],
+  "summary": "採茶季結束與情郎離別，盼夏茶再相聚",
+  "reference_ok": true
+ },
+ "pinglin-065": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "山嶺",
+   "坑",
+   "草厝",
+   "簾簷",
+   "目屎",
+   "冷水泉"
+  ],
+  "summary": "望山思念久未相見的阿兄，夜夜流淚",
+  "reference_ok": true
+ },
+ "pinglin-066": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "哀怨",
+   "勞累"
+  ],
+  "imagery": [
+   "阮母",
+   "飯碗",
+   "跤皮"
+  ],
+  "summary": "怨嘆歹命，終日奔波無人疼惜",
+  "reference_ok": true
+ },
+ "pinglin-067": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "思念"
+  ],
+  "imagery": [
+   "菅尾",
+   "稻仔",
+   "風颱",
+   "山伯",
+   "英台"
+  ],
+  "summary": "與君分隔兩地，如山伯離英台",
+  "reference_ok": true
+ },
+ "pinglin-068": {
+  "voice": "對唱",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "家庭"
+  ],
+  "moods": [
+   "思念",
+   "哀怨"
+  ],
+  "imagery": [
+   "落雨",
+   "淚",
+   "米",
+   "粽",
+   "細姨"
+  ],
+  "summary": "男盼搬來同住，女甘願嫁做細姨",
+  "reference_ok": true
+ },
+ "pinglin-069": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "風鼓",
+   "粟",
+   "塗礱",
+   "米"
+  ],
+  "summary": "罵郎君亂說大話，害她空等半月",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-070": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "君仔",
+   "枴仔",
+   "橋"
+  ],
+  "summary": "女子苦追郎君，怨他狠心無情",
+  "reference_ok": true
+ },
+ "pinglin-071": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "雨傘",
+   "大日",
+   "日羶",
+   "少年"
+  ],
+  "summary": "取笑少年郎捨不得撐新傘被日曬",
+  "reference_ok": true
+ },
+ "pinglin-072": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "害羞",
+   "哀怨"
+  ],
+  "imagery": [
+   "船仔",
+   "槳",
+   "君仔",
+   "緣份"
+  ],
+  "summary": "誇郎君俊美，嘆自己無緣配上",
+  "reference_ok": true
+ },
+ "pinglin-073": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "其他",
+  "types": [
+   "愛情",
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "好柴",
+   "豬牢枋",
+   "撐船人",
+   "外港"
+  ],
+  "summary": "女子不願嫁撐船人，怕失依靠",
+  "reference_ok": true
+ },
+ "pinglin-074": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "時代"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "黃梔",
+   "淡水",
+   "八里坌",
+   "清朝",
+   "日本"
+  ],
+  "summary": "朝代都會換，女子自信終能配君",
+  "reference_ok": true
+ },
+ "pinglin-075": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "茶農",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "屎礐寮",
+   "屎蠅",
+   "茶仔"
+  ],
+  "summary": "採茶相褒時罵對方是茅坑蒼蠅",
+  "reference_ok": false,
+  "excluded_reason": "粗俗用語，不適合活動現場"
+ },
+ "pinglin-076": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "大石",
+   "石仔",
+   "籬",
+   "壁",
+   "心肝"
+  ],
+  "summary": "女子無情郎依靠，心裡從未安閒",
+  "reference_ok": true
+ },
+ "pinglin-077": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情",
+   "勞動"
+  ],
+  "moods": [
+   "思念"
+  ],
+  "imagery": [
+   "頂坵",
+   "下坵",
+   "水",
+   "稻仔",
+   "草"
+  ],
+  "summary": "忙田事與情郎分隔，放聲思念",
+  "reference_ok": true
+ },
+ "pinglin-078": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "鴟鴞",
+   "雞仔囝",
+   "娘仔",
+   "無情兄"
+  ],
+  "summary": "女子遇無情郎，怨命悔當初未探聽",
+  "reference_ok": true
+ },
+ "pinglin-079": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "天頂",
+   "虹",
+   "欄杆",
+   "水圳",
+   "田",
+   "錢"
+  ],
+  "summary": "父母教子要賺錢，有錢說話才大聲",
+  "reference_ok": true
+ },
+ "pinglin-080": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "歡喜"
+  ],
+  "imagery": [
+   "鳥銃",
+   "烏鶖",
+   "烏鴉",
+   "花眉",
+   "內山",
+   "薑絲"
+  ],
+  "summary": "男子入山打鳥，要給阿娘炒薑絲",
+  "reference_ok": false
+ },
+ "pinglin-081": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃",
+   "期待"
+  ],
+  "imagery": [
+   "厝",
+   "椅",
+   "跤兜",
+   "石頭",
+   "暖暖",
+   "雞籠"
+  ],
+  "summary": "家貧無椅席地坐，自嘲椅子遠在暖暖",
+  "reference_ok": true
+ },
+ "pinglin-082": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "六月",
+   "大旱",
+   "蛤仔",
+   "山",
+   "潭",
+   "鱸鰻"
+  ],
+  "summary": "大旱捉蛤仔丟潭餵鱸鰻，借題罵人",
+  "reference_ok": true
+ },
+ "pinglin-083": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "芥菜",
+   "菜籃",
+   "水",
+   "君",
+   "石頭"
+  ],
+  "summary": "譏諷對方假有心，如菜籃擔水",
+  "reference_ok": true
+ },
+ "pinglin-084": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "調侃",
+   "害羞"
+  ],
+  "imagery": [
+   "阿君",
+   "後尾",
+   "埤",
+   "埤底",
+   "澹滴滴"
+  ],
+  "summary": "女子叮嚀情郎夜來小心屋後水埤",
+  "reference_ok": true
+ },
+ "pinglin-085": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "菜瓜",
+   "棚",
+   "芋仔",
+   "芋栽",
+   "君仔",
+   "目墘"
+  ],
+  "summary": "羨人情郎大方，怨己情郎不敢來",
+  "reference_ok": true
+ },
+ "pinglin-086": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "期待"
+  ],
+  "imagery": [
+   "田嬰",
+   "蜘蛛網",
+   "好心",
+   "一世人"
+  ],
+  "summary": "身陷情網如田嬰黏蛛網，盼人解救",
+  "reference_ok": true
+ },
+ "pinglin-087": {
+  "voice": "女聲",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "苦瓜園",
+   "苦瓜",
+   "湯"
+  ],
+  "summary": "女子住苦瓜園，自嘆苦得十足",
+  "reference_ok": true
+ },
+ "pinglin-088": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "歡喜",
+   "期待"
+  ],
+  "imagery": [
+   "愛睏鬼",
+   "目睭",
+   "阿君"
+  ],
+  "summary": "睏得睜不開眼，見情郎就精神",
+  "reference_ok": true
+ },
+ "pinglin-089": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "樹梅",
+   "李仔",
+   "君仔",
+   "心肝",
+   "水車葉"
+  ],
+  "summary": "為情郎煩惱，心如水車葉翻轉",
+  "reference_ok": true
+ },
+ "pinglin-090": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "農夫",
+  "types": [
+   "戲謔",
+   "勞動"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "四跤",
+   "牛",
+   "稻",
+   "田猴",
+   "尾溜"
+  ],
+  "summary": "取笑跪田拔草的人像牛又像猴",
+  "reference_ok": true
+ },
+ "pinglin-091": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "農夫",
+  "types": [
+   "愛情",
+   "戲謔"
+  ],
+  "moods": [
+   "哀怨",
+   "調侃"
+  ],
+  "imagery": [
+   "塗豆",
+   "粒粒",
+   "空厝間",
+   "食穿"
+  ],
+  "summary": "情郎不供吃穿，憑什麼管她正經",
+  "reference_ok": true
+ },
+ "pinglin-092": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "勞動"
+  ],
+  "moods": [
+   "歡喜",
+   "期待"
+  ],
+  "imagery": [
+   "日頭",
+   "風絲",
+   "樹跤",
+   "日落",
+   "月"
+  ],
+  "summary": "烈日無風，眾人樹下乘涼等月出",
+  "reference_ok": true
+ },
+ "pinglin-093": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "柴",
+   "石柳",
+   "烏鶖",
+   "鴟鴞",
+   "岫",
+   "鬚"
+  ],
+  "summary": "誇烏鶖勇猛，敢打鴟鴞岫",
+  "reference_ok": true
+ },
+ "pinglin-094": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "戲謔",
+   "家庭"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "烏鶖",
+   "黃框",
+   "媠某",
+   "箛",
+   "荔枝",
+   "紅柿"
+  ],
+  "summary": "娶著媠某歹照顧，通人想來沾",
+  "reference_ok": true
+ },
+ "pinglin-095": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "含笑",
+   "弓蕉",
+   "桃仔",
+   "胭脂",
+   "鐵樹",
+   "花"
+  ],
+  "summary": "少女盼俊俏阿君趁早結良緣",
+  "reference_ok": true
+ },
+ "pinglin-096": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情",
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "玻璃",
+   "簾水",
+   "埕",
+   "爸母",
+   "定"
+  ],
+  "summary": "爸母收人定，女子辯稱非有意僥兄",
+  "reference_ok": true
+ },
+ "pinglin-097": {
+  "voice": "女聲",
+  "persona_age": "中年",
+  "job": "不明",
+  "types": [
+   "家庭"
+  ],
+  "moods": [
+   "哀怨"
+  ],
+  "imagery": [
+   "馬茶",
+   "九螺",
+   "花",
+   "翁",
+   "喙齒",
+   "血"
+  ],
+  "summary": "嫁著歹翁，只能咬牙含血吞",
+  "reference_ok": true
+ },
+ "pinglin-098": {
+  "voice": "不明",
+  "persona_age": "不明",
+  "job": "不明",
+  "types": [
+   "時代",
+   "戲謔"
+  ],
+  "moods": [
+   "調侃"
+  ],
+  "imagery": [
+   "批",
+   "提批",
+   "初一",
+   "十五",
+   "公所",
+   "頭路"
+  ],
+  "summary": "怨提批送信慢，要去公所告他",
+  "reference_ok": true
+ },
+ "pinglin-099": {
+  "voice": "男聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "期待"
+  ],
+  "imagery": [
+   "石",
+   "磚",
+   "山",
+   "園",
+   "山嶺",
+   "天"
+  ],
+  "summary": "有心去娘兜，山嶺再遠也不嫌",
+  "reference_ok": true
+ },
+ "pinglin-100": {
+  "voice": "女聲",
+  "persona_age": "年輕人",
+  "job": "不明",
+  "types": [
+   "愛情"
+  ],
+  "moods": [
+   "哀怨",
+   "思念"
+  ],
+  "imagery": [
+   "芥菜",
+   "花",
+   "羅經",
+   "鏡",
+   "針",
+   "暗"
+  ],
+  "summary": "與君相好無幾暗，君忽離去不甘",
+  "reference_ok": true
+ }
+}

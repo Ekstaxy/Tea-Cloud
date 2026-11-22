@@ -1,0 +1,80 @@
+{
+  "photo": "IMG_9603.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 148,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 65,
+          "title": "這爿看過彼爿窩",
+          "meta": {
+            "唸唱者": "黃易換（女，74歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "這爿看過彼爿窩", "tailo_raw": "tsit-pîng khuànn-kèr hit pîng o" },
+            { "han": "恁翁有佇咧抑是無", "tailo_raw": "lín ang ū tīr--eh iah-sī bô" },
+            { "han": "若有無佇咧照實報", "tailo_raw": "nā ū bô tīr--eh tsiàu-si̍t pò" },
+            { "han": "欲去娘兜通𨑨迌", "tailo_raw": "berh khìr niû tau thang thit-thô" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "窩", "gloss": "地勢低陷的地方。" },
+            { "term": "𨑨迌", "gloss": "遊玩、玩耍。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "從這邊望到那邊，那頭是一片窪地；\n你丈夫到底在不在家？\n要是不在，就老實告訴我，\n我好到你家去玩樂一番。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者指出，若不了解時代背景、只看挑出來的片段，會覺得褒歌用語太過直白，常常超出道德甚至法律的界線；不過偷情這類事向來只做不說，敢公開拿來相褒，多半只是市井百姓說慣了的玩笑話題。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 149,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）因此衛道者不必搬出道德大旗、隨便看輕民歌。首句是常見的「這爿看過彼爿……」起句，第二句馬上切入正題，問對方丈夫在不在家；第三句要對方照實回報，語氣強硬近乎蠻橫，末句更大膽說要上門玩樂，把輕薄男子的嘴臉描寫得一清二楚，只是不知道對唱的女子會怎麼回應。"
+        },
+        { "type": "other", "text": "照片圖說：黃易換女士" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 149,
+      "where": "analysis（賞析引用首句）",
+      "kind": "book_typo",
+      "what": "賞析引用首句作「這爿看過那爿……」，歌詞印的是「這爿看過彼爿窩」（彼爿）；歌詞照印。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "uncertain：刪除 p148 lyrics line 4／notes 的 glyph 項。迌 U+8FCC 本身就是辶＋月（辶＋屯是另一字 迍 U+8FCD），用 Microsoft JhengHei 與 SimSun-ExtB 實際渲染確認，與書上字形相符；𨑨 U+28468 為辶＋日，亦相符，不是近似替代字",
+      "p149 analysis_own：首句引用由書上賞析的「這爿看過那爿……」改為歌詞實際印的「這爿看過彼爿……」（書上不一致之處仍記在 uncertain book_typo）"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "photo": "IMG_2005.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 106,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第45首賞析續）後兩句寫兩人的感情還沒真正開始就已告終：女子自覺門戶不配，不願陷進情網，於是在情意初生時便狠心抽身。作者以「船過水無痕」作反襯，並引古詞「過盡千帆皆不是」，指出情愛終究會留下痕跡，分手的惆悵與痛楚既傷了自己，也同樣重創了對方。" },
+        { "type": "other", "text": "本頁只有第45首賞析的最後一段，其餘空白。照片右側拍到下一頁（第107頁）左半的局部（第46首標題開頭、欄位名與台羅開頭），完整內容見 IMG_2006，不另列。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 106, "where": "analysis (賞析) quote of lyrics line 3", "kind": "book_typo", "what": "賞析引歌詞作「猶袂交哥想欲放」，第105頁歌詞印「猶未交哥〔著〕想欲放」（未／袂不同）；歌詞照印抄。" }
+  ],
+  "verified": { "changes": [ "p106 analysis_own：改寫「在愛苗剛萌芽時就忍痛放手」等與賞析原文過近的句子" ], "confidence": "high" }
+}

@@ -1,0 +1,68 @@
+{
+  "photo": "IMG_9575.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 92,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 41,
+          "title": "無錢君仔假大派",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "無錢君仔假大派", "tailo_raw": "bô-tsînn kun-á ké tuā-phài" },
+            { "han": "破鞋拖蹬暗暗來", "tailo_raw": "phuà-erê thua-tinn àm-àm lâi" },
+            { "han": "也無共娘款米菜", "tailo_raw": "iā bô kāng niû khuán bí tshài" },
+            { "han": "袂曉見笑也敢來", "tailo_raw": "buē-hiáu kiàn-siàu iā kánn lâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "蹬", "gloss": "鞋子的後跟。" },
+            { "term": "暗暗來", "gloss": "偷偷摸摸地前來。" },
+            { "term": "款", "gloss": "準備、張羅。" },
+            { "term": "袂曉見笑", "gloss": "不懂得羞恥、不要臉。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "沒錢的阿君偏要裝闊氣，拖著踩塌後跟的破鞋偷偷摸摸地來；也沒替我張羅一點米和菜，不知羞恥，竟然還敢上門。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者從「打腫臉充胖子」這句俗話談起，認為這是自卑者的補償心理：物質條件或社經地位越差的人，越容易靠擺闊來滿足自己。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 93,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "但現實並不好混，這首歌一開頭就拆穿男子只是個裝闊的窮漢：拖著破鞋悄悄前來，連一點米糧雜貨當伴手禮都沒帶；女子原先被他大方的模樣所騙，以為他有些家底，看清後越想越氣，便譏他厚顏無恥。作者指出此歌談不上溫柔敦厚，而是赤裸地道出社會現實：即使在感情裡，經濟條件仍然舉足輕重。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

@@ -1,0 +1,1066 @@
+<title>茶樹相褒歌</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 版面：前台是「標題／茶樹／茶湯（歌）」三段；寬螢幕時茶樹在左、歌在右。後台是一欄的面板。 */
+/* 米白紙色是使用者指定的底色，整頁只做一套配色。 */
+:root {
+  --paper: #F4EFE3;
+  --paper-2: #EAE2D0;
+  --card: #FBF8F0;
+  --ink: #2A2821;
+  --muted: #5F5A4C; /* 深到在米白、紙底二、淡綠底上都有 4.5:1 以上 */
+  --line: #D9D1BE;
+  --tea-1: #B5CC97;
+  --tea-2: #86A964;
+  --tea-3: #5B8243;
+  --tea-4: #3B5C2D;
+  --trunk: #7B5B3B;
+  --seal: #B9402F;
+  --on-seal: #FFF6EE;
+  --pot: #8C5A3C;
+  --cup: #F2ECDD;
+  --steam: rgba(255, 255, 255, 0.85);
+  --warn-bg: #FBE9E4;
+  --warn-ink: #7A2A1E;
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgba(255, 255, 255, 0.7), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(134, 169, 100, 0.14), transparent 45%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.view {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 22px;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--tea-4); }
+:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+button { font: inherit; cursor: pointer; }
+.btn {
+  border: 0; border-radius: 999px; padding: 11px 22px; font-weight: 700;
+  background: var(--tea-4); color: #fff;
+}
+.btn:hover { background: #2F4A24; }
+.btn.ghost { background: transparent; color: var(--tea-4); border: 1.5px solid var(--tea-3); }
+.btn.ghost:hover { background: rgba(134, 169, 100, 0.15); }
+.btn.danger { background: transparent; color: var(--seal); border: 1.5px solid var(--seal); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.18em; color: var(--tea-4); font-weight: 600; }
+
+/* ---------- 前台 ---------- */
+.stage-head { display: grid; justify-items: center; text-align: center; gap: 6px; }
+.stage-head .eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+.stage-head .eyebrow svg { width: 18px; height: 18px; }
+.stage-head h1 { font-family: var(--font-kai); font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: 0.08em; }
+.stage-head p { max-width: 62ch; color: var(--muted); }
+/* 前台照自己的寬度排版、不看視窗寬：在並排模式（#both）裡變窄時，樹和歌會自動改成上下排。
+   門檻是原本的視窗寬 980／1600 扣掉左右各 16px 留白。 */
+.view.stage { container: stage / inline-size; }
+.stage-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: 0; }
+@container stage (min-width: 948px) {
+  .stage-main { grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr); align-items: stretch; }
+}
+.tree-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+#tree {
+  width: 100%; height: clamp(340px, 68vh, 900px); max-width: 100%;
+  --xb-leaf-1: #DDE9C3; --xb-leaf-2: #CBDFA8; --xb-leaf-3: #B7D190;
+  --xb-leaf-ink: #22401F; --xb-leaf-sub: #3E5236;
+  /* 文字雲的層次：其他葉子輪替的文字色，以及最新一片（中心、最大）的暖色底與朱紅字 */
+  --xb-ink-2: #5A3A1E; --xb-ink-3: #1F5248; --xb-ink-4: #6B4A12;
+  --xb-leaf-new: #F2E2AE; --xb-ink-new: #8A2B1B;
+  --xb-trunk: var(--trunk); --xb-canopy-1: #3B6A33; --xb-canopy-2: #58893F; --xb-canopy-3: #82AE57;
+  --xb-ground: #D6CBB0; --xb-pot: var(--pot); --xb-cup: var(--cup); --xb-steam: #9FB3B8; --xb-tea: #C4802E;
+}
+.stage-status { text-align: center; color: var(--muted); font-size: 0.95rem; min-height: 1.6em; }
+.stage .banner { max-width: 72ch; margin: 0 auto; text-align: center; }
+.song-wrap { display: flex; align-items: center; min-width: 0; }
+/* 投影機（1080p 以上）：歌字、台羅、狀態列都放大，讓後排也看得到 */
+@container stage (min-width: 1568px) {
+  .stage .song-card { --han-size: 3.4rem; --tl-size: 1.2rem; padding: 32px; }
+  .stage-status { font-size: 1.6rem; }
+  .stage-foot { font-size: 1rem; }
+  .stage-head p { font-size: 1.25rem; }
+}
+
+.song-card {
+  position: relative; width: 100%; box-sizing: border-box;
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+  box-shadow: 0 12px 32px rgba(70, 58, 34, 0.08);
+  display: grid; gap: 16px;
+}
+.song-head { display: flex; align-items: center; gap: 14px; }
+.song-head > div { min-width: 0; }
+.seal {
+  flex: none; width: 56px; height: 56px; border-radius: 8px;
+  background: var(--seal); color: var(--on-seal);
+  font-family: var(--font-kai); font-weight: 700; font-size: 1.1rem; line-height: 1.05;
+  display: grid; place-items: center; text-align: center; transform: rotate(-6deg);
+}
+.song-head h2 { font-family: var(--font-kai); font-size: 1.3rem; }
+.song-head .sub { color: var(--muted); font-size: 0.85rem; }
+.song-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.song-line { display: flex; justify-content: center; gap: clamp(2px, 0.6vw, 8px); }
+.ch {
+  display: grid; justify-items: center; gap: 2px; min-width: 2.1em;
+  padding: 4px 2px 6px; border-radius: 8px; position: relative;
+}
+.ch .han {
+  font-family: var(--font-kai); font-weight: 700; line-height: 1.1;
+  font-size: var(--han-size, clamp(1.5rem, 3vw, 2.4rem));
+}
+.ch .tl {
+  font-family: var(--font-latin); font-style: normal; white-space: nowrap; color: var(--muted);
+  font-size: var(--tl-size, clamp(0.65rem, 1.1vw, 0.85rem));
+}
+.ch.from-word { background: rgba(181, 204, 151, 0.5); }
+.ch.from-word .han { color: var(--tea-4); }
+.ch.must { box-shadow: inset 0 -3px 0 var(--seal); }
+.ch.rhyme::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--seal); margin-top: 1px; }
+.song-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.chip { display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: var(--paper-2); font-size: 0.8rem; }
+.chip.word { background: rgba(181, 204, 151, 0.55); color: var(--tea-4); }
+.chip.word small { color: var(--muted); }
+.chip.must { box-shadow: inset 0 -2px 0 var(--seal); }
+.gloss { font-size: 0.9rem; color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 14px; height: 10px; border-radius: 3px; background: rgba(181, 204, 151, 0.7); }
+.legend i.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--seal); }
+.empty { text-align: center; color: var(--muted); display: grid; gap: 8px; padding: 12px 0; }
+.empty b { font-family: var(--font-kai); color: var(--ink); font-size: 1.2rem; }
+.stage-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.8rem; color: var(--muted); }
+.stage-foot a { color: inherit; }
+.conn { display: inline-flex; align-items: center; gap: 6px; }
+.conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.conn.live::before { background: var(--tea-3); }
+.conn.local::before { background: #C9A227; }
+
+@keyframes pour { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.song-card.reveal .song-head { animation: pour 0.5s ease-out both; }
+.song-card.reveal .song-line { animation: pour 0.55s ease-out both; animation-delay: calc(0.2s + var(--i) * 0.38s); }
+.song-card.reveal .song-meta, .song-card.reveal .gloss, .song-card.reveal .legend { animation: pour 0.5s ease-out both; animation-delay: 1.9s; }
+
+/* ---------- 後台 ---------- */
+.admin { max-width: 720px; width: 100%; margin: 0 auto; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.admin-head h1 { font-family: var(--font-kai); font-size: 1.6rem; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.panel h2 { font-size: 1.05rem; font-family: var(--font-kai); }
+.field { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); min-width: 0; }
+input[type="text"], select {
+  font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); width: 100%; box-sizing: border-box; min-width: 0;
+}
+input.tl { font-family: var(--font-latin); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.row > * { flex: 1 1 140px; min-width: 0; }
+.row > .btn { flex: 0 0 auto; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.check { display: inline-flex; gap: 8px; align-items: center; font-size: 0.9rem; }
+.hint { font-size: 0.85rem; color: var(--muted); }
+.hint.warn { color: var(--seal); }
+.hint.ok { color: var(--tea-4); }
+.word-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 320px; overflow: auto; }
+.word-list li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--paper-2); }
+.word-list .tw { font-family: var(--font-kai); font-size: 1.2rem; font-weight: 700; }
+.word-list .tl { font-family: var(--font-latin); color: var(--tea-4); }
+.word-list .in { color: var(--muted); font-size: 0.85rem; }
+.word-list .del { margin-left: auto; background: none; border: 0; color: var(--warn-ink); padding: 10px 8px; min-height: 44px; }
+.word-list .confirm { margin-left: auto; flex-wrap: nowrap; }
+.word-list .confirm .btn { padding: 8px 14px; font-size: 0.85rem; }
+.word-list li.preset .tw { color: var(--muted); font-weight: 400; }
+.banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; }
+.admin .song-card { --han-size: 1.5rem; --tl-size: 0.7rem; padding: 16px; box-shadow: none; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px; font-size: 0.9rem;
+  z-index: 20; max-width: calc(100% - 32px); box-sizing: border-box;
+}
+/* ---------- 前後台並排（#both）：排練、檢查用。後台固定在右側自己捲動，前台排在左邊 ---------- */
+@media (min-width: 900px) {
+  .split { --admin-w: clamp(360px, 30vw, 460px); }
+  .split #view-stage { margin-right: var(--admin-w); }
+  .split #view-admin {
+    position: fixed; top: 0; right: 0; bottom: 0; width: var(--admin-w);
+    max-width: none; overflow-y: auto; background: var(--paper-2); border-left: 1px solid var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .song-card.reveal * { animation: none !important; }
+}
+</style>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!-- ================= 前台（投影） ================= -->
+<section id="view-stage" class="view stage">
+  <header class="stage-head">
+    <span class="eyebrow">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="var(--tea-2)"/><path d="M3 21 19 5" stroke="var(--tea-4)" stroke-width="1.2" fill="none"/></svg>
+      茶山相褒 · 現場即興
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="transform:scaleX(-1)"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="var(--tea-2)"/><path d="M3 21 19 5" stroke="var(--tea-4)" stroke-width="1.2" fill="none"/></svg>
+    </span>
+    <h1>茶樹相褒歌</h1>
+    <p>相褒歌是茶山上男女你來我往的台語對唱，七字一句、四句一首。喊一個詞，它就長成一片茶葉；摘葉泡茶，就泡出一首把你的詞唱進去的新相褒歌。</p>
+  </header>
+  <p class="banner" id="stage-banner" hidden></p>
+
+  <main class="stage-main">
+    <section class="tree-wrap" aria-label="茶樹文字雲">
+      <div id="tree"></div>
+      <p class="stage-status" id="stage-status" aria-live="polite"></p>
+    </section>
+    <aside class="song-wrap" aria-label="最新的相褒歌">
+      <article class="song-card" id="stage-song"></article>
+    </aside>
+  </main>
+
+  <footer class="stage-foot">
+    <span class="conn" id="conn-stage">連線中…</span>
+    <span><span id="stage-count">0</span> 片葉子 · <a href="#admin">後台</a> · <a href="#both">前後台並排</a></span>
+  </footer>
+</section>
+
+<!-- ================= 後台（工作人員） ================= -->
+<section id="view-admin" class="view admin" hidden>
+  <header class="admin-head">
+    <h1>後台 · 茶樹相褒歌</h1>
+    <span class="conn" id="conn-admin">連線中…</span>
+  </header>
+  <div class="banner" id="admin-banner" role="alert" hidden></div>
+
+  <section class="panel">
+    <h2>加入觀眾喊的詞</h2>
+    <form id="word-form" autocomplete="off">
+      <div class="row">
+        <label class="field">觀眾說的詞（華語，1～2 字）
+          <input type="text" id="w-input" maxlength="4" required placeholder="例如：漂亮" aria-describedby="w-hint">
+        </label>
+        <button type="button" class="btn ghost ai-only" id="w-ai">用 AI 查台語</button>
+      </div>
+      <div class="row">
+        <label class="field">台語漢字（1～2 字）
+          <!-- 不設 maxlength：它算 UTF-16 code unit，會擋掉含擴充區 B 用字（𨑨迌）的兩字詞；字數交給送出時的 code point 檢查 -->
+          <input type="text" id="w-tw" placeholder="媠" autocorrect="off" spellcheck="false" lang="nan-Hant-TW" aria-describedby="w-hint">
+        </label>
+        <label class="field">台羅
+          <input type="text" id="w-tailo" class="tl" placeholder="suí" autocapitalize="none" autocorrect="off" spellcheck="false" lang="nan-Latn-TW" aria-describedby="w-hint">
+        </label>
+      </div>
+      <p class="hint" id="w-hint" aria-live="polite">輸入後會先查內建字典；查不到時<span class="ai-only">可用 AI，或</span>自己到 <a href="https://itaigi.tw" target="_blank" rel="noopener">iTaigi</a> 查。</p>
+      <div class="actions">
+        <button type="submit" class="btn" id="w-submit">加入並泡一首</button>
+        <span class="hint" id="w-busy" hidden>泡茶中…</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>目前的相褒歌</h2>
+    <article class="song-card" id="admin-song"></article>
+    <div class="actions">
+      <button type="button" class="btn" id="regen">重新生成</button>
+      <label class="check ai-only"><input type="checkbox" id="ai-pick"> 讓 AI 挑詞填空（較慢）</label>
+    </div>
+    <p class="hint" id="admin-describe"></p>
+  </section>
+
+  <section class="panel">
+    <h2>樹上的字詞（<span id="a-count">0</span>）</h2>
+    <ul class="word-list" id="a-words"></ul>
+    <div class="actions" id="clear-wrap">
+      <button type="button" class="btn danger" id="clear-words">清空觀眾字詞</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>設定</h2>
+    <label class="check ai-only"><input type="checkbox" id="ai-translate"> 字典查不到時自動用 AI 查台語</label>
+    <label class="field">挖空方式
+      <select id="dig-mode">
+        <option value="template">預先挖好的模板</option>
+        <option value="random">隨機挖空（避開押韻字）</option>
+      </select>
+    </label>
+    <p class="hint" id="ai-status"></p>
+    <p class="hint">投影用的前台：同一個網址加上 <code>#stage</code>；這個後台是 <code>#admin</code>；排練時可用 <code>#both</code> 讓前後台並排。<a href="#stage">切換到前台</a> · <a href="#both">前後台並排</a></p>
+  </section>
+</section>
+
+<script src="js/dict.js"></script>
+<script src="js/tailo.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/tea-tree.js"></script>
+<script>
+(function () {
+'use strict';
+const XB = window.XB || {};
+const tailo = XB.tailo, engine = XB.engine, songsMod = XB.songs, TeaTree = XB.TeaTree;
+if (!tailo || !engine || !songsMod || !TeaTree) {
+  document.body.insertAdjacentHTML('afterbegin', '<p class="banner">模組載入失敗：請確認 js/ 目錄的檔案都有一起放上去。</p>');
+  return;
+}
+const SONGS = songsMod.songs;
+const PRESETS = songsMod.presets;
+
+// ---------- 小工具 ----------
+const $ = (s, r) => (r || document).querySelector(s);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const wordLabel = (w) => (w.input && w.input !== w.tw) ? `${w.input}→${w.tw} ${w.tailo}` : `${w.tw} ${w.tailo}`;
+function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 無法儲存就算了 */ } }
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+
+// ---------- 設定（只存在這台瀏覽器） ----------
+const SETTINGS_KEY = 'xb-tea-song-settings';
+const settings = Object.assign({ aiTranslate: true, aiPick: false, digMode: 'template' }, readJSON(SETTINGS_KEY) || {});
+function saveSettings() { writeJSON(SETTINGS_KEY, settings); }
+
+// ---------- 資料層：單機版（localStorage + BroadcastChannel，同一台瀏覽器的分頁可同步） ----------
+class LocalStore {
+  constructor() {
+    this.mode = 'local';
+    this.key = 'xb-tea-song-data';
+    this.wordCbs = []; this.stateCbs = [];
+    this.data = this.read();
+    this.chan = ('BroadcastChannel' in window) ? new BroadcastChannel('xb-tea-song') : null;
+    if (this.chan) this.chan.onmessage = () => this.reload();
+    window.addEventListener('storage', (e) => { if (e.key === this.key) this.reload(); });
+  }
+  read() {
+    const d = readJSON(this.key);
+    return (d && Array.isArray(d.words)) ? d : { words: [], state: null };
+  }
+  write() { writeJSON(this.key, this.data); if (this.chan) this.chan.postMessage('changed'); }
+  reload() {
+    const prev = this.data;
+    this.data = this.read();
+    const prevIds = new Set(prev.words.map((w) => w.id));
+    const curIds = new Set(this.data.words.map((w) => w.id));
+    const changes = [
+      ...this.data.words.filter((w) => !prevIds.has(w.id)).map((word) => ({ type: 'added', word })),
+      ...prev.words.filter((w) => !curIds.has(w.id)).map((word) => ({ type: 'removed', word })),
+    ];
+    if (changes.length) this.emitWords(changes);
+    const g = (s) => (s && s.genId) || null;
+    if (g(prev.state) !== g(this.data.state)) this.emitState();
+  }
+  emitWords(changes) { for (const cb of this.wordCbs) cb(this.data.words.slice(), changes, false); }
+  emitState() { for (const cb of this.stateCbs) cb(this.data.state, false); }
+  onWords(cb) { this.wordCbs.push(cb); cb(this.data.words.slice(), [], true); return () => { this.wordCbs = this.wordCbs.filter((f) => f !== cb); }; }
+  onState(cb) { this.stateCbs.push(cb); cb(this.data.state, true); return () => { this.stateCbs = this.stateCbs.filter((f) => f !== cb); }; }
+  async addWord(word) { this.data.words.push(word); this.write(); this.emitWords([{ type: 'added', word }]); }
+  async removeWord(id) {
+    const word = this.data.words.find((w) => w.id === id);
+    this.data.words = this.data.words.filter((w) => w.id !== id);
+    this.write();
+    if (word) this.emitWords([{ type: 'removed', word }]);
+  }
+  async clearAudienceWords() {
+    const removed = this.data.words;
+    this.data.words = [];
+    this.write();
+    if (removed.length) this.emitWords(removed.map((word) => ({ type: 'removed', word })));
+  }
+  async setState(state) { this.data.state = state; this.write(); this.emitState(); }
+}
+
+// ---------- 資料層：Claude 共享資料庫（後台寫、前台即時收到） ----------
+class DbStore {
+  constructor(db) {
+    this.mode = 'db';
+    this.db = db;
+    this.words = db.collection('words');
+    this.stateDoc = db.doc('state/current');
+    this.onError = null;
+  }
+  onWords(cb) {
+    let first = true;
+    return this.words.orderBy('createdAt').onSnapshot((snap) => {
+      const words = snap.docs.filter((d) => d.exists).map((d) => Object.assign({ id: d.id }, d.data()));
+      const changes = first ? [] : snap.docChanges()
+        .filter((c) => c.type !== 'modified')
+        .map((c) => ({ type: c.type, word: Object.assign({ id: c.doc.id }, c.doc.data()) }));
+      cb(words, changes, first);
+      first = false;
+    }, (e) => { if (this.onError) this.onError(e); });
+  }
+  onState(cb) {
+    let first = true;
+    return this.stateDoc.onSnapshot((snap) => {
+      cb(snap.exists ? snap.data() : null, first);
+      first = false;
+    }, (e) => { if (this.onError) this.onError(e); });
+  }
+  addWord(word) {
+    const body = Object.assign({}, word);
+    delete body.id;
+    return this.words.doc(word.id).set(body);
+  }
+  removeWord(id) { return this.words.doc(id).delete(); }
+  async clearAudienceWords() {
+    const snap = await this.words.get();
+    for (const d of snap.docs) await this.words.doc(d.id).delete();
+  }
+  setState(state) { return this.stateDoc.set(state); }
+}
+
+// ---------- 全域狀態 ----------
+// 在 Claude 裡打開（Artifact）才有共享資料庫和 AI；放在一般網站上（公開版）就是單機版、沒有 AI
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+const app = { store: null, words: [], state: null, sample: null, user: null, canAdmin: null, ready: false };
+const allWords = () => PRESETS.concat(app.words);
+const latestAudienceWord = () => app.words.reduce((best, w) => (!best || (w.createdAt || 0) > (best.createdAt || 0)) ? w : best, null);
+const songById = (id) => SONGS.find((s) => s.id === id) || null;
+const wordById = (id) => allWords().find((w) => w.id === id) || null;
+
+// ---------- 歌卡渲染（前台與後台共用） ----------
+function renderSongCard(container, state, opts) {
+  opts = opts || {};
+  container.classList.remove('reveal');
+  container.replaceChildren();
+  const result = state && state.song;
+  if (!result) {
+    const empty = el('div', 'empty');
+    empty.append(
+      el('b', null, '茶壺還空著'),
+      el('span', null, '工作人員輸入觀眾喊出的詞，葉子長出來、摘下來泡茶，第一首相褒歌就會在這裡出爐。'),
+    );
+    container.append(empty);
+    return;
+  }
+  const base = songById(result.songId);
+  const head = el('div', 'song-head');
+  head.append(el('div', 'seal', opts.demo ? '示範' : '新茶'));
+  const titleBox = el('div');
+  titleBox.append(el('h2', null, base ? `〈${base.title}〉為底` : '相褒歌'));
+  if (base) titleBox.append(el('div', 'sub', `${base.source}・${base.origin}`));
+  head.append(titleBox);
+  container.append(head);
+
+  const ol = el('ol', 'song-lines');
+  const rhymeLines = (base && base.rhymeLines) || [0, 1, 3];
+  result.lines.forEach((line, i) => {
+    const li = el('li', 'song-line');
+    li.style.setProperty('--i', i);
+    line.forEach((entry, j) => {
+      const cell = el('span', 'ch');
+      if (entry.wordId) cell.classList.add('from-word');
+      if (entry.wordId && entry.wordId === state.mustUseId) cell.classList.add('must');
+      if (rhymeLines.includes(i) && j === line.length - 1) cell.classList.add('rhyme');
+      cell.append(el('b', 'han', entry.han), el('i', 'tl', entry.tailo || '—'));
+      li.append(cell);
+    });
+    ol.append(li);
+  });
+  container.append(ol);
+
+  const used = result.usedWordIds || [];
+  if (used.length) {
+    const meta = el('div', 'song-meta');
+    meta.append(el('span', null, '換入的詞：'));
+    for (const id of used) {
+      const w = wordById(id);
+      const chip = el('span', 'chip word');
+      if (id === state.mustUseId) chip.classList.add('must');
+      if (w) {
+        chip.append(document.createTextNode(`${w.tw} ${w.tailo}`));
+        if (w.input && w.input !== w.tw) chip.append(el('small', null, `（${w.input}）`));
+      } else {
+        const chars = result.lines.flat().filter((e) => e.wordId === id);
+        chip.append(document.createTextNode(chars.map((e) => e.han).join('')));
+      }
+      meta.append(chip);
+    }
+    container.append(meta);
+  }
+  if (base && base.gloss) container.append(el('p', 'gloss', `原歌大意：${base.gloss}`));
+  const legend = el('div', 'legend');
+  const l1 = el('span'); l1.append(el('i'), document.createTextNode('換入的詞')); // 預設詞也會被換入，所以不叫「觀眾的詞」
+  const l2 = el('span'); l2.append(el('i', 'dot'), document.createTextNode('押韻字'));
+  legend.append(l1, l2);
+  if (result.rhymeOk === false) legend.append(el('span', null, '（這首押韻沒對齊）'));
+  container.append(legend);
+  if (opts.reveal) requestAnimationFrame(() => container.classList.add('reveal'));
+}
+
+// ---------- 前台 ----------
+const stage = { tree: null, queue: Promise.resolve(), lastGenId: null, inited: false };
+function enqueue(fn) {
+  stage.queue = stage.queue.then(fn).catch((e) => console.warn('前台動畫中斷', e));
+  return stage.queue;
+}
+function setStatus(text) { $('#stage-status').textContent = text; }
+function showDemoSong() {
+  const r = engine.compose({ songs: SONGS, words: PRESETS, mustUseId: null, rng: engine.mulberry32(20261031) });
+  renderSongCard($('#stage-song'), r ? { song: r, usedWordIds: r.usedWordIds, mustUseId: null } : null, { demo: true });
+}
+function initStage() {
+  if (stage.inited) return;
+  stage.inited = true;
+  stage.tree = TeaTree.create($('#tree'));
+  stage.tree.setWords(allWords());
+  $('#stage-count').textContent = allWords().length;
+  if (app.state && app.state.song) {
+    stage.lastGenId = app.state.genId || null;
+    renderSongCard($('#stage-song'), app.state);
+  } else {
+    showDemoSong();
+  }
+}
+function stageOnWords(changes, first) {
+  $('#stage-count').textContent = allWords().length;
+  if (!stage.inited) return;
+  const added = changes.filter((c) => c.type === 'added');
+  const removed = changes.filter((c) => c.type === 'removed');
+  if (first || removed.length) stage.tree.setWords(allWords());
+  for (const c of added) {
+    enqueue(async () => {
+      setStatus(`新葉長出：${wordLabel(c.word)}`);
+      await stage.tree.sprout(c.word);
+    });
+  }
+}
+function stageOnState(state, first) {
+  if (!stage.inited) return;
+  if (!state || !state.song) {
+    stage.lastGenId = null;
+    showDemoSong();
+    return;
+  }
+  const genId = state.genId || null;
+  if (genId === stage.lastGenId) return;
+  const quiet = first || stage.lastGenId === null && !app.ready;
+  stage.lastGenId = genId;
+  if (quiet) { renderSongCard($('#stage-song'), state); return; }
+  // 後台連按幾次會排進好幾個 genId，每首要演 6 秒多；只演最新的那首，過時的直接跳過。
+  const superseded = () => stage.lastGenId !== genId;
+  // 摘到一半才發現過時：後面那首會接著摘、泡、再把葉子全部長回來；若狀態被清空就先長回來。
+  const bail = async () => { if (stage.lastGenId === null) await stage.tree.restore(); };
+  enqueue(async () => {
+    if (superseded()) return;
+    setStatus(state.trigger === 'regen' ? '再摘幾片，重新泡一壺…' : '摘葉泡茶中…');
+    await stage.tree.pluck(state.usedWordIds || []);
+    if (superseded()) return bail();
+    await stage.tree.brew();
+    if (superseded()) return bail();
+    renderSongCard($('#stage-song'), state, { reveal: true });
+    setStatus('新茶出爐');
+    // 讓歌詞先一句句浮出來，葉子再長回去
+    await new Promise((r) => setTimeout(r, stage.tree.isReducedMotion() ? 200 : 2200));
+    await stage.tree.restore();
+  });
+}
+
+// ---------- 後台 ----------
+// manual：工作人員已自己動手填台語／台羅，之後回來的字典或 AI 結果不可覆蓋
+// lookedUp：上一次 translateInput 查的輸入，離開欄位時用來判斷要不要補查
+// cooldown：加入／重新生成後等前台演完的計時器；pendingRegen：等這段時間過了再自動重泡
+const admin = { inited: false, translateCtl: null, debounce: 0, busy: false, manual: false, lookedUp: '', cooldown: 0, pendingRegen: false };
+function setHint(text, kind) {
+  const h = $('#w-hint');
+  h.textContent = text;
+  h.className = 'hint' + (kind ? ' ' + kind : '');
+}
+function aiAvailable() { return !!app.sample; }
+
+function dictLookup(input) {
+  const hit = tailo.lookup(input);
+  if (!hit || !hit.tw || !hit.tailo) return null;
+  if (Array.from(hit.tw).length > 2) return null; // 逐字拼出來的 3～4 字詞放不進七字句，當作查不到
+  return { tw: hit.tw, tailo: hit.tailo };
+}
+
+async function aiTranslate(input, signal) {
+  const prompt = [
+    `請把華語詞「${input}」翻成台語。`,
+    '要求：台語漢字用教育部《臺灣台語常用詞辭典》推薦用字，1 到 2 個字（要能放進七字一句的歌詞）；若自然說法超過兩字（例：手機仔、明仔載），改用兩字的同義說法或去掉「仔」。',
+    '台羅用教育部臺灣台語羅馬字拼音：ts／tsh、oo、nn，聲調用附加符號標本調，音節之間用 - 連接，一個漢字一個音節；不要白話字（ch／chh、o͘、ⁿ）、不要數字調、不要華語直譯。',
+    '只回覆一個 JSON 物件，不要其他文字：{"tw":"台語漢字","tailo":"台羅"}',
+    '例：漂亮 → {"tw":"媠","tailo":"suí"}；喝茶 → {"tw":"啉茶","tailo":"lim-tê"}；太陽 → {"tw":"日頭","tailo":"ji̍t-thâu"}；可愛 → {"tw":"古錐","tailo":"kóo-tsui"}；唱歌 → {"tw":"唱歌","tailo":"tshiùnn-kua"}',
+  ].join('\n');
+  const r = await app.sample.json(prompt, { modelTier: 'quick', signal });
+  const tw = String((r && r.tw) || '').trim();
+  const tl = tailo.normalize(String((r && r.tailo) || ''));
+  const len = Array.from(tw).length;
+  if (len < 1 || len > 2) throw { code: 'bad_tw', tw, tailo: tl };
+  if (!tailo.isValid(tl) || !tailo.charsOf(tw, tl)) throw { code: 'bad_tailo', tw, tailo: tl };
+  return { tw, tailo: tl };
+}
+
+function cancelTranslate() {
+  clearTimeout(admin.debounce); admin.debounce = 0;
+  if (admin.translateCtl) { admin.translateCtl.abort(); admin.translateCtl = null; }
+}
+function scheduleTranslate() {
+  clearTimeout(admin.debounce);
+  admin.debounce = setTimeout(() => translateInput(), 450);
+}
+// 把查到的台語填進欄位。工作人員已自己填（manual），或等待期間欄位被改過，就不覆蓋；回傳有沒有填。
+function fillTranslation(r, twBefore, tlBefore) {
+  if (admin.manual) return false;
+  const twEl = $('#w-tw'), tlEl = $('#w-tailo');
+  if (twEl.value !== twBefore || tlEl.value !== tlBefore) return false;
+  twEl.value = r.tw || '';
+  tlEl.value = r.tailo || '';
+  return true;
+}
+const KEPT = '（你已自己填，未覆蓋）';
+
+async function translateInput(opts) {
+  opts = opts || {};
+  const input = $('#w-input').value.trim();
+  cancelTranslate();
+  admin.lookedUp = input;
+  if (opts.forceAI) admin.manual = false; // 明確按「用 AI 查台語」就是要它填進來
+  if (!input) { setHint('輸入觀眾喊的詞。'); return; }
+  const twBefore = $('#w-tw').value, tlBefore = $('#w-tailo').value;
+  const hit = dictLookup(input);
+  if (hit && !opts.forceAI) {
+    const filled = fillTranslation(hit, twBefore, tlBefore);
+    setHint(`字典：${hit.tw} ${hit.tailo}${filled ? '' : KEPT}`, 'ok');
+    return;
+  }
+  if (!aiAvailable()) {
+    setHint(hit ? `字典：${hit.tw} ${hit.tailo}` : '字典查不到。華語若是 3～4 個字，請改成 1～2 字的台語說法；台語漢字與台羅請自己填（可到 iTaigi 查）。', hit ? 'ok' : 'warn');
+    return;
+  }
+  if (!opts.forceAI && !settings.aiTranslate) {
+    setHint('字典查不到。按「用 AI 查台語」，或自己填 1～2 字的台語漢字與台羅。', 'warn');
+    return;
+  }
+  const ctl = new AbortController();
+  admin.translateCtl = ctl;
+  setHint('AI 查詢中…');
+  try {
+    const r = await aiTranslate(input, ctl.signal);
+    if (ctl.signal.aborted) return;
+    const filled = fillTranslation(r, twBefore, tlBefore);
+    setHint(`AI 建議：${r.tw} ${r.tailo}${filled ? '（請確認再加入）' : KEPT}`, 'ok');
+  } catch (e) {
+    if (ctl.signal.aborted || (e && e.code === 'cancelled')) return;
+    if (e && (e.code === 'bad_tw' || e.code === 'bad_tailo')) {
+      const filled = fillTranslation({ tw: e.tw || '', tailo: e.tailo || '' }, twBefore, tlBefore);
+      setHint(filled ? 'AI 給的結果格式不對，請自己修正台語漢字或台羅。' : `AI 給的結果格式不對（${e.tw || ''} ${e.tailo || ''}）${KEPT}`, 'warn');
+    } else if (e && e.code === 'not_granted') {
+      setHint('沒有允許這個網頁使用 AI，請自己填台語與台羅。', 'warn');
+    } else if (e && e.code === 'rate_limited') {
+      setHint('AI 太忙，請稍後再試或自己填。', 'warn');
+    } else {
+      setHint('AI 沒有回應，請自己填台語與台羅。', 'warn');
+    }
+  } finally {
+    if (admin.translateCtl === ctl) admin.translateCtl = null;
+  }
+}
+
+async function aiPicks(result, words, mustUse) {
+  const base = songById(result.songId);
+  if (!base || result.templateIndex < 0 || !base.templates || !base.templates[result.templateIndex]) return null;
+  const slots = base.templates[result.templateIndex];
+  const rk = engine.songRhymeKey(base);
+  const songText = base.lines.map((line) => line.map((c) => c.han).join('')).join('／');
+  const slotText = slots.map((s, i) => {
+    const orig = base.lines[s.line].slice(s.start, s.start + s.len).map((c) => c.han).join('');
+    return `空格 ${i}：第 ${s.line + 1} 句第 ${s.start + 1} 字起 ${s.len} 字，原本是「${orig}」${s.rhyme ? `，必須押韻（韻母 ${rk}）` : ''}`;
+  }).join('\n');
+  const usable = words.filter((w) => w && w.tw && [1, 2].includes(Array.from(w.tw).length));
+  const wordText = usable.map((w) => `${w.id}：${w.tw}（${w.tailo || '無拼音'}，${Array.from(w.tw).length} 字，韻母 ${tailo.rhymeKey(w.tailo || '') || '無'}）`).join('\n');
+  const prompt = [
+    `這是一首台語相褒歌，以〈${base.title}〉為底：${songText}`,
+    `大意：${base.gloss || ''}`,
+    '要挖掉的空格：\n' + slotText,
+    '可用的詞（id：詞）：\n' + wordText,
+    `規則：每個空格填一個字數相同的詞的 id，或填 null 交給程式隨機挑（沒有合適的詞時程式會保留原字）；一定要用到 ${mustUse ? `${mustUse.id}（${mustUse.tw}）` : '至少一個詞'}；同一個詞不能用兩次；標示必須押韻的空格只能填韻母相同的詞；請挑讓整首歌讀起來最自然、最有相褒逗趣味道的組合。`,
+    '只回覆 JSON：{"assignments":{"0":"wordId 或 null","1":"..."}}',
+  ].join('\n\n');
+  const r = await app.sample.json(prompt, { modelTier: 'default', cache: false });
+  const assignments = {};
+  if (r && r.assignments && typeof r.assignments === 'object') {
+    for (const [k, v] of Object.entries(r.assignments)) {
+      // null＝交給 engine 隨機填：不能傳給 engine（它查不到 null 這個 id 就會整組 picks 作廢），跳過即可
+      if (v == null || v === 'null' || v === '') continue;
+      assignments[k] = String(v);
+    }
+  }
+  if (!Object.keys(assignments).length) return null;
+  return { songId: result.songId, templateIndex: result.templateIndex, assignments };
+}
+// engine 會把不合規則的 picks 整組忽略、改成隨機填：用結果反推 AI 的指派有沒有真的被採用
+function picksApplied(picks, picked) {
+  if (!picked || picked.songId !== picks.songId || picked.templateIndex !== picks.templateIndex) return false;
+  const used = picked.usedWordIds || [];
+  return Object.values(picks.assignments).every((id) => used.includes(id));
+}
+
+async function generate(opts) {
+  // 這次用的是目前的字詞（刪掉的詞已不在裡面）：先前排著等重泡的就不用了，免得寫入失敗後留下過期的旗標
+  admin.pendingRegen = false;
+  const words = allWords();
+  const mustUse = opts.mustUseId ? wordById(opts.mustUseId) : null;
+  let result = engine.compose({ songs: SONGS, words, mustUseId: mustUse ? mustUse.id : null, mode: settings.digMode });
+  if (!result) throw new Error('沒有可用的歌曲資料');
+  if (settings.aiPick && aiAvailable() && result.templateIndex >= 0) {
+    try {
+      const picks = await aiPicks(result, words, mustUse);
+      if (picks) {
+        const picked = engine.compose({ songs: SONGS, words, mustUseId: mustUse ? mustUse.id : null, picks, mode: settings.digMode });
+        if (picksApplied(picks, picked)) result = picked;
+        else toast('AI 挑的詞不合規則（字數或押韻），這次用隨機填空。');
+      } else {
+        toast('AI 沒有挑出可用的詞，這次用隨機填空。');
+      }
+    } catch (e) {
+      console.warn('AI 挑詞失敗，改用隨機填空', e);
+      toast('AI 挑詞沒有成功，這次用隨機填空。');
+    }
+  }
+  const state = {
+    genId: uid(),
+    at: Date.now(),
+    trigger: opts.trigger,
+    song: result,
+    usedWordIds: result.usedWordIds || [],
+    mustUseId: mustUse ? mustUse.id : null,
+    describe: engine.describe(result, SONGS, words),
+  };
+  await app.store.setState(state);
+}
+
+function setInputsDisabled(on) {
+  for (const id of ['w-input', 'w-tw', 'w-tailo']) $('#' + id).disabled = on;
+}
+// busy 涵蓋寫入＋生成（連輸入欄一起鎖，失敗時才能原樣還回去），之後接 startCooldown 等前台演完
+function setBusy(on, text) {
+  admin.busy = on;
+  if (!on) { clearTimeout(admin.cooldown); admin.cooldown = 0; }
+  const locked = app.canAdmin === false;
+  $('#w-submit').disabled = on || locked;
+  $('#regen').disabled = on || locked;
+  setInputsDisabled(on);
+  const b = $('#w-busy');
+  b.textContent = text || '泡茶中…';
+  b.hidden = !on;
+}
+// 前台每首要摘葉、泡茶、出歌、長葉約 7 秒：這段時間先不收下一首，免得投影機一直落後；
+// 但輸入欄維持可用，讓工作人員先把下一個詞打好。期間若有詞被刪掉，結束後自動重泡。
+function startCooldown() {
+  const ms = (stage.tree && stage.tree.isReducedMotion()) ? 500 : 7000;
+  setBusy(true, '前台泡茶中（約 7 秒）…');
+  setInputsDisabled(false);
+  admin.cooldown = setTimeout(() => {
+    admin.cooldown = 0;
+    setBusy(false);
+    if (admin.pendingRegen) { admin.pendingRegen = false; onRegen(); }
+  }, ms);
+}
+
+async function onSubmitWord(e) {
+  e.preventDefault();
+  if (admin.busy) return;
+  cancelTranslate();
+  const inEl = $('#w-input'), twEl = $('#w-tw'), tlEl = $('#w-tailo');
+  const input = inEl.value.trim();
+  if (!input) { setHint('先輸入觀眾喊的詞。', 'warn'); return; }
+  // 打完字馬上按 Enter，字典還沒來得及查：這裡同步查一次，存下去的詞才會對應目前的輸入
+  if (!twEl.value.trim() && !tlEl.value.trim()) {
+    const hit = dictLookup(input);
+    if (hit) { twEl.value = hit.tw; tlEl.value = hit.tailo; }
+  }
+  const tw = twEl.value.trim();
+  const tl = tailo.normalize(tlEl.value.trim());
+  const len = Array.from(tw).length;
+  if (len < 1 || len > 2) { setHint('台語漢字要 1～2 個字，才放得進七字一句。', 'warn'); return; }
+  if (!tailo.isValid(tl)) { setHint('台羅格式不對（例：suí、lim-tê）。每個字都要有標音才能上樹。', 'warn'); return; }
+  const chars = tailo.charsOf(tw, tl);
+  if (!chars) { setHint('台羅的音節數要跟台語漢字的字數一樣。', 'warn'); return; }
+  const word = { id: uid(), input, tw, tailo: tl, chars, source: 'audience', createdAt: Date.now() };
+  // 先清空欄位再等寫入：生成（尤其開了 AI 挑詞）可能要幾秒，不能把這期間打的下一個詞洗掉
+  const before = { input: inEl.value, tw: twEl.value, tl: tlEl.value };
+  inEl.value = ''; twEl.value = ''; tlEl.value = '';
+  admin.manual = false; admin.lookedUp = '';
+  setBusy(true);
+  try {
+    await app.store.addWord(word);
+    app.words = app.words.some((w) => w.id === word.id) ? app.words : app.words.concat(word);
+    await generate({ mustUseId: word.id, trigger: 'word' });
+    setHint(app.store.mode === 'db'
+      ? `已加入「${word.tw}」，前台正在泡茶。`
+      : `已加入「${word.tw}」；前台若開在同一台瀏覽器才會泡茶（目前是單機模式）。`, 'ok');
+    startCooldown();
+    inEl.focus();
+  } catch (err) {
+    console.warn(err);
+    inEl.value = before.input; twEl.value = before.tw; tlEl.value = before.tl; // 寫入失敗，把詞還回去
+    reportWriteError(err, '加入失敗');
+  }
+}
+
+async function onRegen() {
+  if (admin.busy) return;
+  const latest = latestAudienceWord();
+  setBusy(true);
+  try {
+    await generate({ mustUseId: latest ? latest.id : null, trigger: 'regen' });
+    toast(app.store.mode === 'db' ? '重新泡了一壺。' : '重新泡了一壺（單機模式：前台要在同一台瀏覽器才看得到）。');
+    startCooldown();
+  } catch (err) {
+    reportWriteError(err, '重新生成失敗');
+  }
+}
+
+// 刪掉或清掉的詞若還在目前這首歌裡，前台會一直掛著它：馬上（或等前台演完後）重泡一壺
+async function regenIfUsed(removedIds, doneMsg) {
+  const used = (app.state && app.state.usedWordIds) || [];
+  if (!removedIds.some((id) => used.includes(id))) { toast(`${doneMsg}。`); return; }
+  if (admin.busy) {
+    admin.pendingRegen = true;
+    toast(`${doneMsg}；前台這壺泡好後會自動重泡，把它換掉。`);
+    return;
+  }
+  setBusy(true);
+  try {
+    const latest = latestAudienceWord();
+    await generate({ mustUseId: latest ? latest.id : null, trigger: 'regen' });
+    toast(`${doneMsg}，前台重新泡一壺。`);
+    startCooldown();
+  } catch (err) {
+    reportWriteError(err, '重新生成失敗');
+  }
+}
+
+function reportWriteError(err, prefix) {
+  const code = err && err.code;
+  if (code === 'invalid_argument' && app.store.mode === 'db') {
+    app.canAdmin = false;
+    showAdminBanner('這個帳號不能寫入共享資料（需要編輯者權限）。請用網頁擁有者的帳號開後台。');
+  } else if (code === 'quota_exceeded') {
+    showAdminBanner('資料庫已滿，請先清空觀眾字詞。');
+  } else {
+    toast(`${prefix}：${(err && err.message) || '請再試一次'}`);
+  }
+  setBusy(false);
+}
+
+function showAdminBanner(text) {
+  const b = $('#admin-banner');
+  b.textContent = text; b.hidden = !text;
+  const locked = app.canAdmin === false;
+  for (const id of ['w-submit', 'regen', 'clear-words', 'w-ai']) $('#' + id).disabled = locked;
+}
+
+function renderAdmin() {
+  if (!admin.inited) return;
+  renderSongCard($('#admin-song'), app.state);
+  $('#admin-describe').textContent = app.state && app.state.describe ? app.state.describe : '';
+  $('#a-count').textContent = allWords().length;
+  const list = $('#a-words');
+  list.replaceChildren();
+  const audience = app.words.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  for (const w of audience) {
+    const li = el('li');
+    li.append(el('span', 'tw', w.tw), el('span', 'tl', w.tailo));
+    if (w.input && w.input !== w.tw) li.append(el('span', 'in', `原輸入：${w.input}`));
+    const del = el('button', 'del', '刪除');
+    del.type = 'button';
+    del.setAttribute('aria-label', `刪除 ${w.tw}`);
+    del.onclick = () => {
+      // 單鍵刪除太容易誤觸：先在同一列換成「確定刪除／取消」
+      const box = el('div', 'confirm');
+      const yes = el('button', 'btn danger', '確定刪除'); yes.type = 'button'; yes.setAttribute('aria-label', `確定刪除 ${w.tw}`);
+      const no = el('button', 'btn ghost', '取消'); no.type = 'button';
+      const restore = () => { box.remove(); del.hidden = false; del.focus(); };
+      yes.onclick = async () => {
+        yes.disabled = no.disabled = true;
+        try {
+          await app.store.removeWord(w.id);
+          // 共享資料庫的快照可能晚一點才回來：先從本地拿掉，重泡時才不會又挑到它
+          app.words = app.words.filter((x) => x.id !== w.id);
+          renderAdmin();
+          await regenIfUsed([w.id], `已刪除「${w.tw}」`);
+        } catch (err) {
+          reportWriteError(err, '刪除失敗');
+          restore();
+        }
+      };
+      no.onclick = restore;
+      box.append(yes, no);
+      del.hidden = true;
+      li.append(box);
+      yes.focus();
+    };
+    li.append(del);
+    list.append(li);
+  }
+  for (const w of PRESETS) {
+    const li = el('li', 'preset');
+    li.append(el('span', 'tw', w.tw), el('span', 'tl', w.tailo), el('span', 'in', '預設'));
+    list.append(li);
+  }
+  // 沒有 AI 時，AI 的按鈕和選項整個藏起來，不留一排按不了的東西
+  for (const n of document.querySelectorAll('.ai-only')) n.hidden = !aiAvailable();
+  $('#ai-status').textContent = aiAvailable()
+    ? 'AI：可用（在 Claude 裡打開時，第一次使用會詢問是否允許）。'
+    : IN_CLAUDE
+      ? 'AI：不可用（這個帳號沒有 AI）。會改用內建字典與隨機填空。'
+      : '這個版本沒有 AI：台語先查內建字典，查不到請自己填；歌詞的空格隨機挑詞填入。';
+}
+
+function initAdmin() {
+  if (admin.inited) return;
+  admin.inited = true;
+  $('#ai-translate').checked = settings.aiTranslate;
+  $('#ai-pick').checked = settings.aiPick;
+  $('#dig-mode').value = settings.digMode;
+  $('#ai-translate').onchange = (e) => { settings.aiTranslate = e.target.checked; saveSettings(); };
+  $('#ai-pick').onchange = (e) => { settings.aiPick = e.target.checked; saveSettings(); };
+  $('#dig-mode').onchange = (e) => { settings.digMode = e.target.value; saveSettings(); };
+  $('#word-form').onsubmit = onSubmitWord;
+  const wIn = $('#w-input');
+  wIn.oninput = (e) => {
+    if (e.isComposing) return; // 注音／拼音組字中的半成品不查，也不會每停一下就打一次 AI
+    admin.manual = false;
+    scheduleTranslate();
+  };
+  wIn.addEventListener('compositionend', () => { admin.manual = false; scheduleTranslate(); });
+  // 離開欄位就馬上查，不等 450 ms；同一個詞不重查
+  wIn.addEventListener('blur', () => { if (wIn.value.trim() !== admin.lookedUp) translateInput(); });
+  // 工作人員自己動手填台語／台羅：之後回來的字典或 AI 結果都不覆蓋，進行中的 AI 查詢直接取消
+  $('#w-tw').oninput = $('#w-tailo').oninput = () => {
+    if (admin.translateCtl) setHint('已取消 AI 查詢，改用你填的。');
+    admin.manual = true;
+    cancelTranslate();
+  };
+  $('#w-ai').onclick = () => translateInput({ forceAI: true });
+  $('#regen').onclick = onRegen;
+  $('#clear-words').onclick = () => {
+    const wrap = $('#clear-wrap');
+    const box = el('div', 'confirm');
+    box.append(el('span', null, `確定清空 ${app.words.length} 個觀眾字詞？預設的詞會留著。`));
+    const yes = el('button', 'btn danger', '確定清空'); yes.type = 'button';
+    const no = el('button', 'btn ghost', '取消'); no.type = 'button';
+    const restore = () => { box.remove(); $('#clear-words').hidden = false; };
+    yes.onclick = async () => {
+      yes.disabled = no.disabled = true;
+      const ids = app.words.map((w) => w.id);
+      try {
+        await app.store.clearAudienceWords();
+        app.words = [];
+        renderAdmin();
+        await regenIfUsed(ids, '已清空觀眾字詞');
+      } catch (err) { reportWriteError(err, '清空失敗'); }
+      restore();
+    };
+    no.onclick = restore;
+    box.append(yes, no);
+    $('#clear-words').hidden = true;
+    wrap.append(box);
+  };
+  if (app.canAdmin === false) showAdminBanner('這個帳號不能寫入共享資料（需要編輯者權限）。請用網頁擁有者的帳號開後台。');
+  renderAdmin();
+}
+
+// ---------- 路由：#stage 前台、#admin 後台、#both 前後台並排 ----------
+function route() {
+  const hash = (location.hash || '').replace('#', '');
+  const name = hash === 'admin' || hash === 'both' ? hash : 'stage';
+  $('#view-stage').hidden = name === 'admin';
+  $('#view-admin').hidden = name === 'stage';
+  document.documentElement.classList.toggle('split', name === 'both');
+  if (name !== 'admin') initStage();
+  if (name !== 'stage') initAdmin();
+}
+window.addEventListener('hashchange', route);
+
+// 單機模式對活動現場是大事：投影機若在別的裝置，後台加的詞根本過不去，所以前後台都要用橫幅講清楚
+const LOCAL_WARN_ADMIN = '單機模式：這台瀏覽器沒有連上共享資料庫，只有同一台瀏覽器的分頁會同步。投影機上的前台如果開在別的裝置，不會收到這裡加入的詞——請在 Claude 裡登入後開啟同一個網址。';
+const LOCAL_WARN_STAGE = '單機模式：這台瀏覽器沒有連上共享資料庫，只會收到同一台瀏覽器其他分頁加入的詞。投影前請在 Claude 裡登入後重新開啟這個網址。';
+// 公開版本來就是單機版：前台不放警告（觀眾看得到），只在後台講清楚前台要開在哪裡
+const PUBLIC_NOTE_ADMIN = '這個網址的資料只存在這台電腦的瀏覽器裡：前台要開在同一台電腦、同一個瀏覽器（按「前後台並排」，或另開一個視窗切到前台），才會收到這裡加入的詞。別人打開這個網址，看到的是他們自己的一棵樹。';
+function setConn() {
+  const mode = app.store.mode;
+  for (const id of ['conn-stage', 'conn-admin']) {
+    const c = $('#' + id);
+    c.className = 'conn ' + (mode === 'db' ? 'live' : 'local');
+    c.textContent = mode === 'db' ? '即時同步中' : '單機模式（只有同一台瀏覽器的分頁會同步）';
+  }
+  const warnStage = mode !== 'db' && IN_CLAUDE;
+  const sb = $('#stage-banner');
+  sb.textContent = warnStage ? LOCAL_WARN_STAGE : '';
+  sb.hidden = !warnStage;
+  if (mode !== 'db' && app.canAdmin !== false) showAdminBanner(IN_CLAUDE ? LOCAL_WARN_ADMIN : PUBLIC_NOTE_ADMIN);
+}
+
+// ---------- 啟動 ----------
+async function boot() {
+  route();
+  const use = (name) => IN_CLAUDE ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+  const [db, sample, user] = await Promise.all([use('db'), use('sample'), use('user')]);
+  app.sample = sample;
+  app.user = user;
+  app.store = db ? new DbStore(db) : new LocalStore();
+  if (db) {
+    app.store.onError = (e) => { console.warn('資料庫連線中斷', e); toast('資料庫連線中斷，請重新整理。'); };
+    if (user) {
+      const edit = await user.canEdit();
+      app.canAdmin = edit ? true : null;
+      const can = await user.can('data.write');
+      if (can === false && !edit) app.canAdmin = false;
+    }
+  } else {
+    app.canAdmin = true;
+  }
+  setConn();
+  app.store.onWords((words, changes, first) => {
+    app.words = words;
+    stageOnWords(changes, first);
+    renderAdmin();
+  });
+  app.store.onState((state, first) => {
+    app.state = state;
+    stageOnState(state, first);
+    renderAdmin();
+    app.ready = true;
+  });
+  if (admin.inited && app.canAdmin === false) showAdminBanner('這個帳號不能寫入共享資料（需要編輯者權限）。請用網頁擁有者的帳號開後台。');
+}
+boot();
+})();
+</script>

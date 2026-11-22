@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_2032.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 133,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第59首「一蕊好花是金菊」賞析）米在歉收時價高、豐收時價賤，暗指好男人一多就不稀奇，身價隨之滑落。後兩句才說出重點，與起興「花太美、米太多」相呼應：當年兩人情意深厚、許下重誓，到頭來仍是有緣無分。句末菊、俗、約、局都押入聲 iok 韻，一韻到底，讀來鏗鏘。" },
+        { "type": "other", "text": "本頁上方只有幾段賞析，下半為空白，透出紙背第134頁的文字，不抄；照片左緣只見第132頁書邊。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p133 analysis_own：改寫，減少與書上賞析相同的措辭（身價猛跌、濃情蜜意、無緣的結局等）" ], "confidence": "high" }
+}

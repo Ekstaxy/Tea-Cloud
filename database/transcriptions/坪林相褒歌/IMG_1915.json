@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_1915.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 17,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 2, "title": "歲頭食甲九十兩",
+          "meta": { "唸唱者": "王進興（男，62歲）", "採錄者": "洪惟仁等", "時間": "1998.12.12",
+                    "地點": "水聳淒坑", "整理者": "朱金城、林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "〔講〕歲頭〔是〕食甲〔唎〕九十兩", "tailo_raw": "〔kong2〕her3thau5 # 〔si7〕tsiah8kah4〔terh4〕kau2tsap8nng7 #" },
+          { "han": "喙來無齒〔唎〕頭無毛", "tailo_raw": "tshui3 # lai5bo5khi2 # 〔terh4〕thau5 # bo5mng5 #" },
+          { "han": "一塊肉皮〔佮人〕哺袂斷", "tailo_raw": "tsit8ter3bah4pher5 # 〔kah4lang5〕poo7bue7tng7 #" },
+          { "han": "囝孫〔你著〕食肉咱〔取〕啉湯", "tailo_raw": "kiann2sun1 # 〔lir2toh8〕tsiah8bah4 # lan2〔tshu2〕lim1thng1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "哺", "gloss": "用牙齒咀嚼。" },
+          { "term": "啉", "gloss": "喝。" }
+        ] },
+        { "type": "translation_own", "text": "年紀已經活到九十二歲；嘴裡牙齒掉光，頭上也沒了頭髮；就連一小塊肉皮也嚼不爛；兒孫們，肉讓你們吃，我喝湯就好。" },
+        { "type": "analysis_own", "text": "這首褒歌用直陳的賦法，寫老人活到高齡，牙齒和頭髮都掉光，連平常的肉皮也咬不動，透出年老的辛酸與無奈。老人卻看得開，讓兒孫吃肉、自己喝湯，看著子孫吃得高興也就怡然自足。評析並以杜甫「人生七十古來稀」作對照，讚嘆歌中這位九十二歲的老人還能唸歌自娛娛人。" },
+        { "type": "other", "text": "左緣拍到第16頁右緣幾個字（第1首賞析結尾），該頁內容見 IMG_1914。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p17 translation_own：第3句「連一塊肉皮都咬不斷」與書上釋義逐字相同，改寫為「就連一小塊肉皮也嚼不爛」；第4句措辭微調",
+      "p17 analysis_own：「歌者九十多歲」→「歌中這位九十二歲的老人」（書上說的是歌的創作者／歌中人九十二歲，實際唸唱者王進興62歲）"
+    ],
+    "confidence": "high"
+  }
+}

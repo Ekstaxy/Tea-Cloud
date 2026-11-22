@@ -1,0 +1,68 @@
+{
+  "photo": "IMG_9609.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 160,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "阿娘就是毋捌禮", "tailo_raw": "a-niû tio̍h sī m̄ bat lé" },
+            { "han": "阿娘若捌禮　請君食茶用箸扒", "tailo_raw": "a-niû nā bat lé  tshiánn kun tsia̍h-tê iōng tī pe" },
+            { "stanza_break": true },
+            { "speaker": "男", "han": "這爿看過彼爿海", "tailo_raw": "tsit pîng khuànn-kuè hit pîng hái" },
+            { "han": "看著阿娘佇遐來", "tailo_raw": "khuànn-tio̍h a-niû tī hia lâi" },
+            { "han": "看著阿娘流目屎", "tailo_raw": "khuànn-tio̍h a-niû lâu ba̍k-sái" },
+            { "han": "阿娘你是按佗來", "tailo_raw": "a-niû lí sī àn tó lâi" },
+            { "stanza_break": true },
+            { "speaker": "女", "han": "一條電線牽過海", "tailo_raw": "tsi̍t tiâu tiān-suànn khan-kuè hái" },
+            { "han": "這爿講話彼爿知", "tailo_raw": "tsit pîng kóng-uē hit pîng tsai" },
+            { "han": "阿君問娘講啥代", "tailo_raw": "a-kun mn̄g niû kóng siánn tāi" },
+            { "han": "阿娘叫君較捷來", "tailo_raw": "a-niû kiò kun khah tsia̍p lâi" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 161,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "other",
+          "text": "註解開頭的編按（摘要）：唸唱者翁劉麵女士 1915 年生於新店暗坑，後來嫁到三峽插角翁家，傳下在三峽一帶少見的漳州腔相褒歌；編者感謝秦秀蘭教授提供錄音資料和照片。"
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "樂暢代", "gloss": "快活、逍遙的事。" },
+            { "term": "趁錢", "gloss": "賺錢。" },
+            { "term": "激", "gloss": "假裝、裝出某種樣子。" },
+            { "term": "綴", "gloss": "跟人交往。" },
+            { "term": "風吹", "gloss": "風箏。" },
+            { "term": "轉", "reading": "tuínn", "gloss": "回去；讀 tuínn 是漳州腔。" },
+            { "term": "敨", "gloss": "解開。" },
+            { "term": "兜", "gloss": "家。" },
+            { "term": "毋捌", "gloss": "不懂、不明白。" },
+            { "term": "箸", "gloss": "筷子。" },
+            { "term": "捷", "gloss": "次數多、很頻繁。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "女：各位朋友聽了可別取笑我，\n人人出門都想熱鬧風光；\n在茶寮採茶本是件樂事，\n說到底是為了賺錢才來。\n沒錢的情郎裝出闊氣大方的樣子，\n有錢的情郎則裝成一表人才。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_1924.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 26,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 7, "title": "蝦仔出世六枝鬚",
+          "meta": { "唸唱者": "張龍鳳（女，64歲）", "採錄者": "黃振坤", "時間": "2000.4.1",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "蝦仔出世〔□〕六枝鬚", "tailo_raw": "he5a2 # tshut4si3 # 〔ma7〕lak8ki1tshiu1 #" },
+          { "han": "〔啊〕有時出來水面游", "tailo_raw": "〔ah4〕u7si5 # tshut4lai5tsui2bin7 # iu5 #" },
+          { "han": "哥仔〔你〕敢來〔著〕敢承受〔啊〕", "tailo_raw": "ko1a2 # 〔li2〕kann2lai5 # 〔tioh8〕kann2sing5siu7 # 〔a0〕" },
+          { "han": "敢做鱟桸〔咧〕毋驚油", "tailo_raw": "kann2tsue3hau7hia1 # 〔leh4〕m5kiann1iu5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "鱟桸", "gloss": "本來是拿鱟的殼做成的杓子，後來泛稱舀水用的大杓子。" }
+        ] },
+        { "type": "translation_own", "text": "蝦子一生下來就帶著六根鬚；有時也會游到水面上來。情哥你既然敢來，就要敢擔當；既然敢當那支舀水的大杓，就別怕沾到油湯。" },
+        { "type": "analysis_own", "text": "以蝦子天生長鬚比興男子，暗示他精力充沛；蝦偶爾大膽游上水面，則比喻男子有膽量。後兩句女子用激將的口氣，接連用「敢」字，要對方拿出敢作敢當的氣概。四句結構清楚，句尾鬚、游、受、油都押 iu 韻，唸起來順口有力。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 26, "where": "lyrics line 1 襯字（世與六之間）", "kind": "unreadable", "what": "小字襯字印成一團墨，放大也看不出筆畫，han 暫以〔□〕表示；對應台羅 ma7，可能是「嘛」（IMG_1926 第 28 頁同樣讀 ma7 的小字印作「嘛」）。" }
+  ],
+  "verified": { "changes": [
+    "p26 translation_own：「就別怕碰上滾油」→「就別怕沾到油湯」（書上釋義說的是油湯，不是滾油）",
+    "p26 analysis_own：末句改寫，避免沿用原文「起承轉合明晰」「一韻到底，音韻和諧」",
+    "已逐字核對 song_header、頁碼 26、四句歌詞漢字（含「毋」）與 tailo_raw（第 3 句結尾 a0 後確實沒有 #）、襯字〔啊〕〔你〕〔著〕〔啊〕〔咧〕、註解、延續旗標，皆與照片相符",
+    "第 1 句世與六之間的小字襯字放大後仍是一團墨，看不出筆畫，維持〔□〕與 uncertain 記錄"
+  ], "confidence": "medium" }
+}

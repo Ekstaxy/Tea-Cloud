@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2041.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 142,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 64, "title": "茶仔咧挽仝所在",
+          "meta": { "唸唱者": "王蕭不（女，88歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.26",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "茶仔咧挽仝所在", "tailo_raw": "te5a2 # lerh4ban2 # kang5soo2tsai7 #" },
+          { "han": "茶仔挽透轉東西", "tailo_raw": "te5a2 # ban2thau3 # tng2tang1sai1 #" },
+          { "han": "一手牽衫拭目屎", "tailo_raw": "tsit8tshiu2khan1sann1 # tshit4bak8sai2 #" },
+          { "han": "一手牽君才閣來", "tailo_raw": "tsit8tshiu2khan1kun1 # tsiah4koh4lai5 #" },
+          { "stanza_break": true },
+          { "han": "茶仔咧挽仝地場", "tailo_raw": "te5a2 # lerh4ban2 # kang5te7tiunn5 #" },
+          { "han": "茶仔挽透轉家鄉", "tailo_raw": "te5a2 # ban2thau3 # tng2ka1hiunn1 #" },
+          { "han": "聽若夏茶若發穎", "tailo_raw": "thing3na7he7te5 # na7huat4iunn2 #" },
+          { "han": "著叫阿哥來𤆬娘", "tailo_raw": "tioh8kio3a1ko1 # lai5tshua7niu5 #" }
+        ] },
+        { "type": "other", "text": "照片右側拍到下一頁（第143頁）左緣，可見【註解】【釋義】【賞析】標題與零星文字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

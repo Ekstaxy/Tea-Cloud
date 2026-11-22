@@ -1,0 +1,110 @@
+{
+  "photo": "IMG_9541.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 24,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "song_header",
+          "number": 10,
+          "title": "白紙寫字青紙包",
+          "meta": {
+            "唸唱者": "范金蓮（女，85歲）",
+            "採錄者": "林金城、郭秀芬",
+            "時間": "2021.10.18",
+            "地點": "三峽安坑",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        {
+          "type": "other",
+          "text": "QR code（印在歌詞右側，無文字說明）"
+        },
+        {
+          "type": "lyrics",
+          "lines": [
+            {
+              "han": "白紙寫字青紙包",
+              "tailo_raw": "pe̍h tsuá siá-lī tshinn tsuá pau"
+            },
+            {
+              "han": "欲買三仙尪仔頭",
+              "tailo_raw": "berh bué sann sián ang-á-thâu"
+            },
+            {
+              "han": "欲寄郵便較快到",
+              "tailo_raw": "berh kià iû-piān khah khuài kàu"
+            },
+            {
+              "han": "吩咐阿哥來娘兜",
+              "tailo_raw": "huan-hù a-ko lâi niû tau"
+            }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            {
+              "term": "仙",
+              "gloss": "貨幣單位，讀音借自日語的「錢」，也就是英文 cent（一分錢）的音譯。"
+            },
+            {
+              "term": "尪仔頭",
+              "gloss": "指郵票。"
+            },
+            {
+              "term": "郵便",
+              "gloss": "郵局，處理郵務的機關；詞源自日語。"
+            },
+            {
+              "term": "兜",
+              "gloss": "家、住的地方。"
+            }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "用白紙寫好信，再拿綠色的信封裝好，\n要去買一張三分錢的郵票，\n交給郵局寄，比較快送到，\n信裡交代阿哥到我家來。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "賞析從書信傳情談起：寫信自古就是情人往來的方式，只是網路普及之後，已經很少人靠郵差送情書了。（賞析下接次頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 25,
+      "blocks": [
+        {
+          "type": "other",
+          "text": "頁眉：三峽相褒歌"
+        },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）這首歌節奏輕快，透露出女子滿懷期待的好心情：白紙寫信、綠色信封仔細封好、貼上三分錢的郵票交給可靠的郵局寄出，而信裡寫的原來只是要阿哥到家裡來。賞析者也指出褒歌常反映時代背景：從一張郵票要「三仙」可以推知當年的錢值與物價，借自日語的「郵便」一詞也很有文獻價值。"
+        },
+        {
+          "type": "other",
+          "text": "照片：河面上有一座帶亭頂的廊橋，前景是河岸草地與水面倒影；圖說「三峽風光」"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p25 analysis_own：改寫「可作為當時幣值和物價的參考」一句，避免貼近原文"
+    ],
+    "confidence": "high"
+  }
+}

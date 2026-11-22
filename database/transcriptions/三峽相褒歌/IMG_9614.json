@@ -1,0 +1,72 @@
+{
+  "photo": "IMG_9614.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 170,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 73,
+          "title": "手捾茶篧六角峭",
+          "meta": {
+            "唸唱者": "翁劉麵（女，104歲）",
+            "採錄者": "秦秀蘭",
+            "時間": "2018.2.4",
+            "地點": "三峽插角",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "手捾茶篧六角峭", "tailo_raw": "tshiú kuānn tê-khah la̍k kak tshio" },
+            { "han": "欲去山頂挽茶葉", "tailo_raw": "bueh khì suann-tíng bán tê-hio̍h" },
+            { "han": "人ê挽濟我挽少", "tailo_raw": "lâng ê bán tsē guá bán tsió" },
+            { "han": "平平兩手是佗著", "tailo_raw": "pênn-pênn nn̄g tshiú sī tá tio̍h" },
+            { "han": "就是阿君愛講笑", "tailo_raw": "tio̍h sī a-kun ài kóng-tshiò" },
+            { "han": "阿君騙娘欲予招", "tailo_raw": "a-kun phiàn niû berh hōo tsio" }
+          ]
+        },
+        { "type": "other", "text": "照片：茶園裡戴斗笠、揹茶簍的婦女在採茶；圖說「手捾茶篧六角峭，欲去山頂挽茶葉。」" },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "捾", "gloss": "用手提著、拿著。" },
+            { "term": "茶篧", "gloss": "茶簍，採茶時用來裝摘下的茶菁的竹編簍子。" },
+            { "term": "峭", "gloss": "翹起、尖尖的樣子。" },
+            { "term": "濟", "gloss": "多。" },
+            { "term": "平平", "gloss": "一樣、同樣都是。" },
+            { "term": "佗", "gloss": "哪裡、什麼，用來發問。" },
+            { "term": "招", "gloss": "招贅，讓男方入贅女家。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 171,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "translation_own",
+          "text": "手裡提著六角尖頂的茶簍，要到山頂去採茶葉；別人採得多，我卻採得少。大家一樣都是兩隻手，我到底差在哪裡？原來都怪郎君愛說笑，騙我說他願意入贅到我家。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者指出這首不同於傳統的四句，而是六句一段，可能是高齡唱者漏了句子，也可能是另創新體；但結構和敘事都很嚴謹，沒有跳脫或不連貫之處，若能採集到更多六句體，或許能成為褒歌研究的新題目。開頭兩句是常見套語，寫女子提著茶簍上山採茶；第三句起直接切入主題：採茶按重量計酬，別人採得多、自己採得少，同樣兩隻手到底哪裡出了問題？想來想去原來怪郎君愛開玩笑，不但不來幫忙（從前男子常主動幫女子採茶來親近她），還隨口說願意入贅來逗她分心，她當然不會當真，才直說他花言巧語。作者認為全首以調笑口吻唱出，充滿青春男女的歡愉情趣，也寫出茶鄉特有的風情，很有代表性。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 170, "where": "lyrics line 6", "kind": "book_typo", "what": "「欲」在第 2 句台羅印 bueh，第 6 句印 berh；兩處拼法不一致，照印抄錄。" }
+  ],
+  "verified": { "changes": [], "confidence": "high" }
+}

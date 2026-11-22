@@ -1,0 +1,16 @@
+{
+  "name": "tea-song",
+  "private": true,
+  "description": "茶樹相褒歌與相褒歌精靈",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.6.0",
+    "@upstash/ratelimit": "^2.2.0",
+    "@upstash/redis": "^1.41.0"
+  }
+}

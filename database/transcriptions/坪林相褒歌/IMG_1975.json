@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_1975.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 77,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 35, "title": "爸母生阮毋成樣",
+          "meta": { "唸唱者": "黃王菊英（女，70歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "爸母生阮〔是〕毋成樣", "tailo_raw": "pe7bu2 # sinn1gun2〔si7〕m5tsiann5iunn7 #" },
+          { "han": "〔啊〕貓貓蛀蛀成香櫞", "tailo_raw": "〔ah4〕niau1niau1 # tsiu3tsiu3 # sing5hiunn1iunn5 #" },
+          { "han": "〔講〕這塊無人〔是〕通比樣", "tailo_raw": "〔kong2〕tsit4ter3 # bo5lang5〔si7〕thang1pi2iunn7 #" },
+          { "han": "〔啊〕比並月桃〔閣〕比並薑", "tailo_raw": "〔ah4〕pi2phing7gueh8tho5 # 〔koh4〕pi2phing7kiunn1 #" },
+          { "stanza_break": true },
+          { "han": "〔講〕爸母生我〔是〕遮歹款", "tailo_raw": "〔kong2〕pe7bu2 # sinn1gua2〔si7〕tsiah4phai2khuan2 #" },
+          { "han": "〔啊〕都無三塊〔講〕豆乾懸", "tailo_raw": "〔ah4〕tio1bo5sann1ter3〔kong2〕tau7kuann1kuan5 #" },
+          { "han": "生我無緣〔是〕顧人怨", "tailo_raw": "sinn1gua2bo5ian5 # 〔si7〕koo3lang5uan3 #" },
+          { "han": "〔啊〕命底敢是〔講〕帶孤戀", "tailo_raw": "〔ah4〕mia7tue2 # kann2si7〔kong2〕tai3koo1luan5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有歌詞，註解、釋義、賞析應在下一頁（第78頁）。照片左緣拍到前一頁（第76頁）右側的一小條，內容見 IMG_1974。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 77, "where": "lyrics lines 2 與 4 han 句首小字襯字", "kind": "unreadable", "what": "這兩處句首小字印得模糊，只看得出左口、右像「可」的輪廓；同頁 line 6、line 8 句首對應 ah4 的小字較清楚，是「啊」，據此判讀為〔啊〕，請核對。核對者放大約 10 倍：line 6、8 的小字是左口、中間一道往下伸長的豎筆（像「阝」）、右邊「可」帶豎鉤，即「啊」，不是只有兩個部件的「呵」；line 2、4 輪廓相同但較糊，維持〔啊〕。" }
+  ],
+  "verified": {
+    "changes": [
+      "p77 uncertain 小字襯字：補記核對者放大後的字形觀察（維持〔啊〕）"
+    ],
+    "confidence": "high"
+  }
+}

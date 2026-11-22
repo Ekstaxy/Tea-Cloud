@@ -1,0 +1,30 @@
+{
+  "photo": "IMG_9574.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 90,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "第二段寫他大肆採買、要宴請地方頭人，藉此炫耀財力與人脈；三句排比故意寫得像大手筆：米一買就是一箸籠，番薯更買了一火熥那麼多，宴客自然少不了豬肉，結果卻只買四兩，虛張聲勢與實際寒酸形成反差，充滿嘲諷的喜劇效果。作者並以〈木蘭詞〉中分頭到東西南北市採買的排比為例，說明這種「示現」是民歌常見的鋪陳手法，此歌正好用上。"
+        },
+        { "type": "other", "text": "照片：竹編火熥；圖說「火熥」" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    },
+    {
+      "page": 91,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "照片兩張（本頁無歌詞或內文）：上圖圖說「王秦玉燕女士」；下圖圖說「王秦玉燕女士與黃易換女士」" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p90 analysis_own：〈木蘭詩〉→〈木蘭詞〉（書上印〈木蘭詞〉）", "p90 analysis_own：三句排比改寫為「故意寫得像大手筆……結果卻只買四兩」，書上是把一箸籠的米、一火熥的番薯說成出手闊綽，到四兩豬肉才露出寒酸，原句寫成三樣都很少" ], "confidence": "high" }
+}

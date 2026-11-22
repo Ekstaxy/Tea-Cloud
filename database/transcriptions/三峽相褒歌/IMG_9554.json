@@ -1,0 +1,45 @@
+{
+  "photo": "IMG_9554.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 50,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 22, "title": "這爿看過彼爿溪",
+          "meta": { "唸唱者": "黃芳吉（男，82歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.9.9",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "這爿看過彼爿溪", "tailo_raw": "tsit pîng khuànn-kèr hit pîng khere" },
+          { "han": "看著阿娘洗衫頭犁犁", "tailo_raw": "khuànn tio̍h a-niû seré-sann thâu lerê-lerê" },
+          { "han": "一領衫仔欲倩恁洗", "tailo_raw": "tsi̍t niá sann-á berh tshiànn lín seré" },
+          { "han": "毋知工錢著偌濟", "tailo_raw": "m̄ tsai kang-tsînn tio̍h guā-tserē" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "犁", "gloss": "形容低著頭的樣子。" },
+          { "term": "倩", "gloss": "花錢請人做事、雇用。" },
+          { "term": "偌濟", "gloss": "問數量，意思是多少。" } ] },
+        { "type": "translation_own", "text": "我從溪的這一頭望向對岸那一頭；看見姑娘在溪邊低著頭洗衣裳；我有一件衣服想花錢請妳幫忙洗；不曉得工錢該給妳多少？" },
+        { "type": "analysis_own", "text": "茶園多在丘陵山谷間，溪澗隔出的距離容易引人遐想；「這邊看過那邊……」這類開頭在褒歌裡十分常用，之後再順著句尾的韻往下編。歌中男子瞧見溪畔低頭洗衣的姑娘，便拿請她洗衣、問她工錢當藉口來搭訕，真正的心思並不在洗衣。手法簡單，卻透出樸實輕快的山村民歌風味。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 51,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 22 首賞析的後半（三段），內容摘要已併入 p50 的 analysis_own；頁面下半無本頁內容（只見紙背透字與灰色框）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p50 analysis_own：把貼近原文的「褒歌最常見的開頭句式之一」一句改寫成自己的話"
+    ],
+    "confidence": "high"
+  }
+}

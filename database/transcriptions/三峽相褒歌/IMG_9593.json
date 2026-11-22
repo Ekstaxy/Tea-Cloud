@@ -1,0 +1,83 @@
+{
+  "photo": "IMG_9593.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 128,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 57,
+          "title": "雙跤行到娘ê房",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "雙跤行到娘ê房", "tailo_raw": "sang kha kiânn kàu niû ê pâng" },
+            { "han": "親喙共你說無翁", "tailo_raw": "tshin-tshuì kā lír serh bô ang" },
+            { "han": "阮兜十項欠九項", "tailo_raw": "gún tau tsa̍p hāng khiàm káu hāng" },
+            { "han": "擔我會起你才通", "tailo_raw": "tam guá ē khí lír tsiah thang" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "雙跤", "reading": "sang", "gloss": "兩隻腳；註中標明「雙」讀 sang，是泉州腔。" },
+            { "term": "行", "gloss": "走路。" },
+            { "term": "親喙", "gloss": "親口。" },
+            { "term": "翁", "gloss": "丈夫。" },
+            { "term": "阮兜", "gloss": "我家。" },
+            { "term": "擔", "gloss": "擔起責任、扛得住。" },
+            { "term": "通", "gloss": "可以、才行。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "你一路走進了姑娘的房裡，我就親口告訴你：我還沒有丈夫。不過我家十樣東西缺了九樣，你得扛得起養我的擔子，這事才行得通。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者提醒，這首歌乍聽之下容易誤以為唱的人是男性……（續下頁）"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 129,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "讀到第二句才知道是女子在說話：她坦白告訴登門追求的男子自己目前沒有丈夫，等於並不拒絕對方的追求；但感情不能隨便，自家既然一無所有，愛她就該擔起養她的責任，只想玩弄感情是絕對不行的。作者覺得這首歌的趣味就在女子懇切而不煽情地亮出底線：願意接受追求，但有條件；語氣雖不柔婉，卻顯得厚道實在。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 129,
+      "where": "analysis",
+      "kind": "book_typo",
+      "what": "賞析以引號寫女子告訴男子她「這馬無翁」，歌詞第 2 句則是「親喙共你說無翁」，沒有「這馬」；可能只是作者轉述而非引用歌詞，歌詞照印抄錄，請核對。"
+    }
+  ],
+  "verified": {
+    "changes": [
+      "p129 analysis_own：改寫末句，原句「不拒絕，也不無條件接受；風格說不上溫柔，卻很敦厚」與書上賞析末兩句幾乎逐詞對應"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1960.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 62,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 26, "title": "目睭酸澀咧愛睏",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.6.8",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "目睭酸澀咧愛睏", "tailo_raw": "bak8tsiu1 # sng1siap4 # terh4ai3khun3 #" },
+          { "han": "手捾君鞋咧思君", "tailo_raw": "tshiu2 # kuann7kun1ue5 # terh4sir1kun1 #" },
+          { "han": "目屎流著四五陣", "tailo_raw": "bak8sai2 # lau5tioh4si3goo7tsun1 #" },
+          { "han": "滴落塗跤〔咧〕聽撐船", "tailo_raw": "tih4loh8thoo5kha1 # 〔leh4〕thing3the1tsun5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "捾", "gloss": "用手提著、拿著。" },
+          { "term": "塗跤", "gloss": "指地面、地上，也可指地板。" },
+          { "term": "聽", "gloss": "在這裡是「剛好足以、正好可以」的意思。" },
+          { "term": "撐", "reading": "the1", "gloss": "撐船的「撐」，書上只註明它的讀音。" }
+        ] },
+        { "type": "translation_own", "text": "我的眼睛又酸又澀，睏得只想睡；手上提著情郎的鞋子，心裡一直掛念著他；眼淚已經一連流了四五回；淚水滴到地上，多得都可以划船了。" },
+        { "type": "analysis_own", "text": "這首褒歌以「目睭酸澀咧愛睏」起興，接著寫提鞋思君、淚流數回，最後以淚水可以撐船收束，起承轉合完整。前兩句都用「……咧……」的進行式，並以眼睛、手等身體部位開頭，讀來和諧整齊；第三句用「四五陣」的數量修辭，末句則用具體景象誇大眼淚之多，誇張到極點就立刻收住（賞析續見第63頁）。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第63頁）一小角，只見註腳線，無完整內容；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 62, "where": "lyrics line 3 tailo_raw", "kind": "book_typo", "what": "「著」印作 tioh4；本書其他首（第66、67頁）的「著」都印 tioh8，可能是誤植，也可能是唸唱者的實際讀音，照印抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p62 translation_own：第三句「好幾回」→「四五回」，與書上釋義的數量一致",
+      "p62 uncertain：新增第3句「著」印作 tioh4 的提示（照印保留）"
+    ],
+    "confidence": "high"
+  }
+}

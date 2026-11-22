@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1963.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 65,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第27首賞析續）感情本來就像抽刀斷水，越想切斷越切不斷，但這首歌的末兩句卻讓女子說斷就斷，乾脆果決，氣勢一點也不輸男人。情郎若先變了心，女子跟著翻臉也是理所當然；兩人要好時她溫順體貼，真翻起臉來卻絕不手軟。四句句尾「頂、釘、反、先」押 ing 韻，一韻到底。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第64頁）書邊，無內容；頁面下半空白，紙背透字（第66頁內容）不抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p65 analysis_own：改寫中段，避免貼近書上「揮劍斬情絲的氣魄與決心」「負心於前」等句式"
+    ],
+    "confidence": "high"
+  }
+}

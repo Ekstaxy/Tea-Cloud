@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_2028.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 129,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第57首「菜豆大欉著插引」賞析）男子表示一個人睡反而自在灑脫。全首由景入情，起興句和主題扣得很緊，意旨清楚明白；句末引、津、緊、身同押 in 韻，一韻到底，音韻和諧，作者認為文辭與情感都恰到好處。" },
+        { "type": "other", "text": "本頁上方只有幾行賞析，下半為空白，透出紙背第130頁（第58首）的文字，不抄；照片左緣只見第128頁書邊。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

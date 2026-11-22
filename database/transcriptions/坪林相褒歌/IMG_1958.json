@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1958.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 60,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 25, "title": "風鼓好食搖鈴瑯",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.6.8",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "風鼓好食搖鈴瑯", "tailo_raw": "hong1koo2 # ho2tsiah8 # io5lin1long1 #" },
+          { "han": "茅草開花〔咧〕蓬long1鬆", "tailo_raw": "hm5tshau2 # khui1hue1 # 〔leh4〕phong7long1song1 #" },
+          { "han": "巧神哥仔話勢講", "tailo_raw": "khiau2sin5ko1a2 # ue7 # gau5kong2 #" },
+          { "han": "風颱做煞回南風", "tailo_raw": "hong1thai1 # tsue3suah4 # her5lam5hong1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "風鼓", "gloss": "即蒲桃，桃金孃科，果實形狀像鈴鐺，也叫「香果」（hiang1ko2）。" },
+          { "term": "蓬long1鬆", "gloss": "形容蓬蓬鬆鬆的樣子。" },
+          { "term": "巧神", "gloss": "聰明伶俐的神態。" },
+          { "term": "話勢講", "gloss": "很會說話、口才好。" },
+          { "term": "風颱做煞回南風", "gloss": "颱風一過就轉吹南風，比喻態度先傲慢後恭順，也比喻吵完架又和好。" }
+        ] },
+        { "type": "translation_own", "text": "蒲桃果子好吃，模樣像鈴鐺晃來晃去；茅草開了花，花穗蓬蓬鬆鬆；機靈的哥哥你口才很好，態度卻先是傲慢、後來又恭順；就像颱風剛過，馬上轉吹暖和的南風，叫人一下冷一下熱。" },
+        { "type": "analysis_own", "text": "賞析先交代兩種植物：「風鼓」就是蒲桃（香果），果子的形狀像鈴鐺；茅草（茅仔草）開花時穗上長滿白色細毛，看起來蓬蓬鬆鬆。這首褒歌借這兩種植物起興，唱男女之間的情意。（賞析續見第61頁）" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 60, "where": "lyrics line 2", "kind": "glyph", "what": "書上漢字行（及註解詞目）此處不用漢字，直接印台羅「long¹」，照印寫成「蓬long1鬆」。" }
+  ],
+  "verified": {
+    "changes": [
+      "p60 translation_own：「態度卻前後判若兩人」→「態度卻先是傲慢、後來又恭順」（對應書上「前倨後恭」）",
+      "p60 analysis_own：改寫植物介紹（原稿「多年生草本，花序呈穗狀、密生白色柔毛」等幾乎照抄書上句子）"
+    ],
+    "confidence": "high"
+  }
+}

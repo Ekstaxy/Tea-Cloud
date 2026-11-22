@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_2001.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 102,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "other", "text": "本頁是上一首（第43首，歌名與歌詞在前一頁）的註解、釋義、賞析，本頁沒有歌詞。" },
+        { "type": "notes", "items": [
+          { "term": "看見", "reading": "khuainn3", "gloss": "「看見」兩字合讀成一個音節，「見」的聲母 k 省略不讀。" },
+          { "term": "相思", "reading": "siu1si1", "gloss": "這裡讀作 siu1si1，是安溪腔的讀法。" }
+        ] },
+        { "type": "translation_own", "text": "第一段：新蓋好的大宅裝上了玻璃窗；我看得到哥哥的房子，卻看不到哥哥本人；相思病一上身，骨頭沉重得動彈不得；腿痠手軟，昏沉得連人事都不省。第二段：新蓋好的大宅裝上了玻璃鏡；我看得到哥哥的房子，卻見不到哥哥；相思病一上身，骨頭陣陣發疼；腿痠手軟，連路都不想走。" },
+        { "type": "analysis_own", "text": "這首兩段式的歌以舊時罕見的玻璃窗、玻璃鏡起興，唱出相思之苦。兩段每一句都用類句，只替換末字（窗／鏡、人／兄、重／疼、知人／愛行），分別押 ang 韻與 iann 韻。歌中暗示情郎是富家子弟，大宅深深見不到人，女子因而相思成病，骨頭僵痛、四肢無力、神智昏沉；「跤痠手軟」這類並列複合詞更加強了病痛的感受。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

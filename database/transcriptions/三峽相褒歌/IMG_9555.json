@@ -1,0 +1,48 @@
+{
+  "photo": "IMG_9555.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 52,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 23, "title": "尖山對面鴟鴞喙",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "尖山對面鴟鴞喙", "tailo_raw": "Tsiam-suann tuì-bīn Bā-hio̍h-tshuì" },
+          { "han": "石頭鋪路行袂萎", "tailo_raw": "tsio̍h-thâu phoo-lōo kiânn buē ui" },
+          { "han": "聽候穡頭作冗氣", "tailo_raw": "thìng-hāu sit-thâu tsoh līng-khuì" },
+          { "han": "才𤆬娘來去尖山看燒瓷", "tailo_raw": "tsiah tshuā niû lâ-khìr Tsiam-suann khuànn sio-huî" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "尖山", "gloss": "鶯歌的地名；早年鶯歌燒窯業的中心就在尖山埔街一帶。" },
+          { "term": "鴟鴞喙", "gloss": "即三峽的鳶山，山頭形狀像一隻展翅飛翔的老鷹，是三峽五景之一。" },
+          { "term": "萎", "gloss": "磨壞、耗損。" },
+          { "term": "冗氣", "gloss": "寬鬆、有餘裕。" },
+          { "term": "瓷", "reading": "huî", "gloss": "借字義來寫的訓用字，指瓷器。" } ] },
+        { "type": "translation_own", "text": "尖山的對面就是鴟鴞喙（鳶山）；那條石頭鋪成的路，怎麼走也走不壞；等我手上的農事鬆一點、有空閒的時候；再帶姑娘一起到尖山去看燒瓷器。" },
+        { "type": "analysis_own", "text": "用地理景觀起興是褒歌的常用手法，這首寫來就像電影開場時緩緩移動的運鏡：先拍鶯歌的尖山，再移向對岸的地標鴟鴞喙（鳶山，地名由猛禽老鷹而來），最後拉近到彎曲的石板山路。後兩句回到現實，男子說眼下忙，等工作寬鬆些就帶姑娘去以陶瓷聞名的鶯歌看燒窯。窯煙繚繞的山景配上兩人牽手同遊的想像，流露出民歌裡含蓄溫柔的情意。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 53,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 23 首賞析的後半（兩段），內容摘要已併入 p52 的 analysis_own" },
+        { "type": "other", "text": "照片（唸唱者坐在室內說話），圖說：黃芳吉先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p52 analysis_own：把貼近原文的「電影片頭的長鏡頭」比喻改寫成自己的話"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "photo": "IMG_2098.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 199,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 94, "title": "烏鶖𤆬囝落南路",
+          "meta": { "唸唱者": "林寶蓮、潘財富", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林、粗石斛", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "烏鶖〔咧〕𤆬囝〔是〕落南路", "tailo_raw": "oo1tshiu1 # 〔lerh4〕tshua7kann2 # 〔si7〕loh8lam5loo7 #" },
+          { "han": "黃框〔兮〕𤆬囝〔咧〕尾拖塗", "tailo_raw": "ng5khing1 # 〔e0〕tshua7kann2 # 〔lerh4〕ber2 # thua1thoo5 #" },
+          { "han": "娶著媠某〔是〕歹照顧", "tailo_raw": "tshua7tioh8sui2boo2 # 〔si7〕phai2tsiau3koo3 #" },
+          { "han": "厝前〔兮〕後壁著放箛", "tailo_raw": "tshu3tsing5 # 〔e0〕au7piah4 # tioh8pang3koo1 #" },
+          { "stanza_break": true },
+          { "han": "〔啊〕荔枝〔講〕好食皮粗粗", "tailo_raw": "〔ah4〕nai7tsi1 # 〔kong2〕ho2tsiah8 # pher5 # tshoo1tshoo1 #" },
+          { "han": "紅柿歹食爛糊糊", "tailo_raw": "ang5khi7 # phai2tsiah8 # nua7koo5koo5 #" },
+          { "han": "娶著媠某僫照顧", "tailo_raw": "tshua7tioh8sui2boo2 # oh4tsiau3koo3 #" },
+          { "han": "通人都想欲孝孤", "tailo_raw": "thong1lang5 # too1siunn7berh4hau3koo1 #" }
+        ] },
+        { "type": "other", "text": "本頁到頁尾為止只有標題、採錄資料與兩段歌詞；註解、釋義、賞析在下一頁（第200頁，見 IMG_2099）。照片左側拍到前一頁（第198頁）右緣幾行字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

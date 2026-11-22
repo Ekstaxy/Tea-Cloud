@@ -1,0 +1,44 @@
+{
+  "photo": "IMG_9567.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 76,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 35, "title": "火車起行十八輪",
+          "meta": { "唸唱者": "周輝霖（男，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        { "type": "lyrics", "lines": [
+          { "han": "火車起行十八輪", "tailo_raw": "hér-tshia khí-kiânn tsa̍p-pueh lián" },
+          { "han": "行到車頭吐白煙", "tailo_raw": "kiânn kàu tshia-thâu thòo pe̍h ian" },
+          { "han": "阿娘生媠毋好展", "tailo_raw": "a-niû sinn-suí m̄ hó tián" },
+          { "han": "猶有比你較少年", "tailo_raw": "iáu-ū pí lír khah siàu-liân" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "車頭", "gloss": "車站。" },
+          { "term": "展", "gloss": "炫耀、誇耀。" }
+        ] },
+        { "type": "translation_own", "text": "火車開動，十八個輪子轉了起來；一路開到車站，噴出白煙；姑娘長得漂亮，也別拿來炫耀；比妳更年輕的人還多的是。" },
+        { "type": "analysis_own", "text": "老式蒸汽火車究竟有幾個輪子，除了火車迷大概沒人去數，就像蜈蚣有多少隻腳也少有人細算，所以歌中的「十八輪」姑且聽聽就好。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 77,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "前兩句寫燒煤的蒸汽火車進站時白煙大量噴出的震撼畫面，是即事起興，和主題無關。後兩句婉轉地提醒姑娘：天生麗質固然值得高興，卻不該拿來誇耀，因為總有更年輕的人，這和古詩詞中美貌終將衰退、恩寵難以長久的感慨相通。不過歌詞看不出敘事者的性別，也看不出他和「阿娘」的關係，究竟是諷刺還是勸告，也就難以斷定。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

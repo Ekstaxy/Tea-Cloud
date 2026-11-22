@@ -1,0 +1,72 @@
+{
+  "photo": "IMG_9607.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 156,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 69,
+          "title": "佮君約束後壁溝",
+          "meta": {
+            "唸唱者": "黃易換（女，74歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "佮君約束後壁溝", "tailo_raw": "kah kun iok-sok āu-piah-kau" },
+            { "han": "欲結菅尾做號頭", "tailo_raw": "berh kat kuann-bér tserè hō-thâu" },
+            { "han": "啥人歹心共阮敨", "tailo_raw": "siánn-lâng phái-sim kāng gún tháu" },
+            { "han": "拍歹姻緣敢有𠢕", "tailo_raw": "phah-phái im-iân kám ū gâu" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "菅尾", "gloss": "芒草的末梢。" },
+            { "term": "號頭", "gloss": "記號、暗號。" },
+            { "term": "敨", "gloss": "解開。" },
+            { "term": "敢", "reading": "kám", "gloss": "表示疑問，相當於「難道」「豈」。" },
+            { "term": "𠢕", "gloss": "有能耐、有本事。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "和你約好在屋後的水溝邊見面，\n要在芒草尾端打個結當暗號；\n是哪個存心不良的人把它解開了？\n拆散人家的姻緣難道算有本事？真不應該。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者認為約會是戀愛中最教人心跳的時刻，古典詩詞裡在城角等候情人、在黃昏柳梢下相約的名句，寫的都是這種心情。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 157,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）褒歌裡的約會地點卻很平常，就在屋後的水圳邊；在沒有手機訊息的年代，把芒花打個結當記號，就像古人結繩記事一樣普遍。可惜好事多磨，女子大概久等情人不來，起了疑心跑去查看，才驚覺芒草上的結早被解開，又氣又惱地唱出心中的不平。作者打趣說，拆散姻緣罪過不小，但說不定只是一陣無心吹過的樹梢風。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

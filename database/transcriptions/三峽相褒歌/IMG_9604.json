@@ -1,0 +1,75 @@
+{
+  "photo": "IMG_9604.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 150,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 66,
+          "title": "田螺無跤會行路",
+          "meta": {
+            "唸唱者": "黃易換（女，74歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "田螺無跤會行路", "tailo_raw": "tshân-lêr bô kha ē kiânn-lōo" },
+            { "han": "旋鰡無鱗會串塗", "tailo_raw": "suan-liu bô lân ē tshǹg thôo" },
+            { "han": "僥雄君仔轉娶某", "tailo_raw": "hiau-hiông kun-á tńg tshuā-bóo" },
+            { "han": "叫我娘仔欲食塗", "tailo_raw": "kiò guá niû-á berh tsia̍h thôo" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "行路", "gloss": "走路。" },
+            { "term": "旋鰡", "gloss": "泥鰍。" },
+            { "term": "串塗", "gloss": "鑽進泥土裡。" },
+            { "term": "僥雄", "gloss": "薄情、無情無義。" },
+            { "term": "轉", "gloss": "回去。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "田螺沒有腳也能爬行，\n泥鰍沒有鱗片也能鑽進泥土；\n負心的情郎回去娶了妻，\n讓我這姑娘往後只能吃土。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者引用古書裡螣蛇無足能飛、蚯蚓沒有爪牙筋骨卻能上吃泥土下飲泉水的說法，說明幾千年來人們習慣就近取譬，從生活現象借來說理，或單純用來起興。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 151,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "（承上頁）這首用田邊常見、也常被捉來加菜的田螺和泥鰍起興，前兩句只是引子、沒有特別寓意，重點在後兩句。女子的情人違背誓言回去另娶，她罵他「僥雄」；分手雖然無可奈何，末句「叫我娘仔欲食塗」卻透露她更擔心的是從此失去依靠，生計比情傷更讓她煩惱，只得另作打算。"
+        },
+        { "type": "other", "text": "照片圖說：黃易換女士" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p151 analysis_own：原文有多處與書上賞析幾乎同字（如「田間最常見（也常被拿來加菜）」「泥鰍無鱗善鑽」）且逐句跟隨原文，改寫為 2 句自己的摘要"
+    ],
+    "confidence": "high"
+  }
+}

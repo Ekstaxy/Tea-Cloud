@@ -1,0 +1,34 @@
+{
+  "photo": "IMG_2102.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 203,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 96, "title": "玻璃挵破鈴喨聲",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "玻璃〔咧〕挵破鈴喨聲", "tailo_raw": "po1le5 # 〔lerh4〕long3phua3 # ling1liang1siann1 #" },
+          { "han": "簾水若滴〔是〕頂下埕", "tailo_raw": "ni5tsui2 # na7tih4 # 〔si7〕ting2e7tiann5 #" },
+          { "han": "是阮爸母〔啊〕收人定", "tailo_raw": "si7gun2pe7bu2 # 〔a0〕siu1lang5tiann7 #" },
+          { "han": "毋是〔噢〕阮娘欲僥兄", "tailo_raw": "m5si7〔o0〕gun2niu5 # berh4hiau1hiann1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "挵破", "gloss": "打破、弄碎。" },
+          { "term": "簾水", "gloss": "從屋簷滴落下來的水。" },
+          { "term": "定", "gloss": "訂親時男方送的聘金。" },
+          { "term": "僥", "gloss": "變心，辜負對方。" }
+        ] },
+        { "type": "translation_own", "text": "玻璃被打破，發出鈴鈴喨喨的碎裂聲；屋簷滴下的水，滴得上下埕到處都是；是我爸媽收了別人家的聘金；並不是我存心要辜負情哥你。" },
+        { "type": "analysis_own", "text": "這首褒歌以玻璃和屋簷滴水起興：玻璃碎裂的清脆聲響，象徵一碰就碎、禁不起打擊的感情；滴滿整個院子的簷水，則暗指潑出去就收不回的情緣。後兩句是已經變心的女子替自己找台階下，把責任推給收了聘金的父母，說並非自己想辜負對方。" },
+        { "type": "other", "text": "照片左側拍到前一頁（第202頁）右緣幾行字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [ "p203 notes 挵破 gloss：打破、撞破 → 打破、弄碎（書上只釋「打破」，去掉「撞」）", "p203 translation_own：聘禮 → 聘金（依註解「定：聘金」）" ], "confidence": "high" }
+}

@@ -1,0 +1,20 @@
+{
+  "photo": "IMG_2007.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 108,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（第46首賞析續）第三、四句是全歌的轉折：姑娘美得像仙女，卻深居宅院、無緣得見，男子找不到接近她的門路，只好拿自己沒學會隱身法術當藉口，自我調侃。四句句末同押 u 韻，一韻到底。作者認為這首歌表面上只是個膽怯、沒什麼作為的男子暗戀佳人而求不到，但字裡行間可能藏著門第差距或自慚配不上的苦衷，這些心事說不出口，只好寄託在歌聲裡。" },
+        { "type": "other", "text": "本頁只有第46首賞析的後半，其餘空白。照片右側拍到下一頁（第109頁）左半的局部（第47首標題開頭、欄位名、台羅開頭與【註解】【釋義】【賞析】標籤），完整內容見 IMG_2008，不另列。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 108, "where": "analysis (賞析) rhyme list vs lyrics line 4", "kind": "book_typo", "what": "賞析說末字安排「霧」「跍」「厝」「術」，但第107頁歌詞第4句末字印「符」（hu5）；歌詞照印抄。" }
+  ],
+  "verified": { "changes": [ "p108 analysis_own：改寫「女子美若天仙，卻庭院深深…不得其門而入…不會隱身術來自我解嘲」等與賞析原文過近的句子" ], "confidence": "high" }
+}

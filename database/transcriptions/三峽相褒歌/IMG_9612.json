@@ -1,0 +1,67 @@
+{
+  "photo": "IMG_9612.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 166,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 71,
+          "title": "阿君生媠十七八",
+          "meta": {
+            "唸唱者": "翁劉麵（女，104歲）",
+            "採錄者": "秦秀蘭",
+            "時間": "2018.2.4",
+            "地點": "三峽插角",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "阿君生媠十七八", "tailo_raw": "a-kun senn-suí tsa̍p-tshit-pueh" },
+            { "han": "親像京城牡丹花", "tailo_raw": "tshin-tshiūnn kiann-siânn bóo-tan-hue" },
+            { "han": "阿娘生穤配袂過", "tailo_raw": "a-niû senn bái phuè bē kuè" },
+            { "han": "親像犀牛咧望月", "tailo_raw": "tshin-tshiūnn sai-gû tih bāng gue̍h" },
+            { "stanza_break": true },
+            { "han": "阿君生媠二一二", "tailo_raw": "a-kun senn-suí jī-it-jī" },
+            { "han": "親像京城牡丹枝", "tailo_raw": "tshin-tshiūnn kiann-siânn bóo-tan-ki" },
+            { "han": "阿娘生穤配袂起", "tailo_raw": "a-niû senn-bái phuè bē khí" },
+            { "han": "親像山貓望海魚", "tailo_raw": "tshin-tshiūnn suann-niau bāng hái-hî" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "媠", "gloss": "漂亮、好看。" },
+            { "term": "穤", "gloss": "醜、難看。" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 167,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "translation_own",
+          "text": "郎君長得俊，正是十七八歲，好比京城裡的牡丹花；我這姑娘長得醜，配不上他，就像犀牛白白仰望著月亮。郎君長得俊，二十一二歲，好比京城裡的牡丹花枝；我這姑娘長得醜，高攀不起，就像山貓望著海裡的魚。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者指出這首是一唱兩疊，前後兩段手法與主題相同，可以合起來看；十七八與二十一二的年紀差別，只是強調郎君年輕俊美並兼顧押韻，不必當成兩個不同的對象。牡丹自唐詩中長安城的意象以來就是美的極致，這裡兩段都拿它來明喻男子。女子接著貶低自己、說高攀不起，表面像婉拒，但「犀牛望月」「山貓望海魚」寫的是可望不可及的愛慕，她的心意其實很明白。作者也提醒，把褒歌放回男女實際對唱的脈絡，和把它當成單獨的文本來讀，解釋可能相差很大甚至相反，賞析時要特別留意。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

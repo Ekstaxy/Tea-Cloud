@@ -1,0 +1,43 @@
+{
+  "photo": "IMG_9547.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 36,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 15, "title": "火車起行鐵枝縫",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "火車起行鐵枝縫", "tailo_raw": "hér-tshia khí-kiânn thih-ki-phāng" },
+          { "han": "鐵枝落來斬木枋", "tailo_raw": "thih-ki lo̍h-lâi tsám-bo̍k-pang" },
+          { "han": "君仔若毋娘就放", "tailo_raw": "kun-á nā m̄ niû tio̍h pàng" },
+          { "han": "庄中闊闊少缺人", "tailo_raw": "tsng-tiong khuah-khuah tsió-kherh lâng" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "斬木枋", "gloss": "鋪在鐵軌下面的枕木。" },
+          { "term": "少缺", "gloss": "用在反問句裡，意思是一點也不缺、多的是。" } ] },
+        { "type": "translation_own", "text": "火車開動了，在兩條鐵軌之間奔馳；\n鐵軌底下墊著一塊塊枕木；\n郎君你要是不肯，我就放手；\n村子這麼大，難道還會缺人嗎？" },
+        { "type": "analysis_own", "text": "作者拿《詩經‧國風》裡女子「你不想我，難道沒有別人」的反問來對照，認為千年來人們表達感情的方式並沒有兩樣，〈國風〉原本也只是各地民謠。歌中女子性情爽快，要男方乾脆表態，不要就算了，絕不會哭哭啼啼地糾纏。前兩句以火車、鐵軌、枕木起興，末句「少缺人？」的反問有力，作者認為其文學表現不輸〈國風〉名句。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 37,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 15 首【賞析】續文（重點已併入第 36 頁的 analysis_own）。" },
+        { "type": "other", "text": "照片（從山頂俯瞰三峽市區、道路與河流），圖說：三峽風光" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "photo": "IMG_9561.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 64,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 29, "title": "內山出有大松柏",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "內山出有大松柏", "tailo_raw": "lāi-suann tshut ū tuā tsâng-peh" },
+          { "han": "坑溝出有大尾蝦", "tailo_raw": "khinn-kau tshut ū tuā-bér hê" },
+          { "han": "阿娘未大就欲嫁", "tailo_raw": "a-niû bēr tuā to̍h berh kè" },
+          { "han": "害死庄中少年家", "tailo_raw": "hāi-sí tsng-tiong siàu-liân-ke" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "松柏", "reading": "tsâng-peh", "gloss": "泛指松樹、柏樹一類的樹木；這個泉州腔讀法通行於平溪、汐止、石碇到三峽，大致就是老泉山腔的分布地區。" },
+          { "term": "坑溝", "gloss": "山裡的水溝或積水的大坑。" } ] },
+        { "type": "translation_own", "text": "深山裡長著高大的松柏；山溝裡有肥大的蝦子；姑娘年紀還小就急著想出嫁；把村子裡的年輕小伙子都害慘了。" },
+        { "type": "analysis_own", "text": "這首看似隨口唱出，卻自然成趣。開頭兩句句型相同，一寫深山裡的松柏，一寫山溝裡的大蝦，一山一水、一植一動，唱來緊湊，畫面也靜中有動。主題在取笑年紀還小就想嫁人的姑娘，惹得村裡年輕人神魂顛倒，至於怎樣「害死」並不明說，留給聽者自己想；書中拿樂府〈豔歌羅敷行〉裡路人看美女看到忘了幹活來對照。前面刻意強調松柏、蝦子都「大」，正好對比姑娘「未大」，笑點就藏在這裡。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 65,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 29 首賞析的後半（四段），內容摘要已併入 p64 的 analysis_own；頁面下方無本頁內容（只見灰色框與紙背透字）" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p64 analysis_own：原稿多處貼著賞析措辭（「未經雕琢…渾然天成」「排比加類疊…節奏緊湊」「一靜一躁，讓畫面有了景深」「反襯出姑娘未大就欲嫁」），整段改寫成自己的話"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "photo": "IMG_9533.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 8,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 4, "title": "芹菜好食腹內空",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "other", "text": "QR code（印在歌詞右側）" },
+        { "type": "lyrics", "lines": [
+          { "han": "芹菜好食腹內空", "tailo_raw": "khîrn-tshài hó-tsia̍h pak-lāi khang" },
+          { "han": "弓蕉吐囝害母欉", "tailo_raw": "kin-tsio thòo-kiánn hāl bú-tsâng" },
+          { "han": "當時提哥無幾項", "tailo_raw": "tng-sî the̍h ko bô kuí hāng" },
+          { "han": "名聲拍歹一世人", "tailo_raw": "miâ-siann phah-phái tsi̍t-sì-lâng" } ] },
+        { "type": "notes", "items": [
+          { "term": "弓蕉", "gloss": "就是香蕉。" },
+          { "term": "提", "gloss": "拿、取。" },
+          { "term": "一世人", "gloss": "一生、一輩子。" } ] },
+        { "type": "translation_own", "text": "芹菜好吃，莖桿裡卻是空的；香蕉長出果實，反倒傷了母株。當初我從你那裡拿的東西沒幾樣，卻讓我的名聲壞了一輩子。" },
+        { "type": "analysis_own", "text": "芹菜是臺灣家常料理少不了的香料蔬菜，香蕉則是本地名產，兩樣東西在褒歌裡都很常見，特別常拿來起興；這首一開頭就說芹菜好吃、莖卻是空心的。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 9,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁）第二句寫的是香蕉一結果收成、母株就慢慢枯死的生長特性，這本可借來比喻父母為養育子女犧牲，不過在這首歌裡只是就眼前景物起興，沒有特別寓意。重點在末兩句：女子說兩人來往時（「交往」是評者的推測）她其實沒拿男方多少東西，大概是要男方別四處誇大宣揚，因為這關係到她一輩子的名聲；說得直白又懇切，也看得出民歌溫厚的性格。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 8, "where": "lyrics line 2 tailo_raw 第 5 音節", "kind": "book_typo", "what": "「害」的台羅書上清楚印作「hāl」（末字母是 l，不是 i），應是「hāi」的誤植；照印保留 hāl。" },
+    { "page": 8, "where": "lyrics line 4 tailo_raw 第 4 音節", "kind": "book_typo", "what": "「歹」書上印作「phái」（phah-phái），一般作 pháinn，可能漏印 nn，也可能是唸唱者的發音；照印保留。" }
+  ],
+  "verified": {
+    "changes": [
+      "p8 analysis_own：改寫，減少與原文「香蕉則是臺灣特產的水果」「說芹菜好吃而莖管中空」的字面重疊",
+      "p9 analysis_own：改寫，減少與原文「母株便會逐漸凋萎」「表現出民歌溫柔敦厚的一面」等句的字面重疊，並補上書中說「交往」只是推測",
+      "核對無誤：song_header 各欄、頁碼 8/9、4 句歌詞漢字（芹、弓、囝、欉、拍、歹）與 tailo_raw（khîrn、tsia̍h、tsi̍t）、註解詞條、translation_own、延續旗標；放大確認書上確實印「hāl」（末字母與 h 同高，是 l）與「phah-phái」，兩筆 book_typo 成立"
+    ],
+    "confidence": "high"
+  }
+}

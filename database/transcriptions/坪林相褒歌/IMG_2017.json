@@ -1,0 +1,41 @@
+{
+  "photo": "IMG_2017.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 118,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 51, "title": "弓蕉吐囝連母死",
+          "meta": { "唸唱者": "翁陳珠（女，71歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.3",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "弓蕉吐囝連母死", "tailo_raw": "king1tsio1 # thoo3kann2 # lian5bu2si2 #" },
+          { "han": "開花結莢欲規枇", "tailo_raw": "khui1hue1 # kiat4kereh4 # berh4kui1pi5 #" },
+          { "han": "是阮心肝無了離", "tailo_raw": "si7gun2sim1kuann1 # bo5liau2li7 #" },
+          { "han": "伊無想我我想伊", "tailo_raw": "i1bo5siunn7gua2 # gua2siunn7i1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "弓蕉", "gloss": "就是香蕉。" },
+          { "term": "吐囝", "gloss": "（植物）結出果實。" },
+          { "term": "莢", "gloss": "量詞，用來數香蕉單根或豆類果莢。" },
+          { "term": "枇", "gloss": "量詞，用來數一整串的香蕉。" },
+          { "term": "無了離", "gloss": "放不下，一直牽掛在心上。" }
+        ] },
+        { "type": "translation_own", "text": "香蕉樹一旦結了果，母株的養分用盡，就會慢慢枯死；可它還是照樣開花，長出一根根香蕉，結成滿滿一大串。我這顆心對他始終放不下、割不斷；他一點也不想念我，我卻一心一意只想著他。" },
+        { "type": "analysis_own", "text": "這是一首獨唱的褒歌，借臺灣隨處可見的香蕉樹起興：蕉樹一結實，母株便慢慢凋萎，卻還是竭力長出整串果實；後兩句轉入女子對情人念念不忘，偏偏妹有意而郎無情，只能徒留遺憾。賞析者還認為起興兩句另有一層意思，是暗指女子懷孕生子、身體日漸虛弱，卻仍盡力孕育……（續見第119頁）" },
+        { "type": "other", "text": "照片右緣是下一頁（第119頁）靠裝訂線的一條，上面只有從紙背透過來的反向字，不抄；第119頁內容見 IMG_2018。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p118 analysis_own：改寫「香蕉結果後母株逐漸枯死」等與書上賞析幾乎同句的段落，意思不變",
+      "核對無誤：頁碼118、song_header 全部欄位、歌詞4句漢字（囝、莢字形已放大確認）與 tailo_raw 逐音節、註解5條、續頁旗標"
+    ],
+    "confidence": "high"
+  }
+}

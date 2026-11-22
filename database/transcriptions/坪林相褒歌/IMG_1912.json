@@ -1,0 +1,37 @@
+{
+  "photo": "IMG_1912.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 14,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 1, "title": "作田的佮作園的相褒",
+          "meta": { "唸唱者": "王進興（62歲）", "採錄者": "洪惟仁等", "時間": "1998.12.12",
+                    "地點": "水聳淒坑", "整理、釋義": "朱金城、林金城", "賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "speaker": "作田的", "han": "一坵水田〔唎〕齊凊霜", "tailo_raw": "tsit8 khu1 tsui2tshan5 # 〔terh4〕 tsau5 tshin3sng1 #" },
+          { "han": "佈稻是十欉九欉黃", "tailo_raw": "poo3tiu7 # si7 tsap8 tsang5 # kau2 tsang5 ng5 #" },
+          { "han": "割無〔兮〕三升講佮兩管", "tailo_raw": "kuah4 bo5 # 〔e0〕 sann1 tsin1 # kong2 kah4 nng7 kng2 #" },
+          { "han": "作田〔兮〕較輸〔閣〕人作園", "tailo_raw": "tsoh4 tshan5 # 〔e0〕khah4 su1 〔koh4〕 lang5 tsoh4 hng5 #" },
+          { "stanza_break": true },
+          { "speaker": "作園的", "han": "一坵菜園〔仔噢〕烏焦瘦", "tailo_raw": "tsit8 khu1 tshai3hng5 〔a2〕 # 〔oo0〕 oo1ta1san2 #" },
+          { "han": "種菜〔噢〕十欉九欉癉", "tailo_raw": "tsing3tshai3 # 〔oo0〕 tsap8 tsang5 # kau2 tsang5 tan1 #" },
+          { "han": "連種〔噢〕三年〔猶〕無通挽", "tailo_raw": "lian5 tsing3 # 〔oo0〕 sann1 ni5 # 〔ia2〕 bo5 thang1 ban2 #" },
+          { "han": "〔阮〕作園〔兮〕較輸〔講〕恁作田", "tailo_raw": "〔gun2〕 tsoh4 hng5 # 〔e0〕khah4 su1 〔kong2〕 lin2 tsoh4 tshan5 #" }
+        ] },
+        { "type": "other", "text": "右側只拍到第15頁左緣（可見【註解】【釋義】【賞析】標題開頭），該頁完整內容見 IMG_1913。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 14, "where": "lyrics line 1 han 第7字", "kind": "glyph", "what": "放大看左旁只有兩筆（冫），判讀為「凊」（冷，台羅 tshin3），不是三點水的「清」；第15頁註解詞條「凊霜」字形相同。" },
+    { "page": 14, "where": "lyrics line 2 han「是」", "kind": "book_typo", "what": "歌詞的「是」印成正常大小（非小字），所以沒有加〔〕；但第15頁賞析引這句作「佈稻十欉九欉黃」，沒有「是」，可能其實是襯字。照歌詞所印抄。" }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

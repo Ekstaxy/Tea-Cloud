@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1999.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 101,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 43, "title": "新起大厝玻璃窗",
+          "meta": { "唸唱者": "王黃寶桂（女，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.24",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "新起大厝玻璃窗", "tailo_raw": "sin1khi2tua7tshu3 # po1le5thang1 #" },
+          { "han": "有看〔見〕哥厝〔兮〕無看〔見〕人", "tailo_raw": "u7khuainn3ko1tshu3 # 〔e0〕bo5khuainn3lang5 #" },
+          { "han": "相思病落骨頭重", "tailo_raw": "siu1si1 # pinn7loh8 # kut4thau5 # tang7 #" },
+          { "han": "跤痠手軟〔著〕毋知人", "tailo_raw": "kha1sng1 # tshiu2nng2 # 〔tioh8〕m5tsai1lang5 #" },
+          { "stanza_break": true },
+          { "han": "新起大厝玻璃鏡", "tailo_raw": "sin1khi2tua7tshu3 # po1le5kiann3 #" },
+          { "han": "有看〔見〕哥厝〔兮〕無看〔見〕兄", "tailo_raw": "u7khuainn3ko1tshu3 # 〔e0〕bo5khuainn3hiann1 #" },
+          { "han": "相思病落骨頭疼", "tailo_raw": "siu1si1 # pinn7loh8 # kut4thau5 # thiann3" },
+          { "han": "跤痠手軟〔著〕毋愛行", "tailo_raw": "kha1sng1 # tshiu2nng2 # 〔tioh8〕m5ai3kiann5 #" }
+        ] },
+        { "type": "other", "text": "本頁只有標題、採錄資料與歌詞，【註解】【釋義】【賞析】應在下一頁。第2、6句的小字「見」和前面的「看」合讀成一個音節 khuainn3（看見的合音），台羅裡沒有獨立的音節可以加〔〕，所以這兩句連同小字共 10 個漢字，台羅只有 8 個音節。左緣只見第100頁頁邊；右半可見紙背透過來的字，未抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 101, "where": "lyrics line 4、line 8 han 第2字", "kind": "unreadable", "what": "字小，放大後內部筆畫偏糊。錄為「痠」的依據：此字輪廓（疒內上為厶、八，下為夂，結構疏）與第102頁（IMG_2001）賞析引文「跤痠手軟」清楚印出的「痠」相同，而和同頁「消瘦」的「瘦」（疒內是方正密集的叟）明顯不同；台羅 sng1 也合「痠」。" },
+    { "page": 101, "where": "lyrics line 7 tailo_raw 句末", "kind": "book_typo", "what": "這句台羅句末書上沒有印「#」（其他各句都有），照印未補。" }
+  ],
+  "verified": {
+    "changes": [
+      "p101 other：「漢字比台羅多兩個音節」改為「連同小字共 10 個漢字，台羅只有 8 個音節」，說得更清楚",
+      "p101 lyrics line 4 han：跤瘦手軟〔著〕毋知人→跤痠手軟〔著〕毋知人",
+      "p101 lyrics line 8 han：跤瘦手軟〔著〕毋愛行→跤痠手軟〔著〕毋愛行",
+      "p101 uncertain line 4、8 第2字：改寫為錄「痠」的依據（字形輪廓與第102頁賞析引文「跤痠手軟」的「痠」相同，和同頁「消瘦」的「瘦」不同；台羅 sng1）"
+    ],
+    "confidence": "high"
+  }
+}

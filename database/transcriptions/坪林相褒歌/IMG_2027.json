@@ -1,0 +1,35 @@
+{
+  "photo": "IMG_2027.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 128,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 57, "title": "菜豆大欉著插引",
+          "meta": { "唸唱者": "吳三田（男，72歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.26",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "菜豆大欉著插引", "tailo_raw": "tshai3tau7 # tua7tsang5 # ma7tioh8tshah4in2 #" },
+          { "han": "開花結莢陣盪津", "tailo_raw": "khui1hue1 # kiat4kueh4 # tin7tong7tin1 #" },
+          { "han": "阿娘無來無要緊", "tailo_raw": "a1niu5 # bo5lai5 # bo5iau3kin2 #" },
+          { "han": "眠床闊闊好翻身", "tailo_raw": "bin5tshng5 # khuah4khuah4 # ho2huan1sin1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "引", "gloss": "插在豆株旁、讓豆藤往上爬的竹枝。" },
+          { "term": "莢", "gloss": "豆類植物結的果實，即豆莢。" },
+          { "term": "陣盪津", "gloss": "搖來晃去的樣子。" }
+        ] },
+        { "type": "translation_own", "text": "菜豆長成大株了，就得插上竹枝讓藤蔓攀爬；開了花、結了豆莢，在那兒搖來晃去；姑娘你不來也沒關係；床鋪寬寬的，正好讓我翻身。" },
+        { "type": "analysis_own", "text": "用菜豆長大得插竹枝讓藤攀爬、才能開花結莢起興，暗喻男女到了該成家的年紀，就要找個伴、生兒育女。後兩句轉回正題，寫的是一廂情願：男子盼姑娘來赴約，姑娘卻不來，他只好裝作不在乎，說不來也罷（下接次頁）。" },
+        { "type": "other", "text": "照片右緣拍到第129頁左緣幾個字，內容見下一張照片；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 128, "where": "lyrics line 1 tailo_raw", "kind": "book_typo", "what": "「著插引」三字，台羅印作「ma7tioh8tshah4in2」四個音節，多出的 ma7 在漢字中沒有對應字（也沒有印成小字襯字）；照印抄。" }
+  ],
+  "verified": { "changes": [ "p128 analysis_own：改寫；原有「失望之餘只好故作瀟灑」「盼著佳人來相會」等貼近書上賞析原句的寫法" ], "confidence": "high" }
+}

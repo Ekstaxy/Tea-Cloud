@@ -1,0 +1,80 @@
+{
+  "photo": "IMG_9601.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 144,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 64,
+          "title": "雙跤行去煙花內",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "雙跤行去煙花內", "tailo_raw": "sang kha kiânn khìr ian-hua-lāi" },
+            { "han": "手提抄本欲領牌", "tailo_raw": "tshiú there̍h tshau-pún berh niá pâi" },
+            { "han": "手提抄本流目屎", "tailo_raw": "tshiú there̍h tshau-pún lâu ba̍k-sái" },
+            { "han": "阮厝艱苦做得來", "tailo_raw": "gún tshù kan-khóo tserè-tit lâi" },
+            { "stanza_break": true },
+            { "han": "雙跤行去煙花間", "tailo_raw": "sang kha kiânn khìr ian-hua-king" },
+            { "han": "說甲煙花大不明", "tailo_raw": "serh kah ian-hua tuā put-bîng" },
+            { "han": "也無大錢予娘用", "tailo_raw": "iā bô tuā tsînn hōo niû īng" },
+            { "han": "欲拍欲揤真酷刑", "tailo_raw": "berh phah berh ji̍h tsin khok-hîng" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 145,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "stanza_break": true },
+            { "han": "雙跤行去煙花庄", "tailo_raw": "sang kha kiânn khìr ian-hua-tsng" },
+            { "han": "親像做狗共顧門", "tailo_raw": "tshin-tshiūnn tserè káu kāng kòo-mn̂g" },
+            { "han": "也著嫁翁食兩頓", "tailo_raw": "iā tio̍h kè-ang tsia̍h nn̄g tǹg" },
+            { "han": "毋通煙花傷久長", "tailo_raw": "m̄-thang ian-hua siunn kú-tn̂g" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "煙花", "gloss": "妓院、風月場所。" },
+            { "term": "抄本", "gloss": "戶籍謄本。" },
+            { "term": "牌", "gloss": "官方核發的執照、許可證。" },
+            { "term": "欲拍欲揤", "gloss": "動不動就又打又罵；揤是按住、壓制的意思。" },
+            { "term": "酷刑", "gloss": "形容手段殘忍、心狠手辣。" },
+            { "term": "傷", "gloss": "太、過度。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "兩腳走進了煙花之地，手裡拿著戶籍謄本要去申請執照；拿著謄本，眼淚直直流下，都是因為家裡太窮才逼得我這樣做。\n兩腳走進了煙花巷，說起這種日子真是昏天暗地；也沒有多少錢給我花用，還動不動就被打罵欺壓，手段殘忍。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

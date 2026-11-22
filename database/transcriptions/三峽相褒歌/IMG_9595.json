@@ -1,0 +1,73 @@
+{
+  "photo": "IMG_9595.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 132,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 59,
+          "title": "含笑開花芳弓蕉",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "含笑開花芳弓蕉", "tailo_raw": "hâm-siàu khui-hue phang kin-tsio" },
+            { "han": "茶菜落鼎軟搖搖", "tailo_raw": "tê-tshài lo̍h tiánn nńg-iô-iô" },
+            { "han": "欲做歹囝驚人笑", "tailo_raw": "berh tserè phái-kánn kiann lâng tshiò" },
+            { "han": "毋做歹囝錢袂著", "tailo_raw": "m̄ tserè phái-kánn tsînn buē tio̍h" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "含笑", "gloss": "木蘭科的花木，屬名 Michelia（又稱烏心石屬）；花香近似熟透的香蕉，小孩叫它香蕉花，英文名也叫 Banana Shrub。" },
+            { "term": "弓蕉", "gloss": "就是香蕉。" },
+            { "term": "茶菜", "gloss": "剛採下、還沒製成的茶葉，即茶菁。" },
+            { "term": "歹囝", "gloss": "這裡指去做賣身的行業。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "含笑花開了，香氣像香蕉一樣；茶菁倒進鍋裡一炒，就變得軟趴趴。想去做煙花女子，又怕被人笑話；不去做這一行，又賺不到錢。"
+        },
+        {
+          "type": "analysis_own",
+          "text": "作者先介紹含笑花：它是臺灣人家庭院裡常見的花木。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 133,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "含笑在清明前後開花，好栽種、香味清淡，因氣味像香蕉而有香蕉花的別名，起句正好點出這點；第二句寫製茶時把茶菁下鍋炒軟的工序。這兩句只是拿日常景物起興，彼此意思不相干，主要用來對句押韻。後兩句才是主旨：女子急需用錢，在舊社會謀生管道有限，賣身幾乎成了唯一出路，偏偏又最受人非議。「歹囝」說男子是指混黑道、不務正業的敗家子，用在女子身上則暗指淪落風塵。作者拿「笑貧不笑娼」的反諷來對照，說明唱者的無奈與痛苦。"
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p133 analysis_own：補上書中對「歹囝」一詞男女用法不同的說明（原摘要漏掉這一重點）"
+    ],
+    "confidence": "high"
+  }
+}

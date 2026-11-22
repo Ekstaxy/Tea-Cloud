@@ -1,0 +1,33 @@
+{
+  "photo": "IMG_2084.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 185,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 85, "title": "人種菜瓜簡會生",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "人種菜瓜〔兮〕簡會生", "tailo_raw": "lang5tsing3 # tshai3kue1 # 〔e0〕kan2e7sinn1 #" },
+          { "han": "阮種菜瓜〔唎〕袂上棚", "tailo_raw": "gun2tsing3 # tshai3kue1 # 〔lerh4〕bue7tsiunn7pinn5 #" },
+          { "han": "人交君仔〔是〕暗暗見", "tailo_raw": "lang5kau1 # kun1a2 # 〔si7〕am3am3kinn3 #" },
+          { "han": "阮交君仔〔是〕使目墘", "tailo_raw": "gun2kau1 # kun1a2 # 〔si7〕sai2bak8kinn5 #" },
+          { "stanza_break": true },
+          { "han": "〔講〕人種芋仔簡會奓", "tailo_raw": "〔kong2〕lang5tsing3 # oo7a2 # kan2e7hai1 #" },
+          { "han": "阮種芋仔〔是〕成芋栽", "tailo_raw": "gun2tsing3 # oo7a2 # 〔si7〕sing5oo7tsai1 #" },
+          { "han": "〔講〕人交〔唎〕君仔遐大派", "tailo_raw": "〔kong2〕lang5kau1 # 〔lerh4〕kun1a2 # hiah4tua7phai3 #" },
+          { "han": "阮交君仔〔是〕毋敢來", "tailo_raw": "gun2kau1 # a1kun1 # 〔si7〕m5kann2lai5 #" }
+        ] },
+        { "type": "other", "text": "照片左側拍到前一頁（第184頁）右緣文字片段，未轉錄；紙背透出第186頁文字，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 185, "where": "lyrics line 8 (第二段第4句)", "kind": "book_typo", "what": "漢字印「阮交君仔」，台羅卻印 gun2kau1 # a1kun1（阿君），與漢字「君仔」(kun1a2) 不符；照印抄。" }
+  ],
+  "verified": { "changes": [ "無需修改：p185 欄位、八句歌詞漢字（含墘、奓）、台羅、# 號、襯字〔〕、段落分隔與延續旗標逐字核對無誤；第8句台羅 a1kun1 確為書上所印" ], "confidence": "high" }
+}

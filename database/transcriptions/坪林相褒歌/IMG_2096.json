@@ -1,0 +1,39 @@
+{
+  "photo": "IMG_2096.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 197,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 93, "title": "第一好柴是石柳",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.9.26",
+                    "地點": "九芎林", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "第一好柴是石柳", "tailo_raw": "tue7it4ho2tsha5 # si7tsioh8liu2 #" },
+          { "han": "第一好鳥是烏鶖", "tailo_raw": "tue7it4ho2tsiau2 # si7oo1tshiu1 #" },
+          { "han": "烏鶖〔咧〕敢拍〔是〕鴟鴞岫", "tailo_raw": "oo1tshiu1 # 〔lerh4〕kann2phah4〔si7〕ba7hioh8siu7 #" },
+          { "han": "〔啊〕毋驚〔噢〕鴟鴞〔咧〕來聳鬚", "tailo_raw": "〔ah4〕m5kiann1〔o0〕ba7hioh8 # 〔lerh4〕lai5tshang3tshiu1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "石柳", "gloss": "臺灣黃楊；木材呈黃白色、紋理極細，是雕刻用的上等木料。" },
+          { "term": "烏鶖", "gloss": "大卷尾這種鳥。" },
+          { "term": "拍", "gloss": "攻打、襲擊。" },
+          { "term": "鴟鴞", "reading": "ba5hioh8", "gloss": "老鷹；書上另註一種讀音 ba5hioh8（歌詞台羅作 ba7hioh8）。" },
+          { "term": "岫", "gloss": "鳥獸蟲類棲身的窩、巢。" },
+          { "term": "毋驚", "gloss": "不害怕。" },
+          { "term": "聳鬚", "gloss": "神氣囂張、擺出威風的樣子。" }
+        ] },
+        { "type": "translation_own", "text": "要說最好的木柴，就屬臺灣黃楊；要說最好的鳥，就屬大卷尾；大卷尾膽子大，敢去攻打老鷹的巢；一點也不怕老鷹飛來逞威風。" },
+        { "type": "analysis_own", "text": "（第93首賞析前半）作者先介紹大卷尾，台語叫「烏鶖」：羽毛烏黑發亮，體型雖小，卻有又尖又厚的喙和銳利的眼神。牠性情兇悍、飛行靈巧、地盤意識強，會驅趕靠近的動物；育雛期間更是毫無懼色地追擊外敵，連猛禽也常被牠打得（下頁續）" },
+        { "type": "other", "text": "照片左側拍到前一頁（第196頁）右緣文字，未轉錄；紙背透出第198頁文字，不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 197, "where": "lyrics line 4", "kind": "unreadable", "what": "句首小字襯字（對應台羅 ah4）字很小又模糊，左為口旁，右半看似「阿」，轉錄為「啊」；也可能是「呵」，請對照原照片。核對時放大：口旁右側有一道貫穿到底的長豎，較像「阝」，傾向「啊」，但仍無法確定。" }
+  ],
+  "verified": { "changes": [ "p197 translation_own 末句：「老鷹在那裡逞威風」→「老鷹飛來逞威風」（貼合書上「來逞威風」）" ], "confidence": "medium" }
+}

@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_1936.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 38,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁賞析，該首首句為「枵鬼查埔食食叫」）作者說女子開口一句「枵鬼查埔食食叫」，用重疊的「食食叫」表面上笑男人貪吃，骨子裡是揶揄他情慾毫無節制；「枵鬼」又兼指餓死鬼轉世，一詞兩義，替後面的「七月普無著」「咧做枵鬼」鋪路。第二句借七月普渡沒分到供品的孤魂比喻男人永遠不知饜足，與上下句環環相扣。應句再轉一層：當個餓鬼實在可惜，不如自己買壽金來燒，早日超脫成仙。" },
+        { "type": "other", "text": "照片右緣拍到下一頁（第39頁）左側一角，只見零星字跡，未轉錄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

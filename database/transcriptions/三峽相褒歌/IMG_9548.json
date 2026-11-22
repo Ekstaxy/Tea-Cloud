@@ -1,0 +1,49 @@
+{
+  "photo": "IMG_9548.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 38,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 16, "title": "為哥掛吊險險死",
+          "meta": { "唸唱者": "范金蓮（女，85歲）", "採錄者": "林金城、郭秀芬", "時間": "2021.10.18",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "為哥掛吊險險死", "tailo_raw": "uī ko kuà-tiàu hiám-hiám sí" },
+          { "han": "枴仔一手擛一枝", "tailo_raw": "kuái-á tsi̍t tshiú gia̍h tsi̍t ki" },
+          { "han": "一頓一食半粒米", "tailo_raw": "tsi̍t tǹg tsi̍t tsia̍h puànn lia̍p bí" },
+          { "han": "泔糜啉無半湯匙", "tailo_raw": "ám-bêr lim bô puànn thng-sî" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方）" },
+        { "type": "notes", "items": [
+          { "term": "掛吊", "gloss": "心裡牽掛、思念愛慕對方。" },
+          { "term": "險險", "gloss": "差一點就……。" },
+          { "term": "泔糜（仔）", "gloss": "米粒少、湯水多的稀飯。" },
+          { "term": "啉", "gloss": "喝。" } ] },
+        { "type": "translation_own", "text": "為了思念哥哥，我差點連命都沒了；\n兩隻手各拄著一根枴杖；\n一餐吃不到半粒米；\n稀飯喝不到半湯匙。" },
+        { "type": "analysis_own", "text": "作者從「一日不見，如三秋兮」談起，指出「三秋」原是寒風刺骨的深秋，而不是一般以為的三年。這首歌用誇大的口吻寫女子相思成病、幾乎送命，虛弱到要靠一對枴杖才撐得住身子。末兩句連用「半」字，誇說她幾乎粒米不進、湯水不沾，把茶飯不思的苦楚演得十分戲劇化；作者認為這簡直是前面那首「想思病落毋知人」的渲染鋪陳版。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 39,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 16 首【賞析】續文（重點已併入第 38 頁的 analysis_own）；其後本頁空白，背面透過來的字未抄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 39, "where": "analysis（賞析）", "kind": "book_typo", "what": "賞析說歌者自敘「拄著雙枴杖」並加引號，但歌詞第 2 句是「枴仔一手擛一枝」，引文與歌詞不同（可能是意譯）；歌詞照印的抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p38 analysis_own：「末兩句疊用「半」字」照抄原文、「演義版」誤作「加長版」→改寫，改稱「渲染鋪陳版」",
+      "uncertain：p38 lyrics line 2 第 5 字放大後為扌＋業，與 Unicode「擛」(U+64DB) 字形相符，刪除 unreadable 紀錄（第 1 字為木＋另，即「枴」U+67B4，無誤）"
+    ],
+    "confidence": "high"
+  }
+}

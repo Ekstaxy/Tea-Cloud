@@ -1,0 +1,23 @@
+{
+  "photo": "IMG_1996.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 98,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "第三句只寫渾身被汗濕透這個結果，用來代指採茶的勞累，雖沒寫出「艱苦」二字，辛苦卻已在其中；末句直接點出不肯吃苦就賺不到錢，和前句的辛勞前後呼應。一、三句的「腰」「笑」押 io 韻，二、四句的「葉」「著」押 ioh 韻，兩組韻交錯出現。" },
+        { "type": "other", "text": "本頁只有第41首【賞析】的結尾，其餘空白（紙背第97頁的字透過來，未抄）。左側有手指入鏡；右緣拍到下一頁頁邊，沒有可讀的字。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p98 analysis_own 第一句：「不提「苦」字卻句句是苦」近似書上「不著苦字盡說苦」且說成句句皆苦不準確，改寫為「雖沒寫出「艱苦」二字，辛苦卻已在其中」"
+    ],
+    "confidence": "high"
+  }
+}

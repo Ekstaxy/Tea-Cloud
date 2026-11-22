@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_1954.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 56,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 23, "title": "一遍種茶十外欉",
+          "meta": { "唸唱者": "俞郭棗（女，66歲）", "採錄者": "黃振坤", "時間": "2000.6.8",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "一遍種茶十外欉", "tailo_raw": "tsit8phian3tsiong2te5 # tsap8gua7tsang5 #" },
+          { "han": "捻來十穎鬥五雙", "tailo_raw": "liam3lai5tsap8iunn2 # tau3goo7sang1 #" },
+          { "han": "娘仔〔咧〕來挽君來弄", "tailo_raw": "niu5a2 # 〔leh4〕lai5ban2kun1 # lai5lang7 #" },
+          { "han": "弄起金條〔噢〕銀珠紅", "tailo_raw": "lang7khi2kim1tiau5 # 〔oo0〕gun5tsu1ang5 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "種茶", "gloss": "用來做包種茶的茶樹品種，主要是青心烏龍；包種茶多產在文山一帶。" },
+          { "term": "穎", "reading": "iunn2", "gloss": "茶樹的嫩芽，讀音屬泉州腔；手工採茶通常摘一心兩葉或一心三葉。" },
+          { "term": "鬥", "gloss": "湊在一起、湊成。" },
+          { "term": "雙", "reading": "sang1", "gloss": "這裡讀 sang1，是泉州腔的讀法。" },
+          { "term": "弄", "gloss": "指「弄茶菜」，也就是製茶時翻動茶菁的浪菁工序，讓葉片互相碰撞、上下層發酵均勻，也使葉片轉紅；包種茶屬輕發酵茶，帶有花香。" },
+          { "term": "金條", "gloss": "形容茶菁葉片轉成紅色。" },
+          { "term": "銀珠紅", "gloss": "同樣是形容茶菁葉片變紅。" }
+        ] },
+        { "type": "translation_own", "text": "這一片做包種茶的青心烏龍茶樹，種了十幾棵；用手採茶，摘下十個嫩芽湊成五對；姑娘我來採茶，郎君你來幫忙翻動茶菁；把茶菁翻得紅通通的，像金條、銀珠一樣發亮。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p56 translation_own：「種了十來棵」→「種了十幾棵」（「十外欉」是十多棵）"
+    ],
+    "confidence": "high"
+  }
+}

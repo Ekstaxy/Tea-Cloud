@@ -1,0 +1,82 @@
+{
+  "photo": "IMG_9608.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 158,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 70,
+          "title": "插角山頂茶山情歌",
+          "meta": {
+            "唸唱者": "翁劉麵（女，104歲）",
+            "採錄者": "秦秀蘭",
+            "時間": "2018.2.4",
+            "地點": "三峽插角",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "speaker": "女", "han": "朋友若聽免笑我", "tailo_raw": "pîng-iú nā thiann bián tshiò guá" },
+            { "han": "逐家出門愛虛華", "tailo_raw": "ta̍k-ke tshut-muî ài hi-hua" },
+            { "han": "茶寮挽茶樂暢代", "tailo_raw": "tê-liâu bán tê lio̍k-thiòng tāi" },
+            { "han": "為著趁錢才有來", "tailo_raw": "uī-tio̍h thàn-tsînn tsiah ū lâi" },
+            { "han": "無錢阿君激大派", "tailo_raw": "bô-tsînn a-kun kik tuā-phài" },
+            { "han": "有錢阿君激人才", "tailo_raw": "ū-tsînn a-kun kik lâng-tsâi" },
+            { "stanza_break": true },
+            { "speaker": "男", "han": "茶寮挽茶毋通綴", "tailo_raw": "tê-liâu bán tê m̄-thang tuè" },
+            { "han": "親像囡仔放風吹", "tailo_raw": "tshin-tshiūnn gín-á pàng-hong-tshue" },
+            { "han": "（缺一句）", "tailo_raw": "" },
+            { "han": "風吹有去就無回", "tailo_raw": "hong-tshue ū khì tio̍h bô huê" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 159,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "stanza_break": true },
+            { "speaker": "女", "han": "阿君欲轉娘欲留", "tailo_raw": "a-kun bueh tuínn niû bueh lâu" },
+            { "han": "留欲神魂用紙包", "tailo_raw": "lâu bueh sîn-hûn iōng tsuá pau" },
+            { "han": "十日八日提來敨", "tailo_raw": "tsa̍p ji̍t peh ji̍t the̍h-lâi tháu" },
+            { "han": "阿君神魂佇娘兜", "tailo_raw": "a-kun sîn-hûn tī niû tau" },
+            { "stanza_break": true },
+            { "speaker": "男", "han": "這爿看過彼爿山", "tailo_raw": "tsit pîng khuànn-kuè hit pîng suann" },
+            { "han": "看著阿娘你孤單", "tailo_raw": "khuànn-tio̍h a-niû lí koo-tuann" },
+            { "han": "阿娘孤單欲按怎", "tailo_raw": "a-niû koo-tuann bueh án-tsuánn" },
+            { "han": "想著阿娘摸心肝", "tailo_raw": "siūnn-tio̍h a-niû bong sim-kuann" },
+            { "stanza_break": true },
+            { "speaker": "女", "han": "一條大路開雙叉", "tailo_raw": "tsi̍t tiâu tuā-lōo khui siang-tshe" },
+            { "han": "路下草厝是娘ê", "tailo_raw": "lōo ē tsháu-tshù sī niû ê" }
+          ]
+        }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    {
+      "page": 159,
+      "where": "lyrics 最後一句（路下草厝是娘ê）第 7 字",
+      "kind": "glyph",
+      "what": "書上漢字行的第 7 字直接印羅馬字「ê」，沒有對應漢字；照印抄錄。"
+    }
+  ],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

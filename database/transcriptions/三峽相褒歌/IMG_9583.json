@@ -1,0 +1,75 @@
+{
+  "photo": "IMG_9583.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 108,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "song_header",
+          "number": 48,
+          "title": "耳空咧癢心就歹",
+          "meta": {
+            "唸唱者": "王秦玉燕（女，80歲）",
+            "採錄者": "朱金城、林金城",
+            "時間": "2001.7.22",
+            "地點": "三峽中埔",
+            "整理者": "林金城",
+            "釋義、賞析": "許亮昇"
+          }
+        },
+        { "type": "other", "text": "QR code（無文字說明）" },
+        {
+          "type": "lyrics",
+          "lines": [
+            { "han": "耳空咧癢心就歹", "tailo_raw": "hī-khang teh tsiūnn sim tio̍h phái" },
+            { "han": "啥人咧念阮嘛知", "tailo_raw": "siánn-lâng teh liām gún mā tsai" },
+            { "han": "也無過溪佮過海", "tailo_raw": "iā bô kèr khere kah kèr hái" },
+            { "han": "因何有念哪無來", "tailo_raw": "in-hô ū liām ná bô-lâi" }
+          ]
+        },
+        {
+          "type": "notes",
+          "items": [
+            { "term": "耳空", "reading": "hī-khang", "gloss": "耳朵、耳孔。" },
+            { "term": "心就歹", "gloss": "心情一下子變壞。" },
+            { "term": "念", "gloss": "因為想念而把人掛在嘴上提起。" },
+            { "term": "溪", "reading": "khere", "gloss": "溪；唸 khere 是老泉州山區的口音。" },
+            { "term": "哪", "gloss": "為什麼、怎麼。" }
+          ]
+        },
+        {
+          "type": "translation_own",
+          "text": "耳朵一發癢，我的心情就跟著變壞；是誰在叨念我，我心裡清楚得很。你又不用渡溪過海才到得了，既然惦記著我，為什麼就是不來？"
+        },
+        {
+          "type": "analysis_own",
+          "text": "民間說耳朵癢就是有人在唸你，可能是罵、也可能是想，雖然沒有根據倒也有趣；歌中的敘事者（作者推測是女性）就用這個說法起頭（下頁續）。"
+        }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 109,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        {
+          "type": "analysis_own",
+          "text": "耳朵一癢，她的心情竟然變壞了：她心知肚明是誰在想她，卻一點也不高興，反倒更火大。原因是兩人住得不遠，一句「也無過溪佮過海」就道破中間並沒有山水阻隔，真想見面隨時可以來；光惦記卻不現身，才最讓她氣不過。作者認為，這種有話直說、情真意切的唱法，正是褒歌感人之處。"
+        },
+        { "type": "other", "text": "照片：河上有兩座亭子的橋與岸邊草地、遠山，圖說「三峽風光」。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p109 analysis_own：改寫，原稿逐句對應賞析原文（「生動地點出」「正是褒歌最打動人心的地方」），換成自己的說法"
+    ],
+    "confidence": "high"
+  }
+}

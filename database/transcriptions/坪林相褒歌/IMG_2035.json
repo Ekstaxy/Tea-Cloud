@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_2035.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 136,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 61, "title": "這爿看去彼爿崙",
+          "meta": { "唸唱者": "吳王金枝（女，72歲）", "採錄者": "黃振坤、林金城", "時間": "2012.7.10",
+                    "地點": "樹梅嶺", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "這爿看去彼爿崙", "tailo_raw": "tsit4ping5 # khuann3khir3hit4ping5lun7 #" },
+          { "han": "看著大路彎彎蜷", "tailo_raw": "khuann3tioh8tua7loo7 # uan1uan1khun5 #" },
+          { "han": "𬦰甲半嶺歇一睏", "tailo_raw": "peh4kah4puann3nia2 # hioh4tsit8khun3 #" },
+          { "han": "欲等佇時通見君", "tailo_raw": "berh4tan2tir7si5 # thang1kinn3kun1 #" },
+          { "stanza_break": true },
+          { "han": "這爿看去彼爿坪", "tailo_raw": "tsit4ping5 # khuann3khir3hit4ping5phiann5 #" },
+          { "han": "看著一个媠阿兄", "tailo_raw": "khuann3tioh8tsit8ge5sui2a1hiann1 #" },
+          { "han": "八字排落無相疼", "tailo_raw": "pueh4ji7 # pai5loh8 # bo5sio1thiann3 #" },
+          { "han": "我娘㾀勢君嘛驚", "tailo_raw": "gua2niu5 # khiap4si3 # kun1 # ma7kiann1 #" }
+        ] },
+        { "type": "other", "text": "本頁只有歌詞，註解、釋義、賞析在第137頁。照片右緣拍到第137頁左緣，只見【註解】【釋義】【賞析】標題，未轉錄；本頁空白處的紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 136, "where": "lyrics line 3 第1字、line 8 第3字", "kind": "glyph", "what": "line 3 第1字字形為足旁加「百」，轉成「𬦰」（U+2C9B0，讀 peh4，爬），不是「蹈」或「踖」；line 8 第3字字形為疒內加「去」，轉成「㾀」（U+3F80，讀 khiap4），不是「痃」。部分字型可能顯示不出來，請核對。核對者已放大照片確認：兩字字形與「𬦰」「㾀」相符，碼位無誤。" }
+  ],
+  "verified": {
+    "changes": [
+      "uncertain glyph 條目：補註核對結果（𬦰 U+2C9B0、㾀 U+3F80 與照片字形相符）"
+    ],
+    "confidence": "high"
+  }
+}

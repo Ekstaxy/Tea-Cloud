@@ -1,0 +1,18 @@
+{
+  "photo": "IMG_2073.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 174,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "analysis_own", "text": "（承上頁，第79首賞析）作者認為末兩句「爸母教囝錢著趁，有錢講話才會霆」才是全歌真正的重點：父母叮嚀子女要努力賺錢，因為身上有錢，說話才有分量、別人才肯服氣。這和俗諺「有錢講話會大聲，無錢講話無人聽」意思相通；不過作者也提醒，拿這種金錢觀來教孩子是否恰當，見仁見智。四句句末「杆、田、趁、霆」都押 an 韻，一韻到底，聲韻和諧。" },
+        { "type": "other", "text": "本頁只有上方兩段文字，下方空白處透出紙背（第173頁）的字，不抄；照片右側拍到下一頁（第175頁）左半，內容見 IMG_2074，未重複轉錄。" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": { "changes": [], "confidence": "high" }
+}

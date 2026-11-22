@@ -1,0 +1,40 @@
+{
+  "photo": "IMG_1993.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 95,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 40, "title": "一尾好魚毋食釣",
+          "meta": { "唸唱者": "方陳對（女，77歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.7.24",
+                    "地點": "金瓜寮", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "一尾好魚毋食釣", "tailo_raw": "tsit8ber2ho2hir5 # m5tsiah8tio3 #" },
+          { "han": "〔講〕走去潭中〔咧〕尾那搖", "tailo_raw": "〔kong2〕tsau2khir3tham5tiong1 # 〔lerh4〕ber2 # na2io5 #" },
+          { "han": "〔講〕是阮〔咧〕心神用較少", "tailo_raw": "〔kong2〕si7gun2〔lerh4〕sim1sin5 # iong7khah4tsio2 #" },
+          { "han": "〔講〕欲用網拋〔咧〕較快著", "tailo_raw": "〔kong2〕berh4iong7bang7 # pha1 # 〔lerh4〕khah4khuai3tioh8 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "食釣", "gloss": "魚咬住釣鉤，也就是上鉤。" },
+          { "term": "拋", "gloss": "把漁網撒出去。" },
+          { "term": "著", "gloss": "得到、捕到手。" }
+        ] },
+        { "type": "translation_own", "text": "一條好魚偏偏不肯咬我的釣餌，游進潭水中央，一邊游一邊悠悠擺著尾巴。說來是我花的心思太少；要是改用漁網撒下去，就能更快把牠捕到手。" },
+        { "type": "analysis_own", "text": "這是男女之間調情鬥嘴的情歌。開頭以不肯上鉤的好魚起興，暗指女子對男子的追求不加理睬；接著寫魚在潭中自在擺尾，比喻佳人姿態迷人，讓人看得到卻得不到。第三、四句轉為男子自我反省，承認是自己用心不夠。" },
+        { "type": "other", "text": "左緣只見第94頁頁邊，沒有可讀的字。【賞析】到頁尾未完，續第96頁。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 95, "where": "【賞析】引用的第4句", "kind": "book_typo", "what": "【賞析】引第四句作「欲用網拋較會著」，歌詞與台羅印「較快著」（khah4khuai3tioh8）；歌詞照印。" }
+  ],
+  "verified": {
+    "changes": [
+      "p95 uncertain：刪除 lyrics line 2–4 小字 lerh4 的 unreadable 條目（放大後清楚是口旁加「列」的「咧」，與本書多數檔案的〔咧〕一致，不需存疑）"
+    ],
+    "confidence": "high"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1941.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 43,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 17, "title": "兩欉柴仔平平懸",
+          "meta": { "唸唱者": "黃蔡勉（女，73歲）", "採錄者": "黃振坤、林金城", "時間": "2000.6.30",
+                    "地點": "嶺腳坑", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "兩欉柴仔平平懸", "tailo_raw": "nng7tsang5 # tsha5a2 # pinn5pinn5kuan5 #" },
+          { "han": "一欉〔噢〕較直一欉彎", "tailo_raw": "tsit8tsang5〔o0〕khah4tit8 # tsit8tsang5uan1 #" },
+          { "han": "兩个君仔〔噢〕平好款", "tailo_raw": "nng7ge5kun1a2 # 〔o0〕pinn5ho2khuan2 #" },
+          { "han": "一个〔噢〕目尾較𠢕觀", "tailo_raw": "tsit8ge5〔o0〕bak8ber2 # khah4gau5kuan1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "柴仔", "gloss": "木頭。" },
+          { "term": "平平", "gloss": "一樣、相同。" },
+          { "term": "懸", "gloss": "高。" },
+          { "term": "好款", "gloss": "性情好、有教養。" },
+          { "term": "𠢕", "gloss": "很會、擅長做某件事。" },
+          { "term": "觀", "gloss": "察看並分辨人。" }
+        ] },
+        { "type": "translation_own", "text": "兩棵木頭一樣高，一棵比較直，一棵比較彎。兩位情郎同樣脾氣好、有教養，只是其中一個的眼角比較會打量人。" },
+        { "type": "analysis_own", "text": "這是女子獨唱的褒歌，以「兩欉柴仔平平懸」起興。作者指出：用量詞「欉」表示原本是活生生的樹，卻接著說成已被砍下的「柴仔」，耐人尋味——可能暗指情郎是可用之材，也可能笑他像木頭一樣不解風情。疊字「平平懸」說兩根木頭一般長，也比喻兩位情郎身高相當（下頁續）。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [
+    { "page": 43, "where": "lyrics line 4 第6字（及註解詞目）", "kind": "glyph", "what": "放大後字形為上「敖」下「力」，即 𠢕（U+20895，CJK 擴充 B，讀 gau5），不是「勢」；核對者已放大確認，記在此處只因為是擴充區罕用字，部分字型可能顯示不出來。" }
+  ],
+  "verified": {
+    "changes": [
+      "uncertain p43 lyrics line 4：已放大核對，確認是 𠢕（敖＋力），更新說明文字；歌詞與註解內容不變"
+    ],
+    "confidence": "high"
+  }
+}

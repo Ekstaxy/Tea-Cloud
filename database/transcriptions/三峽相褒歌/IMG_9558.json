@@ -1,0 +1,46 @@
+{
+  "photo": "IMG_9558.JPG",
+  "book": "三峽相褒歌",
+  "pages": [
+    {
+      "page": 58,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "song_header", "number": 26, "title": "雞胿毋是我𠢕歕",
+          "meta": { "唸唱者": "黃芳吉（男，83歲）", "採錄者": "林金城、郭秀芬", "時間": "2022.2.22",
+                    "地點": "三峽安坑", "整理者": "林金城", "釋義、賞析": "許亮昇" } },
+        { "type": "lyrics", "lines": [
+          { "han": "雞胿毋是我𠢕歕", "tailo_raw": "kere-kui m̄ sī guá gâu pûn" },
+          { "han": "總督是我第二孫", "tailo_raw": "tsóng-tok sī guá terē-lī sun" },
+          { "han": "火車一半我有份", "tailo_raw": "hér-tshia tsi̍t-puànn guá ū hūn" },
+          { "han": "枋橋家伙猶未分", "tailo_raw": "Pang-kiô ke-hér iá-bēr pun" } ] },
+        { "type": "other", "text": "QR code（位於歌詞右上方，無文字說明）" },
+        { "type": "notes", "items": [
+          { "term": "雞胿", "gloss": "本指雞的嗉囊，引申為誇大不實的話。" },
+          { "term": "歕", "gloss": "吹，這裡指吹牛。" },
+          { "term": "枋橋", "reading": "Pang-kiô", "gloss": "就是現在的板橋，臺語仍沿用這個舊名。" } ] },
+        { "type": "translation_own", "text": "不是我愛吹牛皮；臺灣總督可是我的二孫子；火車（鐵路）有一半股份歸我；板橋林家的家產都還沒分呢。" },
+        { "type": "analysis_own", "text": "這是一首比誰會吹牛的歌：開口先客氣一句「不是我愛吹」，接著就放膽胡誇。臺語裡「膨風、歕雞胿、臭彈」這類說法特別多，可見人人都有愛誇口的一面，書中也拿伊索寓言裡鼓脹肚皮逞強的青蛙來提醒吹牛的下場。歌者先說日本人當的臺灣總督是自己的二孫子，再說耗資巨大、獲利豐厚的鐵路有他一半股份，最後連板橋林家都算成自家、家產還沒分。一句比一句誇張，聽眾想必笑成一團。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    },
+    {
+      "page": 59,
+      "blocks": [
+        { "type": "other", "text": "頁眉：三峽相褒歌" },
+        { "type": "other", "text": "第 26 首賞析的後半（兩段），內容摘要已併入 p58 的 analysis_own" },
+        { "type": "other", "text": "照片（唸唱者坐在堆放雜物的室內），圖說：黃芳吉先生" }
+      ],
+      "continues_from_previous_page": true,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [
+      "p58 analysis_own：原稿有幾句貼著賞析措辭（「反映人性裡好吹噓」「引來滿場爆笑」），整段改寫成自己的話"
+    ],
+    "confidence": "high"
+  }
+}

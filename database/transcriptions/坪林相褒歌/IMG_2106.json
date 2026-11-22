@@ -1,0 +1,38 @@
+{
+  "photo": "IMG_2106.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 207,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 99, "title": "有心拍石石成磚",
+          "meta": { "唸唱者": "林寶蓮（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.10.5",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "有心拍石石成磚", "tailo_raw": "u7sim1 # phah4tsioh8 # tsioh8 # tsiann5tsng1 #" },
+          { "han": "有心作山山成園", "tailo_raw": "u7sim1 # tsoh4suann1 # suann1 # tsiann5hng5 #" },
+          { "han": "有心〔欲〕娘兜〔是〕無嫌遠", "tailo_raw": "u7sim1 # 〔berh4〕niu5tau1 # 〔si7〕bo5hiam5hng7 #" },
+          { "han": "無嫌〔噢〕山嶺〔咧〕透天長", "tailo_raw": "bo5hiam5〔o0〕suann1nia2 # 〔lerh4〕thau3thinn1tng5 #" }
+        ] },
+        { "type": "other", "text": "【註解】第一條說明：第99、100首的錄音合併收在CD第98音軌。" },
+        { "type": "notes", "items": [
+          { "term": "成", "gloss": "變成。" },
+          { "term": "作山", "gloss": "在山上開墾、把山林闢成可以耕作的地。" },
+          { "term": "兜", "gloss": "家，某人住的地方。" },
+          { "term": "透", "gloss": "一路通到盡頭、直達。" }
+        ] },
+        { "type": "translation_own", "text": "只要肯下功夫，石頭也能敲打成磚；只要肯下功夫，荒山也能開墾成田園；真心想到心上人家裡去，再遠的路也不嫌；不嫌山嶺連綿，一路長長地延伸到天邊。" },
+        { "type": "analysis_own", "text": "這首褒歌開頭用「有心拍石石成磚」「有心作山山成園」兩句排比起興，反覆用「有心」「成」等字，強調只要立定心志，再難的事也能做成。前面鋪陳得這麼用力，想說的卻只是去心上人家裡一趟這樣的小心願，反差頗耐人尋味；第三句「有心娘兜無嫌遠」才點出真正的難處在於路途遙遠。（賞析下接第208頁）" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第206頁）右緣幾個字，未轉錄；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": true
+    }
+  ],
+  "uncertain": [],
+  "verified": {
+    "changes": [],
+    "confidence": "high"
+  }
+}

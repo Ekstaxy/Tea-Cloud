@@ -1,0 +1,42 @@
+{
+  "photo": "IMG_1967.JPG",
+  "book": "坪林相褒歌",
+  "pages": [
+    {
+      "page": 69,
+      "blocks": [
+        { "type": "other", "text": "頁眉：坪林相褒歌" },
+        { "type": "song_header", "number": 30, "title": "新買鉸刀遮絚眼",
+          "meta": { "唸唱者": "俞郭棗（女，78歲）", "採錄者": "林金城、郭秀芬", "時間": "2012.8.15",
+                    "地點": "坪林街", "整理者": "林金城", "釋義、賞析": "林麗黛" } },
+        { "type": "lyrics", "lines": [
+          { "han": "新買鉸刀遮絚眼", "tailo_raw": "sin1bue2ka1to1 # tsiah4an5gan2 #" },
+          { "han": "新交〔咧〕阿兄遮寒酸", "tailo_raw": "sin1kau1〔leh4〕a1hiann1 # tsiah4han5san1 #" },
+          { "han": "揣伊提錢〔啊〕限了限", "tailo_raw": "tsher7i1thereh8tsinn5 # 〔a0〕an7liau2an7 #" },
+          { "han": "限甲鐵樹〔噢〕開牡丹", "tailo_raw": "an7kah4thih4tshiu7 # 〔oo0〕khui1boo2tan1 #" }
+        ] },
+        { "type": "notes", "items": [
+          { "term": "鉸刀", "gloss": "剪刀。" },
+          { "term": "拫", "gloss": "很緊、不鬆動。" },
+          { "term": "限", "gloss": "要求對方把期限往後延，也就是拖延。" }
+        ] },
+        { "type": "translation_own", "text": "新買的剪刀，鉚接的地方這麼緊；新交往的哥哥，竟是這麼小氣寒酸；找他拿錢，他總是一拖再拖；拖到鐵樹開出牡丹花，也就是永遠拿不到。" },
+        { "type": "analysis_own", "text": "這首褒歌前兩句句式並列，用起興兼作比喻：新剪刀的鉚眼很緊，就像新交的情郎手頭抓得死緊、一毛不拔，拿來相比十分傳神。後兩句用頂真手法，第四句以「限甲」接上第三句句尾的「限了限」，讀來一氣呵成。末句借鐵樹開牡丹這種根本不會發生的事，誇大情郎的寒酸。" },
+        { "type": "other", "text": "照片左緣拍到前一頁（第68頁）書邊，無內容；紙背透字不抄。" }
+      ],
+      "continues_from_previous_page": false,
+      "continues_to_next_page": false
+    }
+  ],
+  "uncertain": [
+    { "page": 69, "where": "notes 第2條 term", "kind": "book_typo", "what": "註解詞條印作「拫」（扌旁加「艮」），但歌名與歌詞第1句印作「絚」（糸旁加「亙」），讀 an5；書上前後不一，照印抄。" },
+    { "page": 69, "where": "lyrics line 3 tailo_raw", "kind": "book_typo", "what": "「提」印作 thereh8；本書他處有 -erh 的寫法（如第62頁「咧」terh4），可能是 therh8 之誤，未確定，照印抄。" }
+  ],
+  "verified": {
+    "changes": [
+      "p69 analysis_own：改寫前兩句，避免貼近書上「譬喻巧妙貼切」「展現和諧、緊湊的效果」等原句",
+      "放大核對第3句台羅確實印作 thereh8，註解詞條確實印作「拫」，維持 uncertain；歌詞漢字、台羅、襯字〔咧〕〔啊〕〔噢〕逐字無誤"
+    ],
+    "confidence": "high"
+  }
+}
