@@ -6,6 +6,8 @@
  *   index.html  → site/tree.html  ＋ dev.html          茶樹相褒歌（/tree）
  *   quiz.html   → site/quiz.html  ＋ dev-quiz.html     聽！來自坪林的聲音（測驗，/quiz）
  *   stage.html  → site/stage.html ＋ dev-stage.html    投影端（/stage）
+ *   duet.html   → site/duet.html  ＋ dev-duet.html     對褒（/duet，版本 C、D）
+ *   demo.html   → site/demo.html  ＋ dev-demo.html     給組員 demo 的入口，列出手機頁的各個版本（/demo）
  *   site/        公開版：上面的頁面 ＋ site/js/，整個資料夾直接放上 Vercel、Netlify 或 GitHub Pages
  *   dev*.html    本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
  * 原始檔還不存在的頁面（例如還沒寫好的 stage.html）會跳過，不讓整個 build 失敗。
@@ -42,6 +44,18 @@ const PAGES = [
     out: 'stage.html',
     dev: 'dev-stage.html',
     description: '大家送上茶山的詞，由茶山精靈寫成一首台語相褒歌。',
+  },
+  {
+    src: 'duet.html',
+    out: 'duet.html',
+    dev: 'dev-duet.html',
+    description: '扮成採茶的阿哥或阿妹，和茶山精靈、和其他觀眾用台語相褒歌對褒談情。',
+  },
+  {
+    src: 'demo.html',
+    out: 'demo.html',
+    dev: 'dev-demo.html',
+    description: '《聽！來自坪林的聲音》手機互動的幾個版本，給組員試玩比較。',
   },
 ];
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E" +

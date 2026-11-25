@@ -4,7 +4,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
 <style>
-/* 投影端：夜晚的茶山。中間是精靈用觀眾的詞寫的四句歌（每字下方台羅），右邊是剛送上山的詞與 QR code。 */
+/* 投影端：夜晚的茶山，整面是一張橫幅。左邊是一把大玻璃茶壺，右邊是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
+   觀眾送上來的詞是葉子，即時落進這一壺；葉子越多茶越濃。精靈寫歌時茶壺加熱、葉子被攪動，
+   寫好了茶壺往右傾、倒進茶杯，歌才在右邊浮現，是這壺的「第 n 泡」。
+   每 20 分鐘一場對褒：一場開始時換一壺新茶，前幾分鐘畫面放上一壺的定稿歌給歌手唱。 */
 /* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。只做夜色一套配色。 */
 :root {
   --night: #0F2A1C;
@@ -58,7 +61,7 @@ h1, h2, p { margin: 0; }
 .stars .tw { animation: twinkle var(--tw, 5s) ease-in-out infinite; animation-delay: var(--td, 0s); }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 .moon {
-  position: absolute; top: 3vh; right: 31vw; width: 15vh; height: 15vh; border-radius: 50%;
+  position: absolute; top: 9vh; left: 30vw; width: 15vh; height: 15vh; border-radius: 50%;
   background: radial-gradient(circle at 46% 44%, rgba(255, 246, 222, 0.5) 0 18%, rgba(242, 207, 138, 0.16) 40%, transparent 70%);
 }
 .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
@@ -88,10 +91,10 @@ h1, h2, p { margin: 0; }
   position: relative; z-index: 1; box-sizing: border-box;
   height: 100vh; height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(250px, 22vw, 50vw);
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas: "head side" "song side" "foot side";
-  column-gap: 3vw; row-gap: 1.2vh;
+  grid-template-areas: "head head" "pot song" "foot foot";
+  column-gap: 2.5vw; row-gap: 1.2vh;
   padding: 3vh max(16px, 3vw) 2.2vh;
 }
 .stage.calm { cursor: none; }
@@ -106,11 +109,28 @@ h1, h2, p { margin: 0; }
 .head h1 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.5rem, 4.2vh, 6rem); letter-spacing: 0.08em; line-height: 1.15; }
 .lede { color: var(--muted); font-size: clamp(0.85rem, 1.9vh, 2.6rem); }
 
+/* 頁首右邊：下一場對褒倒數 */
+.cycle {
+  margin-left: auto; display: inline-flex; align-items: baseline; gap: 0.6em;
+  padding: 0.6vh 1.2vw; border-radius: 999px; border: 1px solid var(--panel-line); background: var(--panel);
+  font-size: clamp(0.85rem, 2.1vh, 3rem); color: var(--cream-2); white-space: nowrap;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+.cycle b { font-family: var(--font-latin); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gold); font-size: 1.2em; }
+.cycle.soon { border-color: var(--gold-line); background: var(--gold-wash); }
+.cycle.live { border-color: var(--seal-bright); background: rgba(185, 64, 47, 0.32); color: var(--on-seal); font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.06em; }
+
 /* ---------- 歌 ---------- */
 .song-area {
   grid-area: song; position: relative; min-height: 0; overflow: hidden;
   display: grid; align-content: center; justify-items: center;
-  container-type: inline-size;
+  container-type: inline-size; isolation: isolate;
+}
+/* 歌的後面暈著這壺茶的顏色，茶越濃越明顯 */
+.song-area::before {
+  content: ""; position: absolute; inset: 6% 4%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--brew, #C99A45), transparent);
+  opacity: calc(var(--strength, 0) * 0.2); transition: opacity 2s ease;
 }
 .song {
   /* --fit 由 fitSong() 設定：歌區高度不夠時（720p 遇上很長的翻譯）整首等比例縮一點 */
@@ -212,89 +232,155 @@ h1, h2, p { margin: 0; }
 .song.reveal .aud { animation: glow-in 0.9s ease-out both; animation-delay: var(--d); }
 .song.reveal .after { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--end); }
 
-/* ---------- 精靈寫歌中 ---------- */
+/* 這一壺泡過幾泡：一排小標籤，正在看的那一泡亮起來 */
+.brews {
+  list-style: none; margin: 0 0 calc(var(--han) * 0.32); padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--han) * 0.1); max-width: 100%;
+}
+.brews li {
+  font-size: max(12px, calc(var(--han) * 0.19)); line-height: 1; white-space: nowrap;
+  padding: 0.4em 0.8em; border-radius: 999px;
+  color: var(--muted); background: var(--panel); border: 1px solid var(--panel-line);
+}
+.brews li.on { color: var(--night); background: var(--gold); border-color: var(--gold); font-weight: 700; }
+.brews li.more { background: none; border-color: transparent; padding-left: 0; padding-right: 0; }
+.song.reveal .brews { animation: rise-in 0.6s var(--ease-out) both; }
+
+/* ---------- 定稿：一場對褒開始時，放上一壺泡出的歌給歌手唱 ---------- */
+.finale { width: 100%; display: grid; justify-items: center; gap: calc(2.2vh * var(--fit)); }
+.finale-kicker { font-family: var(--font-kai); font-weight: 700; color: var(--gold); font-size: calc(clamp(1.3rem, 4.4vh, 6.4rem) * var(--fit)); letter-spacing: 0.08em; text-align: center; }
+.finale-sub { color: var(--cream-2); font-size: calc(clamp(0.9rem, 2.1vh, 3rem) * var(--fit)); text-align: center; }
+.stanzas {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), auto);
+  gap: calc(2.6vh * var(--fit)) 4.5vw; justify-content: center;
+}
+.stanza { display: grid; gap: calc(0.5vh * var(--fit)); align-content: start; }
+.stanza-label { color: var(--gold-dim); font-size: calc(var(--fh) * 0.4 * var(--fit)); letter-spacing: 0.08em; }
+.stanza-line { display: grid; }
+.stanza-line .h { font-family: var(--font-kai); font-weight: 700; font-size: calc(var(--fh) * var(--fit)); line-height: 1.22; letter-spacing: 0.1em; color: var(--cream); }
+.stanza-line .h .a { color: var(--gold-light); text-shadow: 0 0 0.45em rgba(242, 207, 138, 0.4); }
+.stanza-line .t { font-family: var(--font-latin); color: var(--tl); font-size: max(10px, calc(var(--fh) * 0.36 * var(--fit))); line-height: 1.35; }
+.song.reveal .finale-kicker, .song.reveal .finale-sub { animation: rise-in 0.8s var(--ease-out) both; }
+.song.reveal .stanza { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--d); }
+
+/* ---------- 精靈寫歌中：左邊的茶壺加熱、攪葉子；右邊的歌淡下去，中間一句話 ---------- */
 .conjure {
-  position: absolute; inset: 0; z-index: 2;
-  display: grid; align-content: center; justify-items: center; gap: 2.4vh; text-align: center;
-  --halo: min(30vh, 46vw);
-  --orb-fs: clamp(1rem, 3vh, 4rem);
-  /* 繞圈的詞離光圈中心 0.72 × halo，會超出光圈邊緣 0.22 × halo 再加半個字高（行高 1.5）。
-     光圈上下都讓出這段，下面那句說明才不會被繞過來的詞蓋到，整組也還是置中。 */
-  --orb-out: calc(var(--halo) * 0.22 + var(--orb-fs) * 0.8);
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  display: grid; place-items: center; text-align: center;
   opacity: 0; visibility: hidden; transition: opacity 0.8s ease, visibility 0s linear 0.8s;
 }
 .conjure.on { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
-.halo { position: relative; width: var(--halo); height: var(--halo); margin: var(--orb-out) 0; }
-.ring { position: absolute; inset: 0; animation: spin 7s linear infinite; }
-.ring.r2 { animation-duration: 11s; animation-direction: reverse; }
-.ring i {
-  position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s);
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
-  background: radial-gradient(circle, #FFF9E6 0 22%, var(--gold) 52%, rgba(242, 207, 138, 0) 72%);
-  box-shadow: 0 0 calc(var(--s) * 1.2) rgba(242, 207, 138, 0.55);
-  opacity: var(--o); transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-.spirit {
-  position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%;
-  filter: drop-shadow(0 0 calc(var(--halo) * 0.05) rgba(242, 207, 138, 0.8));
-  animation: breathe 3.2s ease-in-out infinite;
-}
-@keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
-.orbit { position: absolute; inset: -22%; --R: calc(var(--halo) * 0.72); animation: spin 26s linear infinite reverse; }
-.orbit .arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)); }
-.orbit .arm span { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-50% - var(--R))) rotate(calc(var(--a) * -1)); }
-.orbit .arm b {
-  display: block; animation: spin 26s linear infinite; white-space: nowrap;
-  font-family: var(--font-kai); font-weight: 700; color: var(--gold-light);
-  font-size: var(--orb-fs); line-height: 1.5; text-shadow: 0 0 0.6em rgba(242, 207, 138, 0.55);
-}
 .conjure-text {
   font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.08em;
-  font-size: clamp(1.2rem, 3.6vh, 5.4rem); color: var(--cream);
-  text-shadow: 0 0 1em rgba(242, 207, 138, 0.35);
+  font-size: clamp(1.3rem, 4.4vh, 6.4rem); color: var(--cream); padding: 0 1em;
+  text-shadow: 0 0 1em rgba(242, 207, 138, 0.45), 0 0 0.3em rgba(10, 29, 19, 0.9);
+  animation: breathe 3.2s ease-in-out infinite;
 }
+@keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
 
-/* ---------- 右欄：送上茶山的詞＋QR ---------- */
-.side { grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
-.words-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
-.words-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.words-head h2 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.1rem, 2.8vh, 4rem); color: var(--gold); letter-spacing: 0.06em; }
-.count { color: var(--muted); font-size: clamp(0.8rem, 1.7vh, 2.4rem); font-variant-numeric: tabular-nums; }
-.words {
-  flex: 1; min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 1.1vh;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 26%);
+/* ---------- 左邊：這一壺茶 ---------- */
+.pot-panel { grid-area: pot; min-height: 0; display: flex; flex-direction: column; gap: 1vh; }
+.pot-head { display: flex; align-items: baseline; gap: 1.2vw; flex-wrap: wrap; }
+.pot-head h2 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.1rem, 3.2vh, 4.4rem); color: var(--gold); letter-spacing: 0.06em; }
+.count { color: var(--muted); font-size: clamp(0.85rem, 2.1vh, 2.8rem); font-variant-numeric: tabular-nums; }
+.pot-wrap { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+/* 茶壺的長寬比固定（viewBox 340×260），葉子用百分比疊在壺上，所以框要剛好和 SVG 一樣大 */
+.pot { position: relative; width: 100%; aspect-ratio: 340 / 260; }
+@supports (width: 1cqh) { .pot { width: min(100cqw, 100cqh * 340 / 260); } }
+.pot-svg, .pot-fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* 倒茶時整把壺（連同葉子）繞著壺底右緣往右傾 */
+.pot-tilt { position: absolute; inset: 0; transform-origin: 53.53% 92.31%; transition: transform 0.9s cubic-bezier(0.45, 0, 0.3, 1); }
+.pot.pouring .pot-tilt { transform: rotate(25deg); }
+.pot-svg .glass { fill: rgba(244, 239, 227, 0.05); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2.2; }
+.pot-svg .glass-hi { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 3; stroke-linecap: round; }
+.pot-svg .handle { fill: none; stroke: rgba(244, 239, 227, 0.5); stroke-width: 8; stroke-linecap: round; }
+.pot-svg .lid { fill: rgba(244, 239, 227, 0.1); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2; }
+.pot-svg .knob { fill: var(--gold-dim); }
+.pot-svg .tea { transition: y 2.2s var(--ease-out), fill 2.2s ease; }
+.pot-svg .surface { fill: rgba(255, 246, 222, 0.28); transition: cy 2.2s var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.steam { opacity: calc(0.15 + var(--strength, 0) * 0.75); transition: opacity 2s ease; }
+.steam path {
+  fill: none; stroke: rgba(244, 239, 227, 0.55); stroke-width: 3; stroke-linecap: round;
+  opacity: 0; animation: steam 5.5s ease-in-out infinite; animation-delay: var(--sd, 0s);
 }
-.word {
-  flex: none; display: flex; align-items: center; gap: 0.8vw; min-width: 0;
-  padding: 0.9vh 1vw; border-radius: 14px;
-  background: var(--panel); border: 1px solid var(--panel-line);
+@keyframes steam {
+  0% { opacity: 0; transform: translateY(14px) scaleY(0.7); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-16px) scaleY(1.15); }
 }
-.word svg { flex: none; width: 2.2vh; height: 2.2vh; min-width: 14px; min-height: 14px; }
-.word .leaf { fill: var(--tea); opacity: 0.7; }
-.word .vein { stroke: var(--night); stroke-width: 1.4; fill: none; }
-.word .h { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.15rem, 3.3vh, 5rem); line-height: 1.2; color: var(--cream); white-space: nowrap; }
-.word .t { font-family: var(--font-latin); font-size: clamp(0.78rem, 1.75vh, 2.6rem); color: var(--tl); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.word.newest { border-color: var(--gold-line); background: var(--gold-wash); }
-.word.newest .leaf { fill: var(--gold); opacity: 1; }
-.word.newest .h { color: var(--gold-light); }
-.words-empty { color: var(--muted); font-size: clamp(0.9rem, 2vh, 2.6rem); }
+.pot.brewed .steam, .pot.heating .steam { opacity: 1; }
+.pot.brewed .steam path, .pot.heating .steam path { animation-duration: 2.4s; }
+/* 加熱：壺底下的火光一閃一閃，茶面晃動，葉子被攪著轉 */
+.heat { opacity: 0; transition: opacity 1.2s ease; }
+.pot.heating .heat { opacity: 1; animation: flicker 0.9s ease-in-out infinite alternate; }
+@keyframes flicker { from { opacity: 0.65; } to { opacity: 1; } }
+.pot.heating .surface { animation: wobble 0.7s ease-in-out infinite alternate; }
+@keyframes wobble { from { transform: scaleY(0.6) translateY(-1px); } to { transform: scaleY(1.8) translateY(1px); } }
+.pot.heating .pleaf > span { animation: swirl var(--sw, 2.6s) linear infinite; animation-delay: var(--swd, 0s); }
+@keyframes swirl {
+  0% { transform: translate(1.1em, 0) rotate(-8deg); }
+  12.5% { transform: translate(0.78em, 0.32em) rotate(-4deg); }
+  25% { transform: translate(0, 0.45em) rotate(0deg); }
+  37.5% { transform: translate(-0.78em, 0.32em) rotate(4deg); }
+  50% { transform: translate(-1.1em, 0) rotate(8deg); }
+  62.5% { transform: translate(-0.78em, -0.32em) rotate(4deg); }
+  75% { transform: translate(0, -0.45em) rotate(0deg); }
+  87.5% { transform: translate(0.78em, -0.32em) rotate(-4deg); }
+  100% { transform: translate(1.1em, 0) rotate(-8deg); }
+}
+/* 倒茶：壺傾過去以後，茶從壺嘴流進右下的茶杯，杯子滿起來 */
+.cup { fill: rgba(244, 239, 227, 0.08); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2; }
+.cup-tea { fill: var(--brew, #C99A45); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.12); transition: transform 1.2s ease, fill 2s ease; }
+.pot.served .cup-tea { transform: scaleY(1); }
+.pot.pouring .cup-tea { transform: scaleY(1); transition: transform 1.3s ease 1s, fill 2s ease; }
+.stream { fill: none; stroke: var(--brew, #C99A45); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.pot.pouring .stream { animation: pour 1.9s ease-in-out 0.7s both; }
+@keyframes pour {
+  0% { opacity: 1; stroke-dashoffset: 100; }
+  30% { opacity: 1; stroke-dashoffset: 0; }
+  80% { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 1; stroke-dashoffset: -100; }
+}
+/* 壺裡的葉子：最新的在茶面中間，舊的往下沉 */
+.pleaf {
+  position: absolute; left: var(--x); top: var(--y); z-index: 1;
+  transform: translate(-50%, -50%); transition: left 1.6s var(--ease-out), top 1.6s var(--ease-out), opacity 1.6s ease;
+  opacity: var(--o, 1);
+}
+.pleaf > span {
+  display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap;
+  animation: bob var(--bd, 4s) ease-in-out infinite alternate;
+}
+@keyframes bob { from { transform: translateY(-0.12em) rotate(-3deg); } to { transform: translateY(0.12em) rotate(3deg); } }
+.pleaf svg { width: 1.05em; height: 1.05em; flex: none; }
+.pleaf .leaf { fill: var(--tea); }
+.pleaf .vein { stroke: rgba(15, 42, 28, 0.7); stroke-width: 1.4; fill: none; }
+.pleaf b {
+  font-family: var(--font-kai); font-weight: 700; color: var(--cream); line-height: 1.1;
+  text-shadow: 0 0 0.25em rgba(10, 29, 19, 0.95), 0 0 0.6em rgba(10, 29, 19, 0.7);
+}
+.pot .pleaf { font-size: clamp(0.85rem, 3.4vh, 5rem); }
+@supports (width: 1cqh) { .pot .pleaf { font-size: min(4.1cqw, 5.36cqh); } }
+.pleaf.newest .leaf { fill: var(--gold); }
+.pleaf.newest b { color: var(--gold-light); }
+.pot-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1.5vw; }
+.pot-cap { flex: 1; min-width: 0; font-family: var(--font-kai); font-weight: 700; color: var(--cream-2); font-size: clamp(1rem, 2.8vh, 4rem); letter-spacing: 0.04em; line-height: 1.5; }
+.pot-cap em { font-style: normal; color: var(--gold); }
 
 .qr-card {
-  flex: none; display: grid; justify-items: center; gap: 1.1vh; text-align: center;
-  padding: 2vh 1.2vw; border-radius: 18px; background: var(--panel); border: 1px solid var(--panel-line);
+  flex: none; display: grid; grid-template-columns: auto minmax(0, auto); align-items: center; column-gap: 1vw; row-gap: 0.4vh;
+  padding: 1.2vh 1vw; border-radius: 18px; background: var(--panel); border: 1px solid var(--panel-line);
 }
+.qr-card .qr { grid-row: span 2; }
 .qr {
-  box-sizing: border-box; width: clamp(120px, 21vh, 560px); height: clamp(120px, 21vh, 560px);
+  box-sizing: border-box; width: clamp(96px, 16vh, 440px); height: clamp(96px, 16vh, 440px);
   border-radius: 12px; background: var(--cream);
   display: grid; place-items: center;
 }
 /* 留白（quiet zone）畫在 SVG 裡，剛好 4 格，外框不再另加 padding */
 .qr svg { width: 100%; height: 100%; display: block; }
 .qr .fallback { padding: 8%; color: var(--night); font-family: var(--font-latin); font-weight: 600; font-size: 0.9rem; overflow-wrap: anywhere; }
-.qr-cap { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1rem, 2.6vh, 3.6rem); line-height: 1.35; color: var(--cream); text-wrap: balance; }
+.qr-cap { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1rem, 2.6vh, 3.6rem); line-height: 1.35; color: var(--cream); white-space: nowrap; }
 .qr-host { font-family: var(--font-latin); font-size: clamp(0.75rem, 1.6vh, 2.2rem); color: var(--muted); overflow-wrap: anywhere; }
 
 .foot { grid-area: foot; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: clamp(0.8rem, 1.75vh, 2.4rem); color: var(--muted); }
@@ -312,19 +398,19 @@ h1, h2, p { margin: 0; }
     height: auto; min-height: 100vh; min-height: 100dvh;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
-    grid-template-areas: "head" "song" "side" "foot";
+    grid-template-areas: "head" "song" "pot" "foot";
     row-gap: 3vh; padding-top: max(20px, 3vh);
   }
   .song-area { min-height: 52vh; padding: 2vh 0; }
   .song { --han: min(6.4vh, 9.5vw); }
   @supports (width: 1cqi) { .song { --han: min(6.4vh, 9.9cqi); } }
-  .conjure { --halo: min(26vh, 52vw); }
   .conjure-text { font-size: clamp(1.1rem, 6vw, 2.2rem); padding: 0 8px; }
-  .words { max-height: 42vh; min-height: 18vh; }
-  .word { padding: 8px 12px; gap: 10px; }
-  .qr-card { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; align-items: center; column-gap: 16px; padding: 14px; }
-  .qr-card .qr { grid-row: span 2; width: 128px; height: 128px; }
-  .moon { right: -5vh; top: -4vh; }
+  .pot-wrap { flex: none; height: 38vh; }
+  .pot-foot { flex-direction: column; align-items: stretch; }
+  .pot-cap { text-align: center; }
+  .qr-card { column-gap: 16px; padding: 14px; }
+  .qr-card .qr { width: 128px; height: 128px; }
+  .moon { left: auto; right: -5vh; top: -4vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -352,46 +438,78 @@ h1, h2, p { margin: 0; }
   <header class="head">
     <div class="brand">
       <span class="mark" aria-hidden="true">相褒</span>
-      <h1>大家的相褒歌</h1>
+      <h1>大家泡的相褒歌</h1>
     </div>
-    <p class="lede">每個人送上茶山的詞，精靈把它們寫成一首歌</p>
+    <p class="lede">每一片送上來的葉子，都讓這壺歌更濃一點</p>
+    <p class="cycle" id="cycle" hidden></p>
   </header>
+
+  <section class="pot-panel" aria-labelledby="pot-h">
+    <header class="pot-head">
+      <h2 id="pot-h">這一壺茶</h2>
+      <span class="count" id="count"></span>
+    </header>
+    <div class="pot-wrap">
+      <div class="pot" id="pot">
+        <!-- 不跟著傾的：火光、熱氣、茶杯與倒出來的茶 -->
+        <svg class="pot-fx" viewBox="0 0 340 260" aria-hidden="true">
+          <defs>
+            <radialGradient id="heat-glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#FFB45C" stop-opacity="0.95"/>
+              <stop offset="0.45" stop-color="#E0654F" stop-opacity="0.55"/>
+              <stop offset="1" stop-color="#B9402F" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="cup-body"><path d="M272 214L330 214Q328 248 301 250Q274 248 272 214Z"/></clipPath>
+          </defs>
+          <ellipse class="heat" cx="125" cy="252" rx="92" ry="12" fill="url(#heat-glow)"/>
+          <g class="steam">
+            <path d="M104 86c-8-10 8-18 0-28s6-18 0-26" style="--sd:0s"/>
+            <path d="M125 80c-8-10 8-18 0-28s6-18 0-26" style="--sd:1.8s"/>
+            <path d="M146 86c-8-10 8-18 0-28s6-18 0-26" style="--sd:3.6s"/>
+          </g>
+          <path class="stream" pathLength="100" d="M301 159Q304 190 301 240"/>
+          <g clip-path="url(#cup-body)"><rect class="cup-tea" x="270" y="220" width="64" height="32"/></g>
+          <path class="cup" d="M272 214L330 214Q328 248 301 250Q274 248 272 214Z"/>
+          <ellipse class="cup" cx="301" cy="214" rx="29" ry="4"/>
+        </svg>
+        <div class="pot-tilt">
+          <svg class="pot-svg" viewBox="0 0 340 260" aria-hidden="true">
+            <defs>
+              <clipPath id="pot-body">
+                <path d="M43 150Q36 200 68 232Q84 246 125 246Q166 246 182 232Q214 200 207 150Q199 118 125 116Q51 118 43 150Z"/>
+              </clipPath>
+            </defs>
+            <path class="handle" d="M46 146Q2 140 6 182Q10 214 54 210"/>
+            <path class="glass" d="M204 170Q232 160 244 132L256 118Q260 111 251 112L236 126Q224 148 202 152Z"/>
+            <g clip-path="url(#pot-body)">
+              <rect class="tea" id="pot-tea" x="30" y="150" width="200" height="110" fill="#E6E3A6"/>
+              <ellipse class="surface" id="pot-surface" cx="125" cy="150" rx="86" ry="3.5"/>
+            </g>
+            <path class="glass" d="M43 150Q36 200 68 232Q84 246 125 246Q166 246 182 232Q214 200 207 150Q199 118 125 116Q51 118 43 150Z"/>
+            <path class="glass-hi" d="M56 158Q50 192 68 220"/>
+            <path class="lid" d="M80 120Q125 92 170 120Z"/>
+            <ellipse class="knob" cx="125" cy="99" rx="11" ry="6.5"/>
+          </svg>
+          <div id="pot-leaves"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pot-foot">
+      <p class="pot-cap" id="pot-cap"></p>
+      <section class="qr-card" aria-label="手機掃描">
+        <div class="qr" id="qr"></div>
+        <p class="qr-cap">掃描 QR code<br>送一片葉子進茶壺</p>
+        <p class="qr-host" id="qr-host"></p>
+      </section>
+    </div>
+  </section>
 
   <main class="song-area" aria-label="精靈寫的相褒歌">
     <article class="song" id="song"></article>
     <div class="conjure" id="conjure" aria-hidden="true">
-      <div class="halo">
-        <div class="ring" id="ring-1"></div>
-        <div class="ring r2" id="ring-2"></div>
-        <div class="orbit" id="orbit"></div>
-        <svg class="spirit" viewBox="0 0 24 24">
-          <defs>
-            <linearGradient id="spirit-fill" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0" stop-color="#E3B65E"/><stop offset="0.6" stop-color="#F2CF8A"/><stop offset="1" stop-color="#FFF6DC"/>
-            </linearGradient>
-          </defs>
-          <path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="url(#spirit-fill)"/>
-          <path d="M3 21 19 5" stroke="#8A6A2C" stroke-width="0.9" fill="none" opacity="0.6"/>
-        </svg>
-      </div>
-      <p class="conjure-text">精靈正在把大家的詞寫成歌……</p>
+      <p class="conjure-text">精靈正在把葉子泡成下一泡歌……</p>
     </div>
   </main>
-
-  <aside class="side">
-    <section class="words-panel" aria-labelledby="words-h">
-      <header class="words-head">
-        <h2 id="words-h">送上茶山的詞</h2>
-        <span class="count" id="count"></span>
-      </header>
-      <ol class="words" id="words" aria-live="off"></ol>
-    </section>
-    <section class="qr-card" aria-label="手機掃描">
-      <div class="qr" id="qr"></div>
-      <p class="qr-cap">掃描，讓精靈為你唱一首</p>
-      <p class="qr-host" id="qr-host"></p>
-    </section>
-  </aside>
 
   <footer class="foot">
     <span class="conn" id="conn">連線中…</span>
@@ -421,6 +539,27 @@ h1, h2, p { margin: 0; }
   const POST_TIMEOUT_MS = 130000;             // 函式最長 120 秒
   const SITE_FALLBACK = 'https://tea-song.vercel.app/';
   const STEP = 0.12, LINE_PAUSE = 0.45, START = 0.55; // 浮現節奏（秒）
+
+  // 一壺茶＝一場對褒的間隔。網址參數（工作人員在投影機上設定，畫面上不顯示）：
+  //   ?every=20   幾分鐘一場、一壺（預設 20；0 = 不分壺，全部算同一壺，也不倒數）
+  //   ?start=10:00 從今天幾點開始算（預設半夜 0 點，所以每小時的 :00、:20、:40 開場）
+  //   ?show=5     一場開始後幾分鐘，畫面放上一壺的定稿歌給歌手唱（預設 5；0 = 不放）
+  //   ?finale=4   定稿最多放幾泡（上一壺最後的幾泡，照順序）
+  const numParam = (k, d, lo, hi) => {
+    const v = Number(params.get(k));
+    return params.has(k) && params.get(k) !== '' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  };
+  const EVERY_MS = Math.round(numParam('every', 20, 0, 600) * 60000);
+  const SHOW_MS = Math.min(Math.round(numParam('show', 5, 0, 600) * 60000), EVERY_MS);
+  const FINALE_MAX = Math.round(numParam('finale', 4, 1, 8));
+  const ANCHOR = (function () {
+    // 示範：這一壺 9 分鐘前開始泡（示範的歌都在壺裡）；?demo=finale 剛開場，放上一壺的定稿
+    if (DEMO) return Date.now() - (DEMO === 'finale' ? 20000 : 9 * 60000);
+    const m = /^(\d{1,2}):(\d{2})$/.exec(params.get('start') || '');
+    const d = new Date();
+    d.setHours(m ? Number(m[1]) : 0, m ? Number(m[2]) : 0, 0, 0);
+    return d.getTime();
+  })();
 
   const $ = (s) => document.querySelector(s);
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -554,6 +693,114 @@ h1, h2, p { margin: 0; }
   }
   // ---------- 合併到這裡 ----------
 
+  // ---------- 一壺一壺的茶（只在這台投影機上算，不問伺服器） ----------
+  // 伺服器只留最新的 10 首，所以這台把看過的歌照時間收進各自的那一壺，存在 localStorage（重新整理也還在）。
+  // 葉子數：伺服器只給最新 24 個詞，所以第一次看到這一壺時記下「累計上傳數 − 壺裡看得到的詞」當基準，之後用累計數相減。
+  const POTS_KEY = 'xb:stage:pots';
+  let synced = false;   // 第一次拿到伺服器的狀態以前，累計數還不能信
+  const potStartOf = (t) => (EVERY_MS ? ANCHOR + Math.floor((t - ANCHOR) / EVERY_MS) * EVERY_MS : 0);
+  const pots = loadPots();   // 開壺時間 → { songs: Map(songKey → 歌), base: 葉子數的基準 }
+
+  function loadPots() {
+    const m = new Map();
+    if (DEMO) return m;
+    try {
+      const raw = JSON.parse(localStorage.getItem(POTS_KEY) || '{}');
+      for (const [start, p] of Object.entries(raw)) {
+        const songs = new Map();
+        for (const c of (p && p.songs) || []) {
+          const s = songOf(c);
+          if (s && s.at) songs.set(songKey(s), s);
+        }
+        m.set(Number(start), { songs, base: typeof (p && p.base) === 'number' ? p.base : null });
+      }
+    } catch (e) { /* 壞掉的紀錄就從頭來 */ }
+    return m;
+  }
+  function savePots() {
+    if (DEMO) return;
+    try {
+      const out = {};
+      for (const [start, p] of pots) out[start] = { songs: [...p.songs.values()], base: p.base };
+      localStorage.setItem(POTS_KEY, JSON.stringify(out));
+    } catch (e) { /* 存不了就只留在記憶體 */ }
+  }
+  function potOf(start) {
+    let p = pots.get(start);
+    if (!p) { p = { songs: new Map(), base: null }; pots.set(start, p); }
+    return p;
+  }
+  // 這一壺泡過的歌，舊 → 新
+  function potSongs(start) {
+    const p = pots.get(start);
+    return p ? [...p.songs.values()].sort((a, b) => a.at - b.at) : [];
+  }
+  function potWords(start) {
+    return view.words.filter((w) => toMs(w.at) >= start);
+  }
+  function leafCount(start) {
+    const seen = potWords(start).length;
+    if (!synced) return seen;
+    if (!EVERY_MS) return Math.max(seen, view.total);
+    const p = potOf(start);
+    // 第一次看到這一壺，或累計數變少（工作人員拿掉了詞）：重新記基準
+    if (p.base == null || view.total - p.base < seen) {
+      p.base = view.total - seen;
+      savePots();
+    }
+    return Math.max(seen, view.total - p.base);
+  }
+  // 把伺服器給的歌收進各自的那一壺。伺服器還留著的範圍裡（它最舊那首之後）卻不見了的歌，
+  // 是工作人員刪掉的（remove-word --drop-song），這裡也跟著拿掉
+  function syncPots(current) {
+    synced = true;
+    const list = rotation();
+    for (const c of list) if (c.at) potOf(potStartOf(c.at)).songs.set(songKey(c), c);
+    if (current) {
+      const keys = new Set(list.map(songKey));
+      const floor = list.length ? Math.min(...list.map((c) => c.at || Infinity)) : -Infinity;
+      for (const p of pots.values()) {
+        for (const [k, c] of p.songs) if (c.at >= floor && !keys.has(k)) p.songs.delete(k);
+      }
+    }
+    if (EVERY_MS) {   // 只留這一壺和前兩壺
+      const keep = potStartOf(Date.now()) - EVERY_MS * 2;
+      for (const start of [...pots.keys()]) if (start < keep) pots.delete(start);
+    }
+    savePots();
+  }
+  function take(data) {
+    const got = apply(data);
+    syncPots(got.current);
+    return got;
+  }
+
+  // 現在是哪一壺、下一場什麼時候；一場剛開始的前幾分鐘、上一壺有歌，就放定稿
+  function cycle() {
+    const now = Date.now();
+    const start = potStartOf(now);
+    const next = EVERY_MS ? start + EVERY_MS : Infinity;
+    const live = Boolean(EVERY_MS && SHOW_MS && now - start < SHOW_MS);
+    const finale = live && potSongs(start - EVERY_MS).length > 0;
+    return { now, start, next, live, finale };
+  }
+
+  // 茶色：葉子越多越濃（1 − e^(−n/10)：10 片約六分濃，30 片幾乎全濃）
+  const strengthOf = (n) => 1 - Math.exp(-n / 10);
+  const BREW_STOPS = [[0, [230, 227, 166]], [0.5, [201, 154, 69]], [1, [122, 58, 20]]];
+  function brewColor(s) {
+    for (let i = 1; i < BREW_STOPS.length; i++) {
+      const [s1, c1] = BREW_STOPS[i];
+      const [s0, c0] = BREW_STOPS[i - 1];
+      if (s <= s1) {
+        const k = (s - s0) / (s1 - s0);
+        return 'rgb(' + c0.map((v, j) => Math.round(v + (c1[j] - v) * k)).join(', ') + ')';
+      }
+    }
+    return 'rgb(' + BREW_STOPS[BREW_STOPS.length - 1][1].join(', ') + ')';
+  }
+  const brewName = (s) => (s < 0.2 ? '清淡' : s < 0.45 ? '清香' : s < 0.7 ? '甘醇' : '濃郁');
+
   // ---------- 輪詢 ----------
   let timer = 0, busy = false, postBlockedUntil = 0, waitUntil = 0, waitSince = 0, lastFetchAt = 0, shownAt = 0, lastPostAt = 0;
 
@@ -571,9 +818,10 @@ h1, h2, p { margin: 0; }
     waitUntil = 0;
     view.generating = false;
   }
-  // 沒有新歌時換下一首之前的歌（只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算
+  // 沒有新歌時換這一壺的前一泡（只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算。
+  // showIdx 是從最新的一泡往回數第幾泡（0 = 最新）
   function rotate() {
-    const n = rotation().length;
+    const n = potSongs(cycle().start).length;
     if (n < 2 || Date.now() - shownAt < TICK_MS - 2000) return;
     view.showIdx = (view.showIdx + 1) % n;
   }
@@ -588,7 +836,7 @@ h1, h2, p { margin: 0; }
       if (waitUntil || Date.now() - lastFetchAt >= TICK_MS - 1000) {
         lastFetchAt = Date.now();
         const data = await api.get();
-        const got = apply(data);
+        const got = take(data);
         arrived = got.arrived;
         setConn('ok');
         if (got.current && data.generating === true) {
@@ -634,7 +882,7 @@ h1, h2, p { margin: 0; }
       startWaiting();
       postBlockedUntil = Date.now() + (DEMO ? 20000 : 60000);
     } else if (res && res.status >= 200 && res.status < 300 && res.body) {
-      arrived = apply(res.body).arrived;
+      arrived = take(res.body).arrived;
       view.generating = false;
     } else {
       view.generating = false;
@@ -644,7 +892,7 @@ h1, h2, p { margin: 0; }
     }
     // 結束後重新 GET 一次，拿最新的詞與狀態
     try {
-      arrived = apply(await api.get()).arrived || arrived;
+      arrived = take(await api.get()).arrived || arrived;
       setConn('ok');
     } catch (e) {
       setConn('error');
@@ -665,11 +913,12 @@ h1, h2, p { margin: 0; }
   });
 
   // ---------- 畫面 ----------
-  const shown = { songKey: null, wordsSig: null, generating: false, conn: null };
+  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null };
 
   function render() {
+    renderCycle();
     renderSong();
-    renderWords();
+    renderPot();
     renderConjure();
     renderFoot();
   }
@@ -712,12 +961,25 @@ h1, h2, p { margin: 0; }
   }
 
   function renderSong() {
-    const list = rotation();
+    const cyc = cycle();
+    if (cyc.finale) {
+      renderFinale(cyc);
+      return;
+    }
+    const list = potSongs(cyc.start);   // 這一壺泡過的歌，舊 → 新
     if (view.showIdx >= list.length) view.showIdx = 0;
-    const c = list[view.showIdx] || null;
-    const latest = Boolean(c) && c === view.central;   // 目前的歌被刪掉時，輪流的第一首是之前的歌，印章寫「再唱」
-    const coming = view.pending.length > 0 || view.total > 0;
-    const key = c ? songKey(c) + (latest ? '' : '#again') : 'empty:' + coming;
+    const idx = list.length - 1 - view.showIdx;
+    const c = list[idx] || null;
+    // 剛泡好的：這一壺最新的一泡，而且就是伺服器目前的歌（目前的歌被刪掉時就不是）
+    const latest = Boolean(c) && view.showIdx === 0 && Boolean(view.central) && songKey(c) === songKey(view.central);
+    const coming = view.pending.length > 0;
+    const key = c ? songKey(c) + '#' + (idx + 1) + '/' + list.length + (latest ? '' : '#again') : 'empty:' + coming + ':' + cyc.start;
+    // 剛泡好一泡（第一次打開頁面的那首不算）：茶壺先倒茶，倒完了歌才浮現
+    if (latest && shown.newestKey !== songKey(c)) {
+      if (shown.newestKey !== null && !reduced()) pour();
+      shown.newestKey = songKey(c);
+    }
+    if (Date.now() < pourHoldUntil) return;
     if (key === shown.songKey) return;
     shown.songKey = key;
     shownAt = Date.now();
@@ -727,15 +989,16 @@ h1, h2, p { margin: 0; }
     if (!c) {
       const empty = el('div', 'empty');
       empty.append(
-        el('b', null, '茶山還在等第一首歌'),
+        el('b', null, '新的一壺茶，剛開始泡'),
         el('span', null, coming
-          ? '詞送上來了，精靈馬上就來寫歌。'
-          : '掃描 QR code，回答幾個問題，把一個詞送上茶山，精靈就會把它寫成歌。'),
+          ? '葉子送進茶壺了，精靈馬上來泡這壺的第一泡歌。'
+          : '掃描 QR code，回答幾個問題，送一片葉子進茶壺，精靈會把它泡成這壺的第一泡相褒歌。'),
       );
       box.append(empty);
       return;
     }
     if (!reduced()) box.classList.add('reveal');
+    box.append(brewsRow(list.length, idx));
     const song = c.song;
     const lines = song.lines.slice(0, 4);
     // 押韻的句子（四句同韻或前二後二）；舊的紀錄沒有 rhymingLines 就照以前標第 1、2、4 句。
@@ -744,11 +1007,11 @@ h1, h2, p { margin: 0; }
     const pairB = song.rhymePattern === 'AABB';
 
     const head = el('header', 'song-head');
-    const seal = el('span', 'seal', latest ? '新歌' : '再唱');
+    const seal = el('span', 'seal', `${idx + 1}泡`);
     seal.setAttribute('aria-hidden', 'true');
     const titleBox = el('div');
-    titleBox.append(el('h2', 'song-title', song.title ? `〈${song.title}〉` : '茶山的新歌'));
-    if (c.at) titleBox.append(el('span', 'song-time', '寫於 ' + fmtTime(c.at)));
+    titleBox.append(el('h2', 'song-title', song.title ? `〈${song.title}〉` : '茶壺裡的新歌'));
+    if (c.at) titleBox.append(el('span', 'song-time', `這壺的第 ${idx + 1} 泡・${latest ? '剛泡好，' : ''}${fmtTime(c.at)}`));
     head.append(seal, titleBox);
     box.append(head);
 
@@ -814,7 +1077,7 @@ h1, h2, p { margin: 0; }
     if (meta.childNodes.length) box.append(meta);
     fitSong();
 
-    $('#live').textContent = `${latest ? '新的相褒歌' : '再唱一次'}${song.title ? '〈' + song.title + '〉' : ''}：` +
+    $('#live').textContent = `${latest ? '剛泡好的相褒歌' : `這壺的第 ${idx + 1} 泡`}${song.title ? '〈' + song.title + '〉' : ''}：` +
       lines.map((l) => l && l.han).filter(Boolean).join('，') + '。';
   }
 
@@ -832,88 +1095,213 @@ h1, h2, p { margin: 0; }
     }
   }
 
-  const LEAF_SVG ='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="leaf" d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z"/><path class="vein" d="M3 21 19 5"/></svg>';
-  function wordEl(w) {
-    const li = el('li', 'word');
-    li.insertAdjacentHTML('afterbegin', LEAF_SVG);
-    li.append(el('span', 'h', w.han));
-    if (w.tailo) li.append(el('span', 't', w.tailo));
-    return li;
+  // 這一壺泡過幾泡：最多列最新的 10 泡，前面的用「…」帶過
+  const BREWS_MAX = 10;
+  function brewsRow(total, idx) {
+    const ol = el('ol', 'brews');
+    ol.setAttribute('aria-hidden', 'true');
+    const from = Math.max(0, total - BREWS_MAX);
+    if (from > 0) ol.append(el('li', 'more', '…'));
+    for (let i = from; i < total; i++) ol.append(el('li', i === idx ? 'on' : null, `第 ${i + 1} 泡`));
+    return ol;
   }
 
-  // 新到的詞從底部飄上來，舊的往上讓位（FLIP）；最上面的漸漸淡出
-  function renderWords() {
-    const list = view.words.slice(0, 24).reverse();   // 舊 → 新，新詞在最下面
-    const seenKeys = new Map();
-    const keys = list.map((w) => {   // 同一個詞同一個時間（或沒有時間）也要分得開
-      const k = wordKey(w);
-      const n = (seenKeys.get(k) || 0) + 1;
-      seenKeys.set(k, n);
-      return n > 1 ? k + '#' + n : k;
+  // 定稿：一場對褒開始的前幾分鐘，放上一壺最後幾泡（照順序），給歌手和大家一起唱
+  function renderFinale(cyc) {
+    const all = potSongs(cyc.start - EVERY_MS);
+    const songs = all.slice(-FINALE_MAX);
+    const key = 'finale:' + cyc.start + ':' + songs.map(songKey).join(',');
+    if (key === shown.songKey) return;
+    shown.songKey = key;
+    shownAt = Date.now();
+    const box = $('#song');
+    box.replaceChildren();
+    box.className = 'song';
+    if (!reduced()) box.classList.add('reveal');
+    const wrap = el('div', 'finale');
+    wrap.append(
+      el('p', 'finale-kicker', '這一場，大家泡出的相褒歌'),
+      el('p', 'finale-sub', `上一壺一共泡了 ${all.length} 泡` + (all.length > songs.length ? `，這裡唱最後 ${songs.length} 泡` : '')),
+    );
+    const cols = songs.length > 2 ? 2 : 1;
+    const grid = el('div', 'stanzas');
+    grid.style.setProperty('--rows', String(Math.ceil(songs.length / cols)));
+    grid.style.setProperty('--fh', songs.length > 2 ? '4.1vh' : songs.length > 1 ? '4.6vh' : '6vh');
+    const spoken = [];
+    songs.forEach((c, i) => {
+      const n = all.length - songs.length + i + 1;
+      const st = el('section', 'stanza');
+      st.style.setProperty('--d', (START + i * 0.45).toFixed(2) + 's');
+      st.append(el('p', 'stanza-label', `第 ${n} 泡` + (c.song.title ? `〈${c.song.title}〉` : '')));
+      const seen = new Set();
+      for (const line of c.song.lines.slice(0, 4)) {
+        const chars = Array.from(String((line && line.han) || '')).filter((ch) => ch.trim());
+        const row = el('p', 'stanza-line');
+        const h = el('span', 'h');
+        let at = 0;
+        for (const m of marksFor(chars, c.wordsUsed, seen)) {
+          if (m.start > at) h.append(document.createTextNode(chars.slice(at, m.start).join('')));
+          h.append(el('span', 'a', chars.slice(m.start, m.start + m.len).join('')));
+          at = m.start + m.len;
+        }
+        if (at < chars.length) h.append(document.createTextNode(chars.slice(at).join('')));
+        row.append(h);
+        if (line && line.tailo) row.append(el('span', 't', line.tailo));
+        st.append(row);
+        spoken.push(chars.join(''));
+      }
+      grid.append(st);
     });
-    const sig = keys.join(',');
-    $('#count').textContent = view.total ? `共 ${view.total} 個` : '';
-    if (sig === shown.wordsSig) return;
-    const first = shown.wordsSig === null;
-    shown.wordsSig = sig;
-    const ol = $('#words');
-    const prev = new Map();
-    for (const node of ol.querySelectorAll('.word')) prev.set(node.dataset.key, { node, top: node.getBoundingClientRect().top });
-    const nodes = [], fresh = [];
-    list.forEach((w, i) => {
-      const old = prev.get(keys[i]);
-      const node = old ? old.node : wordEl(w);
-      node.dataset.key = keys[i];
-      node.classList.toggle('newest', i === list.length - 1);
-      if (!old) fresh.push(node);
-      nodes.push(node);
-    });
-    if (!nodes.length) {
-      ol.replaceChildren(el('li', 'words-empty', '還沒有人送詞上來'));
+    wrap.append(grid);
+    box.append(wrap);
+    fitSong();
+    $('#live').textContent = '這一場大家泡出的相褒歌：' + spoken.join('，') + '。';
+  }
+
+  // 頁首右邊的倒數：下一場對褒還有多久；一場剛開始的那幾分鐘寫「對褒時間」
+  function renderCycle() {
+    const box = $('#cycle');
+    if (!EVERY_MS) {
+      box.hidden = true;
       return;
     }
-    ol.replaceChildren(...nodes);
-    if (reduced() || typeof Element.prototype.animate !== 'function') return;
-    for (const node of nodes) {
-      const old = prev.get(node.dataset.key);
-      if (!old) continue;
-      const dy = old.top - node.getBoundingClientRect().top;
-      if (Math.abs(dy) < 1) continue;
-      node.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' });
+    const cyc = cycle();
+    let cls = 'cycle', html;
+    if (cyc.live) {
+      cls += ' live';
+      html = cyc.finale ? '對褒時間・一起唱上一壺的歌' : '對褒時間・新的一壺開始泡了';
+    } else {
+      const left = Math.max(0, Math.ceil((cyc.next - cyc.now) / 1000));
+      const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+      if (left <= 60) cls += ' soon';
+      html = `下一場對褒 <b>${mm}:${ss}</b>`;
     }
+    box.hidden = false;
+    if (box.className !== cls) box.className = cls;
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+
+  // 壺裡的葉子：這一壺最新的 7 個詞。最新的浮在茶面中間，越舊沉得越深、越淡。
+  // 壺一開始就裝滿水（葉子才排得開），變的是茶色；水面只隨葉子數微微升高。位置用 viewBox（340×260）的座標
+  const LEAF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="leaf" d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z"/><path class="vein" d="M3 21 19 5"/></svg>';
+  const LEAF_SLOTS = [
+    [0, 0], [-0.7, 0.2], [0.7, 0.22],
+    [0, 0.42], [-0.76, 0.46], [0.76, 0.48],
+    [-0.38, 0.66], [0.38, 0.68],
+    [-0.62, 0.88], [0, 0.9], [0.62, 0.9],
+  ];
+  const POT_W = 340, POT_H = 260, POT_CX = 125, POT_HALF = 70, TEA_EMPTY = 150, TEA_FULL = 138, TEA_BOTTOM = 236;
+  function leafEl(w, key) {
+    const node = el('span', 'pleaf');
+    node.dataset.key = key;
+    const inner = el('span');
+    inner.insertAdjacentHTML('afterbegin', LEAF_SVG);
+    inner.append(el('b', null, w.han));
+    // 每片葉子晃的速度不一樣，看起來才像浮在茶裡
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    inner.style.setProperty('--bd', (3.2 + (Math.abs(h) % 17) / 10).toFixed(1) + 's');
+    inner.style.setProperty('--sw', (2.2 + (Math.abs(h >> 4) % 9) / 10).toFixed(1) + 's');
+    inner.style.setProperty('--swd', '-' + ((Math.abs(h >> 8) % 26) / 10).toFixed(1) + 's');
+    node.append(inner);
+    return node;
+  }
+  function renderPot() {
+    const cyc = cycle();
+    const n = leafCount(cyc.start);
+    const brews = potSongs(cyc.start).length;
+    const s = strengthOf(n);
+    const color = brewColor(s);
+    const stage = $('#stage');
+    stage.style.setProperty('--strength', s.toFixed(3));
+    stage.style.setProperty('--brew', color);
+    const level = TEA_EMPTY - (TEA_EMPTY - TEA_FULL) * s;
+    const tea = $('#pot-tea');
+    tea.setAttribute('y', level.toFixed(1));
+    tea.setAttribute('height', (POT_H - level).toFixed(1));
+    tea.setAttribute('fill', color);
+    $('#pot-surface').setAttribute('cy', level.toFixed(1));
+    $('#count').textContent = n ? `${n} 片葉子` : '';
+    const cap = $('#pot-cap');
+    cap.replaceChildren();
+    if (n) {
+      cap.append('茶色：', el('em', null, brewName(s)));
+      if (brews) cap.append(el("br"), `已經泡出 ${brews} 泡歌`);
+    } else {
+      cap.append('茶壺裡還沒有葉子');
+    }
+
+    const words = potWords(cyc.start).slice(0, LEAF_SLOTS.length);   // 新 → 舊
+    const seenKeys = new Map();
+    const keys = words.map((w) => {   // 同一個詞同一個時間（或沒有時間）也要分得開
+      const k = wordKey(w);
+      const c = (seenKeys.get(k) || 0) + 1;
+      seenKeys.set(k, c);
+      return c > 1 ? k + '#' + c : k;
+    });
+    const sig = keys.join(',') + '@' + level.toFixed(0);
+    if (sig === shown.leavesSig) return;
+    const first = shown.leavesSig === null;
+    shown.leavesSig = sig;
+    const host = $('#pot-leaves');
+    const prev = new Map();
+    for (const node of host.querySelectorAll('.pleaf')) prev.set(node.dataset.key, node);
+    const nodes = [], fresh = [];
+    words.forEach((w, i) => {
+      const node = prev.get(keys[i]) || leafEl(w, keys[i]);
+      if (!prev.has(keys[i])) fresh.push(node);
+      const [fx, fy] = LEAF_SLOTS[i];
+      const x = POT_CX + fx * POT_HALF;
+      const y = level + 11 + fy * (TEA_BOTTOM - level - 18);
+      node.style.setProperty('--x', (x / POT_W * 100).toFixed(2) + '%');
+      node.style.setProperty('--y', (y / POT_H * 100).toFixed(2) + '%');
+      node.style.setProperty('--o', (1 - i * 0.09).toFixed(2));
+      node.classList.toggle('newest', i === 0);
+      nodes.push(node);
+    });
+    host.replaceChildren(...nodes);
+    if (reduced() || typeof Element.prototype.animate !== 'function') return;
+    // 新葉子從壺口上方飄落、落進茶裡
     fresh.forEach((node, i) => {
       node.animate([
-        { opacity: 0, transform: 'translateY(110px) rotate(-4deg) scale(0.9)' },
-        { opacity: 1, offset: 0.55 },
-        { opacity: 1, transform: 'none' },
-      ], { duration: first ? 900 : 1700, delay: first ? i * 50 : i * 450, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)', fill: 'backwards' });
+        { opacity: 0, transform: 'translate(-50%, -50%) translateY(-9em) rotate(-35deg) scale(0.8)' },
+        { opacity: 1, offset: 0.35 },
+        { opacity: 1, transform: 'translate(-50%, -50%) translateY(-0.6em) rotate(8deg)', offset: 0.8 },
+        { opacity: 1, transform: 'translate(-50%, -50%)' },
+      ], { duration: first ? 900 : 2200, delay: first ? i * 60 : i * 500, easing: 'cubic-bezier(0.3, 0.6, 0.35, 1)', fill: 'backwards' });
     });
+  }
+
+  // 倒茶：壺往右傾、茶流進茶杯；這段時間右邊的歌先不換（淡著），倒完再浮現新歌
+  const POUR_HOLD_MS = 2300, POUR_MS = 2800;
+  let pourHoldUntil = 0;
+  function pour() {
+    const pot = $('#pot');
+    pot.classList.remove('heating', 'served');
+    pot.classList.add('pouring', 'brewed');
+    $('#song').classList.add('dim');
+    pourHoldUntil = Date.now() + POUR_HOLD_MS;
+    setTimeout(() => render(), POUR_HOLD_MS + 30);
+    setTimeout(() => {
+      pot.classList.remove('pouring');
+      pot.classList.add('served');
+    }, POUR_MS);
+    setTimeout(() => pot.classList.remove('brewed'), POUR_MS + 2500);
   }
 
   function renderConjure() {
-    const on = view.generating;
+    // 放定稿時歌手正在看歌詞：精靈照樣在背後寫（寫好的歸新的一壺），但不蓋住畫面
+    const on = view.generating && !cycle().finale;
     if (on === shown.generating) return;
     shown.generating = on;
     $('#conjure').classList.toggle('on', on);
-    $('#song').classList.toggle('dim', on);
+    $('#song').classList.toggle('dim', on || Date.now() < pourHoldUntil);
+    // 精靈在寫：茶壺加熱，葉子被攪著轉，杯子裡上一泡的茶先倒掉
+    const pot = $('#pot');
+    pot.classList.toggle('heating', on);
     if (on) {
-      // 精靈身邊繞著這次要寫進去的詞（最舊的 3 個待寫詞），再補上大家剛送上來的
-      const orbit = $('#orbit');
-      orbit.replaceChildren();
-      // 圈圈反轉、每個詞正轉，兩邊要同時起跑，詞才會一直是正的（不然會歪一個固定的角度）
-      orbit.style.animation = 'none';
-      void orbit.offsetWidth;
-      orbit.style.animation = '';
-      const picks = usedWords([...view.pending.slice(0, 3), ...view.words]).slice(0, 6);
-      picks.forEach((han, i) => {
-        const arm = el('span', 'arm');
-        arm.style.setProperty('--a', Math.round((360 / picks.length) * i + 18) + 'deg');
-        const pos = el('span');
-        pos.append(el('b', null, han));
-        arm.append(pos);
-        orbit.append(arm);
-      });
-      $('#live').textContent = '精靈正在把大家的詞寫成歌。';
+      pot.classList.remove('served');
+      $('#live').textContent = '精靈正在把葉子泡成下一泡歌。';
     }
   }
 
@@ -923,7 +1311,7 @@ h1, h2, p { margin: 0; }
       : view.conn === 'ok' ? '已連上茶山'
       : '連線中…';
     const waiting = view.pending.length && !view.generating && view.conn !== 'error'
-      ? `還有 ${view.pending.length} 個詞等著寫進歌裡` : '';
+      ? `還有 ${view.pending.length} 片葉子等著泡進歌裡` : '';
     const text = [label, waiting, view.note].filter(Boolean).join(' · ');
     const conn = $('#conn');
     conn.className = 'conn ' + view.conn;
@@ -956,7 +1344,7 @@ h1, h2, p { margin: 0; }
     }
   }
 
-  // ---------- 背景：星星、螢火、寫歌的光點 ----------
+  // ---------- 背景：星星、螢火 ----------
   function decorate() {
     const rnd = mulberry32(20261108);
     let stars = '';
@@ -976,18 +1364,6 @@ h1, h2, p { margin: 0; }
         `--dur:${(9 + rnd() * 9).toFixed(1)}s;--delay:${(rnd() * -12).toFixed(1)}s`;
       flies.append(f);
     }
-    const ring = (id, count, radius, base) => {
-      const host = $(id);
-      for (let i = 0; i < count; i++) {
-        const k = (count - i) / count;   // 越前面越大越亮，像拖著尾巴
-        const dot = el('i');
-        dot.style.cssText = `--a:${((360 / count) * i).toFixed(1)}deg;--r:calc(var(--halo) * ${radius});` +
-          `--s:calc(var(--halo) * ${(base * (0.35 + 0.65 * k)).toFixed(4)});--o:${(0.25 + 0.75 * k).toFixed(2)}`;
-        host.append(dot);
-      }
-    };
-    ring('#ring-1', 14, 0.44, 0.07);
-    ring('#ring-2', 8, 0.29, 0.05);
   }
 
   // ---------- 投影機操作：F 全螢幕、滑鼠不動就藏起游標、螢幕不休眠 ----------
@@ -1171,5 +1547,18 @@ h1, h2, p { margin: 0; }
   // 等字型載好再放第一首（不然浮現到一半會換字型）
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsReady, wait(2500)]).then(tick);
+  // 每秒更新倒數；換了一壺、或定稿開始／結束，整個畫面重畫（新的一壺從最新的一泡看起）
+  let cycleSig = '';
+  setInterval(() => {
+    const c = cycle();
+    const sig = c.start + ':' + c.finale;
+    if (sig === cycleSig) {
+      renderCycle();
+      return;
+    }
+    if (cycleSig) view.showIdx = 0;
+    cycleSig = sig;
+    render();
+  }, 1000);
 })();
 </script>

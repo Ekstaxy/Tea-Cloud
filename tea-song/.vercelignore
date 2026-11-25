@@ -12,6 +12,8 @@ tools/samples-out
 tools/judge
 dev-spirit.html
 dev-stage.html
+dev-duet.html
+dev-demo.html
 lab.html
 api/lab.js
 lib/spirit/lab-free.js

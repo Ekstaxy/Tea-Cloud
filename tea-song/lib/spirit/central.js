@@ -25,7 +25,7 @@ const DATA = require('./data.json');
 const { composeCentral } = require('./compose.js');
 const { CENTRAL_REPEAT } = require('./check.js');
 const { SpiritError } = require('./claude.js');
-const { isBlockedWord } = require('./blocklist.js');
+const { isBlockedWord, normalizeChars, nfkc, BLOCKED_EXACT } = require('./blocklist.js');
 const { VISITOR_ANSWER_CHARS } = require('./filter.js');
 
 const KEY = {
@@ -231,6 +231,62 @@ async function takeWord(store, offerId, index, now) {
   }
   try {
     return await addWord(store, w, now);
+  } catch (err) {
+    await restoreOffer(store, offerId, raw, offer, now);
+    throw err;
+  }
+}
+
+/* ---------- 觀眾自己寫的一片茶葉（手機 ?v=love 與對褒頁） ---------- */
+
+const LEAF_MAX_CHARS = 2;   // 茶葉上寫一個字（最多兩個字）
+
+// 一般的 CJK 統一漢字（基本區、擴充 A、擴充 B 以後）。相容漢字、康熙部首做完 NFKC 還留著的、々〇〆 這類都不收
+const LEAF_CHAR_RE = /^[㐀-䶿一-鿿\u{20000}-\u{3134F}]$/u;
+// 含「幹」「屎」的兩字茶葉：只收這些正常的詞（「幹幹」「屎屎」「幹啦」這類一律擋；單獨一個字本來就擋）
+const LEAF_EXACT_OK = ['目屎', '能幹', '樹幹', '骨幹', '才幹', '主幹', '枝幹', '軀幹', '精幹', '實幹', '苦幹', '幹部', '幹線', '幹事', '幹活', '幹勁', '幹練', '幹嘛'];
+
+/** 觀眾寫的字 → 要存的寫法（去掉空白、NFKC；簡體照原樣） */
+function leafText(text) {
+  return Array.from(str(text).replace(/\s/g, '')).map(nfkc).join('');
+}
+
+/** 觀眾寫的字 → null（可以收）｜'empty'｜'not_han'（不是漢字）｜'too_long'（超過兩個字）｜'blocked' */
+function leafProblem(text) {
+  const t = leafText(text);
+  if (!t) return 'empty';
+  const chars = Array.from(t);
+  if (!chars.every((c) => LEAF_CHAR_RE.test(c))) return 'not_han';
+  if (chars.length > LEAF_MAX_CHARS) return 'too_long';
+  if (isBlockedWord(t)) return 'blocked';
+  const norm = normalizeChars(chars);
+  if (norm.some((c) => BLOCKED_EXACT.includes(c)) && !LEAF_EXACT_OK.includes(norm.join(''))) return 'blocked';
+  return null;
+}
+
+/** 字 → 台羅（每個字取讀音表的第一個讀音，用連字號接起來；有一個字查不到就留空，投影端照樣顯示漢字） */
+function leafTailo(text, data) {
+  const readings = (data && data.readings) || {};
+  const syl = Array.from(text).map((ch) => (Object.prototype.hasOwnProperty.call(readings, ch) && readings[ch][0]) || '');
+  return syl.every(Boolean) ? syl.join('-') : '';
+}
+
+/**
+ * 上傳觀眾自己寫的字（offer 只用來證明他真的寫過一首歌，一份 offer 只能送一次）：
+ *   offer 不存在、過期或已經用過 → null；字不合格 → { problem }（offer 放回去，可以改字再送）；成功 → { word, total }
+ */
+async function takeText(store, offerId, text, now, data) {
+  const raw = await store.getdel(KEY.offer(offerId));
+  const offer = parse(raw);
+  if (!offer) return null;
+  const problem = leafProblem(text);
+  if (problem) {
+    await restoreOffer(store, offerId, raw, offer, now);
+    return { problem };
+  }
+  const han = leafText(text);
+  try {
+    return await addWord(store, { han, tailo: leafTailo(han, data || DATA), mandarin: han }, now);
   } catch (err) {
     await restoreOffer(store, offerId, raw, offer, now);
     throw err;
@@ -607,7 +663,7 @@ module.exports = {
   KEY, OFFER_TTL_S, WORDS_MAX, WORD_MAX_CHARS, PENDING_MAX, REQUIRED_PER_SONG, RECENT_MAX, HISTORY_MAX, LOCK_TTL_S,
   STAGE_WORDS, RECENT_MATERIAL, TOP_MATERIAL, DUE, FAIL,
   CENTRAL_REFERENCES, CENTRAL_EXCLUDE, EXCLUDED_MOODS, referencePool, pickReferences, rhymingStanza, referenceFor,
-  saveOffer, isOfferId, wordProblem, addWord, takeWord, removeWord,
+  saveOffer, isOfferId, wordProblem, addWord, takeWord, removeWord, leafProblem, leafText, leafTailo, takeText, LEAF_MAX_CHARS,
   readState, isDue, publicState, pendingOf, stageSong, buildMaterial, failCooldownMs, nextFail,
   prepareCentral, writeCentral, saveCentral, generateCentral, runCentral,
 };

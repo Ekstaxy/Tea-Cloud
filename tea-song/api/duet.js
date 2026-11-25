@@ -1,0 +1,139 @@
+/*
+ * /api/duet：對褒（手機 duet.html）。玩法與規則見 lib/spirit/duet.js。
+ *
+ * GET  → 200 { prev }：給「接觀眾的歌」（chain）的下一位觀眾接的一葩（最近觀眾留下的；還沒有就是一首老歌的第一段）
+ * POST → application/x-ndjson，一行一個事件（write → check → repair → … → done／error），同 /api/spirit：
+ *   和精靈對褒 { mode: 'spirit', role: '哥'|'妹', say, history: [{ role, lines: [四句漢字] }] }
+ *   接觀眾的歌 { mode: 'chain', prevId, say }（觀眾的角色是 prev 的另一個）
+ *   done 的 result：{ mode, role, mine, reply, reference, prev（chain）, entryId（chain：存進接歌鏈的 id）, offerId（可以送一片茶葉，/api/word 的 text） }
+ * 錯誤代碼見 MSG；手機照代碼換成自己的說法。
+ */
+'use strict';
+
+const duet = require('../lib/spirit/duet.js');
+const { createModel, describeError } = require('../lib/spirit/claude.js');
+const { createLimiter, createAdmission, createGate } = require('../lib/spirit/gate.js');
+const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
+const { createStore, defaultStore } = require('../lib/spirit/store.js');
+const { saveOffer } = require('../lib/spirit/central.js');
+
+const MAX_BODY = 4096;
+const TIME_BUDGET_MS = 110000;
+const NDJSON = 'application/x-ndjson; charset=utf-8';
+const MSG = {
+  failed: '精靈暫時唱不出來，請再試一次',
+  unavailable: '精靈正在休息，請稍後再試',
+  rate_limited: '精靈有點累了，請稍等一分鐘再試',
+  missing_say: '先說一句你想對他說的話',
+  say_too_long: `一次最多說 ${duet.SAY_MAX} 個字`,
+  blocked_say: '這句話有不適合的字，請換個說法',
+  bad_role: '先選你要當採茶阿哥還是阿妹',
+  prev_gone: '要接的那首歌找不到了，請換一首',
+  bad_request: '請求的格式不對',
+  too_large: '請求太大了',
+  method_not_allowed: '只接受 GET、POST',
+};
+// 和 /api/spirit 一樣的頻率限制（每支手機每分鐘 3 次、每小時 20 次；同一個 IP 每分鐘 10 次、每小時 60 次）
+const PER_DEVICE = { perMinute: 3, perHour: 20 };
+const PER_IP = { perMinute: 10, perHour: 60 };
+
+function reply(res, status, code, headers) {
+  res.writeHead(status, Object.assign({ 'Content-Type': NDJSON, 'Cache-Control': 'no-store' }, headers || {}));
+  res.end(JSON.stringify({ stage: 'error', code, message: MSG[code] }) + '\n');
+}
+
+/** opts（測試用）：{ model, env, now, store, rnd, limiter, ipLimiter, gateTimeoutMs, data } */
+function createHandler(opts) {
+  const o = opts || {};
+  const env = o.env || process.env;
+  const now = o.now || Date.now;
+  const store = o.store || (o.env ? createStore(o.env) : defaultStore());
+  const data = o.data || undefined;
+  const admit = createGate({
+    name: 'duet',
+    key: PER_DEVICE,
+    ip: PER_IP,
+    store,
+    timeoutMs: o.gateTimeoutMs,
+    memory: createAdmission({
+      limiter: o.limiter || createLimiter(PER_DEVICE),
+      ipLimiter: o.ipLimiter || createLimiter(PER_IP),
+    }),
+  });
+  const model = o.model || createModel();
+  const DATA = data || require('../lib/spirit/data.json');
+
+  return async function handler(req, res) {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { Allow: 'GET, POST, OPTIONS' });
+      res.end();
+      return;
+    }
+    if (req.method === 'GET') {
+      const prev = await duet.pickPrev(store, DATA, o.rnd);
+      return sendJson(res, 200, { prev: duet.publicEntry(prev) });
+    }
+    if (req.method !== 'POST') return reply(res, 405, 'method_not_allowed', { Allow: 'GET, POST, OPTIONS' });
+    if (env.SPIRIT_DISABLED === '1') return reply(res, 503, 'unavailable');
+    if (!o.model && !env.ANTHROPIC_API_KEY) return reply(res, 503, 'unavailable');
+    if (!isJson(req)) return reply(res, 415, 'bad_request');
+
+    const body = await readJson(req, MAX_BODY).catch(() => ({ invalid: true }));
+    if (body.tooLarge) return reply(res, 413, 'too_large');
+    const v = body.value;
+    if (body.invalid || !v || typeof v !== 'object' || Array.isArray(v)) return reply(res, 400, 'bad_request');
+    if (!duet.MODES.includes(v.mode)) return reply(res, 400, 'bad_request');
+    const problem = duet.sayProblem(v.say, env);
+    if (problem) return reply(res, 400, problem);
+    const say = String(v.say).replace(/[\r\n\t]+/g, ' ').trim();
+
+    let input;
+    if (v.mode === 'spirit') {
+      if (!duet.isRole(v.role)) return reply(res, 400, 'bad_role');
+      input = { mode: 'spirit', role: v.role, say, history: duet.cleanHistory(v.history, env) };
+    } else {
+      let prev = null;
+      try {
+        prev = await duet.findPrev(store, DATA, v.prevId);
+      } catch (err) {
+        prev = null;
+      }
+      if (!prev) return reply(res, 410, 'prev_gone');
+      input = { mode: 'chain', role: duet.otherRole(prev.role), say, prev };
+    }
+    if (!(await admit(req, now()))) return reply(res, 429, 'rate_limited');
+
+    const aborter = new AbortController();
+    res.on('close', () => { if (!res.writableEnded) aborter.abort(); });
+    res.writeHead(200, { 'Content-Type': NDJSON, 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+    const send = (ev) => { if (!aborter.signal.aborted) res.write(JSON.stringify(ev) + '\n'); };
+    try {
+      const result = await duet.composeDuet(input, {
+        model, data: DATA, env, onEvent: send, deadline: Date.now() + TIME_BUDGET_MS, signal: aborter.signal,
+      });
+      result.offerId = null;
+      result.prev = input.prev ? duet.publicEntry(input.prev) : null;
+      result.entryId = null;
+      if (!aborter.signal.aborted) {
+        try {
+          result.offerId = await saveOffer(store, [], now());
+          if (input.mode === 'chain') {
+            const entry = await duet.saveChain(store, result.mine, input.prev.id, now());
+            result.entryId = entry ? entry.id : null;
+          }
+        } catch (err) {
+          console.error(JSON.stringify({ spirit: 'store', op: 'duet', kind: 'failed', error: err && (err.code || err.name) }));
+        }
+      }
+      send({ stage: 'done', result });
+    } catch (err) {
+      console.error(JSON.stringify({ spirit: 'duet_error', ...(aborter.signal.aborted ? { kind: 'client_closed' } : describeError(err)) }));
+      send({ stage: 'error', code: 'failed', message: MSG.failed });
+    }
+    res.end();
+  };
+}
+
+module.exports = createHandler();
+module.exports.createHandler = createHandler;
+module.exports.MESSAGES = MSG;

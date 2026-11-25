@@ -4,7 +4,7 @@
  * 觀眾送上茶山的詞是精靈從觀眾自由填寫的答案想出來的，有人可能故意誘導它寫出粗話；投影幕是公開的，所以上傳前再擋一次，
  * 投影端讀詞庫、寫中央歌挑素材時也再濾一次（之後才加進名單的詞，已經在詞庫裡的也會跟著消失）。
  *
- * 規則（看漢字與華語意思，空白不算；簡體、異體字先換成名單上的寫法，「杀」和「殺」一樣擋）：
+ * 規則（看漢字與華語意思，空白不算；相容字、部首字先做 NFKC（「⼲」U+2F32 當「干」），簡體、異體字再換成名單上的寫法，「杀」和「殺」一樣擋）：
  *   - 含有 BLOCKED_CHARS 的任何一個字（這些字在台語、華語的一兩字詞裡幾乎都是粗話、性、暴力、死亡）
  *   - 含有 BLOCKED_WORDS 的任何一個詞（有正常用法的字只擋整個詞，例如「目屎」的屎、「雞卵」的卵、「操煩」的操）
  *   - 剛好是 BLOCKED_EXACT 的其中一個（「幹」單獨才擋，能幹、樹幹是正常的詞）
@@ -29,15 +29,24 @@ const BLOCKED_WORDS = [
 // 「奸」不轉成「姦」：奸臣、奸巧是正常的正體字詞
 const VARIANT_CHARS = new Map(Object.entries({
   杀: '殺', 贱: '賤', 尸: '屍', 枪: '槍', 鎗: '槍', 婬: '淫',
-  干: '幹', 谯: '譙', 鸡: '雞', 机: '機', 鸟: '鳥', 懒: '懶', 觉: '覺', 寿: '壽', 乌: '烏', 妈: '媽', 废: '廢', 国: '國',
+  干: '幹', 谯: '譙', 鸡: '雞', 鷄: '雞', 雞: '雞', 机: '機', 鸟: '鳥', 懒: '懶', 觉: '覺', 寿: '壽', 乌: '烏', 妈: '媽', 废: '廢', 国: '國',
 }));
 
 function words(list) {
   return String(list || '').split(/[\s,，、;；]+/).map((w) => w.trim()).filter(Boolean);
 }
 
+/** 一個字的 NFKC（相容漢字、康熙部首 → 一般漢字）；變成不只一個字時照原樣，回報時才能照原文切 */
+function nfkc(c) {
+  const n = c.normalize('NFKC');
+  return Array.from(n).length === 1 ? n : c;
+}
+
 function normalize(chars) {
-  return chars.map((c) => VARIANT_CHARS.get(c) || c);
+  return chars.map((c) => {
+    const n = nfkc(c);
+    return VARIANT_CHARS.get(n) || n;
+  });
 }
 
 /**
@@ -64,9 +73,31 @@ function blockedTerm(word, env) {
   return null;
 }
 
+// 華語白話說明裡常見、單獨出現不算粗話的字（想得要死、毒辣的太陽）：blockedInProse 不看這幾個單字
+const PROSE_OK_CHARS = ['死', '毒'];
+
+/**
+ * 華語白話（翻譯）用的檢查：和 blockedTerm 一樣，只是 PROSE_OK_CHARS 單獨出現不擋、BLOCKED_EXACT 不看
+ * （詞還是擋：「去死」「狗屎」照樣擋）。會留給其他觀眾看的白話（接歌鏈）用這個
+ */
+function blockedInProse(text, env) {
+  const t = typeof text === 'string' ? text.replace(/\s+/g, '') : '';
+  if (!t) return null;
+  const orig = Array.from(t);
+  const norm = normalize(orig);
+  const at = norm.findIndex((c) => BLOCKED_CHARS.includes(c) && !PROSE_OK_CHARS.includes(c));
+  if (at >= 0) return orig[at];
+  const s = norm.join('');
+  const extra = words((env || process.env).SPIRIT_BLOCKED_WORDS).map((w) => normalize(Array.from(w)).join(''));
+  const hit = BLOCKED_WORDS.find((w) => s.includes(w)) || extra.find((w) => s.includes(w));
+  if (!hit) return null;
+  const start = Array.from(s.slice(0, s.indexOf(hit))).length;
+  return orig.slice(start, start + Array.from(hit).length).join('');
+}
+
 /** 同 blockedTerm → true 表示不能上投影幕 */
 function isBlockedWord(word, env) {
   return blockedTerm(word, env) !== null;
 }
 
-module.exports = { BLOCKED_CHARS, BLOCKED_EXACT, BLOCKED_WORDS, blockedTerm, isBlockedWord };
+module.exports = { BLOCKED_CHARS, BLOCKED_EXACT, BLOCKED_WORDS, blockedTerm, blockedInProse, isBlockedWord, normalizeChars: normalize, nfkc };

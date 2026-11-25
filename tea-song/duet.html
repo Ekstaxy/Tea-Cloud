@@ -1,0 +1,658 @@
+<title>茶園對褒</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 手機端「茶園對褒」（第三組「以歌相應」，見 ../CONCEPT.md）。同一頁兩種玩法：
+   ?v=spirit（預設，版本 C）：選採茶阿哥或阿妹，用華語說一句想說的話，精靈替你唱成一葩，再扮另一方回褒；可以來回三輪。
+   ?v=chain（版本 D）：接前一位觀眾留下的一葩，你演另一方回他；你的歌留給下一位觀眾接。
+   ?demo=1：用內建的範例歌，不連伺服器（給組員看流程）。畫面上不出現「AI」。 */
+:root {
+  --card: #FBF8F0;
+  --ink: #2A2821;
+  --muted: #5F5A4C;
+  --line: #D9D1BE;
+  --tea-1: #B5CC97;
+  --tea-2: #86A964;
+  --tea-3: #5B8243;
+  --tea-4: #3B5C2D;
+  --seal: #B9402F;
+  --warn-ink: #7A2A1E;
+  --night-0: #08180f;
+  --night: #0f2a1c;
+  --gold: #f2cf8a;
+  --on-night: #F4EFE3;
+  --on-night-2: #c6d2bd;
+  --her: #F6E7E1;
+  --him: #E6EEDD;
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; color: var(--on-night); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; overflow-x: hidden;
+  background: linear-gradient(180deg, var(--night-0) 0%, #0d2518 40%, var(--night) 70%, #133322 100%) fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
+p { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.paper :focus-visible { outline-color: var(--seal); }
+[tabindex="-1"]:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fine { font-size: 0.85rem; color: var(--on-night-2); }
+.paper .fine { color: var(--muted); }
+
+.hills { position: fixed; left: 0; right: 0; bottom: 0; height: 28vh; z-index: 0; pointer-events: none; }
+.wrap { position: relative; z-index: 1; box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 40px; display: grid; gap: 18px; }
+.demo-flag { position: sticky; top: 0; z-index: 5; margin: 0; padding: 6px 12px; text-align: center; font-size: 0.85rem; background: var(--gold); color: var(--night); }
+
+.btn { border: 1.5px solid transparent; border-radius: 999px; padding: 11px 24px; min-height: 48px; font-weight: 700; font-size: 1rem; line-height: 1.3; }
+.btn.gold { background: var(--gold); color: var(--night); box-shadow: 0 0 26px rgba(242, 207, 138, 0.3); }
+.btn.line { background: transparent; color: var(--gold); border-color: rgba(242, 207, 138, 0.6); }
+.btn.tea { background: var(--tea-4); color: #fff; }
+.btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+.paper {
+  background: var(--card); color: var(--ink); border-radius: 20px; padding: clamp(16px, 4.5vw, 24px);
+  display: grid; gap: 14px; min-width: 0;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(242, 207, 138, 0.18);
+}
+
+/* ---------- 開場 ---------- */
+.intro { display: grid; justify-items: center; gap: 16px; text-align: center; padding-top: 6vh; }
+.intro h1 { font-family: var(--font-kai); font-size: clamp(1.9rem, 8vw, 2.6rem); color: var(--gold); letter-spacing: 0.08em; }
+.intro .lead { color: var(--on-night-2); max-width: 26em; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; }
+.role-btn {
+  display: grid; justify-items: center; gap: 4px; padding: 18px 10px; border-radius: 18px;
+  border: 1.5px solid rgba(242, 207, 138, 0.5); background: rgba(244, 239, 227, 0.06); color: var(--on-night);
+}
+.role-btn b { font-family: var(--font-kai); font-size: 1.5rem; color: var(--gold); }
+.role-btn span { font-size: 0.85rem; color: var(--on-night-2); }
+.role-btn svg { width: 54px; height: 54px; }
+
+/* ---------- 對褒的歌（一葩一張卡，阿妹偏左、阿哥偏右，像對唱） ---------- */
+.duet { display: grid; gap: 14px; }
+.stanza { position: relative; border-radius: 18px; padding: 14px 14px 12px; color: var(--ink); display: grid; gap: 6px; max-width: 94%; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); }
+.stanza.r-妹 { background: var(--her); justify-self: start; border-top-left-radius: 4px; }
+.stanza.r-哥 { background: var(--him); justify-self: end; border-top-right-radius: 4px; }
+.stanza.is-you { outline: 2px solid var(--gold); outline-offset: 2px; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.who b { font-family: var(--font-kai); font-size: 1.05rem; color: var(--tea-4); }
+.r-妹 .who b { color: var(--seal); }
+.tag { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; background: var(--gold); color: var(--night); font-weight: 700; }
+.said { font-size: 0.85rem; color: var(--muted); }
+.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cells { display: flex; gap: 2px; justify-content: flex-start; }
+.cell { position: relative; display: grid; justify-items: center; width: min(11vw, 46px); }
+.cell .h { font-family: var(--font-kai); font-weight: 700; font-size: min(7.2vw, 1.75rem); line-height: 1.2; }
+.cell .t { font-family: var(--font-latin); font-size: min(2.6vw, 0.72rem); color: var(--muted); white-space: nowrap; line-height: 1.2; }
+.cell.rhyme::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--seal); }
+.cell.rhyme.rb::after { box-sizing: border-box; width: 8px; height: 8px; margin-left: -4px; background: transparent; border: 2px solid var(--tea-3); }
+.tl-line { font-family: var(--font-latin); font-size: 0.75rem; color: var(--muted); }
+.trans { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; }
+.stanza.reveal { animation: rise 0.7s cubic-bezier(0.2, 0.75, 0.25, 1) both; animation-delay: var(--d, 0s); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* ---------- 說一句 ---------- */
+.say h2 { font-family: var(--font-kai); font-size: 1.35rem; color: var(--tea-4); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--tea-2); background: #fff; color: var(--tea-4); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--tea-4); color: #fff; border-color: var(--tea-4); }
+.say-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.say-input { box-sizing: border-box; width: 100%; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 1.05rem; }
+.count { font-size: 0.8rem; color: var(--muted); text-align: right; }
+.count.over { color: var(--warn-ink); font-weight: 700; }
+.err { color: var(--warn-ink); font-weight: 500; font-size: 0.95rem; }
+
+/* ---------- 等精靈 ---------- */
+.wait { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 10px 0; }
+.wait .leafspin { width: 56px; height: 56px; animation: spin 2.4s linear infinite; filter: drop-shadow(0 0 10px rgba(242, 207, 138, 0.6)); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.wait p { font-family: var(--font-kai); font-size: 1.15rem; }
+.wait .fine { font-family: var(--font-sans); font-size: 0.85rem; }
+
+/* ---------- 茶葉 ---------- */
+.leaf-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.leaf-input { box-sizing: border-box; width: 5.5em; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--tea-2); background: #FFFDF6; color: var(--tea-4); font-family: var(--font-kai); font-weight: 700; font-size: 2rem; text-align: center; }
+.sent { display: flex; gap: 12px; align-items: center; background: rgba(181, 204, 151, 0.38); border-radius: 14px; padding: 12px 14px; }
+.sent svg { flex: none; width: 32px; height: 32px; }
+.sent p { font-weight: 700; color: var(--tea-4); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#143A25" d="M0 52C40 40 70 26 104 32c34 6 54-12 88-14 34-2 52 18 86 15 40-3 60-21 98-18 14 1 20 3 24 4V120H0Z"/>
+  <path fill="#0B2416" d="M0 84c50-8 90-6 130-3 46 4 76-8 120-6 46 2 84 10 150 4V120H0Z"/>
+</svg>
+
+<p class="demo-flag" id="demo-flag" hidden>示範模式：歌是內建的範例，你說的話不會送出</p>
+
+<main class="wrap" id="app">
+  <!-- 開場 -->
+  <section class="intro" id="intro" aria-labelledby="intro-title">
+    <h1 id="intro-title" tabindex="-1"></h1>
+    <p class="lead" id="intro-lead"></p>
+    <div class="roles" id="roles" role="group" aria-label="選你的角色">
+      <button class="role-btn" type="button" data-role="妹">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#E0A08F"/><path d="M3 21 19 5" stroke="#7A2A1E" stroke-width="1" fill="none"/></svg>
+        <b>採茶阿妹</b><span>自稱阮、娘、妹</span>
+      </button>
+      <button class="role-btn" type="button" data-role="哥">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1" fill="none"/></svg>
+        <b>採茶阿哥</b><span>自稱阮、哥</span>
+      </button>
+    </div>
+    <button class="btn gold" id="fetch-prev" type="button" hidden>看看誰留了歌給你</button>
+    <p class="err" id="intro-err" role="alert" hidden></p>
+  </section>
+
+  <!-- 對褒進行中 -->
+  <section id="play" hidden aria-label="對褒">
+    <div class="duet" id="duet" aria-live="polite"></div>
+  </section>
+
+  <!-- 說一句 -->
+  <section class="paper say" id="say" hidden aria-labelledby="say-h">
+    <h2 id="say-h" tabindex="-1"></h2>
+    <p class="fine" id="say-help">點一個，或自己寫一句華語（最多 20 個字）。精靈會替你唱成相褒歌。</p>
+    <div class="chips" id="chips" role="group" aria-labelledby="say-h"></div>
+    <div class="say-row">
+      <input class="say-input" id="say-input" type="text" autocomplete="off" placeholder="例如：我每天都在茶園等你" aria-labelledby="say-h" aria-describedby="say-count say-err">
+      <p class="count" id="say-count" aria-live="off"></p>
+    </div>
+    <p class="err" id="say-err" role="alert" hidden></p>
+    <div class="actions"><button class="btn tea" id="sing" type="button">唱出去</button></div>
+  </section>
+
+  <!-- 等精靈 -->
+  <section class="wait" id="wait" hidden role="status">
+    <svg class="leafspin" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#F2CF8A"/><path d="M3 21 19 5" stroke="#8A6A2C" stroke-width="1" fill="none"/></svg>
+    <p id="wait-msg"></p>
+    <p class="fine" id="wait-time"></p>
+  </section>
+
+  <!-- 這一輪唱完：再褒一輪／唱完了 -->
+  <section class="actions" id="next" hidden>
+    <button class="btn gold" id="more" type="button"></button>
+    <button class="btn line" id="finish" type="button"></button>
+  </section>
+
+  <!-- 茶葉 -->
+  <section class="paper" id="leaf" hidden aria-labelledby="leaf-h">
+    <h2 id="leaf-h" tabindex="-1" style="font-family: var(--font-kai); color: var(--tea-4);">寫一片茶葉，送進茶壺</h2>
+    <p>在茶葉上寫一個字（最多兩個字），留下這段情。大螢幕上的茶壺會把大家的葉子泡成一首歌。</p>
+    <div class="chips" id="leaf-chips" role="group" aria-label="精靈想的字"></div>
+    <div class="leaf-row" id="leaf-row">
+      <label for="leaf-input" style="font-weight: 700; color: var(--tea-4);">茶葉上寫：</label>
+      <input class="leaf-input" id="leaf-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="leaf-status">
+      <button class="btn tea" id="leaf-send" type="button">送進茶壺</button>
+    </div>
+    <p class="fine" id="leaf-status" aria-live="polite"></p>
+    <div class="sent" id="leaf-sent" hidden tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1.2" fill="none"/></svg>
+      <div><p>你的葉子落進茶壺了，看看大螢幕上的茶壺</p><p class="fine" id="leaf-total"></p></div>
+    </div>
+    <div class="actions"><button class="btn line" id="again" type="button" style="color: var(--tea-4); border-color: var(--tea-3);"></button></div>
+  </section>
+</main>
+
+<script>
+(function () {
+'use strict';
+
+// ---------- 設定 ----------
+const params = new URLSearchParams(location.search);
+const MODE = params.get('v') === 'chain' ? 'chain' : 'spirit';
+const DEMO = params.has('demo') && params.get('demo') !== '0' ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? '' : '1');
+const SAY_MAX = 20;
+const ROUNDS = 3;              // 和精靈最多對三輪
+const LEAF_MAX = 2;
+const CLIENT_TIMEOUT_MS = 130000;
+const DEVICE_KEY = 'xb-spirit-device';   // 和 spirit.html 同一支手機 id（頻率限制以手機為單位）
+const NAME = { 哥: '採茶阿哥', 妹: '採茶阿妹' };
+const other = (r) => (r === '哥' ? '妹' : '哥');
+const TEXT = {
+  spirit: {
+    title: '和茶山精靈對褒',
+    lead: '選你是採茶阿哥還是阿妹。你用華語說一句想說的話，精靈替你唱成一葩相褒歌，再扮另一方回褒你。來回幾輪，就是一首對唱。',
+    again: '換個角色再對一次',
+  },
+  chain: {
+    title: '接一首觀眾的歌',
+    lead: '前一位觀眾在茶園留下一葩相褒歌。你演另一方，說一句想回他的話，精靈替你唱成回褒；你的歌也會留給下一位觀眾接。',
+    again: '再接一首',
+  },
+};
+// 每一輪給的建議（華語；觀眾也可以自己寫）
+const IDEAS = {
+  妹: [['我每天都在茶園等你', '你什麼時候來找我', '看到你就害羞', '你的歌唱得真好聽', '採茶好累，想你就不累'],
+    ['你說的是真的嗎', '別只會嘴巴甜', '我也想你', '下次一起喝茶', '月亮出來你就來'],
+    ['好啦，我等你', '要說話算話喔', '我們一起唱到天亮', '茶要泡濃才好喝']],
+  哥: [['妳採茶的樣子真好看', '我想跟妳一起採茶', '妳的歌聲像鳥仔', '天天想見妳', '我幫妳背茶籃'],
+    ['我是真心的', '妳別笑我', '明天我還會來', '我會一直等妳', '妳的茶最香'],
+    ['跟我走吧', '一起唱到月亮下山', '這杯茶敬妳', '我不會忘記妳']],
+};
+const LEAF_IDEAS = ['等', '想', '茶', '心', '情', '月', '歌'];
+
+const $ = (s) => document.querySelector(s);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const sayLength = (t) => Array.from(String(t || '').replace(/\s/g, '')).length;
+function leafHint(text) {
+  const t = String(text || '').replace(/\s/g, '');
+  if (!t) return '寫一個字，或點一個上面的字';
+  if (!/^\p{Script=Han}+$/u.test(t)) return '茶葉上請寫漢字';
+  if (Array.from(t).length > LEAF_MAX) return '寫一個字就好（最多兩個字）';
+  return '';
+}
+
+// ---------- 狀態 ----------
+const state = {
+  role: null,           // 觀眾的角色
+  stanzas: [],          // [{ role, lines, translation, rhymePattern, rhymingLines, you, said, label }]
+  prev: null,           // chain：要接的那一葩
+  rounds: 0,
+  phase: 'intro',       // intro｜say｜wait｜next｜leaf
+  say: '',
+  offerId: null,
+  leaf: { text: '', status: 'idle', message: '', total: null },
+};
+
+// ---------- 和伺服器說話 ----------
+let deviceCache = '';
+function deviceId() {
+  if (deviceCache) return deviceCache;
+  try { deviceCache = localStorage.getItem(DEVICE_KEY) || ''; } catch (e) { deviceCache = ''; }
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(deviceCache)) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    deviceCache = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(DEVICE_KEY, deviceCache); } catch (e) { /* 存不了就這次頁面用 */ }
+  }
+  return deviceCache;
+}
+const ERROR_TEXT = {
+  failed: '精靈暫時唱不出來，請再試一次',
+  unavailable: '精靈正在休息，請稍後再試',
+  rate_limited: '精靈有點累了，請稍等一分鐘再試',
+  missing_say: '先說一句你想說的話',
+  say_too_long: `一次最多 ${SAY_MAX} 個字，請改短一點`,
+  blocked_say: '這句話有不適合的字，請換個說法',
+  bad_role: '先選你要當採茶阿哥還是阿妹',
+  prev_gone: '要接的那首歌找不到了，請重新整理換一首',
+  bad_request: '沒有送好，請重新整理再試一次',
+  too_large: '太長了，請改短一點',
+};
+const STAGE_TEXT = {
+  write: '精靈正在把你的話唱成相褒歌……',
+  check: '精靈在對韻腳……',
+  repair: '這句不太順，精靈重寫一次……',
+};
+
+/** POST /api/duet，讀 NDJSON；emit 收每一個事件 */
+async function stream(payload, emit) {
+  const ctl = new AbortController();
+  let finished = false;
+  const timer = setTimeout(() => ctl.abort(), CLIENT_TIMEOUT_MS);
+  const handle = (line) => {
+    let ev;
+    try { ev = JSON.parse(line); } catch (e) { return; }
+    if (ev && (ev.stage === 'done' || ev.stage === 'error')) finished = true;
+    emit(ev);
+  };
+  try {
+    const res = await fetch('/api/duet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Spirit-Device': deviceId() },
+      body: JSON.stringify(payload),
+      signal: ctl.signal,
+    });
+    const text = await res.text();
+    for (const line of text.split('\n')) if (line.trim()) handle(line.trim());
+  } catch (e) {
+    if (!finished) emit({ stage: 'error', code: 'net' });
+    finished = true;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!finished) emit({ stage: 'error', code: 'failed' });
+}
+async function getPrev() {
+  const res = await fetch('/api/duet', { headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('GET /api/duet ' + res.status);
+  return (await res.json()).prev;
+}
+async function postLeaf(offerId, text) {
+  const res = await fetch('/api/word', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId, text }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (res.ok && data && data.ok) return { ok: true, total: data.total };
+  return { ok: false, message: (data && data.error) || '這片葉子沒有送出去，請再試一次' };
+}
+
+// ---------- 示範：內建的範例歌（照真實的事件順序，加上延遲） ----------
+const S = (han, tailo) => ({ han, tailo });
+const DEMO_STANZAS = {
+  妹: [
+    { lines: [S('雲對山頂慢慢飛', 'hûn tuì suann tíng bān bān pue'), S('茶園開滿白茶花', 'tê hn̂g khui buán pe̍h tê hue'), S('阿君問我心按怎', 'a kun mn̄g guá sim án tsuánn'), S('親像茶湯滿一碗', 'tshin tshiūnn tê thng muá tsi̍t uánn')],
+      translation: '雲從山頂慢慢飄過；茶園開滿了白色的茶花；心上人問我心裡怎麼樣；就像一碗滿滿的茶湯。', rhymePattern: 'AABB', rhymingLines: [1, 2, 3, 4] },
+    { lines: [S('茶山早起霧咧飛', 'tê suann tsá khí bū leh pue'), S('想你親像茶開花', 'siūnn lí tshin tshiūnn tê khui hue'), S('四季攏咧等你回', 'sì kuì lóng leh tán lí huê'), S('等你轉來啉一杯', 'tán lí tńg lâi lim tsi̍t pue')],
+      translation: '茶山的清晨，霧在山間飄；想你的心，就像茶樹開了花；一年四季，我都在這裡等你回來；等你回來，一起喝一杯茶。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+  ],
+  哥: [
+    { lines: [S('透早起來去挽茶', 'thàu tsá khí lâi khì bán tê'), S('茶園霧水沃茶芽', 'tê hn̂g bū tsuí ak tê gê'), S('阿娘歌聲軟又細', 'a niû kua siann nńg iū sè'), S('唱甲月娘落山下', 'tshiùnn kah gue̍h niû lo̍h suann ē')],
+      translation: '一大早起來去採茶；茶園裡的霧水滋潤著新芽；姑娘的歌聲又柔又細；一路唱到月亮落到山腳下。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+    { lines: [S('月娘浮出東爿山', 'gue̍h niû phû tshut tang pîng suann'), S('溪水清清予人看', 'khe tsuí tshing tshing hōo lâng khuànn'), S('一條歌仔唱袂煞', 'tsi̍t tiâu kua á tshiùnn bē suah'), S('唱予茶山暖心肝', 'tshiùnn hōo tê suann luán sim kuann')],
+      translation: '月亮從東邊的山頭升起；溪水清澈給人看；一首歌唱也唱不完；唱給茶山聽，暖了心。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+  ],
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function demoStream(payload, emit) {
+  const speed = DEMO === 'fast' ? 0.2 : 1;
+  const role = payload.mode === 'spirit' ? payload.role : other(state.prev.role);
+  const k = state.rounds % 2;
+  await wait(600 * speed); emit({ stage: 'write' });
+  await wait(3200 * speed); emit({ stage: 'check', ok: false });
+  await wait(300 * speed); emit({ stage: 'repair', attempt: 1 });
+  await wait(2600 * speed); emit({ stage: 'check', ok: true });
+  await wait(400 * speed);
+  const mine = Object.assign({ role, roleName: NAME[role] }, DEMO_STANZAS[role][k]);
+  const reply = payload.mode === 'spirit' ? Object.assign({ role: other(role), roleName: NAME[other(role)] }, DEMO_STANZAS[other(role)][k]) : null;
+  emit({ stage: 'done', result: { mode: payload.mode, role, mine, reply, offerId: 'demo-offer', entryId: payload.mode === 'chain' ? 'c:demo' : null } });
+}
+async function demoPrev() {
+  await wait(500);
+  return Object.assign({ id: 'c:demo-prev', role: '哥', roleName: NAME.哥, old: null }, DEMO_STANZAS.哥[0]);
+}
+
+// ---------- 流程 ----------
+function chooseRole(role) {
+  state.role = role;
+  state.phase = 'say';
+  render();
+  focusSay();
+}
+async function fetchPrev() {
+  const btn = $('#fetch-prev');
+  btn.disabled = true;
+  $('#intro-err').hidden = true;
+  try {
+    const prev = DEMO ? await demoPrev() : await getPrev();
+    if (!prev) throw new Error('沒有歌');
+    state.prev = prev;
+    state.role = other(prev.role);
+    state.stanzas = [Object.assign({}, prev, { you: false, label: prev.old ? `老歌手唱過的〈${prev.old.title}〉` : `前一位${NAME[prev.role]}留給你的` })];
+    state.phase = 'say';
+    render();
+    focusSay();
+  } catch (e) {
+    $('#intro-err').textContent = '茶園暫時連不上，請稍後再試';
+    $('#intro-err').hidden = false;
+  } finally {
+    btn.disabled = false;
+  }
+}
+function focusSay() {
+  requestAnimationFrame(() => $('#say-h').focus({ preventScroll: true }));
+  $('#say').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'end' });
+}
+async function sing() {
+  const say = $('#say-input').value.trim();
+  if (!say) return showSayError(ERROR_TEXT.missing_say);
+  if (sayLength(say) > SAY_MAX) return showSayError(ERROR_TEXT.say_too_long);
+  state.say = say;
+  state.phase = 'wait';
+  render();
+  const started = Date.now();
+  const tick = setInterval(() => { $('#wait-time').textContent = `已經 ${Math.round((Date.now() - started) / 1000)} 秒・精靈正在唱`; }, 1000);
+  $('#wait-msg').textContent = STAGE_TEXT.write;
+  $('#wait-time').textContent = '';
+  const payload = MODE === 'spirit'
+    ? { mode: 'spirit', role: state.role, say, history: state.stanzas.map((s) => ({ role: s.role, lines: s.lines.map((l) => l.han) })) }
+    : { mode: 'chain', prevId: state.prev.id, say };
+  let result = null, error = null;
+  await (DEMO ? demoStream : stream)(payload, (ev) => {
+    if (ev.stage === 'done') result = ev.result;
+    else if (ev.stage === 'error') error = ev;
+    else if (STAGE_TEXT[ev.stage] && !(ev.stage === 'check' && ev.ok === false)) $('#wait-msg').textContent = STAGE_TEXT[ev.stage];
+  });
+  clearInterval(tick);
+  if (!result) {
+    state.phase = 'say';
+    render();
+    showSayError(ERROR_TEXT[error && error.code] || (error && error.code === 'net' ? '連不上精靈，請檢查網路再試一次' : ERROR_TEXT.failed));
+    return;
+  }
+  state.rounds += 1;
+  state.offerId = result.offerId || state.offerId;
+  const fresh = [Object.assign({}, result.mine, { you: true, said: say, label: '你唱的' })];
+  if (result.reply) fresh.push(Object.assign({}, result.reply, { you: false, label: '精靈回褒' }));
+  state.stanzas.push(...fresh);
+  $('#say-input').value = '';
+  state.phase = MODE === 'chain' ? 'leaf' : 'next';
+  render(fresh.length);
+  const cards = $('#duet').children;
+  const first = cards[cards.length - fresh.length];
+  if (first) first.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+}
+function showSayError(text) {
+  const e = $('#say-err');
+  e.textContent = text;
+  e.hidden = false;
+  $('#say-input').focus();
+}
+function more() {
+  state.phase = 'say';
+  render();
+  focusSay();
+}
+function finish() {
+  state.phase = 'leaf';
+  render();
+  $('#leaf').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+  requestAnimationFrame(() => $('#leaf-h').focus({ preventScroll: true }));
+}
+async function sendLeaf() {
+  const L = state.leaf;
+  const text = $('#leaf-input').value.replace(/\s/g, '');
+  const hint = leafHint(text);
+  if (hint || L.status === 'sending' || L.status === 'sent') {
+    L.message = hint;
+    renderLeaf();
+    return;
+  }
+  Object.assign(L, { text, status: 'sending', message: '' });
+  renderLeaf();
+  let out;
+  try {
+    out = DEMO ? (await wait(600), { ok: true, total: 128 }) : await postLeaf(state.offerId, text);
+  } catch (e) {
+    out = { ok: false, message: '連不上茶壺，請檢查網路再試一次' };
+  }
+  if (out.ok) Object.assign(L, { status: 'sent', total: out.total });
+  else Object.assign(L, { status: 'idle', message: out.message });
+  renderLeaf();
+  if (out.ok) $('#leaf-sent').focus({ preventScroll: true });
+}
+function restart() {
+  Object.assign(state, { role: null, stanzas: [], prev: null, rounds: 0, phase: 'intro', say: '', offerId: null, leaf: { text: '', status: 'idle', message: '', total: null } });
+  $('#leaf-input').value = '';
+  render();
+  window.scrollTo(0, 0);
+  if (MODE === 'chain') fetchPrev();
+  else $('#intro-title').focus({ preventScroll: true });
+}
+
+// ---------- 畫面 ----------
+function syllables(tailo) {
+  return String(tailo || '').trim().split(/[\s ]+|-+/).filter(Boolean);
+}
+function stanzaEl(s, delay) {
+  const box = el('article', `stanza r-${s.role}${s.you ? ' is-you' : ''}`);
+  if (delay != null && !reduced()) {
+    box.classList.add('reveal');
+    box.style.setProperty('--d', delay + 's');
+  }
+  const who = el('p', 'who');
+  who.append(el('b', null, NAME[s.role]));
+  if (s.label) who.append(el('span', s.you ? 'tag' : null, s.label));
+  box.append(who);
+  if (s.said) box.append(el('p', 'said', `你說：「${s.said}」`));
+  const rhyme = new Set(Array.isArray(s.rhymingLines) ? s.rhymingLines : []);
+  const ol = el('ol', 'lines');
+  s.lines.slice(0, 4).forEach((line, li) => {
+    const chars = Array.from(String(line.han || '')).filter((c) => c.trim());
+    const syl = syllables(line.tailo);
+    const aligned = syl.length === chars.length;
+    const item = el('li');
+    item.append(el('span', 'sr-only', `${line.han}（${line.tailo || ''}）`));
+    const row = el('span', 'cells');
+    row.setAttribute('aria-hidden', 'true');
+    chars.forEach((c, k) => {
+      const cell = el('span', 'cell');
+      if (rhyme.has(li + 1) && k === chars.length - 1) cell.classList.add('rhyme');
+      if (rhyme.has(li + 1) && k === chars.length - 1 && s.rhymePattern === 'AABB' && li >= 2) cell.classList.add('rb');
+      cell.append(el('span', 'h', c), el('span', 't', aligned ? syl[k] : ' '));
+      row.append(cell);
+    });
+    item.append(row);
+    if (!aligned && line.tailo) item.append(el('span', 'tl-line', line.tailo));
+    ol.append(item);
+  });
+  box.append(ol);
+  if (s.translation) box.append(el('p', 'trans', s.translation));
+  if (s.old && s.old.source) box.append(el('p', 'fine', `出處：《${s.old.source.book}》${s.old.region ? '・' + s.old.region : ''}`));
+  return box;
+}
+
+function render(freshCount) {
+  const intro = state.phase === 'intro';
+  const t = TEXT[MODE];
+  document.title = t.title;
+  $('#intro-title').textContent = t.title;
+  $('#intro-lead').textContent = t.lead;
+  $('#intro').hidden = !intro;
+  $('#roles').hidden = MODE !== 'spirit';
+  $('#fetch-prev').hidden = MODE !== 'chain';
+  $('#play').hidden = intro;
+
+  // 歌：新來的幾葩才浮現
+  const duet = $('#duet');
+  const have = duet.children.length;
+  if (have > state.stanzas.length) duet.replaceChildren();
+  state.stanzas.forEach((s, i) => {
+    if (i < duet.children.length) return;
+    const fresh = freshCount && i >= state.stanzas.length - freshCount;
+    duet.append(stanzaEl(s, fresh ? (i - (state.stanzas.length - freshCount)) * 0.9 : null));
+  });
+
+  // 說一句
+  const sayOn = state.phase === 'say';
+  $('#say').hidden = !sayOn;
+  if (sayOn) {
+    const to = NAME[other(state.role)];
+    const round = Math.min(state.rounds, ROUNDS - 1);
+    $('#say-h').textContent = MODE === 'chain'
+      ? `你是${NAME[state.role]}，想怎麼回${to}？`
+      : state.rounds ? `第 ${state.rounds + 1} 輪：你想怎麼回${to}？` : `你是${NAME[state.role]}，想對${to}說什麼？`;
+    const chips = $('#chips');
+    chips.replaceChildren(...IDEAS[state.role][MODE === 'chain' ? 1 : round].map((idea) => {
+      const b = el('button', 'chip', idea);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        $('#say-input').value = idea;
+        updateCount();
+        for (const x of chips.children) x.setAttribute('aria-pressed', String(x === b));
+      });
+      return b;
+    }));
+    $('#say-err').hidden = true;
+    updateCount();
+  }
+
+  // 等精靈
+  $('#wait').hidden = state.phase !== 'wait';
+
+  // 再褒一輪／唱完了
+  $('#next').hidden = state.phase !== 'next';
+  const canMore = state.rounds < ROUNDS;
+  $('#more').hidden = !canMore;
+  $('#more').textContent = `再褒一輪（${state.rounds}／${ROUNDS}）`;
+  $('#finish').textContent = canMore ? '唱完了，寫一片茶葉' : '寫一片茶葉';
+
+  // 茶葉
+  $('#leaf').hidden = state.phase !== 'leaf';
+  $('#again').textContent = t.again;
+  if (state.phase === 'leaf') {
+    $('#leaf-chips').replaceChildren(...LEAF_IDEAS.map((c) => {
+      const b = el('button', 'chip', c);
+      b.type = 'button';
+      b.addEventListener('click', () => { $('#leaf-input').value = c; state.leaf.message = ''; renderLeaf(); });
+      return b;
+    }));
+    renderLeaf();
+  }
+}
+function updateCount() {
+  const n = sayLength($('#say-input').value);
+  const c = $('#say-count');
+  c.textContent = `${n}／${SAY_MAX}`;
+  c.classList.toggle('over', n > SAY_MAX);
+  $('#sing').disabled = n === 0;
+}
+function renderLeaf() {
+  const L = state.leaf;
+  const sent = L.status === 'sent';
+  $('#leaf-row').hidden = sent;
+  $('#leaf-chips').hidden = sent;
+  $('#leaf-sent').hidden = !sent;
+  const btn = $('#leaf-send');
+  btn.disabled = L.status === 'sending';
+  btn.textContent = L.status === 'sending' ? '送出中……' : '送進茶壺';
+  const st = $('#leaf-status');
+  st.textContent = L.message || (state.offerId ? '' : '這次沒有拿到茶葉，請再唱一次');
+  st.style.color = L.message ? 'var(--warn-ink)' : '';
+  $('#leaf-total').textContent = L.total ? `茶壺裡已經有 ${L.total} 片大家送來的葉子。` : '';
+}
+
+// ---------- 開始 ----------
+for (const b of document.querySelectorAll('.role-btn')) b.addEventListener('click', () => chooseRole(b.dataset.role));
+$('#fetch-prev').addEventListener('click', fetchPrev);
+$('#say-input').addEventListener('input', () => {
+  updateCount();
+  $('#say-err').hidden = true;
+  for (const x of $('#chips').children) x.setAttribute('aria-pressed', String(x.textContent === $('#say-input').value));
+});
+$('#say-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sing(); } });
+$('#sing').addEventListener('click', sing);
+$('#more').addEventListener('click', more);
+$('#finish').addEventListener('click', finish);
+$('#leaf-send').addEventListener('click', sendLeaf);
+$('#leaf-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendLeaf(); } });
+$('#again').addEventListener('click', restart);
+$('#demo-flag').hidden = !DEMO;
+render();
+})();
+</script>

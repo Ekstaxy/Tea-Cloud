@@ -1707,7 +1707,8 @@ test('投影端：目前的歌被刪掉（remove-word --drop-song）→ 不再�
   assert.deepEqual(s.rotation().map((c) => c.song.lines[0].han), ['乙']);
   s.apply(stageState(5, cur, [{ han: '雲', at: 1500 }], { recent: [older] }));
   assert.equal(s.view.central, null, 'rev 5 的舊快取（還有那首歌）不用');
-  assert.match(STAGE, /const latest = Boolean\(c\) && c === view\.central;/, '輪流的第一首不是目前的歌時印章寫「再唱」');
+  assert.match(STAGE, /const latest = Boolean\(c\) && view\.showIdx === 0 && Boolean\(view\.central\) && songKey\(c\) === songKey\(view\.central\);/,
+    '目前的歌被刪掉時，這一壺最新的一泡不寫「剛泡好」');
 
   // 同一個 rev 下歌只往前走：新歌照放；回應裡沒有歌（舊快取）不會把手上的歌清掉
   const next = stageSongAt(3000, '丙');
@@ -1723,6 +1724,83 @@ test('投影端：目前的歌被刪掉（remove-word --drop-song）→ 不再�
   old.apply({ song: cur.song, at: 2000, words: [{ han: '壞詞', at: 3000 }], total: 1, recent: [], pending: [] });
   old.apply({ song: cur.song, at: 2000, words: [{ han: '茶', at: 2000 }], total: 1, recent: [], pending: [] });
   assert.deepEqual(old.view.words.map((w) => w.han), ['壞詞'], '沒有 rev 時分不出快取，照以前只往前走');
+});
+
+// 測試裡的時間從上一壺開始算（T0 = 上一壺、T0 + 20 分 = 這一壺）：茶壺只留這一壺和前兩壺，太舊的時間會被清掉
+const T0 = Math.floor(Date.now() / 1200000) * 1200000 - 1200000;
+
+/** stage.html 合併狀態＋「一壺一壺的茶」兩段（20 分鐘一壺，從 0 開始算；示範模式不碰 localStorage） */
+function stagePots(everyMin) {
+  const a = STAGE.indexOf('// ---------- 合併伺服器的狀態');
+  const b = STAGE.indexOf('// ---------- 合併到這裡');
+  const c = STAGE.indexOf('// ---------- 一壺一壺的茶');
+  const d = STAGE.indexOf('// ---------- 輪詢');
+  assert.ok(a >= 0 && b > a && c > b && d > c, 'stage.html 要有「一壺一壺的茶」那一段');
+  const rotateMax = Number((STAGE.match(/const ROTATE_MAX = (\d+)/) || [])[1]);
+  return new Function(`'use strict';
+    const ROTATE_MAX = ${rotateMax}, DEMO = '1', ANCHOR = 0;
+    const EVERY_MS = ${everyMin} * 60000, SHOW_MS = Math.min(5 * 60000, EVERY_MS);
+    let waitUntil = 1;
+    const view = { central: null, recent: [], showIdx: 0, words: [], pending: [], total: 0, rev: 0, generating: false, note: '' };
+    ${STAGE.slice(a, b)}
+    ${STAGE.slice(c, d)}
+    return { view, take, potSongs, leafCount, cycle, strengthOf, brewColor, potStartOf };`)();
+}
+
+test('投影端茶壺：歌照時間收進各自的那一壺；伺服器只留 10 首也記得這壺更早的泡；被刪掉的歌跟著拿掉', () => {
+  const MIN = 60000;
+  const s = stagePots(20);
+  const at = (m) => T0 + m * MIN;
+  // 上一壺（0–20 分）兩首，這一壺（20–40 分）三首
+  const songs = [at(5), at(15), at(21), at(25), at(30)].map((t, i) => stageSongAt(t, '句' + i));
+  const state = (rev, list) => stageState(rev, list[list.length - 1], [], { recent: list.slice(0, -1).reverse() });
+  s.take(state(1, songs));
+  assert.deepEqual(s.potSongs(T0).map((c) => c.at), [at(5), at(15)]);
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(21), at(25), at(30)], '舊 → 新');
+  // 伺服器之後只剩最新的兩首：更早的那幾泡照樣留著
+  s.take(state(2, songs.slice(3)));
+  assert.equal(s.potSongs(at(20)).length, 3);
+  assert.equal(s.potSongs(T0).length, 2);
+  // 最新那首被工作人員刪掉（remove-word --drop-song）：還在伺服器範圍裡卻不見了 → 拿掉
+  s.take(stageState(3, songs[3], [], { recent: [] }));
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(21), at(25)]);
+  // CDN 的舊快取（rev 比較舊）不會把它帶回來
+  s.take(state(2, songs.slice(3)));
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(21), at(25)]);
+});
+
+test('投影端茶壺：葉子數＝第一次看到這壺時記下基準，之後用累計上傳數相減；葉子越多茶越濃', () => {
+  const MIN = 60000;
+  const s = stagePots(20);
+  const start = T0 + 20 * MIN;
+  const w = (han, m) => ({ han, at: T0 + m * MIN });
+  assert.equal(s.leafCount(start), 0, '還沒拿到伺服器的狀態：只算看得到的');
+  // 累計 100 個，最新 24 個裡有 3 個是這一壺（20 分以後）送的
+  const words = [w('茶', 25), w('霧', 22), w('山', 21), w('雲', 19), w('風', 10)];
+  s.take(stageState(1, null, words, { total: 100 }));
+  assert.equal(s.leafCount(start), 3);
+  // 又來 30 個：最新 24 個全是這壺的，葉子數照累計數算
+  const more = Array.from({ length: 24 }, (_, i) => w('葉' + i, 26 + i * 0.1)).reverse();
+  s.take(stageState(2, null, more, { total: 130 }));
+  assert.equal(s.leafCount(start), 33);
+  // 工作人員拿掉詞，累計數變少：重新記基準，不會變成負的
+  s.take(stageState(3, null, [w('茶', 25)], { total: 5 }));
+  assert.equal(s.leafCount(start), 1);
+  assert.equal(s.leafCount(T0 + 40 * MIN), 0, '下一壺從 0 開始');
+  // 茶色：越多越濃
+  assert.ok(s.strengthOf(0) === 0 && s.strengthOf(5) < s.strengthOf(20) && s.strengthOf(60) < 1);
+  assert.notEqual(s.brewColor(0), s.brewColor(1));
+  // 不分壺（?every=0）：全部同一壺
+  const one = stagePots(0);
+  assert.equal(one.potStartOf(123456789), 0);
+  assert.equal(one.cycle().next, Infinity);
+  assert.equal(one.cycle().finale, false);
+});
+
+test('投影端茶壺：放定稿時精靈的寫歌動畫不蓋住歌詞；倒數與定稿看網址參數', () => {
+  assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
+  for (const p of ['every', 'start', 'show', 'finale']) assert.match(STAGE, new RegExp(`\\?${p}=`), `註解寫了 ?${p}`);
+  assert.ok(!/id="words"/.test(STAGE), '右欄換成茶壺，不再有詞的清單');
 });
 
 test('投影端：「這次沒寫成」的提醒在新歌來了、或已經沒有要再試的時候收起來', () => {

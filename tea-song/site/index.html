@@ -478,6 +478,15 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
 }
 @keyframes fadeAway { to { opacity: 0; } }
 .send-row { display: grid; gap: 8px; }
+/* 談情版：自己在茶葉上寫一個字 */
+.leaf-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 4px 0 2px; }
+.leaf-row label { font-weight: 700; color: var(--tea-4); }
+.leaf-input {
+  box-sizing: border-box; width: 6.5em; padding: 6px 10px; border-radius: 12px;
+  border: 2px solid var(--tea-2, #86A964); background: #FFFDF6; color: var(--tea-4);
+  font-family: var(--font-kai); font-weight: 700; font-size: 2rem; line-height: 1.2; text-align: center;
+}
+.leaf-input:focus { outline: 3px solid var(--gold, #F2CF8A); outline-offset: 2px; }
 .send-status { font-size: 0.9rem; min-height: 1.5em; color: var(--muted); }
 .send-status.is-error { color: var(--warn-ink); }
 .sent { display: flex; gap: 12px; align-items: center; background: rgba(181, 204, 151, 0.38); border-radius: 14px; padding: 14px 16px; }
@@ -691,18 +700,22 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
     <article class="paper later" id="r-send" style="--later:1.4s" aria-labelledby="r-send-h">
       <div class="block">
         <h3 id="r-send-h" tabindex="-1">送一個詞到茶山</h3>
-        <p>精靈從你的答案想了三個台語詞。選一個送上茶山，大螢幕上的歌會把大家送來的詞唱進去。</p>
+        <p id="r-send-intro">精靈從你的答案想了三個台語詞。選一個送上茶山，大螢幕上的歌會把大家送來的詞唱進去。</p>
+      </div>
+      <div class="leaf-row" id="r-leaf" hidden>
+        <label for="leaf-input">茶葉上寫：</label>
+        <input class="leaf-input" id="leaf-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="send-status">
       </div>
       <div class="wcards" id="r-wcards" role="radiogroup" aria-labelledby="r-send-h"></div>
       <div class="send-row" id="r-send-row">
         <div class="actions"><button class="btn tea" id="send" type="button">送到茶山</button></div>
         <p class="send-status" id="send-status" aria-live="polite"></p>
-        <p class="fine">只會送出你選的這一個詞，不會送出你的答案。</p>
+        <p class="fine" id="r-send-fine">只會送出你選的這一個詞，不會送出你的答案。</p>
       </div>
       <div class="sent" id="r-sent" tabindex="-1" aria-describedby="r-postcard-text" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1.2" fill="none"/></svg>
         <div>
-          <p>已經送到茶山了，看看大螢幕上的歌</p>
+          <p id="r-sent-text">已經送到茶山了，看看大螢幕上的歌</p>
           <p class="fine" id="r-sent-total"></p>
         </div>
       </div>
@@ -730,7 +743,20 @@ const XB = window.XB || {};
 // ?demo=1（照真實節奏播放）、?demo=fast（快轉）、?demo=aabb（前二後二的歌）、?demo=fail（中途失敗）、
 // ?demo=busy（429）、?demo=long／blocked（答案太長、有不雅詞）；?set=short｜standard｜full 換題目組
 const params = new URLSearchParams(location.search);
-const SET = XB.spirit && typeof XB.spirit.questionSet === 'function' ? XB.spirit.questionSet(params.get('set')) : null;
+// ?v=love：談情版（版本 B，見 ../CONCEPT.md）：先選採茶阿哥或阿妹、問三題心上人；最後自己在茶葉上寫一個字送進茶壺
+const LOVE = params.get('v') === 'love';
+const SET = XB.spirit && typeof XB.spirit.questionSet === 'function'
+  ? (LOVE && !params.get('set') ? XB.spirit.questionSet('love') : XB.spirit.questionSet(params.get('set')))
+  : null;
+const LEAF_MAX = 2;   // 茶葉上最多寫兩個字（和 /api/word 的 text 一樣）
+/** 茶葉上的字：1–2 個漢字 → null；不然回傳提示 */
+function leafHint(text) {
+  const t = String(text || '').replace(/\s/g, '');
+  if (!t) return '寫一個字，或點一個精靈想的詞';
+  if (!/^\p{Script=Han}+$/u.test(t)) return '茶葉上請寫漢字';
+  if (Array.from(t).length > LEAF_MAX) return '寫一個字就好（最多兩個字）';
+  return null;
+}
 const QUESTIONS = SET && Array.isArray(SET.questions) && SET.questions.length && SET.questions.every(Boolean) ? SET.questions : null;
 
 // ---------- 小工具 ----------
@@ -991,6 +1017,7 @@ function restoreSession(v) {
       result: r,
       upload: {
         pick: Number.isInteger(u.pick) ? u.pick : null,
+        text: typeof u.text === 'string' ? u.text.slice(0, 8) : '',
         status,
         message: status === 'error' || status === 'gone' ? String(u.message || '').slice(0, 120) : '',
         total: typeof u.total === 'number' ? u.total : null,
@@ -1202,18 +1229,33 @@ function pickWord(i) {
   const u = state.upload;
   if (!u || LOCKED.indexOf(u.status) >= 0) return;
   Object.assign(u, { pick: i, status: 'idle', message: '' });
+  if (LOVE) {
+    const w = wordsOf(state.result)[i];
+    u.text = w ? w.han : '';
+  }
+  saveSession();
+  render();
+}
+/** 談情版：自己在茶葉上寫字（寫的字剛好是某個詞，就當作點了那張詞卡） */
+function typeLeaf(value) {
+  const u = state.upload;
+  if (!u || LOCKED.indexOf(u.status) >= 0) return;
+  u.text = String(value || '').trim();
+  const i = wordsOf(state.result).findIndex((w) => w.han === u.text);
+  Object.assign(u, { pick: i >= 0 ? i : null, status: 'idle', message: '' });
   saveSession();
   render();
 }
 async function sendWord() {
   const u = state.upload;
   const r = state.result;
-  if (!u || !r || u.pick == null || LOCKED.indexOf(u.status) >= 0) return;
+  if (!u || !r || LOCKED.indexOf(u.status) >= 0) return;
+  if (LOVE ? leafHint(u.text) : u.pick == null) return;
   Object.assign(u, { status: 'sending', message: '' });
   render();
   let out;
   try {
-    out = DEMO ? await demoWord() : await postWord(r.offerId, u.pick);
+    out = DEMO ? await demoWord() : LOVE ? await postLeaf(r.offerId, u.text) : await postWord(r.offerId, u.pick);
   } catch (e) {
     out = { ok: false, message: MSG.wordNet };
   }
@@ -1295,10 +1337,17 @@ async function streamSpirit(payload, controller, emit) {
 }
 
 async function postWord(offerId, index) {
+  return postUpload({ offerId, index });
+}
+/** 談情版：自己寫的字（/api/word 的 text） */
+async function postLeaf(offerId, text) {
+  return postUpload({ offerId, text: String(text || '').replace(/\s/g, '') });
+}
+async function postUpload(body) {
   const res = await fetch('/api/word', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ offerId, index }),
+    body: JSON.stringify(body),
   });
   let data = null;
   try { data = await res.json(); } catch (e) { /* 不是 JSON */ }
@@ -1378,7 +1427,9 @@ const DEMO_SONGS = {
 };
 const DEMO_RESULT = {
   song: DEMO === 'aabb' ? DEMO_SONGS.aabb : DEMO_SONGS.aaaa,
-  why: '你說最近心裡常常想念，每天最期待的是喝茶。精靈就用坪林清晨的霧，唱出一直在等人回來的心情——等那個人回來，坐下來和你啉一杯茶。',
+  why: LOVE
+    ? '你說想起他就一直想他，說不出口的那句是「等我」。精靈就用茶山清晨的霧，替你含蓄地唱：一年四季都在等，等他回來啉一杯茶。'
+    : '你說最近心裡常常想念，每天最期待的是喝茶。精靈就用坪林清晨的霧，唱出一直在等人回來的心情——等那個人回來，坐下來和你啉一杯茶。',
   reference: {
     id: 'pinglin-021',
     title: '恁種豆仔會上引',
@@ -1395,7 +1446,11 @@ const DEMO_RESULT = {
     source: { book: '坪林相褒歌', pages: [51, 52, 53] },
     note: '這首先唱眼前的豆藤，再說出想靠近一個人的心事；精靈學它，用茶山的霧和茶花帶出想念。',
   },
-  words: [
+  words: LOVE ? [
+    { han: '等', tailo: 'tán', mandarin: '等待', why: '你說不出口的那句「等我」，就寫成一個字。' },
+    { han: '數念', tailo: 'siàu-liām', mandarin: '想念', why: '想起他就一直想他，台語說「數念」。' },
+    { han: '茶園', tailo: 'tê-hn̂g', mandarin: '茶園', why: '你們最常在茶園遇見。' },
+  ] : [
     { han: '霧', tailo: 'bū', mandarin: '霧', why: '你送給坪林的字，也是茶山清晨最常見的景色。' },
     { han: '數念', tailo: 'siàu-liām', mandarin: '想念', why: '你說現在的心情是想念，台語就說「數念」。' },
     { han: '啉茶', tailo: 'lim-tê', mandarin: '喝茶', why: '你每天最期待的事，也是坪林人天天在做的事。' },
@@ -1958,20 +2013,39 @@ function drawUpload() {
   $('#r-send-row').hidden = u.status === 'sent' || u.status === 'flying';
   const send = $('#send');
   send.hidden = u.status === 'gone';
-  send.disabled = u.pick == null;
+  send.disabled = LOVE ? !!leafHint(u.text) : u.pick == null;
   send.setAttribute('aria-disabled', String(u.status === 'sending'));
-  setText(send, u.status === 'sending' ? '送出中……' : '送到茶山');
+  setText(send, u.status === 'sending' ? '送出中……' : LOVE ? '送進茶壺' : '送到茶山');
+  if (LOVE) {
+    const input = $('#leaf-input');
+    $('#r-leaf').hidden = u.status === 'sent' || u.status === 'flying';
+    if (document.activeElement !== input && input.value !== (u.text || '')) input.value = u.text || '';
+    input.disabled = locked && u.status !== 'sending';
+  }
   const status = $('#send-status');
-  const text = u.message || (u.pick == null ? '先選一個詞' : '');
+  const text = u.message || (LOVE ? leafHint(u.text) || '' : u.pick == null ? '先選一個詞' : '');
   setText(status, text);
   status.classList.toggle('is-error', !!u.message);
   $('#r-sent').hidden = u.status !== 'sent';
   $('#r-postcard').hidden = u.status !== 'sent';
-  setText($('#r-sent-total'), u.total ? `茶山上已經有 ${u.total} 個大家送來的詞。` : '');
+  setText($('#r-sent-total'), u.total ? (LOVE ? `茶壺裡已經有 ${u.total} 片大家送來的葉子。` : `茶山上已經有 ${u.total} 個大家送來的詞。`) : '');
 }
 
 // ---------- 事件 ----------
 $('#start').addEventListener('click', startQuiz);
+if (LOVE) {
+  document.title = '茶園談情・相褒歌';
+  setText($('#intro-title'), '茶園談情');
+  setText($('#intro .lead'), '走進茶園，扮成採茶的阿哥或阿妹，回答幾個關於心上人的問題，精靈替你唱一首含蓄的情歌。');
+  setText($('#start'), '走進茶園');
+  setText($('#r-send-h'), '寫一片茶葉，送進茶壺');
+  setText($('#r-send-intro'), '在茶葉上寫一個字（最多兩個字），或點一個精靈想的詞。大螢幕上的茶壺會把大家的葉子泡成一首歌。');
+  setText($('#r-sent-text'), '你的葉子落進茶壺了，看看大螢幕上的茶壺');
+  setText($('#r-send-fine'), '只會送出茶葉上的字，不會送出你的答案。');
+  $('#r-leaf').hidden = false;
+  $('#leaf-input').addEventListener('input', (e) => typeLeaf(e.target.value));
+  $('#leaf-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendWord(); } });
+}
 $('#back').addEventListener('click', back);
 $('#retry').addEventListener('click', () => summon('replace'));
 $('#edit').addEventListener('click', editAnswers);

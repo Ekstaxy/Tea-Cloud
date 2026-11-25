@@ -58,13 +58,15 @@ const skippable = (q) => q.prompt.includes('（可略過）');
 /* 題目組                                                               */
 /* ------------------------------------------------------------------ */
 
-test('題目組：精簡、標準、完整三組，預設是其中一組；網址給錯的組名就用預設', () => {
-  assert.deepEqual(Object.keys(spirit.SETS), ['short', 'standard', 'full']);
+test('題目組：精簡、標準、完整三組，加上談情版（?v=love）；預設是其中一組；網址給錯的組名就用預設', () => {
+  assert.deepEqual(Object.keys(spirit.SETS), ['short', 'standard', 'full', 'love']);
   assert.ok(spirit.SETS[spirit.DEFAULT_SET], 'DEFAULT_SET 要是 SETS 裡的一組');
   const sizes = Object.keys(spirit.SETS).map((k) => spirit.questionSet(k).questions.length);
   assert.ok(sizes[0] >= 4 && sizes[0] <= 6, `精簡大約 5 題，現在 ${sizes[0]}`);
   assert.ok(sizes[1] > sizes[0] && sizes[1] < sizes[2], '標準介於兩者之間');
-  assert.equal(sizes[2], spirit.QUESTIONS.length, '完整＝全部的題目');
+  assert.equal(sizes[2], spirit.QUESTIONS.filter((q) => !q.id.startsWith('love_')).length, '完整＝原本的全部題目（不含談情版的 love_*）');
+  assert.equal(sizes[3], 4, '談情版 4 題');
+  assert.equal(spirit.questionSet('love').questions[0].id, 'love_role', '談情版先選採茶阿哥或阿妹');
   for (const bad of [null, undefined, '', 'SHORT', 'toString', '__proto__', 3]) {
     assert.equal(spirit.questionSet(bad).key, spirit.DEFAULT_SET, String(bad));
   }

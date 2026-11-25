@@ -6,7 +6,8 @@
  *   - 觀眾先點一個選項，也可以改成自己寫（free）；自己寫的答案沒有標籤，交給精靈理解
  *   - tags 的鍵只用 moods、types（陣列）與 age（對歌的 persona_age）、job、voice（字串），
  *     值必須是 database/TAGS.md 的合法值
- * SETS／DEFAULT_SET／questionSet：手機上問哪一組題目（見 PHONE-SPEC.md「題目組」）；伺服器照樣認得全部 15 題
+ * SETS／DEFAULT_SET／questionSet：手機上問哪一組題目（見 PHONE-SPEC.md「題目組」）；伺服器照樣認得全部的題目
+ *   （原本的 15 題，加上談情版 ?v=love 的 4 題 love_*）
  * ANSWER_MAX／answerLength：自己寫的答案最多幾個字
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入，Node 以 require 載入。
@@ -95,6 +96,27 @@
       id: 'home',
       prompt: '你住在哪裡？（可略過）',
       chips: [chip('坪林'), chip('新北其他地方'), chip('台北'), chip('其他縣市'), chip('國外')]
+    },
+    // ---- 談情（手機 ?v=love，第三組概念：扮成採茶男女談情）----
+    {
+      id: 'love_role',
+      prompt: '走進茶園，你想當採茶的誰？',
+      chips: [chip('採茶阿妹', { voice: '女聲', job: '茶農', types: ['愛情'] }), chip('採茶阿哥', { voice: '男聲', job: '茶農', types: ['愛情'] })]
+    },
+    {
+      id: 'love_feel',
+      prompt: '想起心裡那個人，你的心像什麼？',
+      chips: [chip('小鹿亂撞', moods('害羞')), chip('一直想他', moods('思念')), chip('等不及見面', moods('期待')), chip('甜甜的', moods('歡喜')), chip('有點酸', moods('哀怨')), chip('想鬧鬧他', { moods: ['調侃'], types: ['戲謔'] })]
+    },
+    {
+      id: 'love_place',
+      prompt: '你們最常在哪裡遇見？',
+      chips: [chip('茶園', types('愛情')), chip('溪邊', types('愛情')), chip('山路', types('愛情')), chip('廟口', types('愛情')), chip('市場', types('愛情')), chip('手機裡', types('愛情'))]
+    },
+    {
+      id: 'love_say',
+      prompt: '有一句話想對他說，卻說不出口，是什麼？',
+      chips: [chip('我想你', moods('思念')), chip('等我', moods('期待')), chip('跟我走', types('愛情')), chip('你真好看', moods('害羞')), chip('一起喝茶', types('愛情')), chip('別走', moods('哀怨'))]
     }
   ];
   QUESTIONS.forEach(function (q) { q.free = true; });
@@ -119,7 +141,9 @@
   const SETS = {
     short: { label: '精簡', ids: ['mood', 'identity', 'wish', 'gift', 'gender'] },
     standard: { label: '標準', ids: ['self', 'mood', 'identity', 'environment', 'wish', 'share', 'gift', 'age', 'gender'] },
-    full: { label: '完整', ids: QUESTIONS.map(function (q) { return q.id; }) }
+    full: { label: '完整', ids: QUESTIONS.filter(function (q) { return q.id.indexOf('love_') !== 0; }).map(function (q) { return q.id; }) },
+    // 談情版（手機 ?v=love）：先選採茶阿哥或阿妹，再問三題心上人
+    love: { label: '談情', ids: ['love_role', 'love_feel', 'love_place', 'love_say'] }
   };
   const DEFAULT_SET = 'standard';
 

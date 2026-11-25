@@ -108,3 +108,19 @@
 - `?demo=aabb` 的第 3、4 句是綠圈；`?demo=long` 按「回去改第 2 題」會回到第 2 題並顯示提示。
 - `node tools/build-site.js` 產生四個頁面；`/` 是精靈頁，`/tree` 是茶樹。
 - 既有測試全過。
+
+## 試玩版本（2026-11-25，給組員比較；概念見 `../CONCEPT.md`「四之一」）
+
+入口 `demo.html`（`/demo`）列出四個版本，每個都有「示範」（`?demo=1`，內建範例，不連伺服器）與「真的精靈」：
+
+- **A 現行版** `/`：本文件上面的流程，不變。
+- **B 談情版** `/?v=love`（`spirit.html`）：
+  - 題目組 `love`（`js/spirit-questions.js`，題目 id 都是 `love_` 開頭）：先選採茶阿妹／阿哥（帶 voice、job、types 標籤），再問心情、在哪裡遇見、說不出口的話。網址另外給 `?set=` 時照 `set`。
+  - 開場標題「茶園談情」；結果頁的上傳改成「寫一片茶葉，送進茶壺」：一個輸入框（1–2 個漢字）＋精靈的 3 個詞當建議（點了就填進去），送出 `POST /api/word { offerId, text }`。
+- **C 和精靈對褒** `/duet`、**D 接觀眾的歌** `/duet?v=chain`（`duet.html`，後端 `api/duet.js`、`lib/spirit/duet.js`）：
+  - C：選角色 → 每輪說一句華語（最多 20 字，有建議）→ `POST /api/duet { mode: 'spirit', role, say, history }` → 精靈回兩葩：你的（mine）與另一方的回褒（reply）→ 最多 3 輪 → 寫一片茶葉。
+  - D：`GET /api/duet` 拿要接的一葩（接歌鏈 `xb:duet:chain` 最近 20 葩隨機一葩；沒有就是一首同口吻老情歌的第一段）→ 觀眾演另一方說一句 → `POST /api/duet { mode: 'chain', prevId, say }` → 精靈只寫觀眾的那一葩，存進接歌鏈給下一位。
+  - 每一葩各自用 `checkSong`（lyricsOnly）檢查，都接受得了才交出；不然把問題標明是哪一葩送回修正，最多 2 次。頻率限制同 `/api/spirit`。
+  - 錯誤代碼：`missing_say`、`say_too_long`、`blocked_say`、`bad_role`、`prev_gone`、`rate_limited`、`unavailable`、`failed`。
+- 茶葉（B、C、D）：`/api/word` 的 `text` 只收 1–2 個漢字、不在不雅詞名單上；台羅照讀音表每個字的第一個讀音，查不到就留空。一份 offer 只能送一次。
+- 測試：`test/duet.test.js`。

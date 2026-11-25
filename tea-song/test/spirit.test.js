@@ -133,9 +133,11 @@ const SPEC_TABLE = [
 ];
 
 test('題目：id、題目文字、選項與標籤和規格表一致', () => {
-  assert.equal(spirit.QUESTIONS.length, SPEC_TABLE.length);
+  // 原稿的 15 題；談情版（?v=love）另外加的 love_* 題目不在原稿裡，標籤由下一個測試檢查
+  const original = spirit.QUESTIONS.filter((q) => !q.id.startsWith('love_'));
+  assert.equal(original.length, SPEC_TABLE.length);
   SPEC_TABLE.forEach(([id, prompt, chips], i) => {
-    const q = spirit.QUESTIONS[i];
+    const q = original[i];
     assert.equal(q.id, id);
     assert.equal(q.prompt, prompt);
     assert.equal(q.free, true, id + ' 要能自己寫');

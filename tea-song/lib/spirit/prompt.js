@@ -411,3 +411,5 @@ module.exports = { systemPrompt, userMessage, repairMessage, conditionSummary, f
 module.exports.centralSystemPrompt = centralSystemPrompt;
 module.exports.centralUserMessage = centralUserMessage;
 module.exports.CENTRAL_SHOW_RECENT = CENTRAL_SHOW_RECENT;
+// 對褒模式（lib/spirit/duet.js）共用的規則段落
+module.exports.shared = { ROLE, appendix, hardRules, customRules, wordingRules, goodSongRules, lyricLine, brief, firstStanza };

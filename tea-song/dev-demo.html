@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="《聽！來自坪林的聲音》手機互動的幾個版本，給組員試玩比較。">
+<meta property="og:title" content="聽！來自坪林的聲音・手機互動試玩">
+<meta property="og:description" content="《聽！來自坪林的聲音》手機互動的幾個版本，給組員試玩比較。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21c0-9 6-16 18-18-1 12-8 18-18 18z' fill='%2358893F'/%3E%3Cpath d='M3 21 19 5' stroke='%233B5C2D' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>聽！來自坪林的聲音・手機互動試玩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+</head>
+<body>
+<style>
+/* 給組員 demo 的入口：手機頁的四個版本並排比較（第三組「以歌相應」，見 ../CONCEPT.md）。
+   每個版本都有「示範」（內建範例，不連伺服器、不花錢）與「真的精靈」兩個按鈕。 */
+:root {
+  --card: #FBF8F0;
+  --ink: #2A2821;
+  --muted: #5F5A4C;
+  --line: #D9D1BE;
+  --tea-2: #86A964;
+  --tea-4: #3B5C2D;
+  --seal: #B9402F;
+  --night: #0f2a1c;
+  --gold: #f2cf8a;
+  --on-night: #F4EFE3;
+  --on-night-2: #c6d2bd;
+  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+body {
+  margin: 0; color: var(--on-night); font-family: var(--font-sans); line-height: 1.7;
+  background: linear-gradient(180deg, #08180f 0%, var(--night) 60%, #133322 100%) fixed;
+}
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wrap { box-sizing: border-box; max-width: 1180px; margin: 0 auto; padding: 32px 18px 56px; display: grid; gap: 26px; }
+header h1 { font-family: var(--font-kai); color: var(--gold); font-size: clamp(1.7rem, 4.6vw, 2.6rem); letter-spacing: 0.06em; }
+header p { color: var(--on-night-2); max-width: 46em; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+.card {
+  background: var(--card); color: var(--ink); border-radius: 18px; padding: 18px; display: grid; gap: 10px; align-content: start;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+.card .letter { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--seal); color: #FFF6EE; font-weight: 700; transform: rotate(-6deg); }
+.card h2 { font-family: var(--font-kai); color: var(--tea-4); font-size: 1.35rem; }
+.card .flow { font-size: 0.95rem; }
+.card .why { font-size: 0.88rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+.card .why b { color: var(--tea-4); }
+.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.btn { display: inline-block; text-decoration: none; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 0.95rem; border: 1.5px solid var(--tea-4); }
+.btn.demo { background: var(--tea-4); color: #fff; }
+.btn.real { color: var(--tea-4); }
+.note { font-size: 0.82rem; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; background: rgba(244, 239, 227, 0.05); border-radius: 14px; overflow: hidden; font-size: 0.95rem; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid rgba(244, 239, 227, 0.12); vertical-align: top; }
+th { color: var(--gold); font-weight: 700; white-space: nowrap; }
+td.y { color: #B5CC97; font-weight: 700; }
+td.n { color: var(--on-night-2); }
+.table-wrap { overflow-x: auto; }
+.section-h { font-family: var(--font-kai); color: var(--gold); font-size: 1.3rem; }
+.stage-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.stage-links a { text-decoration: none; border: 1.5px solid rgba(242, 207, 138, 0.6); color: var(--gold); border-radius: 999px; padding: 8px 16px; font-weight: 700; }
+.ask { background: rgba(242, 207, 138, 0.1); border: 1px solid rgba(242, 207, 138, 0.35); border-radius: 14px; padding: 14px 16px; }
+.ask ol { margin: 6px 0 0; padding-left: 1.3em; }
+</style>
+
+<main class="wrap">
+  <header>
+    <h1>聽！來自坪林的聲音・手機互動試玩</h1>
+    <p>同一個概念，四種做法。每個版本都可以先按「示範」看流程（內建範例歌，不用等、不花錢），再按「真的精靈」實際玩一次（精靈現場寫歌，要等 20–60 秒）。請用手機打開，或把瀏覽器縮窄。</p>
+  </header>
+
+  <section class="grid" aria-label="四個版本">
+    <article class="card">
+      <p><span class="letter">A</span></p>
+      <h2>現行版：問卷寫歌</h2>
+      <p class="flow">回答 9 題關於自己的問題（個性、心情、身分、願望…）→ 精靈寫一首屬於你的歌 → 從精靈想的 3 個詞挑 1 個送上大螢幕。</p>
+      <p class="why"><b>對照組。</b>完成度最高；但題材不是愛情，也沒有一來一往，和第四組「曲中情意」的心情測驗、歌籤比較像。</p>
+      <div class="links"><a class="btn demo" href="./?demo=1">示範</a><a class="btn real" href="./">真的精靈</a></div>
+    </article>
+
+    <article class="card">
+      <p><span class="letter">B</span></p>
+      <h2>談情短問卷</h2>
+      <p class="flow">先選採茶阿哥或阿妹 → 3 題心上人（心情、在哪裡遇見、說不出口的話）→ 精靈唱一首含蓄的情歌 → 自己在茶葉上寫一個字送進茶壺。</p>
+      <p class="why"><b>回應：</b>題材是愛情、扮成採茶男女、自己寫一個字、題目少容易重玩。<br>還是一次給一首歌，沒有對唱。</p>
+      <div class="links"><a class="btn demo" href="./?v=love&amp;demo=1">示範</a><a class="btn real" href="./?v=love">真的精靈</a></div>
+    </article>
+
+    <article class="card">
+      <p><span class="letter">C</span></p>
+      <h2>和精靈對褒</h2>
+      <p class="flow">選採茶阿哥或阿妹 → 你說一句華語，精靈替你唱成一葩，再扮另一方回褒你 → 想回就再褒一輪（最多 3 輪）→ 寫一片茶葉送進茶壺。</p>
+      <p class="why"><b>回應：</b>本組重點「即興對褒」，你一句、我一句；每輪都能換說法，好重玩。<br>對象是精靈，不是其他觀眾。</p>
+      <div class="links"><a class="btn demo" href="duet?demo=1">示範</a><a class="btn real" href="duet">真的精靈</a></div>
+    </article>
+
+    <article class="card">
+      <p><span class="letter">D</span></p>
+      <h2>接觀眾的歌</h2>
+      <p class="flow">打開就看到前一位觀眾留下的一葩（還沒有人留時是一首老歌）→ 你演另一方，說一句想回他的話，精靈替你唱成回褒 → 你的歌留給下一位觀眾接 → 寫一片茶葉。</p>
+      <p class="why"><b>回應：</b>總策展給本組的核心理解「人與人如何透過歌聲互動與回應」；觀眾之間真的在對褒。<br>一次只回一葩，第一位觀眾接的是老歌。</p>
+      <div class="links"><a class="btn demo" href="duet?v=chain&amp;demo=1">示範</a><a class="btn real" href="duet?v=chain">真的精靈</a></div>
+    </article>
+  </section>
+
+  <section aria-labelledby="cmp-h">
+    <h2 class="section-h" id="cmp-h">四個版本對照概念要求</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>概念要求</th><th>A 現行版</th><th>B 談情短問卷</th><th>C 和精靈對褒</th><th>D 接觀眾的歌</th></tr></thead>
+        <tbody>
+          <tr><th>即興對褒（你一句、我一句）</th><td class="n">沒有</td><td class="n">沒有</td><td class="y">有，最多 3 輪</td><td class="y">有，回一葩</td></tr>
+          <tr><th>題材是愛情</th><td class="n">偶爾</td><td class="y">是</td><td class="y">是</td><td class="y">是</td></tr>
+          <tr><th>扮成採茶男女</th><td class="n">最後一題可略過</td><td class="y">第一題就選</td><td class="y">一開始就選</td><td class="y">自動演另一方</td></tr>
+          <tr><th>人與人互相回應</th><td class="n">沒有</td><td class="n">沒有</td><td class="n">和精靈</td><td class="y">和前一位觀眾</td></tr>
+          <tr><th>自己寫一個字當茶葉</th><td class="n">從 3 個詞挑</td><td class="y">是</td><td class="y">是</td><td class="y">是</td></tr>
+          <tr><th>容易再玩一次</th><td class="n">要答 9 題</td><td class="y">4 題</td><td class="y">每輪一句</td><td class="y">每次一句</td></tr>
+          <tr><th>和別組重疊的風險</th><td class="n">像第四組的心情測驗、歌籤</td><td class="n">還是問卷形式</td><td class="y">低</td><td class="y">低</td></tr>
+          <tr><th>等精靈的時間</th><td>一首，約 20–40 秒</td><td>一首，約 20–40 秒</td><td>每輪兩葩，約 30–60 秒</td><td>一葩，約 20–40 秒</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="color: var(--on-night-2); margin-top: 8px;">送上來的字（或詞）都會落進大螢幕的茶壺，四個版本共用同一個茶壺。</p>
+  </section>
+
+  <section aria-labelledby="stage-h" style="display: grid; gap: 10px;">
+    <h2 class="section-h" id="stage-h">大螢幕（投影端）</h2>
+    <div class="stage-links">
+      <a href="stage?demo=1">示範：茶壺泡歌</a>
+      <a href="stage?demo=finale">示範：一場對褒開始的定稿</a>
+      <a href="stage">真的投影端</a>
+    </div>
+  </section>
+
+  <section class="ask" aria-labelledby="ask-h">
+    <h2 class="section-h" id="ask-h" style="font-size: 1.1rem;">試玩完，請想一想</h2>
+    <ol>
+      <li>哪一版最像我們的「以歌相應」與「即興對褒」？</li>
+      <li>哪一版玩完最想再玩一次？</li>
+      <li>等精靈的時間，現場觀眾等得下去嗎？</li>
+      <li>要選一版，還是把兩版接起來（例如先 D 接觀眾的歌，再 C 和精靈多褒幾輪）？</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
