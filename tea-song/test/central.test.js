@@ -1810,8 +1810,18 @@ function stageGeometry() {
   const b = STAGE.indexOf('// ---------- 茶壺的形狀到這裡');
   assert.ok(a >= 0 && b > a, 'stage.html 要有「茶壺的形狀」那一段');
   return new Function(`'use strict'; ${STAGE.slice(a, b)}
-    return { spanAt, packLeaves, layoutLeaves, pourGeometry, tiltPoint, toSmall, leafWidth, BODY_POLY, LEAF_MAX, LEAF_FONTS,
-      LEAF_HALF_H, LEAF_PAD, GLASS, TEA_LOW, TEA_HIGH, SMALL, TILT_DEG };`)();
+    return { spanAt, spanOf, packLeaves, layoutLeaves, pourGeometry, tiltPoint, toSmall, leafWidth, BODY_POLY, TILT_POLY, LEAF_MAX, LEAF_FONTS,
+      LEAF_HALF_H, LEAF_PAD, GLASS, TEA_LOW, TEA_HIGH, SMALL, TILT_DEG, DRAIN, TILT_SCALES };`)();
+}
+
+/** 點在多邊形裡（射線法） */
+function inPoly(poly, x, y) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
 }
 
 test('投影端茶壺：葉子排在壺身裡（連攪拌晃動的幅度都不碰壺壁）、不重疊；比以前多放很多片，最新的在最上面一列中間', () => {
@@ -1854,6 +1864,57 @@ test('投影端茶壺：葉子排在壺身裡（連攪拌晃動的幅度都不�
   }
   assert.equal(g.layoutLeaves(Array(20).fill(2), g.TEA_LOW).fs, 14, '葉子少時字大一點，多了才換小一號');
   assert.equal(g.layoutLeaves(Array(8).fill(2), g.TEA_LOW).fs, 16);
+});
+
+test('投影端茶壺：倒茶傾斜時葉子跟著茶——字保持水平、待在降下來的茶面下、在傾斜的壺身裡；漂過去的途中也不被壺壁切到', () => {
+  const g = stageGeometry();
+  const cases = [Array(40).fill(1), Array(40).fill(2), Array(24).fill(2), Array(8).fill(3), [2, 1, 10, 3, 1, 2, 1, 1, 4, 2, 1, 2], [1]];
+  for (const level of [g.TEA_LOW, g.TEA_HIGH]) {
+    for (const counts of cases) {
+      const { fs, spots, tilted } = g.layoutLeaves(counts, level);
+      assert.ok(g.TILT_SCALES.includes(tilted.k));
+      assert.equal(tilted.spots.length, spots.length, `${counts.length} 片（${counts[0]} 個字）傾斜時也全部排得下`);
+      const tfs = fs * tilted.k;
+      const boxes = tilted.spots.map((p, i) => {
+        const w = g.leafWidth(counts[i], tfs), h = tfs * g.LEAF_HALF_H;
+        return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - h, b: p.y + h };
+      });
+      boxes.forEach((bx, i) => {
+        assert.ok(bx.t > level + g.DRAIN, `傾斜時第 ${i + 1} 片在降下來的茶面下`);
+        for (const y of [bx.t, bx.b]) {
+          const s = g.spanOf(g.TILT_POLY, y);
+          assert.ok(s && bx.l >= s[0] + g.GLASS && bx.r <= s[1] - g.GLASS, `傾斜時第 ${i + 1} 片在壺身裡：y=${y.toFixed(1)}`);
+        }
+        for (let j = 0; j < i; j++) {
+          const o = boxes[j];
+          assert.ok(bx.r <= o.l || bx.l >= o.r || bx.b <= o.t || bx.t >= o.b, `傾斜時第 ${i + 1} 片和第 ${j + 1} 片不重疊`);
+        }
+      });
+      // 漂過去的途中：茶面那一層轉 e 的角度時，葉子也走了 e（CSS 兩邊同一個時間、同一條曲線），四個角都在那時候的壺身裡
+      for (let step = 1; step < 20; step++) {
+        const e = step / 20;
+        const body = g.BODY_POLY.map((p) => g.tiltPoint(p, g.TILT_DEG * e));
+        spots.forEach((p, i) => {
+          const q = tilted.spots[i], k = 1 + (tilted.k - 1) * e;
+          const x = p.x + (q.x - p.x) * e, y = p.y + (q.y - p.y) * e;
+          const w = g.leafWidth(counts[i], fs) * k / 2, h = fs * g.LEAF_HALF_H * k;
+          assert.ok(y - h > level, `途中第 ${i + 1} 片在茶面下`);
+          for (const [cx, cy] of [[x - w, y - h], [x + w, y - h], [x - w, y + h], [x + w, y + h]]) {
+            assert.ok(inPoly(body, cx, cy), `途中（${Math.round(e * 100)}%）第 ${i + 1} 片在壺身裡`);
+          }
+        });
+      }
+    }
+  }
+  // 傾斜時的壺身就是壺身繞著同一點轉過去
+  assert.deepEqual(g.TILT_POLY[0], g.tiltPoint(g.BODY_POLY[0], g.TILT_DEG));
+  // HTML、CSS：葉子在茶面那一層裡（和茶一起反著轉）；漂過去和轉壺同樣 0.8 秒、同一條曲線；茶面降的高度用同一個數字
+  assert.match(STAGE, /<g class="tea-level">[\s\S]*?<g id="pot-leaves"><\/g><\/g>/, '葉子在 .tea-level 裡');
+  assert.match(STAGE, /\.pot-tilt, \.tea-level \{ transform: rotate\(0deg\); transition: transform 0\.8s cubic-bezier\(0\.45, 0, 0\.3, 1\); \}/);
+  assert.match(STAGE, /\.pot\.small \.pleaf \{ transition: transform 0\.8s cubic-bezier\(0\.45, 0, 0\.3, 1\)/);
+  assert.match(STAGE, /\.pot\.tilted \.pleaf \{ transform: translate\(var\(--tx\), var\(--ty\)\) scale\(var\(--tk\)\); \}/);
+  assert.match(STAGE, /\.pot\.streaming \.tea-drain \{ transform: translateY\(var\(--drain\)\); \}/);
+  assert.match(STAGE, /pot\.style\.setProperty\('--drain', DRAIN \+ 'px'\);/);
 });
 
 test('投影端茶壺：倒茶時壺縮到左邊，茶從傾斜的壺嘴流進右邊的茶杯；茶杯在畫面裡、不和壺重疊', () => {
