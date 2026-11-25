@@ -501,7 +501,7 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
       song: null, wordsUsed: [], reference: null, at: null, recent: [], words: [], total: 0, rev: 0, pending: [], generating: false, due: false,
     });
 
-    for (let i = 0; i < 30; i++) await central.addWord(store, { han: '詞' + String.fromCharCode(0x4e00 + i), tailo: 'sû', mandarin: '詞' }, c.t + i);
+    for (let i = 0; i < 50; i++) await central.addWord(store, { han: '詞' + String.fromCharCode(0x4e00 + i), tailo: 'sû', mandarin: '詞' }, c.t + i);
     await pendingOnly(store, ['茶', '霧', '茶', '雲']); // 茶送了兩次：留最早的位置
     const record = { song: { title: '茶山', lines: clone(SONG_A.lines), translation: SONG_A.translation, rhyme: 'e' }, wordsUsed: ['透早', '雲'],
       reference: { id: CENTRAL_REFERENCES[0], title: '…' }, at: c.t, startedAt: c.t - 8000, n: 2 };
@@ -518,10 +518,11 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
     assert.match(r.headers.get('content-type'), /^application\/json/);
     const body = await r.json();
     assert.deepEqual(Object.keys(body).sort(), ['at', 'due', 'generating', 'pending', 'recent', 'reference', 'rev', 'song', 'total', 'words', 'wordsUsed']);
-    assert.equal(body.rev, 30, '送上 30 個詞，詞庫版本 30');
-    assert.equal(body.words.length, 24, '最新 24 個');
-    assert.equal(body.words[0].han, '詞' + String.fromCharCode(0x4e00 + 29), '新的在前');
-    assert.equal(body.total, 30);
+    assert.equal(body.rev, 50, '送上 50 個詞，詞庫版本 50');
+    assert.equal(central.STAGE_WORDS, 40, '茶壺最多放 40 片葉子');
+    assert.equal(body.words.length, central.STAGE_WORDS, `最新 ${central.STAGE_WORDS} 個`);
+    assert.equal(body.words[0].han, '詞' + String.fromCharCode(0x4e00 + 49), '新的在前');
+    assert.equal(body.total, 50);
     assert.deepEqual(body.song, record.song);
     assert.deepEqual(body.wordsUsed, ['透早', '雲']);
     assert.deepEqual(body.pending, ['茶', '霧', '雲'], '最舊的在前、去重');
@@ -1406,7 +1407,7 @@ test('store：真的 @upstash/redis（攔下 fetch）送出去的指令：SET �
     assert.equal(sent.length, 0 + 1, 'GET /api/central 的狀態：一次往返');
     assert.deepEqual(sent.pop(), { path: '/pipeline', body: [
       ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev'],
-      ['lrange', 'xb:words', 0, 23],
+      ['lrange', 'xb:words', 0, central.STAGE_WORDS - 1],
       ['lrange', 'xb:words:pending', 0, 29],
     ] });
 
@@ -1801,6 +1802,79 @@ test('投影端茶壺：放定稿時精靈的寫歌動畫不蓋住歌詞；倒�
   assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
   for (const p of ['every', 'start', 'show', 'finale']) assert.match(STAGE, new RegExp(`\\?${p}=`), `註解寫了 ?${p}`);
   assert.ok(!/id="words"/.test(STAGE), '右欄換成茶壺，不再有詞的清單');
+});
+
+/** stage.html 的「茶壺的形狀」那一段（純計算，不碰畫面） */
+function stageGeometry() {
+  const a = STAGE.indexOf('// ---------- 茶壺的形狀（');
+  const b = STAGE.indexOf('// ---------- 茶壺的形狀到這裡');
+  assert.ok(a >= 0 && b > a, 'stage.html 要有「茶壺的形狀」那一段');
+  return new Function(`'use strict'; ${STAGE.slice(a, b)}
+    return { spanAt, packLeaves, layoutLeaves, pourGeometry, tiltPoint, toSmall, leafWidth, BODY_POLY, LEAF_MAX, LEAF_FONTS,
+      LEAF_HALF_H, LEAF_PAD, GLASS, TEA_LOW, TEA_HIGH, SMALL, TILT_DEG };`)();
+}
+
+test('投影端茶壺：葉子排在壺身裡（連攪拌晃動的幅度都不碰壺壁）、不重疊；比以前多放很多片，最新的在最上面一列中間', () => {
+  const g = stageGeometry();
+  assert.equal(g.LEAF_MAX, central.STAGE_WORDS, '伺服器給幾個詞，壺裡就最多放幾片');
+  const check = (counts, level) => {
+    const { fs, spots } = g.layoutLeaves(counts, level);
+    assert.ok(g.LEAF_FONTS.includes(fs));
+    const boxes = spots.map((p, i) => {
+      const w = g.leafWidth(counts[i], fs);
+      return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - fs * g.LEAF_HALF_H, b: p.y + fs * g.LEAF_HALF_H };
+    });
+    boxes.forEach((bx, i) => {
+      assert.ok(bx.t > level, `第 ${i + 1} 片在茶面下`);
+      // 攪拌時左右晃 0.4 字（CSS 的 swirl）：加上去也還在玻璃裡
+      const swing = fs * 0.4;
+      for (const y of [bx.t, bx.b]) {
+        const s = g.spanAt(y);
+        assert.ok(s && bx.l - swing >= s[0] + g.GLASS && bx.r + swing <= s[1] - g.GLASS, `第 ${i + 1} 片（${counts[i]} 個字）在壺身裡：y=${y.toFixed(1)}`);
+      }
+      for (let j = 0; j < i; j++) {
+        const o = boxes[j];
+        assert.ok(bx.r <= o.l || bx.l >= o.r || bx.b <= o.t || bx.t >= o.b, `第 ${i + 1} 片和第 ${j + 1} 片不重疊`);
+      }
+    });
+    if (spots.length > 1) {
+      assert.ok(spots.every((p) => p.y >= spots[0].y), '最新的在最上面一列');
+      const row = spots.filter((p) => p.y === spots[0].y);
+      const mid = (Math.min(...row.map((p) => p.x)) + Math.max(...row.map((p) => p.x))) / 2;
+      const dist = (p) => Math.abs(p.x - mid);
+      assert.ok(row.every((p) => dist(spots[0]) <= dist(p) + 1e-9), '最新的在那一列中間');
+    }
+    return spots.length;
+  };
+  for (const level of [g.TEA_LOW, g.TEA_HIGH]) {
+    assert.equal(check(Array(40).fill(1), level), 40, '40 片一個字的葉子全部放得下');
+    assert.ok(check(Array(40).fill(2), level) >= 30, '兩個字的也放得下 30 片以上（以前只有 11 片）');
+    assert.equal(check([2, 1, 10, 3, 1, 2, 1, 1, 4, 2, 1, 2], level), 12, '十個字的長詞也排得進去');
+    assert.equal(check([], level), 0);
+  }
+  assert.equal(g.layoutLeaves(Array(20).fill(2), g.TEA_LOW).fs, 14, '葉子少時字大一點，多了才換小一號');
+  assert.equal(g.layoutLeaves(Array(8).fill(2), g.TEA_LOW).fs, 16);
+});
+
+test('投影端茶壺：倒茶時壺縮到左邊，茶從傾斜的壺嘴流進右邊的茶杯；茶杯在畫面裡、不和壺重疊', () => {
+  const g = stageGeometry();
+  const p = g.pourGeometry();
+  assert.match(p.stream, new RegExp(`^M${p.tip[0].toFixed(1)} ${p.tip[1].toFixed(1)}Q`), '茶流從壺嘴尖端開始');
+  const land = p.stream.split(' ').slice(-2).map(Number);
+  assert.ok(p.cup.top > p.tip[1] && land[0] > p.cup.left + 8 && land[0] < p.cup.right - 8 && land[1] > p.cup.top, '茶杯在壺嘴下方，茶流落進杯子裡');
+  assert.ok(p.cup.right <= 400 && p.cup.bottom <= 280, '茶杯在畫面裡');
+  // 縮小、傾斜後的壺身全部在茶杯左邊（或比杯口高）
+  for (const q of g.BODY_POLY) {
+    const [x, y] = g.toSmall(g.tiltPoint(q, g.TILT_DEG));
+    assert.ok(x < p.cup.left || y < p.cup.top, `壺身 (${q.map(Math.round)}) 不碰到茶杯`);
+  }
+  // CSS 用同一組數字：縮小、傾斜的角度由 setupPot 設成變數；茶面反著轉，倒茶時一直是水平的
+  assert.match(STAGE, /\.pot\.tilted \.pot-tilt \{ transform: rotate\(var\(--tilt\)\); \}/);
+  assert.match(STAGE, /\.pot\.tilted \.tea-level \{ transform: rotate\(calc\(var\(--tilt\) \* -1\)\); \}/);
+  assert.match(STAGE, /node\.style\.transformOrigin = `\$\{PIVOT\[0\]\}px \$\{PIVOT\[1\]\}px`/, '壺和茶面繞同一點轉');
+  // QR code、頁首的「每一片…」拿掉了；茶杯平常收起來
+  assert.ok(!/qrcode|qr-card|class="lede"/.test(STAGE));
+  assert.match(STAGE, /\.cup-wrap \{ opacity: 0;/);
 });
 
 test('投影端：「這次沒寫成」的提醒在新歌來了、或已經沒有要再試的時候收起來', () => {
