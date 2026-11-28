@@ -2,159 +2,262 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
 <style>
 /* 手機端「茶園對褒」（第三組「以歌相應」，見 ../CONCEPT.md）。同一頁兩種玩法：
    ?v=spirit（預設，版本 C）：選採茶阿哥或阿妹，用華語說一句想說的話，精靈替你唱成一葩，再扮另一方回褒；可以來回三輪。
    ?v=chain（版本 D）：接前一位觀眾留下的一葩，你演另一方回他；你的歌留給下一位觀眾接。
-   ?demo=1：用內建的範例歌，不連伺服器（給組員看流程）。畫面上不出現「AI」。 */
+   ?demo=1：用內建的範例歌，不連伺服器（給組員看流程）。畫面上不出現「AI」。
+   美術：見 ART-DIRECTION.md「摺過的展覽海報」。阿妹＝蜜桃粉的紙、阿哥＝茶菁綠的紙。 */
 :root {
-  --card: #FBF8F0;
-  --ink: #2A2821;
-  --muted: #5F5A4C;
-  --line: #D9D1BE;
-  --tea-1: #B5CC97;
-  --tea-2: #86A964;
-  --tea-3: #5B8243;
-  --tea-4: #3B5C2D;
-  --seal: #B9402F;
-  --warn-ink: #7A2A1E;
-  --night-0: #08180f;
-  --night: #0f2a1c;
-  --gold: #f2cf8a;
-  --on-night: #F4EFE3;
-  --on-night-2: #c6d2bd;
-  --her: #F6E7E1;
-  --him: #E6EEDD;
-  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --ground: #695B3F;
+  --ground-deep: #4A4029;
+  --paper: #F4F1EA;
+  --paper-2: #E8E2D3;
+  --green: #A8BA56;
+  --green-deep: #55632A;
+  --ink: #3B3220;
+  --ink-2: #695B3F;
+  --ochre: #BF9A52;
+  --ochre-light: #EBD9AC;
+  --peach: #F0B49E;
+  --rose: #A84A35;
+  --grey: #C2BCB9;
+  --font-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-song: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
-  color-scheme: dark;
+  /* 剪紙：每一種色塊各用一組，四個角切的大小都不一樣 */
+  --cut-a: polygon(14px 0, calc(100% - 24px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 16px) 100%, 10px 100%, 0 calc(100% - 22px), 0 12px);
+  --cut-b: polygon(22px 0, calc(100% - 12px) 0, 100% 14px, 100% calc(100% - 20px), calc(100% - 26px) 100%, 14px 100%, 0 calc(100% - 10px), 0 20px);
+  --cut-c: polygon(10px 0, calc(100% - 18px) 0, 100% 12px, 100% calc(100% - 22px), calc(100% - 12px) 100%, 20px 100%, 0 calc(100% - 14px), 0 16px);
+  --cut-btn: polygon(10px 0, calc(100% - 14px) 0, 100% 10px, 100% calc(100% - 8px), calc(100% - 10px) 100%, 8px 100%, 0 calc(100% - 12px), 0 8px);
+  --cut-chip: polygon(6px 0, calc(100% - 9px) 0, 100% 7px, 100% calc(100% - 5px), calc(100% - 7px) 100%, 5px 100%, 0 calc(100% - 8px), 0 5px);
+  --cut-chip-b: polygon(9px 0, calc(100% - 5px) 0, 100% 6px, 100% calc(100% - 8px), calc(100% - 6px) 100%, 7px 100%, 0 calc(100% - 5px), 0 8px);
+  color-scheme: light;
 }
 [hidden] { display: none !important; }
 html, body { min-height: 100%; }
 body {
-  margin: 0; color: var(--on-night); font-family: var(--font-sans); font-size: 16px; line-height: 1.7; overflow-x: hidden;
-  background: linear-gradient(180deg, var(--night-0) 0%, #0d2518 40%, var(--night) 70%, #133322 100%) fixed;
+  margin: 0; color: var(--paper); background: var(--ground); font-family: var(--font-sans); font-size: 16px; line-height: 1.75; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+/* 紙紋與十字摺痕：蓋在最上面，不擋點擊 */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.10) 50%, transparent calc(50% + 1px)),
+    linear-gradient(0deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.08) 50%, transparent calc(50% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
 }
 h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
 p { margin: 0; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.paper :focus-visible { outline-color: var(--seal); }
+/* 鍵盤焦點：茶褐底上沒剪過的元素用米白外框；紙上用墨色；剪過的色塊（按鈕、選項、選角卡）畫在裡面 */
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.paper :focus-visible { outline-color: var(--ink); }
 [tabindex="-1"]:focus { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.fine { font-size: 0.85rem; color: var(--on-night-2); }
-.paper .fine { color: var(--muted); }
+.fine { font-size: 0.94rem; color: var(--ochre-light); }
+.paper .fine { color: var(--ink-2); }
+.art { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-.hills { position: fixed; left: 0; right: 0; bottom: 0; height: 28vh; z-index: 0; pointer-events: none; }
-.wrap { position: relative; z-index: 1; box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 40px; display: grid; gap: 18px; }
-.demo-flag { position: sticky; top: 0; z-index: 5; margin: 0; padding: 6px 12px; text-align: center; font-size: 0.85rem; background: var(--gold); color: var(--night); }
-
-.btn { border: 1.5px solid transparent; border-radius: 999px; padding: 11px 24px; min-height: 48px; font-weight: 700; font-size: 1rem; line-height: 1.3; }
-.btn.gold { background: var(--gold); color: var(--night); box-shadow: 0 0 26px rgba(242, 207, 138, 0.3); }
-.btn.line { background: transparent; color: var(--gold); border-color: rgba(242, 207, 138, 0.6); }
-.btn.tea { background: var(--tea-4); color: #fff; }
-.btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-
-.paper {
-  background: var(--card); color: var(--ink); border-radius: 20px; padding: clamp(16px, 4.5vw, 24px);
-  display: grid; gap: 14px; min-width: 0;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(242, 207, 138, 0.18);
+/* 底部的山：平的剪紙色塊，上面一層茶隴似的網點 */
+.hills { position: fixed; left: 0; right: 0; bottom: 0; height: 24vh; z-index: 0; pointer-events: none; }
+.hills svg { display: block; width: 100%; height: 100%; }
+.hills polygon { fill: var(--ground-deep); }
+.hills::after {
+  content: ""; position: absolute; inset: 34% 0 0; opacity: 0.8;
+  background-image: radial-gradient(circle, var(--green-deep) 1.2px, transparent 1.5px); background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 85%); mask-image: linear-gradient(180deg, transparent, #000 85%);
 }
+/* 飄在風裡的茶葉與紙屑（不發光） */
+.bits { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.bits i { position: absolute; width: 11px; height: 7px; background: var(--green); border-radius: 90% 0 90% 0; animation: drift 13s ease-in-out infinite alternate; }
+.bits i:nth-child(1) { left: 3px; top: 13%; rotate: -24deg; }
+.bits i:nth-child(2) { right: 3px; top: 37%; width: 8px; height: 8px; border-radius: 0; background: var(--paper); clip-path: polygon(0 20%, 70% 0, 100% 60%, 30% 100%); rotate: 12deg; animation-duration: 17s; }
+.bits i:nth-child(3) { left: 2px; top: 57%; background: var(--peach); rotate: 38deg; animation-duration: 15s; animation-delay: -6s; }
+.bits i:nth-child(4) { right: 4px; top: 71%; rotate: 150deg; animation-duration: 19s; animation-delay: -3s; }
+.bits i:nth-child(5) { right: 4px; top: 9%; width: 8px; height: 6px; border-radius: 0; background: var(--ochre-light); clip-path: polygon(10% 0, 100% 30%, 80% 100%, 0 70%); animation-duration: 16s; animation-delay: -9s; }
+@keyframes drift { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(2px, 24px) rotate(26deg); } }
+
+.wrap { position: relative; z-index: 1; box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px 44px; display: grid; gap: 20px; }
+/* 示範模式：一條貼在最上面的赭金紙膠帶 */
+/* 捲到新的一葩或茶葉紙時，留出這條膠帶的高度 */
+.demo-flag:not([hidden]) ~ .wrap :is(.stanza, #leaf) { scroll-margin-top: 3.5rem; }
+.demo-flag { position: sticky; top: 0; z-index: 5; margin: 0; padding: 7px 14px; text-align: center; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; background: var(--ochre); color: var(--ink); }
+
+/* 按鈕：剪紙色塊。主要＝茶菁綠；次要＝米白紙（在紙上就反過來，茶褐底米白字） */
+.btn {
+  border: 0; padding: 12px 26px; min-height: 50px; background: var(--green); color: var(--ink); clip-path: var(--cut-btn);
+  font-family: var(--font-display); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.1em; line-height: 1.3;
+  transition: transform 0.12s ease;
+}
+.btn.plain { background: var(--paper); color: var(--ink-2); clip-path: var(--cut-chip-b); }
+.paper .btn.plain { background: var(--ground); color: var(--paper); }
+.btn:active { transform: translateY(2px); }
+.btn:disabled { background: var(--grey); color: var(--ink); cursor: default; transform: none; }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+.paper .btn.plain:focus-visible { outline-color: var(--paper); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+/* 放字的紙：剪下來的米白紙，平的 */
+.paper {
+  position: relative; background: var(--paper); color: var(--ink); padding: clamp(20px, 5.4vw, 28px) clamp(18px, 5vw, 26px);
+  display: grid; gap: 14px; min-width: 0; clip-path: var(--cut-a);
+}
+.paper h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; letter-spacing: 0.08em; color: var(--ink-2); padding-right: 46px; }
+.paper-art { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; stroke: var(--green-deep); }
 
 /* ---------- 開場 ---------- */
-.intro { display: grid; justify-items: center; gap: 16px; text-align: center; padding-top: 6vh; }
-.intro h1 { font-family: var(--font-kai); font-size: clamp(1.9rem, 8vw, 2.6rem); color: var(--gold); letter-spacing: 0.08em; }
-.intro .lead { color: var(--on-night-2); max-width: 26em; }
-.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 420px; }
-.role-btn {
-  display: grid; justify-items: center; gap: 4px; padding: 18px 10px; border-radius: 18px;
-  border: 1.5px solid rgba(242, 207, 138, 0.5); background: rgba(244, 239, 227, 0.06); color: var(--on-night);
+.intro { display: grid; justify-items: center; gap: 22px; text-align: center; padding-top: 4vh; }
+.title-stack { position: relative; margin: 30px 0 14px; padding: 18px 14px; }
+.title-sun {
+  position: absolute; right: -14px; top: -60px; width: 156px; height: 156px;
+  background-image: radial-gradient(circle, var(--peach) 1.3px, transparent 1.7px); background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 30%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 30%, transparent 100%);
 }
-.role-btn b { font-family: var(--font-kai); font-size: 1.5rem; color: var(--gold); }
-.role-btn span { font-size: 0.85rem; color: var(--on-night-2); }
-.role-btn svg { width: 54px; height: 54px; }
+.title-back { position: absolute; inset: -16px -12px; background: var(--green); clip-path: polygon(8% 4%, 62% 0, 100% 22%, 94% 78%, 70% 100%, 12% 92%, 0 48%); transform: rotate(2deg); }
+.title-bud { position: absolute; left: -22px; bottom: -30px; width: 54px; height: 54px; transform: rotate(-14deg); }
+.intro h1 {
+  position: relative; padding: 14px 22px 16px; background: var(--paper); color: var(--ink-2); clip-path: var(--cut-b); transform: rotate(-3deg);
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(1.75rem, 8vw, 2.4rem); letter-spacing: 0.1em;
+}
+.intro .lead { max-width: 24em; text-align: left; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 420px; align-items: start; padding-bottom: 16px; }
+.role-btn {
+  display: grid; justify-items: center; gap: 6px; padding: 22px 8px 20px; min-height: 164px; border: 0; color: var(--ink);
+  transition: transform 0.12s ease;
+}
+.role-btn[data-role="妹"] { background: var(--peach); clip-path: var(--cut-a); transform: rotate(-2deg); }
+.role-btn[data-role="哥"] { background: var(--green); clip-path: var(--cut-b); transform: translateY(16px) rotate(1.5deg); }
+.role-btn[data-role="妹"]:active { transform: rotate(-2deg) translateY(2px); }
+.role-btn[data-role="哥"]:active { transform: translateY(18px) rotate(1.5deg); }
+.role-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: -7px; }
+.role-btn b { font-family: var(--font-display); font-weight: 900; font-size: 1.45rem; letter-spacing: 0.1em; line-height: 1.3; }
+.role-btn span { font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.14em; }
+.role-btn svg { width: 56px; height: 56px; stroke: var(--ink); }
+.intro .err { background: var(--paper); padding: 10px 16px 10px 14px; clip-path: var(--cut-chip); text-align: left; }
 
-/* ---------- 對褒的歌（一葩一張卡，阿妹偏左、阿哥偏右，像對唱） ---------- */
-.duet { display: grid; gap: 14px; }
-.stanza { position: relative; border-radius: 18px; padding: 14px 14px 12px; color: var(--ink); display: grid; gap: 6px; max-width: 94%; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); }
-.stanza.r-妹 { background: var(--her); justify-self: start; border-top-left-radius: 4px; }
-.stanza.r-哥 { background: var(--him); justify-self: end; border-top-right-radius: 4px; }
-.stanza.is-you { outline: 2px solid var(--gold); outline-offset: 2px; }
-.who { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
-.who b { font-family: var(--font-kai); font-size: 1.05rem; color: var(--tea-4); }
-.r-妹 .who b { color: var(--seal); }
-.tag { font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; background: var(--gold); color: var(--night); font-weight: 700; }
-.said { font-size: 0.85rem; color: var(--muted); }
-.lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+/* ---------- 對褒的歌（一葩一張紙條：阿妹蜜桃粉、偏左；阿哥茶菁綠、偏右；一張壓著一張，像對貼） ---------- */
+#play { margin: 0 -6px; }
+.duet { display: grid; counter-reset: stanza; }
+.stanza {
+  position: relative; box-sizing: border-box; width: 92%; padding: 16px 12px 20px; color: var(--ink);
+  display: grid; gap: 8px; min-width: 0; counter-increment: stanza;
+}
+.stanza + .stanza { margin-top: -8px; }
+.stanza.r-妹 { background: var(--peach); justify-self: start; clip-path: var(--cut-a); }
+.stanza.r-哥 { background: var(--green); justify-self: end; clip-path: var(--cut-c); }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.16em; line-height: 1.5; }
+/* 第幾葩：赭金圖釘（圓，左下一個小尾巴） */
+.who::before {
+  content: counter(stanza); display: inline-grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: 50% 50% 50% 8%;
+  background: var(--ochre); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 0.9rem; letter-spacing: 0; line-height: 1;
+}
+.who b { font-family: var(--font-display); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.1em; }
+.tag { font-size: 0.75rem; padding: 2px 12px; border-radius: 999px; background: var(--paper); color: var(--ink-2); font-weight: 700; letter-spacing: 0.08em; }
+/* 你說的那句：螢光筆（阿哥的綠紙上用蜜桃粉，阿妹的粉紙上用米白） */
+.said { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 2px 8px; background: var(--paper); font-family: var(--font-song); font-weight: 700; font-size: 0.95rem; line-height: 1.6; }
+.r-哥 .said { background: var(--peach); }
+.lines { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 6px; }
 .cells { display: flex; gap: 2px; justify-content: flex-start; }
-.cell { position: relative; display: grid; justify-items: center; width: min(11vw, 46px); }
-.cell .h { font-family: var(--font-kai); font-weight: 700; font-size: min(7.2vw, 1.75rem); line-height: 1.2; }
-.cell .t { font-family: var(--font-latin); font-size: min(2.6vw, 0.72rem); color: var(--muted); white-space: nowrap; line-height: 1.2; }
-.cell.rhyme::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--seal); }
-.cell.rhyme.rb::after { box-sizing: border-box; width: 8px; height: 8px; margin-left: -4px; background: transparent; border: 2px solid var(--tea-3); }
-.tl-line { font-family: var(--font-latin); font-size: 0.75rem; color: var(--muted); }
-.trans { font-size: 0.9rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 6px; }
+.cell { position: relative; display: grid; justify-items: center; flex: 0 1 46px; min-width: 0; }
+.cell .h { font-family: var(--font-song); font-weight: 900; font-size: min(7.2vw, 1.75rem); line-height: 1.25; padding: 0 0.1em; }
+.cell .t { font-family: var(--font-latin); font-size: clamp(0.75rem, 3.1vw, 0.8rem); letter-spacing: -0.02em; white-space: nowrap; line-height: 1.35; }
+/* 韻腳：字後面墊一塊米白（第二組韻用墨線框） */
+.cell.rhyme .h { background: var(--paper); }
+.cell.rhyme.rb .h { background: transparent; outline: 2px solid var(--ink); outline-offset: -2px; }
+/* 台羅和字數對不上時：整句台羅寫在那一行字下面，字下面那排空的不留 */
+.tl-line { display: block; padding: 0 0.1em; font-family: var(--font-latin); font-size: 0.8rem; line-height: 1.5; overflow-wrap: anywhere; }
+.lines li:has(.tl-line) .cell .t { display: none; }
+.trans { font-size: 0.94rem; line-height: 1.7; border-top: 1.5px dashed var(--rose); padding-top: 8px; }
+.r-哥 .trans { border-top-color: var(--green-deep); }
+.stanza .fine { font-size: 0.8125rem; color: var(--ink); }
 .stanza.reveal { animation: rise 0.7s cubic-bezier(0.2, 0.75, 0.25, 1) both; animation-delay: var(--d, 0s); }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 
 /* ---------- 說一句 ---------- */
-.say h2 { font-family: var(--font-kai); font-size: 1.35rem; color: var(--tea-4); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { border: 1.5px solid var(--tea-2); background: #fff; color: var(--tea-4); border-radius: 999px; padding: 6px 14px; min-height: 40px; font-weight: 500; }
-.chip[aria-pressed="true"] { background: var(--tea-4); color: #fff; border-color: var(--tea-4); }
+.chip { border: 0; background: var(--paper-2); color: var(--ink); padding: 8px 14px; min-height: 44px; min-width: 44px; font-weight: 500; font-size: 0.95rem; line-height: 1.4; clip-path: var(--cut-chip); }
+.chip:nth-child(even) { clip-path: var(--cut-chip-b); }
+.chip[aria-pressed="true"] { background: var(--green); font-weight: 700; }
+.chip:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
 .say-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.say-input { box-sizing: border-box; width: 100%; padding: 10px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 1.05rem; }
-.count { font-size: 0.8rem; color: var(--muted); text-align: right; }
-.count.over { color: var(--warn-ink); font-weight: 700; }
-.err { color: var(--warn-ink); font-weight: 500; font-size: 0.95rem; }
+.say-input { box-sizing: border-box; width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 0; border: 2px solid var(--ink-2); background: var(--paper); color: var(--ink); font-size: 1.05rem; }
+.say-input::placeholder { color: var(--ink-2); opacity: 1; }
+.count { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.12em; color: var(--ink-2); text-align: right; }
+.count.over { color: var(--rose); font-weight: 700; }
+.err { color: var(--rose); font-weight: 700; font-size: 0.95rem; border-left: 4px solid var(--rose); padding-left: 10px; }
 
 /* ---------- 等精靈 ---------- */
-.wait { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 10px 0; }
-.wait .leafspin { width: 56px; height: 56px; animation: spin 2.4s linear infinite; filter: drop-shadow(0 0 10px rgba(242, 207, 138, 0.6)); }
+.wait { position: relative; display: grid; justify-items: center; gap: 12px; text-align: center; padding: 10px 0 14px; }
+/* 晨光：葉子背後一塊蜜桃粉的網點 */
+.wait::before {
+  content: ""; position: absolute; left: 50%; top: -6px; width: 148px; height: 148px; margin-left: -74px;
+  background-image: radial-gradient(circle, var(--peach) 1.3px, transparent 1.7px); background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 30%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 30%, transparent 100%);
+}
+.wait .leafspin { position: relative; width: 60px; height: 60px; margin: 38px 0 34px; animation: spin 2.4s linear infinite; }
+.leafspin .blade { fill: var(--green); }
+.leafspin .vein { fill: none; stroke: var(--green-deep); stroke-width: 1; stroke-linecap: round; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.wait p { font-family: var(--font-kai); font-size: 1.15rem; }
-.wait .fine { font-family: var(--font-sans); font-size: 0.85rem; }
+.wait p { position: relative; font-family: var(--font-song); font-weight: 700; font-size: 1.15rem; }
+.wait .fine { font-family: var(--font-sans); font-size: 0.85rem; padding: 2px 14px; border-radius: 999px; background: var(--paper); color: var(--ink-2); letter-spacing: 0.04em; }
+.wait .fine:empty { display: none; }
 
-/* ---------- 茶葉 ---------- */
+/* ---------- 茶葉（送出去的那片是蜜桃粉） ---------- */
+#leaf { clip-path: var(--cut-b); }
 .leaf-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.leaf-input { box-sizing: border-box; width: 5.5em; padding: 6px 10px; border-radius: 12px; border: 2px solid var(--tea-2); background: #FFFDF6; color: var(--tea-4); font-family: var(--font-kai); font-weight: 700; font-size: 2rem; text-align: center; }
-.sent { display: flex; gap: 12px; align-items: center; background: rgba(181, 204, 151, 0.38); border-radius: 14px; padding: 12px 14px; }
-.sent svg { flex: none; width: 32px; height: 32px; }
-.sent p { font-weight: 700; color: var(--tea-4); }
+.leaf-label { font-weight: 700; color: var(--ink-2); }
+#leaf-status { font-weight: 500; }
+#leaf-status:empty { margin-top: -14px; }
+/* 茶葉寫錯時的提醒（JS 把字色設成 --rose）：和上面的 .err 同一個樣子 */
+#leaf-status[style*="--rose"] { font-weight: 700; border-left: 4px solid var(--rose); padding-left: 10px; }
+.leaf-input {
+  box-sizing: border-box; width: 5.5em; padding: 6px 10px; border-radius: 1.2em 3px 1.2em 3px; border: 2px solid var(--ink);
+  background: var(--peach); color: var(--ink); font-family: var(--font-song); font-weight: 900; font-size: 2rem; text-align: center;
+}
+#leaf-chips .chip { font-family: var(--font-song); font-weight: 900; font-size: 1.25rem; padding: 6px 10px; }
+.sent { display: flex; gap: 14px; align-items: center; background: var(--peach); padding: 16px 16px 18px; clip-path: var(--cut-c); }
+.sent svg { flex: none; width: 44px; height: 44px; stroke: var(--ink); }
+.sent p { font-weight: 700; color: var(--ink); line-height: 1.6; }
+.sent .fine { font-weight: 500; font-size: 0.94rem; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 
-<svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-  <path fill="#143A25" d="M0 52C40 40 70 26 104 32c34 6 54-12 88-14 34-2 52 18 86 15 40-3 60-21 98-18 14 1 20 3 24 4V120H0Z"/>
-  <path fill="#0B2416" d="M0 84c50-8 90-6 130-3 46 4 76-8 120-6 46 2 84 10 150 4V120H0Z"/>
-</svg>
+<div class="hills" aria-hidden="true">
+  <svg viewBox="0 0 400 120" preserveAspectRatio="none"><polygon points="0,56 44,38 92,50 148,20 212,44 266,24 318,48 362,30 400,40 400,120 0,120"/></svg>
+</div>
+<div class="bits" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
 <p class="demo-flag" id="demo-flag" hidden>示範模式：歌是內建的範例，你說的話不會送出</p>
 
 <main class="wrap" id="app">
   <!-- 開場 -->
   <section class="intro" id="intro" aria-labelledby="intro-title">
-    <h1 id="intro-title" tabindex="-1"></h1>
+    <div class="title-stack">
+      <span class="title-sun" aria-hidden="true"></span>
+      <span class="title-back" aria-hidden="true"></span>
+      <svg class="title-bud art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 46V27"/><path d="M24 27c-2.6-5.4-2.6-11.6 0-18 2.6 6.4 2.6 12.6 0 18z"/><path d="M24 31C15 31 9 26 7 17c9 0 15 5 17 14z"/><path d="M24 34c8 0 14-4 17-12-9-1-15 3-17 12z"/></svg>
+      <h1 id="intro-title" tabindex="-1"></h1>
+    </div>
     <p class="lead" id="intro-lead"></p>
     <div class="roles" id="roles" role="group" aria-label="選你的角色">
       <button class="role-btn" type="button" data-role="妹">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#E0A08F"/><path d="M3 21 19 5" stroke="#7A2A1E" stroke-width="1" fill="none"/></svg>
+        <svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 7h36v27H21l-9 9v-9H6z"/><path d="M24 29v-8"/><path d="M24 21c-1.6-3.2-1.6-6.4 0-9.6 1.6 3.2 1.6 6.4 0 9.6z"/><path d="M24 23c-5 0-8-2.6-9-7 5 0 8 2.6 9 7z"/><path d="M24 25c4.6 0 7.6-2.2 9-6.4-5-.4-8 1.8-9 6.4z"/></svg>
         <b>採茶阿妹</b><span>自稱阮、娘、妹</span>
       </button>
       <button class="role-btn" type="button" data-role="哥">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1" fill="none"/></svg>
+        <svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M42 7H6v27h21l9 9v-9h6z"/><path d="M24 29v-8"/><path d="M24 21c-1.6-3.2-1.6-6.4 0-9.6 1.6 3.2 1.6 6.4 0 9.6z"/><path d="M24 23c-5 0-8-2.6-9-7 5 0 8 2.6 9 7z"/><path d="M24 25c4.6 0 7.6-2.2 9-6.4-5-.4-8 1.8-9 6.4z"/></svg>
         <b>採茶阿哥</b><span>自稱阮、哥</span>
       </button>
     </div>
-    <button class="btn gold" id="fetch-prev" type="button" hidden>看看誰留了歌給你</button>
+    <button class="btn" id="fetch-prev" type="button" hidden>看看誰留了歌給你</button>
     <p class="err" id="intro-err" role="alert" hidden></p>
   </section>
 
@@ -165,6 +268,7 @@ button { cursor: pointer; }
 
   <!-- 說一句 -->
   <section class="paper say" id="say" hidden aria-labelledby="say-h">
+    <svg class="paper-art art" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 8h30v21H19l-8 8v-8H5z"/><path d="M40 16h4v19h-5v7l-7-7H22"/><path d="M12 16h16M12 22h10"/></svg>
     <h2 id="say-h" tabindex="-1"></h2>
     <p class="fine" id="say-help">點一個，或自己寫一句華語（最多 20 個字）。精靈會替你唱成相褒歌。</p>
     <div class="chips" id="chips" role="group" aria-labelledby="say-h"></div>
@@ -173,38 +277,39 @@ button { cursor: pointer; }
       <p class="count" id="say-count" aria-live="off"></p>
     </div>
     <p class="err" id="say-err" role="alert" hidden></p>
-    <div class="actions"><button class="btn tea" id="sing" type="button">唱出去</button></div>
+    <div class="actions"><button class="btn" id="sing" type="button">唱出去</button></div>
   </section>
 
   <!-- 等精靈 -->
   <section class="wait" id="wait" hidden role="status">
-    <svg class="leafspin" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#F2CF8A"/><path d="M3 21 19 5" stroke="#8A6A2C" stroke-width="1" fill="none"/></svg>
+    <svg class="leafspin" viewBox="0 0 24 24" aria-hidden="true"><path class="blade" d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z"/><path class="vein" d="M3 21 19 5"/></svg>
     <p id="wait-msg"></p>
     <p class="fine" id="wait-time"></p>
   </section>
 
   <!-- 這一輪唱完：再褒一輪／唱完了 -->
   <section class="actions" id="next" hidden>
-    <button class="btn gold" id="more" type="button"></button>
-    <button class="btn line" id="finish" type="button"></button>
+    <button class="btn" id="more" type="button"></button>
+    <button class="btn plain" id="finish" type="button"></button>
   </section>
 
   <!-- 茶葉 -->
   <section class="paper" id="leaf" hidden aria-labelledby="leaf-h">
-    <h2 id="leaf-h" tabindex="-1" style="font-family: var(--font-kai); color: var(--tea-4);">寫一片茶葉，送進茶壺</h2>
+    <svg class="paper-art art" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
+    <h2 id="leaf-h" tabindex="-1">寫一片茶葉，送進茶壺</h2>
     <p>在茶葉上寫一個字（最多兩個字），留下這段情。大螢幕上的茶壺會把大家的葉子泡成一首歌。</p>
     <div class="chips" id="leaf-chips" role="group" aria-label="精靈想的字"></div>
     <div class="leaf-row" id="leaf-row">
-      <label for="leaf-input" style="font-weight: 700; color: var(--tea-4);">茶葉上寫：</label>
+      <label class="leaf-label" for="leaf-input">茶葉上寫：</label>
       <input class="leaf-input" id="leaf-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="leaf-status">
-      <button class="btn tea" id="leaf-send" type="button">送進茶壺</button>
+      <button class="btn" id="leaf-send" type="button">送進茶壺</button>
     </div>
     <p class="fine" id="leaf-status" aria-live="polite"></p>
     <div class="sent" id="leaf-sent" hidden tabindex="-1">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c0-9 6-16 18-18-1 12-8 18-18 18z" fill="#86A964"/><path d="M3 21 19 5" stroke="#3B5C2D" stroke-width="1.2" fill="none"/></svg>
+      <svg class="art" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
       <div><p>你的葉子落進茶壺了，看看大螢幕上的茶壺</p><p class="fine" id="leaf-total"></p></div>
     </div>
-    <div class="actions"><button class="btn line" id="again" type="button" style="color: var(--tea-4); border-color: var(--tea-3);"></button></div>
+    <div class="actions"><button class="btn plain" id="again" type="button"></button></div>
   </section>
 </main>
 
@@ -633,7 +738,7 @@ function renderLeaf() {
   btn.textContent = L.status === 'sending' ? '送出中……' : '送進茶壺';
   const st = $('#leaf-status');
   st.textContent = L.message || (state.offerId ? '' : '這次沒有拿到茶葉，請再唱一次');
-  st.style.color = L.message ? 'var(--warn-ink)' : '';
+  st.style.color = L.message ? 'var(--rose)' : '';
   $('#leaf-total').textContent = L.total ? `茶壺裡已經有 ${L.total} 片大家送來的葉子。` : '';
 }
 

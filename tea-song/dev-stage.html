@@ -11,35 +11,35 @@
 <title>大家的相褒歌</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
 </head>
 <body>
 <style>
-/* 投影端：夜晚的茶山，整面是一張橫幅。左邊是一把大玻璃茶壺，右邊是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
+/* 投影端：一張攤開的展覽海報（美術方向見 ART-DIRECTION.md）。左邊一大塊茶菁綠的剪紙上站著一把玻璃茶壺，
+   右邊一大張米白的紙上是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
    觀眾送上來的詞是葉子，即時落進這一壺；葉子越多茶越濃。精靈寫歌時茶壺加熱、葉子被攪動，
    寫好了茶壺往右傾、倒進茶杯，歌才在右邊浮現，是這壺的「第 n 泡」。
    每 20 分鐘一場對褒：一場開始時換一壺新茶，前幾分鐘畫面放上一壺的定稿歌給歌手唱。 */
-/* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。只做夜色一套配色。 */
+/* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。
+   色塊都是平的：不用漸層、陰影、發光；層次靠疊紙。 */
 :root {
-  --night: #0F2A1C;
-  --night-2: #0A1D13;
-  --night-3: #163A27;
-  --cream: #F4EFE3;
-  --cream-2: #DDD6C4;
-  --tl: #C4C9B4;
-  --muted: #A6AE98;
-  --gold: #F2CF8A;
-  --gold-light: #FBE7BC;
-  --gold-dim: #CDB27A;
-  --gold-wash: rgba(242, 207, 138, 0.15);
-  --gold-line: rgba(242, 207, 138, 0.42);
-  --seal: #B9402F;
-  --seal-bright: #E0654F;
-  --on-seal: #FFF6EE;
-  --tea: #B5CC97;
-  --panel: rgba(244, 239, 227, 0.05);
-  --panel-line: rgba(244, 239, 227, 0.11);
-  --font-kai: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", "KaiTi", serif;
+  --ground-deep: #4A4029;
+  --ground-dark: #332C1B;
+  --paper: #F4F1EA;
+  --paper-2: #E8E2D3;
+  --green: #A8BA56;
+  --green-2: #C6D283;
+  --green-deep: #55632A;
+  --ink: #3B3220;
+  --ink-2: #695B3F;
+  --ochre: #BF9A52;
+  --ochre-light: #EBD9AC;
+  --peach: #F0B49E;
+  --rose: #A84A35;
+  --grey: #C2BCB9;
+  --tea: var(--green-deep);   /* 第二組韻的圈（test/central.test.js 認這個名字）：紙上的茶菁綠線 */
+  --font-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-song: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
@@ -48,53 +48,60 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; min-height: 100%; }
 body {
-  background-color: var(--night-2);
-  background-image:
-    radial-gradient(ellipse 70% 55% at 32% 0%, rgba(38, 92, 62, 0.55), transparent 65%),
-    linear-gradient(180deg, var(--night) 0%, #0C2318 62%, #08170F 100%);
-  background-attachment: fixed;
-  color: var(--cream);
+  background: var(--ground-deep);
+  color: var(--paper);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.7;
   overflow-x: hidden;
 }
+/* 紙紋與十字摺痕：蓋在整頁最上面，不擋點擊。暗線在 ::after（和雜點一起），旁邊一條很淡的亮線在 ::before */
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; }
+body::before {
+  opacity: 0.07;
+  background:
+    linear-gradient(90deg, transparent calc(50% + 1px), var(--paper) calc(50% + 1px), var(--paper) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(0deg, transparent calc(50% + 1px), var(--paper) calc(50% + 1px), var(--paper) calc(50% + 2px), transparent calc(50% + 2px));
+}
+body::after {
+  mix-blend-mode: multiply; opacity: 0.5;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.10) 50%, transparent calc(50% + 1px)),
+    linear-gradient(0deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.08) 50%, transparent calc(50% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
 h1, h2, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* ---------- 夜空與山（裝飾，固定在背景） ---------- */
+/* ---------- 底下的山與風裡的茶葉、紙屑（裝飾，固定在背景；都是平的色塊） ---------- */
 .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.stars { position: absolute; inset: 0 0 35% 0; width: 100%; height: 65%; }
-.stars circle { fill: #FFF8E6; }
-.stars .tw { animation: twinkle var(--tw, 5s) ease-in-out infinite; animation-delay: var(--td, 0s); }
-@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-.moon {
-  position: absolute; top: 9vh; left: 30vw; width: 15vh; height: 15vh; border-radius: 50%;
-  background: radial-gradient(circle at 46% 44%, rgba(255, 246, 222, 0.5) 0 18%, rgba(242, 207, 138, 0.16) 40%, transparent 70%);
-}
-.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; }
-.mist {
-  position: absolute; left: -25%; right: -25%; bottom: 12vh; height: 20vh;
-  background:
-    radial-gradient(ellipse 30% 50% at 28% 55%, rgba(214, 228, 206, 0.075), transparent 70%),
-    radial-gradient(ellipse 26% 45% at 72% 45%, rgba(214, 228, 206, 0.06), transparent 70%);
-  animation: mist 70s ease-in-out infinite alternate;
-}
-@keyframes mist { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 19vh; }
+.hills .far { fill: var(--green-deep); }
+.hills .near { fill: var(--ground-dark); }
+.hills .rows { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.55; }
+/* 茶葉（兩個角是圓的）與紙屑（剪歪的四邊形）慢慢往左下飄，飄到色塊後面就看不見 */
 .fly {
-  position: absolute; left: var(--x); top: var(--y); width: 5px; height: 5px; border-radius: 50%;
-  background: var(--gold); box-shadow: 0 0 10px 3px rgba(242, 207, 138, 0.45); opacity: 0;
-  animation: fly var(--dur) ease-in-out var(--delay) infinite;
+  --w: max(11px, var(--s));
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: calc(var(--w) * 0.56);
+  background: var(--green); opacity: 0; transform: rotate(var(--r0));
+  border-radius: 6% 100% 6% 100%;
+  animation: fly var(--dur) linear var(--delay) infinite;
 }
+.fly.light { background: var(--green-2); }
+.fly.deep { background: var(--green-deep); }
+.fly.scrap { background: var(--paper); border-radius: 0; height: calc(var(--w) * 0.7); clip-path: polygon(10% 0, 100% 14%, 84% 100%, 0 76%); }
+.fly.scrap.ochre { background: var(--ochre); }
+.fly.peach { background: var(--peach); }
 @keyframes fly {
-  0% { opacity: 0; transform: translate(0, 0); }
-  25% { opacity: 0.75; }
-  55% { opacity: 0.35; transform: translate(var(--dx), var(--dy)); }
-  80% { opacity: 0.7; }
-  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.7), calc(var(--dy) * -0.3)); }
+  0% { opacity: 0; transform: translate(0, 0) rotate(var(--r0)); }
+  10% { opacity: 0.9; }
+  50% { transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.35)) rotate(calc((var(--r0) + var(--r1)) / 2)); }
+  90% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r1)); }
 }
 
 /* ---------- 版面 ---------- */
@@ -102,70 +109,99 @@ h1, h2, p { margin: 0; }
   position: relative; z-index: 1; box-sizing: border-box;
   height: 100vh; height: 100dvh;
   display: grid;
-  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas: "head head" "pot song" "foot foot";
-  column-gap: 2.5vw; row-gap: 1.2vh;
-  padding: 3vh max(16px, 3vw) 2.2vh;
+  column-gap: 2.4vw; row-gap: 1.6vh;
+  padding: 2.8vh max(16px, 3vw) 2vh;
 }
 .stage.calm { cursor: none; }
 
-.head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: 0.6vh 1.4vw; }
-.brand { display: flex; align-items: center; gap: 0.9vw; }
+/* 頁首：標題是一張微歪的紙條，左邊一顆赭金的圖釘；中間一點細線稿（一來一往的對話框） */
+.head { grid-area: head; display: flex; align-items: center; flex-wrap: wrap; gap: 0.6vh 1.6vw; }
+.brand { display: flex; align-items: center; min-width: 0; }
 .mark {
-  flex: none; display: grid; place-items: center; width: 5.2vh; height: 5.2vh; min-width: 34px; min-height: 34px;
-  border-radius: 7px; background: var(--seal); color: var(--on-seal); transform: rotate(-6deg);
-  font-family: var(--font-kai); font-weight: 700; font-size: max(11px, 1.7vh); line-height: 1.02; text-align: center;
+  position: relative; z-index: 1; flex: none; display: grid; place-items: center;
+  width: 6.2vh; height: 6.2vh; min-width: 40px; min-height: 40px; margin-right: -1.1vh;
+  border-radius: 50%; background: var(--ochre); color: var(--ink); transform: rotate(-6deg);
+  font-family: var(--font-display); font-weight: 900; font-size: max(12px, 1.9vh); line-height: 1.05; text-align: center;
 }
-.head h1 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.5rem, 4.2vh, 6rem); letter-spacing: 0.08em; line-height: 1.15; }
+.mark::after {
+  content: ""; position: absolute; left: 8%; bottom: -8%; width: 34%; height: 34%; background: var(--ochre);
+  clip-path: polygon(0 100%, 30% 0, 100% 40%);
+}
+.head h1 {
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(1.4rem, 3.9vh, 5.6rem);
+  letter-spacing: 0.12em; line-height: 1.2; color: var(--ink-2); background: var(--paper);
+  padding: 0.24em 0.85em 0.28em 1.15em; transform: rotate(-2deg);
+  clip-path: polygon(0.5em 0, calc(100% - 0.9em) 0.1em, 100% 0.6em, calc(100% - 0.25em) 100%, 0.8em calc(100% - 0.08em), 0 calc(100% - 0.55em), 0.12em 0.35em);
+}
+.head-art { flex: none; width: 12vh; height: 7vh; overflow: visible; }
+.head-art path { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.head-art .heart { stroke: var(--peach); }
 
-/* 頁首右邊：下一場對褒倒數 */
+/* 頁首右邊：下一場對褒倒數（藥丸） */
 .cycle {
   margin-left: auto; display: inline-flex; align-items: baseline; gap: 0.6em;
-  padding: 0.6vh 1.2vw; border-radius: 999px; border: 1px solid var(--panel-line); background: var(--panel);
-  font-size: clamp(0.85rem, 2.1vh, 3rem); color: var(--cream-2); white-space: nowrap;
-  transition: background 0.6s ease, border-color 0.6s ease;
+  padding: 0.35vh 1.3vw; border-radius: 999px; background: var(--paper);
+  font-size: clamp(0.9rem, 2.1vh, 3rem); font-weight: 700; letter-spacing: 0.1em; color: var(--ink-2); white-space: nowrap;
+  transition: background 0.6s ease, color 0.6s ease;
 }
-.cycle b { font-family: var(--font-latin); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gold); font-size: 1.2em; }
-.cycle.soon { border-color: var(--gold-line); background: var(--gold-wash); }
-.cycle.live { border-color: var(--seal-bright); background: rgba(185, 64, 47, 0.32); color: var(--on-seal); font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.06em; }
+.cycle b { font-family: var(--font-latin); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ink); font-size: 1.2em; }
+.cycle.soon { background: var(--ochre); color: var(--ink); }
+.cycle.live { background: var(--green); color: var(--ink); font-family: var(--font-display); font-weight: 900; letter-spacing: 0.12em; }
 
-/* ---------- 歌 ---------- */
+/* ---------- 歌：一大張米白的紙（後面墊一塊歪一點的茶菁綠），明體的字 ---------- */
+.sheet { grid-area: song; position: relative; z-index: 0; min-height: 0; pointer-events: none; }
+.sheet-back {
+  position: absolute; inset: 1.6vh -0.7vw -1.3vh 1.1vw; background: var(--green); transform: rotate(1.3deg);
+  clip-path: polygon(0 3vh, 3.4vh 0, calc(100% - 2vh) 0.4vh, 100% 3vh, 100% calc(100% - 4.4vh), calc(100% - 3vh) 100%, 4vh calc(100% - 0.3vh), 0 calc(100% - 2.2vh));
+}
+.sheet-paper {
+  position: absolute; inset: 0; background: var(--paper); overflow: hidden;
+  clip-path: polygon(2.6vh 0, calc(100% - 4.4vh) 0, 100% 3.2vh, 100% calc(100% - 2.2vh), calc(100% - 3vh) 100%, 1.8vh 100%, 0 calc(100% - 4.2vh), 0 2.2vh);
+}
+/* 紙角上一圈茶杯印：這壺茶的顏色，茶越濃印子越明顯（平的一圈，不是光暈） */
+.sheet-paper::after {
+  content: ""; position: absolute; right: -6vh; top: -7vh; width: 15vh; height: 15vh; box-sizing: border-box;
+  border-radius: 50%; border: 0.7vh solid var(--brew, #C99A45);
+  opacity: calc(0.16 + var(--strength, 0) * 0.3); transition: opacity 2s ease, border-color 2s ease;
+}
 .song-area {
-  grid-area: song; position: relative; min-height: 0; overflow: hidden;
+  grid-area: song; position: relative; z-index: 1; min-height: 0; overflow: hidden;
+  margin: 2.6vh 1.7vw 2.6vh;
   display: grid; align-content: center; justify-items: center;
   container-type: inline-size; isolation: isolate;
-}
-/* 歌的後面暈著這壺茶的顏色，茶越濃越明顯 */
-.song-area::before {
-  content: ""; position: absolute; inset: 6% 4%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, var(--brew, #C99A45), transparent);
-  opacity: calc(var(--strength, 0) * 0.2); transition: opacity 2s ease;
 }
 .song {
   /* --fit 由 fitSong() 設定：歌區高度不夠時（720p 遇上很長的翻譯）整首等比例縮一點 */
   --fit: 1;
   --han: calc(min(7.6vh, 6.4vw) * var(--fit));
-  width: 100%; display: grid; justify-items: center;
-  transition: opacity 1.1s ease, filter 1.1s ease;
+  width: 100%; display: grid; justify-items: center; color: var(--ink);
+  transition: opacity 1.1s ease;
 }
 @supports (width: 1cqi) { .song { --han: calc(min(7.6vh, 9.9cqi) * var(--fit)); } }
-.song.dim { opacity: 0.22; filter: blur(2px) saturate(0.7); }
+.song.dim { opacity: 0.16; }
 
-.song-head { display: flex; align-items: center; gap: calc(var(--han) * 0.3); margin-bottom: calc(var(--han) * 0.4); max-width: 100%; }
+/* 第幾泡：赭金的圖釘（帶一個小尾巴），旁邊是歌名 */
+.song-head { display: flex; align-items: center; gap: calc(var(--han) * 0.3); margin-bottom: max(22px, calc(var(--han) * 0.4)); max-width: 100%; }
 .seal {
-  flex: none; display: grid; place-items: center;
-  width: calc(var(--han) * 0.64); height: calc(var(--han) * 0.64); border-radius: calc(var(--han) * 0.09);
-  background: var(--seal); color: var(--on-seal); transform: rotate(-6deg);
-  font-family: var(--font-kai); font-weight: 700; font-size: max(11px, calc(var(--han) * 0.22)); line-height: 1;
+  position: relative; flex: none; display: grid; place-items: center;
+  width: calc(var(--han) * 0.76); height: calc(var(--han) * 0.76); border-radius: 50%;
+  background: var(--ochre); color: var(--ink); transform: rotate(-6deg);
+  font-family: var(--font-display); font-weight: 900; font-size: max(12px, calc(var(--han) * 0.24)); line-height: 1;
+}
+.seal::after {
+  content: ""; position: absolute; left: 8%; bottom: -8%; width: 34%; height: 34%; background: var(--ochre);
+  clip-path: polygon(0 100%, 30% 0, 100% 40%);
 }
 .song-head > div { min-width: 0; }
 .song-title {
-  font-family: var(--font-kai); font-weight: 700; color: var(--gold);
-  font-size: max(18px, calc(var(--han) * 0.48)); letter-spacing: 0.06em; line-height: 1.2;
+  font-family: var(--font-display); font-weight: 900; color: var(--ink-2);
+  font-size: max(18px, calc(var(--han) * 0.46)); letter-spacing: 0.1em; line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.song-time { display: block; color: var(--muted); font-size: max(12px, calc(var(--han) * 0.155)); letter-spacing: 0.04em; }
+.song-time { display: block; color: var(--ink-2); font-weight: 500; font-size: max(12px, calc(var(--han) * 0.155)); letter-spacing: 0.18em; line-height: 1.5; }
 
 .lines { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: calc(var(--han) * 0.3); }
 .line { display: grid; justify-items: center; }
@@ -175,63 +211,69 @@ h1, h2, p { margin: 0; }
   width: calc(var(--han) * 1.3);
   padding: calc(var(--han) * 0.06) 0 calc(var(--han) * 0.09);
 }
-.cell .han {
-  font-family: var(--font-kai); font-weight: 700; font-size: var(--han); line-height: 1.12;
-  color: var(--cream); text-shadow: 0 0 0.4em rgba(242, 207, 138, 0.14);
-}
+.cell .han { font-family: var(--font-song); font-weight: 900; font-size: var(--han); line-height: 1.12; color: var(--ink); }
 .cell .tl {
   font-family: var(--font-latin); font-style: normal; white-space: nowrap; line-height: 1.3;
-  font-size: max(10px, calc(var(--han) * 0.25)); color: var(--tl); letter-spacing: 0.01em;
+  font-size: max(10px, calc(var(--han) * 0.25)); color: var(--ink-2); letter-spacing: 0.01em;
 }
-.tl-line { font-family: var(--font-latin); color: var(--tl); font-size: max(10px, calc(var(--han) * 0.25)); text-align: center; }
-/* 押韻字：下方小紅點 */
+.tl-line { font-family: var(--font-latin); color: var(--ink-2); font-size: max(10px, calc(var(--han) * 0.25)); text-align: center; }
+/* 押韻字：下方小圓點（玫瑰色，落在紙上） */
 .cell.rhyme::after {
-  content: ""; position: absolute; left: 50%; bottom: calc(var(--han) * -0.08);
-  width: calc(var(--han) * 0.09); height: calc(var(--han) * 0.09); margin-left: calc(var(--han) * -0.045);
-  border-radius: 50%; background: var(--seal-bright);
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--han) * -0.15);
+  width: calc(var(--han) * 0.1); height: calc(var(--han) * 0.1); margin-left: calc(var(--han) * -0.05);
+  border-radius: 50%; background: var(--rose);
 }
-/* 前二後二（AABB）的第二組韻：綠圈（同手機），和第一組的紅點用形狀也分得出來 */
+/* 前二後二（AABB）的第二組韻：綠圈（同手機），和第一組的圓點用形狀也分得出來 */
 .cell.rhyme.rhyme-b::after {
-  box-sizing: border-box; width: calc(var(--han) * 0.12); height: calc(var(--han) * 0.12); margin-left: calc(var(--han) * -0.06);
-  background: transparent; border: max(2px, calc(var(--han) * 0.025)) solid var(--tea);
+  box-sizing: border-box; width: calc(var(--han) * 0.13); height: calc(var(--han) * 0.13); margin-left: calc(var(--han) * -0.065);
+  background: transparent; border: max(2px, calc(var(--han) * 0.03)) solid var(--tea);
 }
-/* 觀眾送上來的詞：淡金色底＋「來自觀眾」 */
-.aud {
-  position: relative; display: flex; gap: calc(var(--han) * 0.08);
-  border-radius: calc(var(--han) * 0.2);
-  background: var(--gold-wash);
-  box-shadow: inset 0 0 0 1px var(--gold-line), 0 0 calc(var(--han) * 0.5) rgba(242, 207, 138, 0.13);
+/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。最新的一泡，掛著「來自觀眾」的那個詞用蜜桃粉——剛被接住的心意（只一小塊） */
+.aud { position: relative; z-index: 0; display: flex; gap: calc(var(--han) * 0.08); }
+.aud::before {
+  content: ""; position: absolute; z-index: -1; inset: calc(var(--han) * 0.03) calc(var(--han) * -0.02) 0;
+  background: var(--green);
+  clip-path: polygon(0 9%, 2.5% 0, 100% 4%, 98.5% 100%, 1% 95%);
+  transform-origin: 0 50%;
 }
-.aud .han { color: var(--gold-light); text-shadow: 0 0 0.45em rgba(242, 207, 138, 0.4); }
-.aud .tl { color: var(--gold); }
+.song:has(.brews li.on:last-child) .aud:has(.aud-tag)::before { background: var(--peach); }
+.aud .tl { color: var(--ink); }
 .aud-tag {
-  position: absolute; left: 50%; top: 0; transform: translate(-50%, -58%);
-  font-style: normal; font-family: var(--font-sans); font-weight: 500; white-space: nowrap; line-height: 1;
-  font-size: max(14px, calc(var(--han) * 0.2)); letter-spacing: 0.1em;
-  padding: 0.32em 0.75em; border-radius: 999px;
-  background: var(--night); color: var(--gold); border: 1px solid var(--gold-line);
+  /* 底邊落在螢光筆上緣往下一點點（字的上面），小字級時也不會蓋到字；--tag-x：窄螢幕時行首、行尾的詞改成靠邊 */
+  position: absolute; left: 50%; top: calc(var(--han) * 0.07); transform: translate(var(--tag-x, -50%), -100%);
+  font-style: normal; font-family: var(--font-sans); font-weight: 700; white-space: nowrap; line-height: 1;
+  font-size: max(14px, calc(var(--han) * 0.2)); letter-spacing: 0.18em;
+  padding: 0.34em 0.7em 0.34em 0.88em; border-radius: 999px;
+  background: var(--ink-2); color: var(--paper);
 }
 
 .translation {
   margin-top: calc(var(--han) * 0.5); max-width: 36em; text-align: center; text-wrap: balance;
-  font-size: max(18px, calc(var(--han) * 0.3)); line-height: 1.6; color: var(--cream-2);
+  font-size: max(18px, calc(var(--han) * 0.3)); line-height: 1.7; color: var(--ink);
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .meta {
   margin-top: calc(var(--han) * 0.22); display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-  gap: 0.3em 1.6em; font-size: max(18px, calc(var(--han) * 0.28)); color: var(--gold-dim);
+  gap: 0.3em 1.6em; font-size: max(18px, calc(var(--han) * 0.28)); line-height: 1.5; color: var(--ink-2);
 }
-.meta .used { display: inline-flex; align-items: center; gap: 0.45em; }
-.meta .swatch { width: 1.1em; height: 0.75em; border-radius: 0.2em; background: var(--gold-wash); box-shadow: inset 0 0 0 1px var(--gold-line); }
+.meta .used { display: inline-flex; align-items: flex-start; gap: 0.45em; }
+.meta .swatch { flex: none; width: 1.2em; height: 0.8em; margin-top: 0.35em; background: var(--green); clip-path: polygon(0 12%, 8% 0, 100% 6%, 94% 100%, 4% 92%); }
 
 .empty { display: grid; justify-items: center; gap: 1.6vh; text-align: center; max-width: min(100%, 76vh); box-sizing: border-box; padding: 0 2vw; }
-.empty b { font-family: var(--font-kai); font-size: clamp(1.6rem, 5.4vh, 8rem); color: var(--gold); letter-spacing: 0.06em; line-height: 1.25; }
-.empty span { color: var(--cream-2); font-size: clamp(1rem, 2.4vh, 3.6rem); line-height: 1.6; text-wrap: balance; }
+/* 還沒有歌：一枝茶芽的細線稿（一心二葉） */
+.empty::before {
+  content: ""; width: 15vh; height: 15vh; max-width: 40vw; max-height: 40vw; background: var(--green-deep);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='0.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 46V22M24 22C21 16 22 9 24 4c2 5 3 12 0 18zM24 31C16 31 9 26 6 17c9-1 16 4 18 14zM24 31C18 27 12 22 6 17M24 35c8-1 15-7 18-16-9 0-16 5-18 16zM24 35c6-5 12-10 18-16'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='0.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 46V22M24 22C21 16 22 9 24 4c2 5 3 12 0 18zM24 31C16 31 9 26 6 17c9-1 16 4 18 14zM24 31C18 27 12 22 6 17M24 35c8-1 15-7 18-16-9 0-16 5-18 16zM24 35c6-5 12-10 18-16'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.empty b { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.5rem, 5vh, 7rem); color: var(--ink-2); letter-spacing: 0.1em; line-height: 1.3; }
+.empty span { color: var(--ink); font-size: clamp(1rem, 2.4vh, 3.6rem); line-height: 1.75; text-wrap: balance; }
 
-/* 新歌浮現：一句一句、一個字一個字，台羅跟著字出現（--d 是每個字的延遲） */
-@keyframes ink-in { from { opacity: 0; transform: translateY(0.2em) scale(0.96); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+/* 新歌浮現：一句一句、一個字一個字，台羅跟著字出現（--d 是每個字的延遲）；螢光筆從左邊畫過去 */
+@keyframes ink-in { from { opacity: 0; transform: translateY(0.2em) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
-@keyframes glow-in { from { opacity: 0; box-shadow: inset 0 0 0 1px transparent, 0 0 0 transparent; } to { opacity: 1; } }
+@keyframes mark-in { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes tag-in { from { opacity: 0; transform: translate(var(--tag-x, -50%), -55%); } to { opacity: 1; transform: translate(var(--tag-x, -50%), -100%); } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
 @keyframes stamp { from { opacity: 0; transform: rotate(-18deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg); } }
 .song.reveal .seal { animation: stamp 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
@@ -239,41 +281,50 @@ h1, h2, p { margin: 0; }
 .song.reveal .cell .han { animation: ink-in 0.75s var(--ease-out) both; animation-delay: var(--d); }
 .song.reveal .cell .tl { animation: rise-in 0.6s var(--ease-out) both; animation-delay: calc(var(--d) + 0.2s); }
 .song.reveal .cell.rhyme::after { animation: pop-in 0.4s var(--ease-out) both; animation-delay: calc(var(--d) + 0.45s); }
-.song.reveal .aud { animation: glow-in 0.9s ease-out both; animation-delay: var(--d); }
+.song.reveal .aud::before { animation: mark-in 0.6s var(--ease-out) both; animation-delay: var(--d); }
+.song.reveal .aud-tag { animation: tag-in 0.5s var(--ease-out) both; animation-delay: calc(var(--d) + 0.3s); }
 .song.reveal .after { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--end); }
 
-/* 這一壺泡過幾泡：一排小標籤，正在看的那一泡亮起來 */
+/* 這一壺泡過幾泡：一排藥丸標籤（在紙上，所以是淡紙色底），正在看的那一泡是茶褐底、米白字 */
 .brews {
   list-style: none; margin: 0 0 calc(var(--han) * 0.32); padding: 0;
   display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--han) * 0.1); max-width: 100%;
 }
 .brews li {
-  font-size: max(12px, calc(var(--han) * 0.19)); line-height: 1; white-space: nowrap;
-  padding: 0.4em 0.8em; border-radius: 999px;
-  color: var(--muted); background: var(--panel); border: 1px solid var(--panel-line);
+  font-size: max(12px, calc(var(--han) * 0.19)); font-weight: 500; line-height: 1; white-space: nowrap; letter-spacing: 0.08em;
+  padding: 0.42em 0.85em; border-radius: 999px;
+  color: var(--ink-2); background: var(--paper-2);
 }
-.brews li.on { color: var(--night); background: var(--gold); border-color: var(--gold); font-weight: 700; }
-.brews li.more { background: none; border-color: transparent; padding-left: 0; padding-right: 0; }
+.brews li.on { color: var(--paper); background: var(--ink-2); font-weight: 700; }
+.brews li.more { background: none; padding-left: 0; padding-right: 0; }
 .song.reveal .brews { animation: rise-in 0.6s var(--ease-out) both; }
 
 /* ---------- 定稿：一場對褒開始時，放上一壺泡出的歌給歌手唱 ---------- */
 .finale { width: 100%; display: grid; justify-items: center; gap: calc(2.2vh * var(--fit)); }
-.finale-kicker { font-family: var(--font-kai); font-weight: 700; color: var(--gold); font-size: calc(clamp(1.3rem, 4.4vh, 6.4rem) * var(--fit)); letter-spacing: 0.08em; text-align: center; }
-.finale-sub { color: var(--cream-2); font-size: calc(clamp(0.9rem, 2.1vh, 3rem) * var(--fit)); text-align: center; }
+.finale-kicker {
+  font-family: var(--font-display); font-weight: 900; color: var(--ink); background: var(--green);
+  font-size: calc(clamp(1.2rem, 4vh, 6rem) * var(--fit)); letter-spacing: 0.1em; line-height: 1.3; text-align: center;
+  padding: 0.22em 0.9em 0.26em 1em; transform: rotate(-1.5deg);
+  clip-path: polygon(0.4em 0, calc(100% - 0.7em) 0.08em, 100% 0.5em, calc(100% - 0.3em) 100%, 0.7em calc(100% - 0.1em), 0 calc(100% - 0.4em));
+}
+.finale-sub { color: var(--ink-2); font-weight: 500; letter-spacing: 0.18em; font-size: calc(clamp(0.9rem, 2.1vh, 3rem) * var(--fit)); text-align: center; }
 .stanzas {
   display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), auto);
-  gap: calc(2.6vh * var(--fit)) 4.5vw; justify-content: center;
+  gap: calc(2.6vh * var(--fit)) 3.4vw; justify-content: center;
 }
-.stanza { display: grid; gap: calc(0.5vh * var(--fit)); align-content: start; }
-.stanza-label { color: var(--gold-dim); font-size: calc(var(--fh) * 0.4 * var(--fit)); letter-spacing: 0.08em; }
+.stanza { display: grid; gap: calc(0.5vh * var(--fit)); align-content: start; justify-items: start; }
+.stanza-label {
+  color: var(--paper); background: var(--ink-2); border-radius: 999px; padding: 0.12em 0.9em 0.12em 1em; margin-bottom: 0.25em;
+  font-weight: 700; font-size: max(12px, calc(var(--fh) * 0.4 * var(--fit))); line-height: 1.5; letter-spacing: 0.1em;
+}
 .stanza-line { display: grid; }
-.stanza-line .h { font-family: var(--font-kai); font-weight: 700; font-size: calc(var(--fh) * var(--fit)); line-height: 1.22; letter-spacing: 0.1em; color: var(--cream); }
-.stanza-line .h .a { color: var(--gold-light); text-shadow: 0 0 0.45em rgba(242, 207, 138, 0.4); }
-.stanza-line .t { font-family: var(--font-latin); color: var(--tl); font-size: max(10px, calc(var(--fh) * 0.36 * var(--fit))); line-height: 1.35; }
+.stanza-line .h { font-family: var(--font-song); font-weight: 900; font-size: calc(var(--fh) * var(--fit)); line-height: 1.26; letter-spacing: 0.1em; color: var(--ink); }
+.stanza-line .h .a { background: var(--green); padding-left: 0.1em; margin-right: 0.1em; }
+.stanza-line .t { font-family: var(--font-latin); color: var(--ink-2); font-size: max(10px, calc(var(--fh) * 0.36 * var(--fit))); line-height: 1.35; }
 .song.reveal .finale-kicker, .song.reveal .finale-sub { animation: rise-in 0.8s var(--ease-out) both; }
 .song.reveal .stanza { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--d); }
 
-/* ---------- 精靈寫歌中：左邊的茶壺加熱、攪葉子；右邊的歌淡下去，中間一句話 ---------- */
+/* ---------- 精靈寫歌中：左邊的茶壺加熱、攪葉子；右邊的歌淡下去，紙上貼一張歪歪的茶菁綠紙條 ---------- */
 .conjure {
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   display: grid; place-items: center; text-align: center;
@@ -281,24 +332,60 @@ h1, h2, p { margin: 0; }
 }
 .conjure.on { opacity: 1; visibility: visible; transition: opacity 0.8s ease; }
 .conjure-text {
-  font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.08em;
-  font-size: clamp(1.3rem, 4.4vh, 6.4rem); color: var(--cream); padding: 0 1em;
-  text-shadow: 0 0 1em rgba(242, 207, 138, 0.45), 0 0 0.3em rgba(10, 29, 19, 0.9);
+  box-sizing: border-box; max-width: 96%;
+  font-family: var(--font-display); font-weight: 900; letter-spacing: 0.1em; line-height: 1.45; text-wrap: balance;
+  font-size: clamp(1.1rem, min(3.4vh, 4.7cqi), 5rem); color: var(--ink); background: var(--green);
+  padding: 0.55em 1.1em 0.6em 1.2em; transform: rotate(-2.5deg);
+  clip-path: polygon(0.6em 0, calc(100% - 1em) 0.12em, 100% 0.7em, calc(100% - 0.35em) 100%, 0.9em calc(100% - 0.1em), 0 calc(100% - 0.6em), 0.15em 0.4em);
   animation: breathe 3.2s ease-in-out infinite;
 }
-@keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(-1.4deg) translateY(-0.14em); } }
 
-/* ---------- 左邊：這一壺茶（大茶壺占滿左欄；倒茶時縮到左邊、右邊才出現茶杯） ---------- */
-.pot-panel { grid-area: pot; min-height: 0; display: flex; flex-direction: column; gap: 0.8vh; }
-.pot-head { display: flex; align-items: baseline; gap: 0.4vh 1.2vw; flex-wrap: wrap; }
-.pot-head h2 { font-family: var(--font-kai); font-weight: 700; font-size: clamp(1.1rem, 3.2vh, 4.4rem); color: var(--gold); letter-spacing: 0.06em; }
-.count { color: var(--muted); font-size: clamp(0.85rem, 2.1vh, 2.8rem); font-variant-numeric: tabular-nums; }
-.pot-cap { font-family: var(--font-kai); font-weight: 700; color: var(--cream-2); font-size: clamp(0.9rem, 2.5vh, 3.4rem); letter-spacing: 0.04em; }
-.pot-cap em { font-style: normal; color: var(--gold); }
-.pot-wrap { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+/* ---------- 左邊：這一壺茶（大茶壺站在一大塊不規則的茶菁綠剪紙上；倒茶時縮到左邊、右邊才出現茶杯） ---------- */
+.pot-panel { grid-area: pot; min-height: 0; display: flex; flex-direction: column; gap: 0.4vh; }
+.pot-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 1.2vh 1.1vw; flex-wrap: wrap; }
+.pot-head h2 {
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(1.05rem, 2.9vh, 4.2rem); line-height: 1.3;
+  color: var(--ink-2); background: var(--paper); letter-spacing: 0.14em;
+  padding: 0.16em 0.6em 0.2em 0.78em; margin-left: 1.2vw; transform: rotate(-3deg);
+  clip-path: polygon(0.35em 0, calc(100% - 0.6em) 0.06em, 100% 0.45em, calc(100% - 0.2em) 100%, 0.55em calc(100% - 0.06em), 0 calc(100% - 0.4em));
+}
+.count {
+  border-radius: 999px; background: var(--paper); color: var(--ink-2); font-weight: 700; letter-spacing: 0.06em;
+  padding: 0 0.9em; font-size: clamp(0.85rem, 1.9vh, 2.8rem); line-height: 1.7; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.count:empty { display: none; }
+/* 這行字直接落在茶褐底上：墊一塊和底同色的底，風裡的葉子、紙屑從後面飄過時不會和字疊在一起（米白的紙屑和字同色） */
+.pot-cap { font-weight: 500; color: var(--paper); background: var(--ground-deep); padding: 0 0.4em; font-size: clamp(0.9rem, 2.2vh, 3.2rem); letter-spacing: 0.08em; line-height: 1.6; }
+.pot-cap em { font-style: normal; font-weight: 700; color: var(--ink); background: var(--green); padding: 0 0.28em 0 0.36em; }
+.pot-wrap {
+  position: relative; flex: 1; min-height: 0; box-sizing: border-box; padding: 4.4vh 2vw 3.8vh;
+  display: grid; place-items: center; container-type: size;
+}
+/* 茶菁綠的大剪紙；後面再墊一塊歪一點、淡一階的綠（疊紙，不是陰影） */
+.pot-wrap::before, .pot-wrap::after { content: ""; position: absolute; pointer-events: none; }
+.pot-wrap::before {
+  z-index: -1; inset: 0; background: var(--green);
+  clip-path: polygon(2.5% 6%, 52% 0, 96.5% 5%, 100% 56%, 95% 95%, 43% 100%, 5% 94%, 0 42%);
+}
+.pot-wrap::after {
+  z-index: -2; inset: 2% -1.2% -2.6% 1.6%; background: var(--green-2); transform: rotate(-1.6deg);
+  clip-path: polygon(4% 4%, 60% 1%, 98% 9%, 100% 64%, 92% 98%, 36% 100%, 2% 90%, 0 38%);
+}
+/* 茶壺後面、綠色塊上面也有幾片慢慢飄過（寫在 HTML 裡） */
+.drift { position: absolute; inset: 0; pointer-events: none; }
 /* 整個場景是一張 SVG（viewBox 400×280）：茶壺、葉子、茶杯都用同一套座標 */
 .pot { position: relative; width: 100%; aspect-ratio: 400 / 280; }
 @supports (width: 1cqh) { .pot { width: min(100cqw, 100cqh * 400 / 280); } }
+/* 晨光：茶壺背後一塊蜜桃色的半色調網點（整個畫面只有這一處） */
+.pot::before {
+  content: ""; position: absolute; left: 44%; top: -12%; width: 54%; aspect-ratio: 1; pointer-events: none;
+  /* 不認得 cqh 的瀏覽器用 6px 的網點（少了 background-size 會變成一整塊蜜桃色） */
+  background-image: radial-gradient(circle, var(--peach) 28%, transparent 31%); background-size: 6px 6px; background-size: 1.2cqh 1.2cqh;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 20%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 20%, transparent 100%);
+  opacity: 0.8;
+}
 .pot-scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pot-scene g { transform-box: view-box; }
 /* 倒茶：縮小到左邊（--small）→ 繞壺底右邊傾（--tilt）→ 擺正 → 放大回來。茶面反著轉，所以一直是水平的 */
@@ -309,16 +396,21 @@ h1, h2, p { margin: 0; }
 .pot.tilted .tea-level { transform: rotate(calc(var(--tilt) * -1)); }
 .tea-drain { transform: translateY(0px); transition: transform 1.4s ease-in-out; }
 .pot.streaming .tea-drain { transform: translateY(var(--drain)); }
-.pot-scene .glass { fill: rgba(244, 239, 227, 0.05); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2.2; }
-.pot-scene .glass-hi { fill: none; stroke: rgba(255, 255, 255, 0.22); stroke-width: 3; stroke-linecap: round; }
-.pot-scene .handle { fill: none; stroke: rgba(244, 239, 227, 0.5); stroke-width: 9; stroke-linecap: round; }
-.pot-scene .lid { fill: rgba(244, 239, 227, 0.1); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2; }
-.pot-scene .knob { fill: var(--gold-dim); }
+/* 玻璃是墨色的線；壺裡沒有茶的地方是淡一階的綠（看得穿的玻璃） */
+.pot-scene .glass { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.pot-scene .spout { fill: var(--green-2); }
+.pot-scene .air { fill: var(--green-2); }
+.pot-scene .glass-hi { fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; opacity: 0.7; }
+.pot-scene .handle { fill: none; stroke: var(--ink); stroke-width: 10; stroke-linecap: round; }
+.pot-scene .handle-in { fill: none; stroke: var(--green-2); stroke-width: 4.8; stroke-linecap: round; }
+.pot-scene .lid { fill: var(--green-2); stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+.pot-scene .knob { fill: var(--ochre); stroke: var(--ink); stroke-width: 2.6; }
+.pot-scene .art { fill: none; stroke: var(--green-deep); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pot-scene .tea { transition: y 2.2s var(--ease-out), fill 2.2s ease; }
-.pot-scene .surface { fill: rgba(255, 246, 222, 0.28); transition: cy 2.2s var(--ease-out); transform-box: fill-box; transform-origin: center; }
+.pot-scene .surface { fill: var(--paper); fill-opacity: 0.45; stroke: var(--ink); stroke-width: 1.1; transition: cy 2.2s var(--ease-out); transform-box: fill-box; transform-origin: center; }
 .steam { opacity: calc(0.15 + var(--strength, 0) * 0.75); transition: opacity 2s ease; }
 .steam path {
-  fill: none; stroke: rgba(244, 239, 227, 0.55); stroke-width: 3; stroke-linecap: round;
+  fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round;
   opacity: 0; animation: steam 5.5s ease-in-out infinite; animation-delay: var(--sd, 0s);
 }
 @keyframes steam {
@@ -328,8 +420,11 @@ h1, h2, p { margin: 0; }
 }
 .pot.brewed .steam, .pot.heating .steam { opacity: 1; }
 .pot.brewed .steam path, .pot.heating .steam path { animation-duration: 2.4s; }
-/* 加熱：壺底下的火光一閃一閃，茶面晃動，葉子被攪著轉 */
+/* 加熱：壺底下一排剪紙的小火苗一閃一閃，茶面晃動，葉子被攪著轉 */
 .heat { opacity: 0; transition: opacity 1.2s ease; }
+.heat .flame { fill: var(--peach); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.heat .core { fill: var(--rose); }
+.heat .burner { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; }
 .pot.heating .heat { opacity: 1; animation: flicker 0.9s ease-in-out infinite alternate; }
 @keyframes flicker { from { opacity: 0.65; } to { opacity: 1; } }
 .pot.heating .surface { animation: wobble 0.7s ease-in-out infinite alternate; }
@@ -346,10 +441,15 @@ h1, h2, p { margin: 0; }
 /* 茶杯：平常收起來，倒茶時從右邊出現、茶流進去滿起來 */
 .cup-wrap { opacity: 0; transform: translateX(16px); transition: opacity 0.5s ease, transform 0.6s var(--ease-out); }
 .pot.small .cup-wrap { opacity: 1; transform: translateX(0px); transition-delay: 0.35s; }
-.cup { fill: rgba(244, 239, 227, 0.08); stroke: rgba(244, 239, 227, 0.55); stroke-width: 2; }
+.cup { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+#cup-rim { fill: var(--paper); fill-opacity: 0.4; }
 .cup-tea { fill: var(--brew, #C99A45); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0.04); transition: transform 0.6s ease, fill 2s ease; }
 .pot.streaming .cup-tea { transform: scaleY(1); transition: transform 1.3s ease 0.35s, fill 2s ease; }
-.stream { fill: none; stroke: var(--brew, #C99A45); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+.stream {
+  fill: none; stroke: var(--brew, #C99A45); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
+  /* 清淡的茶湯和茶菁綠的色塊太接近：茶流外面描一圈墨線（零模糊的位移，是線不是陰影），和茶杯的線一樣粗 */
+  filter: drop-shadow(1.3px 0 0 var(--ink)) drop-shadow(-1.3px 0 0 var(--ink)) drop-shadow(0 1.3px 0 var(--ink)) drop-shadow(0 -1.3px 0 var(--ink));
+}
 .pot.streaming .stream { animation: pour 1.6s ease-in-out both; }
 @keyframes pour {
   0% { opacity: 1; stroke-dashoffset: 100; }
@@ -365,39 +465,72 @@ h1, h2, p { margin: 0; }
 .pot.tilted .pleaf.dry { opacity: 0 !important; }
 .pleaf .bob { transform-box: fill-box; transform-origin: center; animation: bob var(--bd, 4s) ease-in-out infinite alternate; }
 @keyframes bob { from { transform: translateY(-0.1em) rotate(-3deg); } to { transform: translateY(0.1em) rotate(3deg); } }
-.pleaf .leaf { fill: var(--tea); }
-.pleaf .vein { stroke: rgba(15, 42, 28, 0.7); stroke-width: 1.4; fill: none; }
+/* 葉子上的字：明體的墨色字，外面一圈米白的紙邊（像剪下來的字），從最淡到最濃的茶湯上都讀得到 */
+.pleaf .leaf { fill: var(--green); stroke: var(--green-deep); stroke-width: 1.6; stroke-linejoin: round; }
+.pleaf .vein { stroke: var(--green-deep); stroke-width: 1.6; fill: none; }
 .pleaf text {
-  font-family: var(--font-kai); font-weight: 700; fill: var(--cream); dominant-baseline: central;
-  paint-order: stroke; stroke: rgba(10, 29, 19, 0.85); stroke-width: 0.2em; stroke-linejoin: round;
+  font-family: var(--font-song); font-weight: 900; fill: var(--ink); dominant-baseline: central;
+  paint-order: stroke; stroke: var(--paper); stroke-width: 0.3em; stroke-linejoin: round;
 }
-.pleaf.newest .leaf { fill: var(--gold); }
-.pleaf.newest text { fill: var(--gold-light); }
+/* 越舊越淡（renderPot 給 1 → 0.45）。在最濃的茶湯上，淡到 0.6 以下時字和紙邊的對比不到 4.5：最舊的那幾片（第 17 片起）只淡到 0.6。
+   倒茶時排不下的 .dry 照樣整片淡掉（上面那條的權重比較高） */
+.pleaf:nth-last-child(n+17) { opacity: 0.6 !important; }
+/* 最新送進來的那一片：蜜桃粉 */
+.pleaf.newest .leaf { fill: var(--peach); stroke: var(--rose); }
+.pleaf.newest .vein { stroke: var(--rose); }
+.pleaf.newest text { stroke: var(--peach); }
 
-.foot { grid-area: foot; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: clamp(0.8rem, 1.75vh, 2.4rem); color: var(--muted); }
-.conn { display: inline-flex; align-items: center; gap: 0.5em; }
-.conn::before { content: ""; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--muted); }
-.conn.ok::before { background: var(--tea); }
-.conn.demo::before { background: var(--gold); }
-.conn.error::before { background: var(--seal-bright); }
-.hint { transition: opacity 0.6s ease; }
+.foot {
+  grid-area: foot; position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  font-size: clamp(0.8rem, 1.75vh, 2.4rem); line-height: 1.5; letter-spacing: 0.08em; color: var(--paper);
+}
+/* 頁尾的字落在山形色塊上，飄的葉子、紙屑會經過：字後面墊一小張最深色的剪紙（和近的那座山同色，平常幾乎看不出來） */
+.conn, .hint { background: var(--ground-dark); padding: 0.1em 0.8em; }
+.conn { display: inline-flex; align-items: center; gap: 0.5em; clip-path: polygon(0.4em 0, 100% 0.12em, calc(100% - 0.35em) 100%, 0 calc(100% - 0.15em)); }
+.hint { clip-path: polygon(0.3em 0.1em, calc(100% - 0.4em) 0, 100% 100%, 0 calc(100% - 0.12em)); }
+.conn::before { content: ""; flex: none; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--grey); }
+.conn.ok::before { background: var(--green); }
+.conn.demo::before { background: var(--ochre); }
+.conn.error::before { background: var(--peach); }
+.hint { color: var(--ochre-light); transition: opacity 0.6s ease; }
 .calm .hint { opacity: 0; }
 
-/* ---------- 窄螢幕或直立：上下排、可以往下捲 ---------- */
+/* ---------- 窄螢幕或直立：上下排、可以往下捲（字級改跟著寬度） ---------- */
 @media (max-width: 900px), (max-aspect-ratio: 1/1) {
   .stage {
     height: auto; min-height: 100vh; min-height: 100dvh;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     grid-template-areas: "head" "song" "pot" "foot";
-    row-gap: 3vh; padding-top: max(20px, 3vh);
+    row-gap: max(18px, 2.4vh); padding-top: max(20px, 3vh);
   }
-  .song-area { min-height: 52vh; padding: 2vh 0; }
+  .head { gap: 12px 3vw; }
+  .mark { width: 44px; height: 44px; margin-right: -8px; font-size: 13px; }
+  .head h1 { font-size: clamp(1.25rem, 5.8vw, 2.6rem); }
+  .head-art { display: none; }
+  .cycle { padding: 3px 16px; font-size: clamp(0.94rem, 3.6vw, 1.5rem); }
+  .song-area { min-height: min(52vh, 130vw); margin: max(18px, 2.4vh) 3vw; padding: 2vh 0; }
   .song { --han: min(6.4vh, 9.5vw); }
   @supports (width: 1cqi) { .song { --han: min(6.4vh, 9.9cqi); } }
-  .conjure-text { font-size: clamp(1.1rem, 6vw, 2.2rem); padding: 0 8px; }
-  .pot-wrap { flex: none; height: 38vh; }
-  .moon { left: auto; right: -5vh; top: -4vh; }
+  .cell .tl, .tl-line { font-size: max(11px, calc(var(--han) * 0.25)); }
+  /* 「來自觀眾」比一個字寬：行首的詞靠左、行尾的詞靠右，不會被歌區剪掉 */
+  .aud-tag { font-size: 12px; letter-spacing: 0.14em; }
+  .cells > .aud:first-child .aud-tag { left: 0; --tag-x: -3px; }
+  .cells > .aud:last-child .aud-tag { left: auto; right: 0; --tag-x: 3px; }
+  .empty::before { width: 26vw; height: 26vw; }
+  .empty b { font-size: clamp(1.4rem, 6.4vw, 3rem); }
+  .empty span { font-size: clamp(0.94rem, 4vw, 1.6rem); }
+  .finale-kicker { font-size: calc(clamp(1.15rem, 5.2vw, 2.6rem) * var(--fit)); }
+  .finale-sub { font-size: calc(clamp(0.8rem, 3.4vw, 1.4rem) * var(--fit)); letter-spacing: 0.1em; }
+  .conjure-text { font-size: clamp(1.1rem, 5.4vw, 2.2rem); padding: 0.5em 0.9em 0.55em 1em; }
+  .pot-head { gap: 8px 12px; }
+  .pot-head h2 { font-size: clamp(1.1rem, 5vw, 2.2rem); margin-left: 6px; transform: rotate(-3deg); }
+  .count { font-size: clamp(0.94rem, 3.6vw, 1.4rem); }
+  .pot-cap { flex-basis: 100%; padding: 0; font-size: clamp(0.94rem, 3.8vw, 1.5rem); }
+  .pot-wrap { flex: none; height: min(38vh, 84vw); padding: 7% 5% 6%; }
+  .sheet-paper::after { right: -9vw; top: -11vw; width: 26vw; height: 26vw; border-width: 1.1vw; }
+  .hills { height: 12vh; }
+  .foot { font-size: clamp(0.94rem, 3.6vw, 1.3rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -407,16 +540,14 @@ h1, h2, p { margin: 0; }
 </style>
 
 <div class="sky" aria-hidden="true">
-  <svg class="stars" id="stars" preserveAspectRatio="none" viewBox="0 0 1000 650"></svg>
-  <div class="moon"></div>
-  <div class="mist"></div>
   <svg class="hills" viewBox="0 0 1600 400" preserveAspectRatio="none">
-    <path fill="#143A25" d="M0 205C120 168 205 118 305 138c100 20 160-40 262-50 100-10 158 60 258 50 120-12 180-70 300-60 120 10 182 70 282 55 80-12 140-26 193-16V400H0Z"/>
-    <path fill="#10301E" d="M0 262c140-30 222-62 342-47 120 15 180-35 300-40 120-5 180 55 320 50 140-5 200-45 320-35 120 10 220 50 318 40V400H0Z"/>
-    <g fill="none" stroke="rgba(181,204,151,0.07)" stroke-width="2">
-      <path d="M90 300c170-22 330-30 470-14"/><path d="M130 318c160-18 320-24 470-10"/><path d="M1020 290c160-20 310-18 470-2"/><path d="M1060 308c150-16 300-14 440 0"/>
+    <path class="far" d="M0 205C120 168 205 118 305 138c100 20 160-40 262-50 100-10 158 60 258 50 120-12 180-70 300-60 120 10 182 70 282 55 80-12 140-26 193-16V400H0Z"/>
+    <g class="rows">
+      <path d="M40 242C130 212 215 172 300 180s170-36 262-44"/><path d="M70 286C160 254 240 218 320 224s160-32 250-40"/>
+      <path d="M640 152c70 4 120 32 200 28s180-64 290-56"/><path d="M660 198c70 6 130 28 210 24s170-54 270-48"/>
+      <path d="M1180 124c90 12 150 52 230 46s120-18 180-14"/><path d="M1200 168c80 12 140 44 220 40s120-14 170-12"/>
     </g>
-    <path fill="#0B2416" d="M0 322c200-30 362-22 522-12 180 12 300-30 480-25 180 5 300 35 598 15V400H0Z"/>
+    <path class="near" d="M0 322c200-30 362-22 522-12 180 12 300-30 480-25 180 5 300 35 598 15V400H0Z"/>
   </svg>
   <div id="flies"></div>
 </div>
@@ -427,6 +558,13 @@ h1, h2, p { margin: 0; }
       <span class="mark" aria-hidden="true">相褒</span>
       <h1>大家泡的相褒歌</h1>
     </div>
+    <!-- 細線稿：一來一往的兩個對話框（相褒），阿妹那一個裡面是一顆心 -->
+    <svg class="head-art" viewBox="0 0 96 56" aria-hidden="true">
+      <path d="M10 4h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H22l-9 8v-8h-3a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/>
+      <path d="M13 13h24M13 20h15"/>
+      <path d="M58 18h28a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-2v8l-9-8H58a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z"/>
+      <path class="heart" d="M72 39c-5-3.2-8-6.2-8-9.6a3.7 3.7 0 0 1 8-1.3 3.7 3.7 0 0 1 8 1.3c0 3.4-3 6.4-8 9.600z"/>
+    </svg>
     <p class="cycle" id="cycle" hidden></p>
   </header>
 
@@ -437,20 +575,27 @@ h1, h2, p { margin: 0; }
       <p class="pot-cap" id="pot-cap"></p>
     </header>
     <div class="pot-wrap">
+      <div class="drift" aria-hidden="true">
+        <i class="fly deep" style="--x:84%;--y:10%;--dx:-34vw;--dy:20vh;--s:2.6vmin;--r0:25deg;--r1:-230deg;--dur:41s;--delay:-7s"></i>
+        <i class="fly scrap" style="--x:96%;--y:44%;--dx:-40vw;--dy:12vh;--s:2vmin;--r0:140deg;--r1:420deg;--dur:47s;--delay:-29s"></i>
+        <i class="fly light" style="--x:58%;--y:4%;--dx:-26vw;--dy:30vh;--s:3vmin;--r0:300deg;--r1:80deg;--dur:36s;--delay:-18s"></i>
+        <i class="fly peach" style="--x:90%;--y:70%;--dx:-38vw;--dy:8vh;--s:2.2vmin;--r0:60deg;--r1:-160deg;--dur:53s;--delay:-40s"></i>
+        <i class="fly deep" style="--x:40%;--y:72%;--dx:-22vw;--dy:14vh;--s:2vmin;--r0:200deg;--r1:500deg;--dur:33s;--delay:-12s"></i>
+      </div>
       <div class="pot" id="pot">
         <!-- 座標：大茶壺不縮放時就是 viewBox；壺身、茶杯、茶流的形狀由 setupPot() 照「茶壺的形狀」畫上去 -->
         <svg class="pot-scene" viewBox="0 0 400 280" aria-hidden="true">
           <defs>
-            <radialGradient id="heat-glow" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stop-color="#FFB45C" stop-opacity="0.95"/>
-              <stop offset="0.45" stop-color="#E0654F" stop-opacity="0.55"/>
-              <stop offset="1" stop-color="#B9402F" stop-opacity="0"/>
-            </radialGradient>
             <clipPath id="pot-body"><path id="pot-body-clip"/></clipPath>
             <clipPath id="cup-body"><path id="cup-clip"/></clipPath>
           </defs>
           <g class="pot-move">
-            <ellipse class="heat" cx="187" cy="274" rx="128" ry="8" fill="url(#heat-glow)"/>
+            <!-- 加熱時壺底下的小火苗（剪紙，平的） -->
+            <g class="heat">
+              <path class="burner" d="M112 293H262"/>
+              <path class="flame" d="M137 292c-8-6-6-14 0-22 6 8 8 16 0 22zM162 292c-8-6-6-15 0-24 6 9 8 18 0 24zM187 292c-9-6-7-16 0-26 7 10 9 20 0 26zM212 292c-8-6-6-15 0-24 6 9 8 18 0 24zM237 292c-8-6-6-14 0-22 6 8 8 16 0 22z"/>
+              <path class="core" d="M137 291c-3-3-2-6 0-9 2 3 3 6 0 9zM162 291c-3-3-2-7 0-10 2 3 3 7 0 10zM187 291c-3-3-3-7 0-11 3 4 3 8 0 11zM212 291c-3-3-2-7 0-10 2 3 3 7 0 10zM237 291c-3-3-2-6 0-9 2 3 3 6 0 9z"/>
+            </g>
             <g class="steam">
               <path d="M160 50c-9-11 9-20 0-31s7-20 0-29" style="--sd:0s"/>
               <path d="M187 44c-9-11 9-20 0-31s7-20 0-29" style="--sd:1.8s"/>
@@ -458,8 +603,10 @@ h1, h2, p { margin: 0; }
             </g>
             <g class="pot-tilt">
               <path class="handle" d="M64 136Q2 126 6 190Q10 238 80 232"/>
-              <path class="glass" d="M312 206Q352 190 368 142L380 116Q386 104 378 104L360 124Q346 166 314 168Z"/>
+              <path class="handle-in" d="M64 136Q2 126 6 190Q10 238 80 232"/>
+              <path class="glass spout" d="M312 206Q352 190 368 142L380 116Q386 104 378 104L360 124Q346 166 314 168Z"/>
               <g clip-path="url(#pot-body)">
+                <rect class="air" x="-120" y="-120" width="640" height="520"/>
                 <g class="tea-level"><g class="tea-drain">
                   <rect class="tea" id="pot-tea" x="-120" y="134" width="640" height="400" fill="#E6E3A6"/>
                   <ellipse class="surface" id="pot-surface" cx="187" cy="134" rx="320" ry="3.5"/>
@@ -468,11 +615,13 @@ h1, h2, p { margin: 0; }
                 <g id="pot-leaves"></g></g>
               </g>
               <path class="glass" id="pot-outline"/>
-              <path class="glass-hi" d="M80 152Q70 200 102 234"/>
+              <path class="glass-hi" d="M62 150Q56 190 76 220"/>
               <path class="lid" d="M112 94Q187 46 262 94Z"/>
               <ellipse class="knob" cx="187" cy="64" rx="15" ry="8"/>
             </g>
           </g>
+          <!-- 細線稿：一枝茶芽（一心二葉） -->
+          <path class="art" transform="translate(8 2) rotate(-14 36 36) scale(1.5)" d="M24 46V22M24 22C21 16 22 9 24 4c2 5 3 12 0 18zM24 31C16 31 9 26 6 17c9-1 16 4 18 14zM24 31C18 27 12 22 6 17M24 35c8-1 15-7 18-16-9 0-16 5-18 16zM24 35c6-5 12-10 18-16"/>
           <path class="stream" id="pot-stream" pathLength="100"/>
           <g class="cup-wrap">
             <g clip-path="url(#cup-body)"><rect class="cup-tea" id="cup-tea"/></g>
@@ -484,6 +633,8 @@ h1, h2, p { margin: 0; }
     </div>
   </section>
 
+  <!-- 歌後面的紙（裝飾）：一張米白的剪紙，後面墊一塊歪一點的茶菁綠 -->
+  <div class="sheet" aria-hidden="true"><i class="sheet-back"></i><i class="sheet-paper"></i></div>
   <main class="song-area" aria-label="精靈寫的相褒歌">
     <article class="song" id="song"></article>
     <div class="conjure" id="conjure" aria-hidden="true">
@@ -1452,24 +1603,20 @@ h1, h2, p { margin: 0; }
     if (conn.textContent !== text) conn.textContent = text;
   }
 
-  // ---------- 背景：星星、螢火 ----------
+  // ---------- 背景：風裡慢慢飄的茶葉與紙屑（平的色塊，不發光；只是裝飾） ----------
   function decorate() {
     const rnd = mulberry32(20261108);
-    let stars = '';
-    for (let i = 0; i < 70; i++) {
-      const x = (rnd() * 1000).toFixed(1), y = (rnd() * 600).toFixed(1);
-      const r = (0.6 + rnd() * 1.3).toFixed(2);
-      const o = (0.25 + rnd() * 0.55).toFixed(2);
-      const tw = i % 4 === 0 ? ` class="tw" style="--tw:${(3 + rnd() * 5).toFixed(1)}s;--td:${(rnd() * 5).toFixed(1)}s"` : '';
-      stars += `<circle cx="${x}" cy="${y}" r="${r}" opacity="${o}"${tw}/>`;
-    }
-    $('#stars').innerHTML = stars;
     const flies = $('#flies');
-    for (let i = 0; i < 8; i++) {
-      const f = el('i', 'fly');
-      f.style.cssText = `--x:${(5 + rnd() * 90).toFixed(1)}%;--y:${(52 + rnd() * 40).toFixed(1)}%;` +
-        `--dx:${(rnd() * 120 - 60).toFixed(0)}px;--dy:${(-30 - rnd() * 90).toFixed(0)}px;` +
-        `--dur:${(9 + rnd() * 9).toFixed(1)}s;--delay:${(rnd() * -12).toFixed(1)}s`;
+    // 顏色寫在 CSS 的類別上：茶菁綠的葉子為主，幾片米白、赭金的紙屑，偶爾一片蜜桃粉
+    const kinds = ['', 'scrap', 'light', '', 'scrap ochre', '', 'peach', 'scrap', 'light', ''];
+    for (let i = 0; i < 18; i++) {
+      const f = el('i', ('fly ' + kinds[i % kinds.length]).trim());
+      const dur = 26 + rnd() * 26;
+      const high = i % 3 === 0;   // 每三片有一片從頁首那一帶橫著飄過（那裡沒有被色塊擋住）
+      f.style.cssText = `--x:${(8 + rnd() * 100).toFixed(1)}%;--y:${(high ? 1 + rnd() * 8 : -6 + rnd() * 96).toFixed(1)}%;` +
+        `--dx:${(-14 - rnd() * 24).toFixed(0)}vw;--dy:${(high ? 1 + rnd() * 4 : 6 + rnd() * 20).toFixed(0)}vh;` +
+        `--s:${(1.6 + rnd() * 1.8).toFixed(2)}vmin;--r0:${(rnd() * 360).toFixed(0)}deg;--r1:${(rnd() * 720 - 360).toFixed(0)}deg;` +
+        `--dur:${dur.toFixed(1)}s;--delay:${(-rnd() * dur).toFixed(1)}s`;
       flies.append(f);
     }
   }
