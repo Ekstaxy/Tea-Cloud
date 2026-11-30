@@ -40,7 +40,7 @@ test('dump-prompts：候選歌數照 compose；中央例子帶一定要用的詞
     assert.ok(cen.includes(`最舊的 ${central.REQUIRED_PER_SONG} 個`));
     assert.equal((cen.match(/【一定要用】/g) || []).length >= central.REQUIRED_PER_SONG, true);
     assert.ok(cen.includes('這次一定要用觀眾剛送來的「心肝」'), '壞例子少了一定要用的詞，修正訊息要點名');
-    assert.ok(cen.includes('用了 雲霧、心肝、歌聲'));
+    assert.ok(cen.includes('用了 月娘、雲霧、茶芳、心肝、數念、歌聲'), '素材不到 10 個詞：全部用上');
 
     for (const f of ['1-個人-系統指示.md', '4-中央-系統指示.md']) {
       const s = read(f);

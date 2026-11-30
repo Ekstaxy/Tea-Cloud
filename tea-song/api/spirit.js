@@ -16,8 +16,9 @@ const { createStore, defaultStore } = require('../lib/spirit/store.js');
 const { saveOffer } = require('../lib/spirit/central.js');
 
 const MAX_BODY = 4096;
-// vercel.json 給函式 120 秒，留一點時間把錯誤那一行送出去
-const TIME_BUDGET_MS = 110000;
+// 整個流程最多 20 秒（2026-11-25 使用者的原則：手機的個人歌低於 20 秒；對褒、投影端不受限，照舊 110 秒）。
+// 一般速度一次呼叫約 12–18 秒，所以實際上只寫一次：接受不了就回錯誤，不修正（剩不到 REPAIR_MIN_MS 就不修，見 lib/spirit/compose.js）
+const TIME_BUDGET_MS = 20000;
 const NDJSON = 'application/x-ndjson; charset=utf-8';
 // 錯誤代碼 → 固定的訊息；手機照代碼換成自己的說法（answer_too_long、blocked_answer 另外帶 question：哪一題）
 const MSG = {

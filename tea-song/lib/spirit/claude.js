@@ -60,14 +60,15 @@ const SCHEMA = obj({
 const WIRE_SCHEMA = transformJSONSchema(SCHEMA);
 
 // 中央模式（投影端，lib/spirit/central.js）：參考歌由程式選好，不要 reference_id、why、words。
-// 用到的觀眾詞是 2–4 個，同樣用固定欄位 u1–u4（沒用到的填空字串），不用長度要緊的陣列。
+// 用到的觀眾詞最多 14 個（check.js 的 CENTRAL_MAX_USED），同樣用固定欄位 u1–u14（沒用到的填空字串），不用長度要緊的陣列。
+const USED_KEYS = Array.from({ length: 14 }, (_, i) => `u${i + 1}`);
 const CENTRAL_SCHEMA = obj({
   song: obj({
     title: STR,
     lines: obj({ l1: LINE, l2: LINE, l3: LINE, l4: LINE }),
     translation: STR,
   }),
-  used: obj({ u1: STR, u2: STR, u3: STR, u4: STR }),
+  used: obj(Object.fromEntries(USED_KEYS.map((k) => [k, STR]))),
 });
 const CENTRAL_WIRE_SCHEMA = transformJSONSchema(CENTRAL_SCHEMA);
 
@@ -210,5 +211,5 @@ module.exports = {
   MODEL, MAX_TOKENS, EFFORTS, DEFAULT_EFFORT, SCHEMA, WIRE_SCHEMA, SpiritError,
   fastOf,
   request, readReply, createModel, describeError, effortOf,
-  CENTRAL_SCHEMA, CENTRAL_WIRE_SCHEMA,
+  CENTRAL_SCHEMA, CENTRAL_WIRE_SCHEMA, USED_KEYS,
 };

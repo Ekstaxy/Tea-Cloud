@@ -124,14 +124,17 @@ function clone(x) {
   return JSON.parse(JSON.stringify(x));
 }
 
-/** 精靈的回答（照送出去的 schema：l1–l4、u1–u4 固定欄位） */
+/** 精靈的回答（照送出去的 schema：l1–l4、u1–u14 固定欄位） */
 function centralWire(song, used) {
   const u = used || [];
   return {
     song: { title: song.title, lines: { l1: song.lines[0], l2: song.lines[1], l3: song.lines[2], l4: song.lines[3] }, translation: song.translation },
-    used: { u1: u[0] || '', u2: u[1] || '', u3: u[2] || '', u4: u[3] || '' },
+    used: Object.fromEntries(claude.USED_KEYS.map((k, i) => [k, u[i] || ''])),
   };
 }
+// 這些測試看的是待寫佇列、鎖、怪詞的流程，詞庫只有幾個詞：一首至少 2 個觀眾詞（SPIRIT_CENTRAL_MIN_WORDS）。
+// 預設的至少 10 個另外測（「一首至少 10 個觀眾詞」那幾個測試）
+const MIN2 = { SPIRIT_CENTRAL_MIN_WORDS: '2' };
 /** checkCentral 看的形狀（陣列） */
 function centralOut(song, used) {
   return { song: clone(song), used: used || [] };
@@ -551,7 +554,7 @@ test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就
   await central.addWord(store, WORDS[3], c.t); // 雲 被送了兩次
   // 待寫（最舊的在前）：平安 數念 半暝 雲 透早 → 第一首一定要用 平安、數念、半暝
   const model = fakeModel([fakeResponse(centralWire(SONG_C, ['半暝', '數念', '平安'])), fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
-  await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+  await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
     const url = base + '/api/central';
     let r = await postJson(url, {});
     assert.equal(r.status, 200);
@@ -626,7 +629,7 @@ test('POST /api/central：歌裡少了一定要用的詞 → 送回修正（格�
   await seed(store, WORDS, c.t);
   await pendingOnly(store, ['雲', '透早', '數念', '半暝']);
   const model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲'])), fakeResponse(centralWire(SONG_A3, ['透早', '雲', '數念']))]);
-  await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+  await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
     const r = await postJson(base + '/api/central', {});
     assert.equal(r.status, 200);
     const body = await r.json();
@@ -646,7 +649,7 @@ test('POST /api/central：鎖拿不到回 202（不呼叫精靈）；鎖過期�
   await pendingOnly(store, ['透早', '雲']);
   await store.set(KEY.lock, 'someone', { nx: true, ex: 150 });
   const model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
-  await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+  await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
     const r = await postJson(base + '/api/central', {});
     assert.equal(r.status, 202);
     assert.deepEqual(await r.json(), { generating: true });
@@ -668,7 +671,7 @@ test('POST /api/central：精靈一直沒用到觀眾的詞 → 修 2 次還是�
   // 「茶米」不是觀眾送來的詞，「平安」沒有出現在歌詞裡
   const model = fakeModel([fakeResponse(centralWire(SONG_A, ['茶米', '平安']))]);
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const r = await postJson(base + '/api/central', {});
       assert.equal(r.status, 500);
       assert.deepEqual(await r.json(), { error: '精靈這次沒唱好' });
@@ -695,7 +698,7 @@ test('POST /api/central：只差聲調的歌第一次就存（200，不修正）
   const down = () => { throw new Anthropic.APIConnectionError({ message: 'socket hang up' }); };
   const model = fakeModel([fakeResponse(centralWire(toneBad, ['透早', '雲'])), down]);
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const r = await postJson(base + '/api/central', {});
       assert.equal(r.status, 200);
       const body = await r.json();
@@ -714,7 +717,7 @@ test('POST /api/central：只差聲調的歌第一次就存（200，不修正）
   await seed(store2, WORDS, c.t);
   const bad = fakeModel([fakeResponse(centralWire(SONG_A, ['茶米', '平安'])), down]);
   const logs2 = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model: bad, env: {}, store: store2, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model: bad, env: MIN2, store: store2, now: c.now }) }, async (base) => {
       assert.equal((await postJson(base + '/api/central', {}, '203.0.113.8')).status, 500);
     });
   });
@@ -762,15 +765,16 @@ test('Redis 連不上：GET／POST /api/central 與 /api/word 回 503（固定�
 
 test('checkCentral：合格的歌通過；沒用到 wordsUsed 的詞、不是觀眾的詞、個數不對、重複 → 錯誤', () => {
   const offered = WORDS.map((w) => w.han);
-  const ctx = { data, offered, history: [] };
+  const ctx = { data, offered, history: [], env: MIN2 };
   assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), ctx).ok, true);
   const errs = (used, c) => checkCentral(centralOut(SONG_A, used), c || ctx).errors;
   assert.ok(errs(['透早', '平安']).some((e) => e.includes('「平安」沒有出現在歌詞裡')));
   assert.ok(errs(['透早', '茶米']).some((e) => e.includes('「茶米」不是觀眾送來的詞')));
-  assert.ok(errs(['透早']).some((e) => e.includes('2–4 個')), '少於 2 個');
+  assert.ok(errs(['透早']).some((e) => e.includes('2–14 個')), '少於 2 個');
   assert.ok(errs([]).some((e) => e.includes('這次是 0 個')), 'wordsUsed 沒填');
   assert.ok(errs(['透早', '透早']).some((e) => e.includes('重複')));
-  assert.ok(errs(['透早', '雲', '平安', '數念', '半暝']).some((e) => e.includes('這次是 5 個')));
+  const many = Array.from({ length: 15 }, (_, i) => '詞' + String.fromCharCode(0x4e00 + i));
+  assert.ok(errs(many).some((e) => e.includes('這次是 15 個')), '多於 14 個');
   // 詞庫只有一個不同的詞時，用一個就夠
   assert.equal(checkCentral(centralOut(SONG_A, ['雲']), { data, offered: ['雲'], history: [], minUsed: 1 }).ok, true);
   // 格律照個人模式檢查
@@ -786,23 +790,23 @@ test('checkCentral：第 1 句和最近 20 首的任何一句相同、或任何�
   // 第一句和上一首的第 3 句一樣
   const s1 = centralOut(SONG_B, ['半暝', '數念']);
   s1.song.lines[0] = clone(SONG_A.lines[2]);
-  const e1 = checkCentral(s1, { data, offered, history: [{ lines: a }] }).errors;
+  const e1 = checkCentral(s1, { data, offered, history: [{ lines: a }], env: MIN2 }).errors;
   assert.ok(e1.some((e) => e.startsWith(`第 1 句「${SONG_A.lines[2].han}」和之前唱過的歌一模一樣，開頭要換新的`)), e1.join('\n'));
   // 第 2 句和之前的歌一模一樣
   const s2 = centralOut(SONG_B, ['半暝', '數念']);
   s2.song.lines[1] = L('雲霧圍山若白紗', 'hûn bū uî suann ná pe̍h se');
-  const e2 = checkCentral(s2, { data, offered, history: [{ lines: other }, { lines: a }] }).errors;
+  const e2 = checkCentral(s2, { data, offered, history: [{ lines: other }, { lines: a }], env: MIN2 }).errors;
   assert.ok(e2.some((e) => e.startsWith('第 2 句「雲霧圍山若白紗」和之前唱過的歌一模一樣')), e2.join('\n'));
   // 比對最近 20 首；第 21 首以前的不算
   const history = Array.from({ length: CENTRAL_REPEAT }, () => ({ lines: other }));
   assert.equal(CENTRAL_REPEAT, 20);
-  assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered, history: [...history, { lines: a }] }).ok, true);
-  assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered, history: [...history.slice(1), { lines: a }] }).ok, false);
+  assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered, history: [...history, { lines: a }], env: MIN2 }).ok, true);
+  assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered, history: [...history.slice(1), { lines: a }], env: MIN2 }).ok, false);
 });
 
 test('checkCentral：required（一定要用的詞）要原樣寫進歌裡、也填進 used；不在 offered 裡也算可以用的詞', () => {
   const offered = WORDS.map((w) => w.han);
-  const ctx = (required) => ({ data, offered, history: [], required });
+  const ctx = (required) => ({ data, offered, history: [], required, env: MIN2 });
   const used = (r) => r.issues.filter((i) => i.code === 'used');
   assert.equal(checkCentral(centralOut(SONG_A, ['透早', '雲']), ctx(['雲'])).ok, true);
   const missing = checkCentral(centralOut(SONG_A, ['透早', '雲']), ctx(['數念']));
@@ -811,7 +815,7 @@ test('checkCentral：required（一定要用的詞）要原樣寫進歌裡、也
   const unlisted = checkCentral(centralOut(SONG_A, ['透早']), Object.assign(ctx(['雲']), { minUsed: 1 }));
   assert.deepEqual(used(unlisted).map((i) => i.message), ['「雲」寫進歌裡了，used 也要填它']);
   // 剛送來、還不在素材裡的詞：填進 used 不算「不是觀眾送來的詞」
-  const fresh = checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered: ['透早'], history: [], required: ['雲'] });
+  const fresh = checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered: ['透早'], history: [], required: ['雲'], env: MIN2 });
   assert.equal(fresh.ok, true, fresh.errors.join('\n'));
 });
 
@@ -829,7 +833,7 @@ test('composeCentral：開頭重複 → 修正一次 → attempts 2；修正時�
   first.lines[0] = clone(SONG_A.lines[0]); // 和上一首的第一句一樣
   const model = fakeModel([fakeResponse(centralWire(first, ['半暝', '數念'])), fakeResponse(centralWire(SONG_B, ['半暝', '數念']))]);
   const material = WORDS.map((w) => Object.assign({ count: 1 }, w));
-  const out = await composeCentral({ material, reference: central.referenceFor(0), history: [{ lines: SONG_A.lines.map((l) => l.han) }] }, { model, data });
+  const out = await composeCentral({ material, reference: central.referenceFor(0), history: [{ lines: SONG_A.lines.map((l) => l.han) }] }, { model, data, env: MIN2 });
   assert.equal(out.checks.attempts, 2);
   assert.deepEqual(out.wordsUsed, ['半暝', '數念']);
   assert.equal(out.reference.id, CENTRAL_REFERENCES[0]);
@@ -851,7 +855,7 @@ test('composeCentral：開頭重複 → 修正一次 → attempts 2；修正時�
 test('composeCentral：input.required（一定要用的詞）標在使用者訊息裡；沒用上就送回修正，用上了才交出', async () => {
   const material = WORDS.map((w) => Object.assign({ count: 1 }, w));
   const model = fakeModel([fakeResponse(centralWire(SONG_B, ['半暝', '數念'])), fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
-  const out = await composeCentral({ material, reference: central.referenceFor(0), history: [], required: ['雲'] }, { model, data });
+  const out = await composeCentral({ material, reference: central.referenceFor(0), history: [], required: ['雲'] }, { model, data, env: MIN2 });
   assert.equal(out.checks.attempts, 2);
   assert.deepEqual(out.wordsUsed, ['透早', '雲']);
   const first = model.calls[0].messages[0].content;
@@ -866,9 +870,9 @@ test('composeCentral：input.required（一定要用的詞）標在使用者訊�
   assert.ok(!first.includes('交出前再確認'));
 });
 
-test('claude.js：中央模式的 schema 是固定欄位（l1–l4、u1–u4），request 與 createModel 帶得進去', async () => {
+test('claude.js：中央模式的 schema 是固定欄位（l1–l4、u1–u14），request 與 createModel 帶得進去', async () => {
   assert.deepEqual(claude.CENTRAL_SCHEMA.properties.song.properties.lines.required, ['l1', 'l2', 'l3', 'l4']);
-  assert.deepEqual(claude.CENTRAL_SCHEMA.properties.used.required, ['u1', 'u2', 'u3', 'u4']);
+  assert.deepEqual(claude.CENTRAL_SCHEMA.properties.used.required, Array.from({ length: 14 }, (_, i) => 'u' + (i + 1)));
   (function walk(s) {
     if (s.type === 'object') {
       assert.equal(s.additionalProperties, false);
@@ -1043,7 +1047,7 @@ test('POST /api/central：寫失敗 → 冷卻 30 秒（GET 不 due、馬上再 
   // 不好的版本：「茶米」不是觀眾的詞、一定要用的「平安」沒寫進去
   const model = fakeModel([() => fakeResponse(good ? centralWire(SONG_A, ['透早', '雲']) : centralWire(SONG_A, ['茶米', '平安']))]);
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const url = base + '/api/central';
       const state = async () => (await fetch(url)).json();
       assert.equal((await state()).due, true);
@@ -1116,7 +1120,7 @@ test('POST /api/central：連不上、API 出錯的失敗不怪詞，也不打�
   const model = fakeModel([() => (mode === 'down' ? down() : fakeResponse(centralWire(SONG_A, ['透早', '雲'])))]);
   const fail = () => JSON.parse(store.peek(KEY.fail));
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const post = (ip) => postJson(base + '/api/central', {}, ip).then((r) => r.status);
       assert.equal(await post('192.0.2.80'), 500);
       assert.deepEqual([fail().fails, fail().blame, fail().solo], [1, {}, false], '連不上：不怪詞');
@@ -1167,7 +1171,7 @@ test('POST /api/central：寫失敗只怪最後一版漏掉的詞（不是排在
   // 精靈每次都漏掉第 2 個一定要用的「雲」；「雲」拿掉之後同一版就接受得了
   const model = fakeModel([fakeResponse(centralWire(SONG_NO_CLOUD, ['平安', '透早']))]);
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const post = (ip) => postJson(base + '/api/central', {}, ip);
       let r = await post('192.0.2.90');
       assert.equal(r.status, 500);
@@ -1209,7 +1213,7 @@ test('POST /api/central：沒漏詞的失敗（押韻修不好）不怪任何一
   const model = fakeModel([() => fakeResponse(good ? centralWire(SONG_C, ['平安', '數念', '半暝']) : centralWire(offRhyme, ['平安', '雲', '透早']))]);
   const required = (call) => call.messages[0].content.split('\n').filter((l) => l.includes('【一定要用】'));
   await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       const post = (ip) => postJson(base + '/api/central', {}, ip);
       assert.equal((await post('192.0.2.95')).status, 500);
       let fail = JSON.parse(store.peek(KEY.fail));
@@ -1248,7 +1252,7 @@ test('POST /api/central：寫歌途中 Redis 出錯 → 500，鎖不放（150 �
     return batch(cmds, o);
   };
   const logs = await quiet(async () => {
-    await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+    await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
       assert.equal((await postJson(base + '/api/central', {}, '192.0.2.45')).status, 500);
       assert.equal((await postJson(base + '/api/central', {}, '192.0.2.46')).status, 202, '鎖還在');
       assert.equal(model.calls.length, 1);
@@ -1266,7 +1270,7 @@ test('POST /api/central：同時來 4 個 POST（不同 IP），精靈只被叫�
   await pendingOnly(store, ['透早', '雲']);
   const reply = fakeResponse(centralWire(SONG_A, ['透早', '雲']));
   const model = fakeModel([() => new Promise((resolve) => setTimeout(() => resolve(reply), 200))]);
-  await withServer({ '/api/central': centralApi.createHandler({ model, env: {}, store, now: c.now }) }, async (base) => {
+  await withServer({ '/api/central': centralApi.createHandler({ model, env: MIN2, store, now: c.now }) }, async (base) => {
     const rs = await Promise.all([0, 1, 2, 3].map((i) => postJson(base + '/api/central', {}, '192.0.2.5' + i)));
     const bodies = await Promise.all(rs.map((r) => r.json()));
     assert.equal(model.calls.length, 1);
@@ -1630,9 +1634,9 @@ test('generateCentral（tools/samples.js）：一首接一首，每首都帶最�
   const store = createMemoryStore();
   await seed(store, WORDS, 1);
   const model = fakeModel([fakeResponse(centralWire(SONG_C, ['半暝', '數念', '平安'])), fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
-  const first = await central.generateCentral(store, { model, now: () => 1000 });
+  const first = await central.generateCentral(store, { model, now: () => 1000, env: MIN2 });
   assert.deepEqual(first.required, ['平安', '數念', '半暝']);
-  const second = await central.generateCentral(store, { model, now: () => 2000 });
+  const second = await central.generateCentral(store, { model, now: () => 2000, env: MIN2 });
   assert.deepEqual(second.required, ['雲', '透早']);
   assert.deepEqual(second.central.wordsUsed, ['透早', '雲']);
   assert.deepEqual((await central.readState(store)).pending, []);
@@ -1962,6 +1966,11 @@ test('投影端：計時從每一次開始時算（有請寫歌就從請的那�
   assert.ok(!/IDLE_FETCH_MS|每 60 秒/.test(STAGE), '沒有閒置時放慢');
 });
 
+test('投影端：一首只掛一個「來自觀眾」（10 個以上的觀眾詞每個都掛會蓋住歌詞）', () => {
+  assert.match(STAGE, /let tagged = false;/);
+  assert.match(STAGE, /if \(m\.first && !tagged\) \{\s*tagged = true;\s*group\.append\(el\('em', 'aud-tag', '來自觀眾'\)\);/);
+});
+
 test('投影端：前二後二的第 3、4 句畫綠圈；示範的歌都接受得了，韻式和程式算的一樣', () => {
   assert.match(STAGE, /\.cell\.rhyme\.rhyme-b::after \{[^}]*border:[^}]*var\(--tea\)/);
   assert.match(STAGE, /pairB && li >= 2\) cell\.classList\.add\('rhyme-b'\)/);
@@ -1973,9 +1982,85 @@ test('投影端：前二後二的第 3、4 句畫綠圈；示範的歌都接受�
   assert.ok(songs.some((s) => s.song.rhymePattern === 'AABB'), '至少一首前二後二');
   for (const s of songs) {
     const out = { song: { title: s.song.title, lines: s.song.lines.map((l) => L(l.han, l.tailo)), translation: s.song.translation }, used: s.wordsUsed };
-    const report = checkCentral(out, { data, offered: s.wordsUsed, history: [], minUsed: 2, requireSplit: true });
+    // 一首至少 10 個觀眾詞（預設）：示範的歌也照這個寫
+    assert.ok(s.wordsUsed.length >= 10, s.song.title);
+    const report = checkCentral(out, { data, offered: s.wordsUsed, history: [], env: {}, requireSplit: true });
     assert.ok(acceptable(report), `〈${s.song.title}〉：${report.errors.join('；')}`);
     assert.equal(s.song.rhymePattern, report.rhymePattern, s.song.title);
     assert.deepEqual(s.song.rhymingLines, report.rhymingLines, s.song.title);
   }
+});
+
+/* ------------------------------------------------------------------ */
+/* 一首至少 10 個觀眾詞（2026-11-25）                                     */
+/* ------------------------------------------------------------------ */
+
+// 24 個詞的詞庫（一個字、兩個字都有，同投影端的示範詞）
+const POOL24 = ['茶', '霧', '月娘', '山', '雲', '茶花', '暗暝', '茶湯', '透早', '溪水', '歌', '心肝',
+  '歡喜', '阿母', '好天', '厝', '相思', '日頭', '風', '朋友', '啉茶', '鳥仔', '平安', '露水'];
+
+test('一首至少 10 個觀眾詞：centralTarget 照詞數與字數算；SPIRIT_CENTRAL_MIN_WORDS 可以調', () => {
+  const { centralTarget, centralMinOf, CENTRAL_MIN_USED, CENTRAL_MAX_USED, CENTRAL_CHAR_BUDGET } = lib('check.js');
+  assert.equal(CENTRAL_MIN_USED, 10);
+  assert.equal(CENTRAL_MAX_USED, 14);
+  assert.equal(claude.USED_KEYS.length, CENTRAL_MAX_USED, 'schema 的 u1–u14 和上限一樣');
+  assert.equal(centralTarget(POOL24, []), 10, '詞夠多：至少 10 個');
+  assert.equal(centralTarget(POOL24, ['月娘', '茶花', '心肝']), 10, '一定要用的詞算在 10 個裡');
+  assert.equal(centralTarget(['茶', '霧', '雲'], []), 3, '詞不到 10 個：全部用');
+  assert.equal(centralTarget([], []), 0);
+  // 都是兩個字的詞：10 個剛好 20 字；三個字的詞塞不下 10 個
+  const two = Array.from({ length: 12 }, (_, i) => '茶' + String.fromCharCode(0x4e00 + i));
+  assert.equal(centralTarget(two, []), 10);
+  const three = Array.from({ length: 12 }, (_, i) => '茶山' + String.fromCharCode(0x4e00 + i));
+  assert.equal(centralTarget(three, []), Math.floor(CENTRAL_CHAR_BUDGET / 3), '觀眾詞最多占 20 個字');
+  // 很長的一定要用的詞：一定算進去，不會因為字數變成 0
+  assert.equal(centralTarget(['茶山的歌聲真好聽'], ['茶山的歌聲真好聽']), 1);
+  // 工作人員可以調低（或調高到 14）；不認得的值照預設
+  assert.equal(centralMinOf({}), 10);
+  assert.equal(centralMinOf({ SPIRIT_CENTRAL_MIN_WORDS: '6' }), 6);
+  assert.equal(centralMinOf({ SPIRIT_CENTRAL_MIN_WORDS: ' 14 ' }), 14);
+  for (const bad of ['0', '15', '-3', '3.5', 'abc', '']) assert.equal(centralMinOf({ SPIRIT_CENTRAL_MIN_WORDS: bad }), 10, bad);
+  assert.equal(centralTarget(POOL24, [], centralMinOf({ SPIRIT_CENTRAL_MIN_WORDS: '6' })), 6);
+});
+
+test('一首至少 10 個觀眾詞：checkCentral 預設擋下只用 3 個詞的歌；composeCentral 要精靈挑 10–14 個，交出 10 個以上才收', async () => {
+  const offered = POOL24;
+  const few = checkCentral(centralOut(SONG_A, ['透早', '雲']), { data, offered, history: [], env: {} });
+  assert.ok(few.errors.some((e) => e.includes('used 要填 10–14 個織進歌裡的觀眾詞，這次是 2 個')), few.errors.join('\n'));
+  assert.ok(few.score.blocked.includes('觀眾的詞沒用好'));
+
+  // 十個詞都在歌裡（投影端示範的第二首）
+  const TEN = {
+    title: '雲對山頂飛',
+    lines: [
+      L('雲對山頂慢慢飛', 'hûn tuì suann tíng bān bān pue'),
+      L('茶園開滿白茶花', 'tê hn̂g khui buán pe̍h tê hue'),
+      L('阿君問我心按怎', 'a kun mn̄g guá sim án tsuánn'),
+      L('親像茶湯滿一碗', 'tshin tshiūnn tê thng muá tsi̍t uánn'),
+    ],
+    translation: '雲從山頂慢慢飄過；茶園開滿白色的茶花；心上人問我心裡怎麼樣；就像一碗滿滿的茶湯。',
+  };
+  const tenWords = ['雲', '山', '茶', '茶花', '茶湯', '心', '飛', '滿', '一碗', '慢慢'];
+  const material = [...POOL24, '心', '飛', '滿', '一碗', '慢慢'].map((han) => ({ han, tailo: '', mandarin: '', count: 1 }));
+  const model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲'])), fakeResponse(centralWire(TEN, tenWords))]);
+  const out = await composeCentral({ material, reference: central.referenceFor(0), history: [], required: ['雲'] }, { model, data, env: {} });
+  assert.equal(out.checks.attempts, 2, '只用 2 個詞的那一版送回修正');
+  assert.deepEqual(out.wordsUsed, tenWords);
+  const first = model.calls[0].messages[0].content;
+  assert.ok(first.trim().endsWith('請挑 10–14 個觀眾送來的詞，織進一首新的相褒歌，填進 used。「雲」是觀眾剛送來的，一定要用。'), first);
+  assert.ok(model.calls[1].messages[2].content.includes('used 要填 10–14 個'), '修正訊息說要幾個');
+  assert.ok(centralSystemPrompt(data).includes('通常至少 10 個、最多 14 個'));
+  assert.ok(centralSystemPrompt(data).includes('used 的 u1–u14'));
+});
+
+test('時間上限：只有手機的個人歌整個流程最多 20 秒、手機等 30 秒；對褒、投影端、實驗室照舊 110 秒（2026-11-25 使用者的原則）', () => {
+  const fs = require('node:fs');
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  assert.match(read('api/spirit.js'), /\nconst TIME_BUDGET_MS = 20000;/);
+  assert.match(read('spirit.html'), /\nconst CLIENT_TIMEOUT_MS = 30000;/);
+  for (const f of ['api/duet.js', 'api/central.js', 'api/lab.js']) assert.match(read(f), /\nconst TIME_BUDGET_MS = 110000;/, f);
+  assert.match(read('duet.html'), /\nconst CLIENT_TIMEOUT_MS = 130000;/);
+  assert.match(STAGE, /const POST_TIMEOUT_MS = 130000;/);
+  // 剩不到 20 秒就不修：手機的預算是 20 秒，所以手機實際上不修正；中央、對褒照樣修
+  for (const f of ['lib/spirit/compose.js', 'lib/spirit/duet.js']) assert.match(read(f), /\nconst REPAIR_MIN_MS = 20000;/, f);
 });

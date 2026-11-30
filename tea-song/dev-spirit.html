@@ -895,7 +895,7 @@ const SKIP_MARK = '（可略過）';
 const FREE_MAX = (XB.spirit && XB.spirit.ANSWER_MAX) || 10;
 const answerLength = (XB.spirit && XB.spirit.answerLength) || ((t) => Array.from(String(t || '').replace(/\s/g, '')).length);
 const RECENT_KEY = 'xb-spirit-recent';
-const CLIENT_TIMEOUT_MS = 130000;
+const CLIENT_TIMEOUT_MS = 30000;   // 伺服器寫歌最多 20 秒（api/spirit.js），多留 10 秒給網路與冷啟動
 
 // ---------- 純函式（不碰畫面；test/phone.test.js 把這一段單獨拿出來測） ----------
 const MSG = {

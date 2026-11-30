@@ -35,6 +35,17 @@ const BAD = [
   { han: '歌聲送到你身邊', tailo: 'kua siann sàng kàu lí sin pinn', split: '歌聲／送到／你身邊' },
 ];
 
+// 中央模式的例子：素材的 6 個詞全部織進去（一首至少 10 個觀眾詞，詞不到 10 個就全部用，見 check.js 的 centralTarget）
+const CENTRAL_GOOD = [
+  { han: '月娘照山來挽茶', tailo: 'gue̍h niû tsiò suann lâi bán tê', split: '月娘／照山／來挽茶' },
+  { han: '雲霧茶芳若白紗', tailo: 'hûn bū tê phang ná pe̍h se', split: '雲霧／茶芳／若白紗' },
+  { han: '心肝數念講一下', tailo: 'sim kuann siàu liām kóng tsi̍t ē', split: '心肝／數念／講一下' },
+  { han: '歌聲送到你的家', tailo: 'kua siann sàng kàu lí ê ke', split: '歌聲／送到／你的家' },
+];
+// 壞版本：第 3 句換成用了華語詞「我們」的句子（「心肝」「數念」不在歌裡了），第 4 句沒押韻
+const CENTRAL_BAD = [CENTRAL_GOOD[0], CENTRAL_GOOD[1], BAD[2], BAD[3]];
+const usedOf = (list) => Object.fromEntries(claude.USED_KEYS.map((k, i) => [k, list[i] || '']));
+
 function lines(list) {
   return { l1: list[0], l2: list[1], l3: list[2], l4: list[3] };
 }
@@ -108,11 +119,11 @@ async function centralRun() {
   const required = ['雲霧', '心肝', '歌聲'].slice(0, central.REQUIRED_PER_SONG);
   const reference = central.referenceFor(0);
   const history = [{ lines: ['透早茶園霧茫茫', '阿伯挽茶心頭涼', '一杯清茶敬天公', '保庇逐家好年冬'] }];
-  const song = (l) => ({ title: '雲霧茶山', lines: lines(l), translation: '一早上山採茶，雲霧像白紗圍著山；心裡有話想說，歌聲送到你家。' });
+  const song = (l) => ({ title: '雲霧茶山', lines: lines(l), translation: '月光照著山去採茶；雲霧和茶香像白紗；心愛的人想念著想說一說；歌聲送到你家。' });
   // 壞版本的第 3 句換掉了，「心肝」不在歌裡，精靈也就沒填它
   const rec = recorder([
-    { song: song(BAD), used: { u1: '雲霧', u2: '歌聲', u3: '', u4: '' } },
-    { song: song(GOOD), used: { u1: '雲霧', u2: '心肝', u3: '歌聲', u4: '' } },
+    { song: song(CENTRAL_BAD), used: usedOf(['月娘', '雲霧', '茶芳', '歌聲']) },
+    { song: song(CENTRAL_GOOD), used: usedOf(['月娘', '雲霧', '茶芳', '心肝', '數念', '歌聲']) },
   ]);
   const result = await composeCentral({ material, reference, history, required }, { model: rec.model, onTrace: rec.onTrace, log: () => {} });
   return { material, required, reference, history, calls: rec.calls, reports: rec.reports, result };
@@ -208,7 +219,7 @@ async function main(opts) {
     `這次的參考歌：〈${cen.reference.song.title}〉（${cen.reference.song.id}）`, '',
     `長度：${count(cFirst.messages[0].content)}。`, '', fence(cFirst.messages[0].content), '',
     '## 中央模式的修正訊息', '',
-    '和個人模式用同一個格式（見 `3-個人-修正訊息.md`）。同樣的壞例子在中央模式送回去的是下面這則：第 3 句換掉以後「心肝」不在歌裡，所以多了一條「一定要用」的問題。', '',
+    '和個人模式用同一個格式（見 `3-個人-修正訊息.md`）。同樣的壞例子在中央模式送回去的是下面這則：第 3 句換掉以後「心肝」「數念」不在歌裡，所以多了「一定要用」與觀眾詞個數的問題。', '',
     `第一次嘗試：${whyRepaired(cen.reports[0])}。`, '',
     fence(cSecond.messages[2].content), '',
     `這個例子修正後通過：交出第 ${cen.result.checks.attempt} 次，用了 ${cen.result.wordsUsed.join('、')}，預估最多 ${cen.result.checks.score.max} 分。`,

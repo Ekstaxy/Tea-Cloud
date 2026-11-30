@@ -18,8 +18,9 @@ const { nextStep, repairList, keepBest } = require('./score.js');
 
 const MAX_REPAIRS = 2;
 const CANDIDATES = DEFAULT_LIMIT;
-// 剩下的時間不夠再跑一次模型就不修了，免得函式被平台砍掉、手機收不到錯誤
-//（模型呼叫本身也會在 deadline 被 AbortSignal 中止，見 claude.js）
+// 剩下的時間不夠再跑一次模型就不修了，免得函式被平台砍掉、收不到錯誤
+//（模型呼叫本身也會在 deadline 被 AbortSignal 中止，見 claude.js）。
+// 手機的個人歌整個流程最多 20 秒（api/spirit.js），一次呼叫約 12–18 秒，所以手機實際上不修正；中央、實驗室的預算是 110 秒，照樣會修
 const REPAIR_MIN_MS = 20000;
 
 function trim(s) {
@@ -209,13 +210,13 @@ async function compose(input, opts) {
 
 /* ---------- 中央模式（投影端）：同一套「寫 → 檢查 → 修正」，素材是觀眾上傳的詞 ---------- */
 
-const { checkCentral } = require('./check.js');
+const { checkCentral, centralTarget, centralMinOf } = require('./check.js');
 const { centralSystemPrompt, centralUserMessage } = require('./prompt.js');
-const { CENTRAL_WIRE_SCHEMA } = require('./claude.js');
+const { CENTRAL_WIRE_SCHEMA, USED_KEYS } = require('./claude.js');
 
-/** used 的固定欄位 u1–u4 → 陣列（去空白、丟掉空字串）；已經是陣列就照舊 */
+/** used 的固定欄位 u1–u14 → 陣列（去空白、丟掉空字串）；已經是陣列就照舊 */
 function usedList(v) {
-  const list = Array.isArray(v) ? v : v && typeof v === 'object' ? ['u1', 'u2', 'u3', 'u4'].map((k) => v[k]) : [];
+  const list = Array.isArray(v) ? v : v && typeof v === 'object' ? USED_KEYS.map((k) => v[k]) : [];
   return list.filter((x) => typeof x === 'string').map(trim).filter(Boolean);
 }
 
@@ -223,7 +224,8 @@ function usedList(v) {
  * 中央模式：把觀眾上傳的詞織進一首歌。參考歌由 lib/spirit/central.js 選好，不經過篩歌。
  * input：{ material: [{ han, tailo, mandarin, count }], reference: { song, stanza }, history: [{ lines: [四句漢字] }]（新的在前）,
  *         required（選填：這次一定要寫進歌裡的詞（漢字），例如上一首之後觀眾新送來的；最多 CENTRAL_MAX_USED 個，要在 material 裡） }
- * opts：{ model, data, onEvent, deadline, signal, onTrace, maxRepairs, log }（同 compose；模型呼叫多帶 schema: CENTRAL_WIRE_SCHEMA）
+ * opts：{ model, data, onEvent, deadline, signal, onTrace, maxRepairs, log }（同 compose；模型呼叫多帶 schema: CENTRAL_WIRE_SCHEMA）,
+ *       env（選填，預設 process.env：SPIRIT_CENTRAL_MIN_WORDS 一首至少幾個觀眾詞、SPIRIT_BLOCKED_WORDS，見 check.js）
  * 成功回傳 { song: { title, lines, translation, rhyme, rhymePattern, rhymingLines }, wordsUsed, reference: { id, title },
  *            checks: { attempts, attempt, warnings, score, accepted, issues } }；
  * 失敗丟錯（修不好、時間不夠、被中止、模型拒絕…）；之前已經有可以接受的嘗試時，之後的呼叫出錯改交出它（同 compose）。
@@ -237,11 +239,12 @@ async function composeCentral(input, opts) {
   const material = input.material || [];
   const offered = material.map((w) => w.han);
   const required = [...new Set((input.required || []).filter((w) => typeof w === 'string').map(trim).filter(Boolean))];
-  const minUsed = Math.min(2, new Set([...offered, ...required]).size);
+  // 至少 10 個觀眾詞（詞不夠、或太長塞不下四句時少要幾個，見 check.js 的 centralTarget）
+  const minUsed = centralTarget(offered, required, centralMinOf(o.env));
   if (!minUsed) throw new SpiritError('no_words');
   const ref = input.reference;
   const history = input.history || [];
-  const ctx = { data, offered, required, history, minUsed, requireSplit: true };
+  const ctx = { data, offered, required, history, minUsed, requireSplit: true, env: o.env };
   const maxRepairs = repairsOf(o.maxRepairs);
   const system = centralSystemPrompt(data);
   const messages = [{ role: 'user', content: centralUserMessage(material, ref, history, { minUsed, required }) }];

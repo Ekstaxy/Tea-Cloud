@@ -583,18 +583,52 @@ function analyzeSong(lines, data, opts) {
 /* ---------- 中央模式（投影端，lib/spirit/central.js）：觀眾的詞、和之前的中央歌重複 ---------- */
 
 const CENTRAL_REPEAT = 20; // 和最近幾首中央歌比對
-const CENTRAL_MIN_USED = 2;
-const CENTRAL_MAX_USED = 4;
+// 一首至少織進 10 個觀眾詞（2026-11-25 使用者：投影的歌裡觀眾詞的比例太低，至少要 10 個），最多 14 個（schema 的 u1–u14）。
+// 詞不夠 10 個就全部用；詞太長、四句 28 個字塞不下時，照 centralTarget 少要幾個
+const CENTRAL_MIN_USED = 10;
+const CENTRAL_MAX_USED = 14;
+// 觀眾詞最多占四句（28 字）裡的幾個字：centralTarget 照這個上限算最少要幾個詞
+const CENTRAL_CHAR_BUDGET = 20;
 const OFFERED_HINTS = 24;
+
+/**
+ * 一首至少幾個觀眾詞：環境變數 SPIRIT_CENTRAL_MIN_WORDS（1–CENTRAL_MAX_USED 的整數；現場覺得太難寫時工作人員可以調低）→ 預設 CENTRAL_MIN_USED
+ */
+function centralMinOf(env) {
+  const raw = (env || process.env).SPIRIT_CENTRAL_MIN_WORDS;
+  const s = String(raw == null ? '' : raw).trim();
+  const n = /^\d+$/.test(s) ? Number(s) : NaN;
+  return n >= 1 && n <= CENTRAL_MAX_USED ? n : CENTRAL_MIN_USED;
+}
+
+/**
+ * 這一首最少要織進幾個觀眾詞：最多 min（預設 CENTRAL_MIN_USED；呼叫端照 centralMinOf 給）個。一定要用的詞先算，再從最短的詞往上加，
+ * 加到觀眾詞的總字數會超過 CENTRAL_CHAR_BUDGET 就停。一定要用的詞都算進去；有詞時至少 1 個，沒有詞是 0。
+ * words：可以用的詞（漢字）；required：一定要用的詞
+ */
+function centralTarget(words, required, min) {
+  const goal = Number.isInteger(min) && min >= 1 ? Math.min(min, CENTRAL_MAX_USED) : CENTRAL_MIN_USED;
+  const len = (w) => Array.from(hanOnly(w)).length || 1;
+  const must = [...new Set((required || []).map(text).filter(Boolean))];
+  const rest = [...new Set((words || []).map(text).filter(Boolean))].filter((w) => !must.includes(w)).sort((a, b) => len(a) - len(b));
+  let n = Math.min(must.length, goal);
+  let chars = must.slice(0, n).reduce((t, w) => t + len(w), 0);
+  for (const w of rest) {
+    if (n >= goal || chars + len(w) > CENTRAL_CHAR_BUDGET) break;
+    n++;
+    chars += len(w);
+  }
+  return n || (rest.length ? 1 : 0);
+}
 
 /**
  * 檢查中央模式的歌 → 檢查報告（同 checkSong）
  * out：{ song: { title, lines: [{ han, tailo, split }], translation }, used: [織進歌裡的觀眾詞] }
  * ctx：{ data, offered: [這次給精靈挑的詞（漢字）], history: [{ lines: [四句漢字] }]（新的在前，只看前 20 首）,
  *        required（選填：這次一定要寫進歌裡的詞，例如觀眾剛送來的；不在 offered 裡也算可以用的詞）,
- *        minUsed（選填，預設 2；詞庫裡不同的詞不夠兩個時呼叫端給 1）, requireSplit、env（同 checkSong） }
+ *        minUsed（選填，預設照 centralMinOf(env)；呼叫端照 centralTarget 給）, requireSplit、env（同 checkSong） }
  * 格律、押韻、華語詞、照抄、不雅詞和個人的歌一樣（checkSong 的 lyricsOnly），另外：
- *   - used 要 2–4 個不重複、都是 offered 裡的詞，而且原樣出現在某一句裡
+ *   - used 要 minUsed–CENTRAL_MAX_USED 個不重複、都是 offered 裡的詞，而且原樣出現在某一句裡
  *   - required 的每一個詞都要原樣出現在某一句裡，也要填進 used
  *   - 第 1 句不得和最近 20 首的任何一句相同；其他句也不得和最近 20 首的任何一句完全相同
  */
@@ -608,7 +642,7 @@ function checkCentral(out, ctx) {
 
   const required = [...new Set((c.required || []).map(text).filter(Boolean))];
   const offered = [...new Set([...required, ...(c.offered || []).map(text).filter(Boolean)])];
-  const minUsed = Math.max(1, Math.min(c.minUsed == null ? CENTRAL_MIN_USED : c.minUsed, CENTRAL_MAX_USED));
+  const minUsed = Math.max(1, Math.min(c.minUsed == null ? centralMinOf(c.env) : c.minUsed, CENTRAL_MAX_USED));
   const used = (Array.isArray(o.used) ? o.used : []).map(text).filter(Boolean);
   const hint = offered.slice(0, OFFERED_HINTS).join('、');
   const range = minUsed === CENTRAL_MAX_USED ? `${minUsed}` : `${minUsed}–${CENTRAL_MAX_USED}`;
@@ -652,5 +686,5 @@ module.exports = {
   COPY_LEN, LINE_CHARS, SPLIT_SIZES, SPLIT_EXAMPLE, PADDING_MAX,
   checkSong, checkLyrics, checkLines, buildReport, issue, normalizeTailo, mandarinWords, splitParts, RHYME_FIELDS, rhymeFields,
   longestCopy, analyzeLine, analyzeSong,
-  CENTRAL_REPEAT, CENTRAL_MIN_USED, CENTRAL_MAX_USED, checkCentral,
+  CENTRAL_REPEAT, CENTRAL_MIN_USED, CENTRAL_MAX_USED, CENTRAL_CHAR_BUDGET, centralMinOf, centralTarget, checkCentral,
 };

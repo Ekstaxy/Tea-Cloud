@@ -543,7 +543,7 @@ async function writeCentral(ctx, opts) {
   if (!ctx.material.length) throw new SpiritError('no_words');
   const reference = referenceFor(ctx.count, { data, references: o.references });
   const result = await composeCentral({ material: ctx.material, reference, history: ctx.history, required: ctx.required || [] }, {
-    model: o.model, data, deadline: o.deadline, signal: o.signal, onEvent: o.onEvent, onTrace: o.onTrace, log: o.log,
+    model: o.model, data, deadline: o.deadline, signal: o.signal, onEvent: o.onEvent, onTrace: o.onTrace, log: o.log, env: o.env,
   });
   const central = {
     song: result.song,
@@ -578,7 +578,7 @@ async function saveCentral(store, central, ctx, extra) {
 
 /**
  * 寫一首新的中央歌並存起來（不看 due、不拿鎖；tools/samples.js 用）。最舊的 3 個待寫詞一定要寫進去，寫好就從待寫拿掉。
- * opts：{ model, now, data, references, deadline, signal, onEvent, onTrace }
+ * opts：{ model, now, data, references, deadline, signal, onEvent, onTrace, env（選填，預設 process.env；見 composeCentral） }
  * → { central（存進 xb:central 的那一筆）, checks, material, required, reference }
  */
 async function generateCentral(store, opts) {

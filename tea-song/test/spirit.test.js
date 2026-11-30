@@ -908,7 +908,7 @@ test('API：模型出錯時最後一行是固定的錯誤訊息，不洩漏內�
 });
 
 // 使用者的決定改了行為：接受得了就第一次交出，所以修正時出錯，之前的嘗試都接受不了
-test('API：只差聲調的歌第一次就 done（不修正）；修正時模型出錯（max_tokens）→ 固定的錯誤訊息，伺服器記錯誤原因', async () => {
+test('API：只差聲調的歌第一次就 done（不修正）；第一次接受不了 → 不修正（手機最多 20 秒）→ 固定的錯誤訊息，伺服器記錯誤原因', async () => {
   const toneBad = withLine(1, '雲霧圍山若溪底', 'hûn bū uî suann ná khe té');
   const model = fakeModel([fakeResponse(toneBad), fakeResponse(goodSong(), 'max_tokens')]);
   await withServer(api.createHandler({ model, env: {} }), async (base) => {
@@ -928,15 +928,16 @@ test('API：只差聲調的歌第一次就 done（不修正）；修正時模型
   try {
     await withServer(api.createHandler({ model: late, env: {} }), async (base) => {
       const lines = ndjson(await (await post(base, { answers: ANSWERS }, '203.0.113.61')).text());
-      assert.deepEqual(lines.map((l) => l.stage), ['filter', 'write', 'check', 'repair', 'error']);
-      assert.deepEqual(lines[4], { stage: 'error', code: 'failed', message: '精靈暫時唱不出來，請再試一次' });
-      assert.ok(!JSON.stringify(lines).includes('max_tokens'), '手機看不到內部錯誤');
+      // 2026-11-25：手機的個人歌整個流程最多 20 秒，剩不到 20 秒就不修，所以第一次接受不了就失敗
+      assert.deepEqual(lines.map((l) => l.stage), ['filter', 'write', 'check', 'error']);
+      assert.deepEqual(lines[3], { stage: 'error', code: 'failed', message: '精靈暫時唱不出來，請再試一次' });
+      assert.ok(!JSON.stringify(lines).includes('out_of_time'), '手機看不到內部錯誤');
     });
   } finally {
     console.error = err;
   }
-  assert.equal(late.calls.length, 2);
-  assert.ok(logs.some((l) => /"spirit":"error"/.test(l) && /"kind":"max_tokens"/.test(l)), logs.join('\n'));
+  assert.equal(late.calls.length, 1, '不修正');
+  assert.ok(logs.some((l) => /"spirit":"error"/.test(l) && /"kind":"out_of_time"/.test(l)), logs.join('\n'));
   assert.ok(!logs.some((l) => /"spirit":"recovered"/.test(l)));
 });
 

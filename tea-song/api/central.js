@@ -62,7 +62,7 @@ function createHandler(opts) {
     if (!(await admit(req, now()))) return sendJson(res, 429, { error: MSG.tired });
     let out;
     try {
-      out = await runCentral(store, { model, now, deadline: Date.now() + TIME_BUDGET_MS, describe: describeError });
+      out = await runCentral(store, { model, now, env, deadline: Date.now() + TIME_BUDGET_MS, describe: describeError });
     } catch (err) {
       console.error(JSON.stringify({ spirit: 'store', op: 'central_post', kind: 'failed', error: err && (err.code || err.name) }));
       return sendJson(res, 503, { error: MSG.down });
