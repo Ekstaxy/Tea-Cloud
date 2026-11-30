@@ -1,0 +1,2593 @@
+<title>茶園相褒</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 手機端「茶園相褒」（版本 E，第三組「以歌相應」，見 ../CONCEPT.md）：
+   開場 → 選採茶阿妹或阿哥 → 對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
+   → 回答三個問題 → 等精靈 → 你的剪影從另一邊跳出來褒回去（一樣只留字卡；字卡下面可以「把字卡存成圖片」，見 XB.meetCard）
+   → 寫一片茶葉送進茶壺 → 最下面一塊「玩完了！」請觀眾拿字卡去找現場的工作人員。
+   同一頁，畫面全由 state → render() 決定。題目與開場的老歌都從 XB.meet 讀（js/meet.js、js/meet-openers.js），頁面裡不另外寫一份。
+   ?demo=1（用 file: 開啟時自動）：回褒用內建的範例歌，不連伺服器；?demo=fast｜fail｜long；?role=妹｜哥；?nomotion=1；?opener=（指定第一首開場歌）。畫面上不出現「AI」。
+   美術：見 ART-DIRECTION.md「摺過的展覽海報」。阿妹＝蜜桃粉、阿哥＝茶菁綠；唱歌的場景（.sc-*，前後有 scene 的記號）是平的單色剪影，
+   直接站在頁面的底色上，沒有背景、沒有臉、沒有漸層。
+   開場、題目卡、等精靈的畫面搬自 spirit.html；字卡（一葩）、茶葉搬自 duet.html。 */
+:root {
+  --ground: #695B3F;
+  --ground-deep: #4A4029;
+  --ground-dark: #332C1B;
+  --paper: #F4F1EA;
+  --paper-2: #E8E2D3;
+  --green: #A8BA56;
+  --green-2: #C6D283;
+  --green-deep: #55632A;
+  --ink: #3B3220;
+  --ink-2: #695B3F;
+  --ochre: #BF9A52;
+  --ochre-light: #EBD9AC;
+  --peach: #F0B49E;
+  --rose: #A84A35;
+  --grey: #C2BCB9;
+  --font-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-song: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  /* 剪紙：四個角切的大小都不一樣；同一頁裡輪著用 */
+  --cut-a: polygon(14px 0, calc(100% - 24px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 16px) 100%, 10px 100%, 0 calc(100% - 22px), 0 12px);
+  --cut-b: polygon(22px 0, calc(100% - 12px) 0, 100% 14px, 100% calc(100% - 20px), calc(100% - 26px) 100%, 14px 100%, 0 calc(100% - 10px), 0 20px);
+  --cut-c: polygon(10px 0, calc(100% - 18px) 0, 100% 10px, 100% calc(100% - 16px), calc(100% - 12px) 100%, 20px 100%, 0 calc(100% - 14px), 0 16px);
+  --cut-s: polygon(8px 0, calc(100% - 12px) 0, 100% 9px, 100% calc(100% - 7px), calc(100% - 9px) 100%, 6px 100%, 0 calc(100% - 11px), 0 7px);
+  --cut-s2: polygon(12px 0, calc(100% - 7px) 0, 100% 8px, 100% calc(100% - 11px), calc(100% - 13px) 100%, 8px 100%, 0 calc(100% - 6px), 0 10px);
+  --cut-s3: polygon(6px 0, calc(100% - 8px) 0, 100% 12px, 100% calc(100% - 9px), calc(100% - 7px) 100%, 11px 100%, 0 calc(100% - 7px), 0 9px);
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.75;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 紙紋與十字摺痕：蓋在最上面，不擋點擊 */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.10) 50%, transparent calc(50% + 1px)),
+    linear-gradient(0deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.08) 50%, transparent calc(50% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+h1, h2, h3 { margin: 0; line-height: 1.3; text-wrap: balance; }
+p { margin: 0; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+/* 鍵盤焦點：茶褐底上是米白的外框；紙上是墨色的外框；剪過的按鈕、選項畫在裡面（clip-path 會把外框剪掉） */
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.paper :focus-visible, .q-pane :focus-visible { outline-color: var(--ink); }
+[tabindex="-1"]:focus { outline: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.fine { font-size: 0.94rem; color: var(--ochre-light); }
+.paper .fine { color: var(--ink-2); }
+/* 細線稿：只當點綴 */
+.deco { display: block; fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* ---------- 海報的底（固定在後面）：茶褐的紙、一塊蜜桃色的網點晨光、底下平的山形色塊 ---------- */
+.scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--ground); }
+.sun {
+  position: absolute; top: max(3vh, 18px); right: -52px; width: 210px; height: 210px;
+  background-image: radial-gradient(circle, var(--peach) 1.5px, transparent 1.9px); background-size: 8px 8px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 18%, transparent 68%);
+  opacity: 0.75;
+}
+.ridges { position: absolute; left: 0; bottom: 0; width: 100%; height: 22vh; min-height: 150px; display: block; }
+.ridges .hill { fill: var(--ground-deep); }
+.ridges .hill-front { fill: var(--ground-dark); }
+.ridges .rows { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 14 7; opacity: 0.7; }
+.ridges .rows path { vector-effect: non-scaling-stroke; }
+/* 飄在風裡的茶葉與紙屑：平的色塊，不發光 */
+.leaves i {
+  position: absolute; top: 0; left: var(--x); width: var(--size); height: calc(var(--size) * 1.6);
+  border-radius: 0 100% 0 100%;
+  background: var(--green);
+  opacity: 0;
+  animation: fall var(--dur) linear var(--delay) infinite;
+}
+.leaves i:nth-child(3n + 2) {
+  height: var(--size); border-radius: 0; background: var(--paper);
+  clip-path: polygon(12% 0, 100% 18%, 84% 100%, 0 76%);
+}
+.leaves i:nth-child(6) { background: var(--peach); }
+/* 開場以外的畫面：後面的葉子與茶隴淡一點，不搶字 */
+body:not([data-phase="intro"]) .leaves { opacity: 0.45; }
+body:not([data-phase="intro"]) .ridges .rows { opacity: 0.35; }
+@keyframes fall {
+  0% { transform: translate3d(0, -14vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o); }
+  50% { transform: translate3d(var(--sway), 48vh, 0) rotate(200deg); }
+  88% { opacity: var(--o); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(380deg); opacity: 0; }
+}
+
+/* ---------- 版面 ---------- */
+.wrap {
+  position: relative; z-index: 1; box-sizing: border-box; max-width: 560px; margin: 0 auto; min-height: 100vh;
+  overflow-x: clip;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(56px, env(safe-area-inset-bottom, 0px));
+}
+.screen { display: flex; flex-direction: column; gap: 22px; }
+/* 示範模式的標籤固定 36px 高（26px＋上方 10px），下面的最小高度扣掉它，頁面才不會多出一截可以捲 */
+:root { --flag-h: 36px; }
+.demo-flag {
+  position: relative; z-index: 2; box-sizing: border-box; margin: 10px auto 0; width: fit-content; max-width: calc(100% - 32px);
+  height: 26px; line-height: 26px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.8rem; font-weight: 700; color: var(--ink-2); background: var(--paper); border-radius: 999px; text-align: center;
+}
+body.has-flag .wrap { min-height: calc(100vh - var(--flag-h)); }
+/* 錯誤提醒放在紙上（玫瑰色在茶褐底上看不見） */
+.banner {
+  background: var(--paper); color: var(--rose); font-weight: 700; text-align: left;
+  padding: 14px 20px; font-size: 0.94rem; margin-top: 16px; clip-path: var(--cut-b);
+}
+
+/* 主要按鈕＝茶菁綠的剪紙；次要按鈕＝米白的藥丸 */
+.btn {
+  border: 0; border-radius: 0; padding: 11px 26px; min-height: 48px;
+  font-family: var(--font-display); font-weight: 900; font-size: 1rem; line-height: 1.3; letter-spacing: 0.08em;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn.gold { background: var(--green); color: var(--ink); clip-path: var(--cut-s); }
+.btn.gold:focus-visible { outline: 3px solid var(--ink); outline-offset: -9px; }
+.btn.line { background: var(--paper); color: var(--ink-2); border-radius: 999px; font-weight: 700; }
+.btn.big {
+  font-size: 1.2rem; padding: 14px 40px 14px 44px; min-height: 60px; letter-spacing: 0.16em;
+  clip-path: polygon(16px 0, calc(100% - 22px) 0, 100% 16px, 100% calc(100% - 10px), calc(100% - 14px) 100%, 10px 100%, 0 calc(100% - 18px), 0 10px);
+}
+.btn.big:focus-visible { outline-offset: -13px; }
+.btn[disabled] { background: var(--grey); color: var(--ink); cursor: default; }
+.btn[disabled]:active { transform: none; }
+/* 還能按、能拿到焦點，只是這一下不收（「把字卡存成圖片」正在畫的時候、預覽裡的「分享或儲存」剛按過的那兩秒） */
+.btn[aria-disabled="true"] { background: var(--grey); color: var(--ink); cursor: default; }
+.btn[aria-disabled="true"]:active { transform: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.link-btn {
+  background: none; border: 0; padding: 8px 4px; min-height: 44px; color: var(--ochre-light);
+  font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px;
+}
+@media (hover: hover) {
+  .btn.gold:not([disabled]):hover { background: var(--green-2); }
+  .btn.line:hover { background: var(--paper-2); }
+  .btn[aria-disabled="true"]:hover { background: var(--grey); }
+  .link-btn:hover { color: var(--paper); }
+}
+
+/* ---------- 精靈（一片剪紙茶葉：半邊米白、半邊淡綠，墨線的臉） ---------- */
+.spirit { position: relative; width: var(--sp, 120px); aspect-ratio: 120 / 140; margin-inline: auto; }
+.spirit.sp-intro { --sp: 132px; }
+.spirit.sp-big { --sp: 150px; animation: grow 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+/* 腳下的影子：半色調網點 */
+.sp-shadow {
+  position: absolute; left: 50%; bottom: -16%; width: 96%; height: 20%; transform: translateX(-50%);
+  background-image: radial-gradient(circle, var(--ink) 1.1px, transparent 1.4px); background-size: 5px 5px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 25%, transparent 70%);
+  opacity: 0.6;
+  animation: shade 4.2s ease-in-out infinite;
+}
+.spirit.dim .sp-shadow { animation: none; }
+.spirit.dim .sp-orbit { opacity: 0.25; }
+.spirit.dim .sp-body, .spirit.dim .sp-leaf { animation-play-state: paused; }
+.sp-body {
+  position: relative; display: block; width: 100%; height: 100%; overflow: visible;
+  animation: bob 4.2s ease-in-out infinite;
+}
+.sp-paper { fill: var(--paper); }
+.sp-half { fill: var(--green-2); }
+.sp-line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sp-line.thin { stroke-width: 2; }
+.sp-vein { fill: none; stroke: var(--green-deep); stroke-width: 1.5; stroke-linecap: round; }
+.sp-ink { fill: var(--ink); }
+.sp-cheek { fill: var(--peach); }
+.sp-leaf { transform-box: fill-box; transform-origin: 50% 70%; transform: rotate(-12deg); animation: sway 6s ease-in-out infinite; }
+.sp-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.5s infinite; }
+/* 寫歌的時候繞著精靈轉的茶葉與紙屑 */
+.sp-orbit {
+  display: none; position: absolute; left: 50%; top: 50%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); transition: opacity 0.6s;
+}
+.spirit.sp-big .sp-orbit { display: block; }
+.sp-orbit.a { width: 150%; --r: calc(var(--sp) * 0.75); animation: spin 8s linear infinite; }
+.sp-orbit.b { width: 194%; --r: calc(var(--sp) * 0.97); animation: spin 13s linear infinite reverse; }
+.sp-orbit i {
+  position: absolute; left: 50%; top: 50%; width: 8px; height: 13px; margin: -6.5px -4px; border-radius: 0 100% 0 100%;
+  background: var(--paper);
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1));
+}
+.sp-orbit i:nth-child(even) { background: var(--ochre-light); border-radius: 0; height: 7px; margin: -3.5px -4px; clip-path: polygon(12% 0, 100% 18%, 84% 100%, 0 76%); }
+.sp-orbit.a i:nth-child(3) { background: var(--peach); }
+.sp-orbit.b i { width: 6px; height: 10px; margin: -5px -3px; }
+.sp-orbit.b i:nth-child(odd) { background: var(--green-2); }
+@keyframes shade { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(0.86); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(-5deg); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
+@keyframes spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes grow { from { transform: scale(0.6); } to { transform: none; } }
+
+/* ---------- 開場 ---------- */
+/* 精靈站在一塊歪的茶菁綠剪紙上，標題是一張微歪的米白紙，下面一句說明和按鈕 */
+.intro {
+  box-sizing: border-box; min-height: calc(100vh - 56px); min-height: calc(100svh - 56px);
+  justify-content: center; padding-top: max(36px, env(safe-area-inset-top, 0px)); padding-bottom: 6vh; text-align: center;
+}
+body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-height: calc(100svh - 56px - var(--flag-h)); }
+.hero { display: grid; justify-items: center; gap: 18px; }
+.hero-art {
+  position: relative; width: min(76vw, 300px); aspect-ratio: 1 / 0.86; display: grid; place-items: center;
+  margin-bottom: -40px;
+}
+.hero-art::before {
+  content: ""; position: absolute; inset: 0; background: var(--green); transform: rotate(-5deg);
+  clip-path: polygon(8% 4%, 62% 0, 100% 22%, 94% 78%, 70% 100%, 12% 92%, 0 48%);
+}
+.hero-art .spirit { z-index: 1; margin-top: -10%; }
+.hero-art .deco { position: absolute; left: -8%; top: -9%; width: 54px; height: 68px; transform: rotate(-14deg); }
+.hero h1 {
+  position: relative; z-index: 2; max-width: 100%; box-sizing: border-box;
+  font-family: var(--font-display); font-weight: 900; letter-spacing: 0.1em; line-height: 1.3;
+  font-size: clamp(1.7rem, 8vw, 2.45rem); color: var(--ink-2);
+  background: var(--paper); padding: 14px 18px 16px 24px; transform: rotate(-3deg);
+  clip-path: polygon(12px 0, calc(100% - 20px) 0, 100% 14px, 100% calc(100% - 10px), calc(100% - 12px) 100%, 18px 100%, 0 calc(100% - 16px), 0 10px);
+}
+.lead { font-size: 1rem; line-height: 1.8; color: var(--paper); max-width: 23em; margin-top: 4px; text-wrap: pretty; }
+.hero .btn { margin-top: 6px; }
+
+/* ---------- 題目（選角色那一張也是同一種卡） ---------- */
+.q-bar {
+  position: sticky; top: 0; z-index: 5; margin-inline: -16px; padding: 0 16px 12px;
+  padding-top: max(6px, env(safe-area-inset-top, 0px));
+  background: var(--ground);
+}
+.q-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.q-bar-row .link-btn { margin-left: -4px; }
+/* 第幾題：米白藥丸 */
+.q-count {
+  font-size: 0.85rem; font-weight: 700; line-height: 1.5; color: var(--ink-2); background: var(--paper);
+  border-radius: 999px; padding: 2px 12px; font-variant-numeric: tabular-nums;
+}
+.q-track { height: 8px; background: var(--ground-deep); overflow: hidden; clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.q-fill { height: 100%; width: 0; background: var(--green); transition: width 0.35s ease; }
+/* 提醒對方唱了什麼：題目卡上面的一行小字 */
+.q-recall { margin: -8px 0 -18px; font-size: 0.94rem; line-height: 1.6; color: var(--ochre-light); }
+.q-recall b { font-family: var(--font-song); font-weight: 700; color: var(--paper); letter-spacing: 0.04em; }
+.q-stage { position: relative; overflow-x: hidden; overflow-x: clip; padding: 6px; margin: -6px; }
+#role { padding-top: max(28px, env(safe-area-inset-top, 0px)); }
+/* 題目卡：米白的剪紙（畫在 ::before，裡面的東西才不會被剪掉），後面露出一塊歪的茶菁綠 */
+.q-pane {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 22px;
+  margin-top: 20px; margin-bottom: 14px; padding: 44px 18px 22px; color: var(--ink);
+}
+.q-pane::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); clip-path: var(--cut-a); }
+.q-pane::after {
+  content: ""; position: absolute; inset: 10px 0 -10px 4px; z-index: -2; background: var(--green);
+  clip-path: var(--cut-b); transform: rotate(-1.4deg);
+}
+.q-pane.leaving { position: absolute; top: 6px; left: 6px; right: 6px; pointer-events: none; }
+/* 比 .in-* 多一層選擇器：離開的那頁一定播滑出，不會被它進場時的動畫蓋掉 */
+.q-pane.leaving.out-left { animation: outLeft 0.34s ease-in forwards; }
+.q-pane.leaving.out-right { animation: outRight 0.34s ease-in forwards; }
+.q-pane.in-right { animation: inRight 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.q-pane.in-left { animation: inLeft 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.q-pane.in-fade { animation: fadeUp 0.45s ease-out both; }
+@keyframes outLeft { to { transform: translateX(-42%); opacity: 0; } }
+@keyframes outRight { to { transform: translateX(42%); opacity: 0; } }
+@keyframes inRight { from { transform: translateX(42%); opacity: 0; } }
+@keyframes inLeft { from { transform: translateX(-42%); opacity: 0; } }
+@keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } }
+.q-head { display: grid; gap: 10px; justify-items: start; }
+.q-text {
+  font-family: var(--font-display); font-weight: 900; color: var(--ink-2);
+  font-size: clamp(1.4rem, 6.1vw, 1.85rem); line-height: 1.45; letter-spacing: 0.06em;
+}
+/* 第幾題的圖釘：釘在題目卡的左上角。數字照題目標題的 id（q-text-0 是第 1 題）用 CSS 放上去，報讀軟體不念（q-count 會念）；
+   選角色那一張是音符 */
+.q-text::before {
+  content: "♪"; content: "♪" / "";
+  position: absolute; left: 16px; top: -18px; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--ochre); color: var(--ink);
+  font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; line-height: 1; letter-spacing: 0;
+}
+.q-text::after {
+  content: ""; position: absolute; left: 19px; top: 18px; width: 17px; height: 17px; background: var(--ochre);
+  clip-path: polygon(0 100%, 30% 0, 100% 40%);
+}
+/* 不從中間斷開的一小段（「你想當採茶的誰？」整句換到下一行） */
+.q-text .nb { display: inline-block; }
+#q-text-0::before { content: "1"; content: "1" / ""; }
+#q-text-1::before { content: "2"; content: "2" / ""; }
+#q-text-2::before { content: "3"; content: "3" / ""; }
+/* 選項：紙上的剪紙塊，選到的變茶菁綠 */
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 520px) { #q-stage .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chip {
+  --fill: var(--paper-2);
+  position: relative; isolation: isolate;
+  min-height: 58px; padding: 12px 12px; border: 0; border-radius: 0; text-align: center;
+  background: var(--ink-2); color: var(--ink);
+  font-size: 1.05rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
+  clip-path: var(--cut-s);
+  transition: transform 0.1s;
+}
+.chip::after {
+  content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--fill); clip-path: inherit;
+  transition: background 0.15s;
+}
+.chip:nth-child(even) { clip-path: var(--cut-s2); }
+.chip:nth-child(3n) { clip-path: var(--cut-s3); }
+.chip:focus-visible { outline: 3px solid var(--ink); outline-offset: -10px; }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { --fill: var(--green); background: var(--ink); font-weight: 900; }
+.chip[aria-pressed="true"]::before { content: "✓ "; }
+/* 選角色：阿妹是蜜桃粉、阿哥是茶菁綠 */
+.chip[data-role] {
+  min-height: 104px; font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.1em;
+  clip-path: var(--cut-a);
+}
+.chip[data-role="妹"] { --fill: var(--peach); }
+.chip[data-role="哥"] { --fill: var(--green); clip-path: var(--cut-b); }
+.chip[data-role]:focus-visible { outline-offset: -15px; }
+@media (hover: hover) {
+  .chip:hover { --fill: var(--green-2); }
+  .chip[aria-pressed="true"]:hover { --fill: var(--green); }
+  .chip[data-role="妹"]:hover { --fill: var(--peach); }
+  .chip[data-role="哥"]:hover { --fill: var(--green); }
+}
+.free { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.free label { font-size: 0.94rem; font-weight: 500; color: var(--ink-2); }
+.free-row { display: flex; gap: 8px; }
+.free-row input {
+  flex: 1; width: 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 12px; border-radius: 0;
+  font: inherit; font-size: 1rem; color: var(--ink);
+  background: transparent; border: 0; border-bottom: 2px solid var(--ink-2);
+}
+.free-row input::placeholder { color: var(--ink-2); opacity: 1; }
+.free-row input:focus-visible { outline-offset: 1px; }
+.free-row .btn { flex: none; padding-inline: 18px; }
+.free-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--ink-2); min-height: 1.4em; }
+.free-meta .hint { color: var(--rose); font-weight: 700; font-size: 0.94rem; line-height: 1.5; }
+.free-meta .count { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.free-meta .count.over { color: var(--rose); font-weight: 700; }
+
+/* ---------- 唱歌：上面一行字、場景（只在唱的時候有）、唱完換成的字卡 ---------- */
+.sing { padding-top: max(18px, env(safe-area-inset-top, 0px)); gap: 14px; }
+.sing-cap {
+  font-family: var(--font-display); font-weight: 900; font-size: 1.2rem; letter-spacing: 0.1em; line-height: 1.5; color: var(--paper);
+  scroll-margin-top: 14px;
+}
+.sing .actions { justify-content: center; margin-top: 6px; }
+.sing-skip { display: flex; justify-content: flex-end; margin-top: 2px; }
+/* 場景那一格（.sing-stage＝場景＋「跳過動畫」）只在唱的時候有。唱完：剪影退場（.sing.is-leaving，「跳過動畫」跟著不見）
+   → 整格的高度收到 0（.is-collapsing；JS 先把現在的高度寫成 px，再改成 0，連它下面的間隔一起收掉），
+   字卡這時候就先出現在它下面、跟著往上淡入（畫面上不會空著）→ 收完藏起來，字卡剛好在原地。見 leaveSing、collapseSing、endSing */
+.sing-stage.is-collapsing { overflow: hidden; transition: height 0.32s cubic-bezier(0.4, 0, 0.2, 1), margin-bottom 0.32s cubic-bezier(0.4, 0, 0.2, 1); }
+.sing.is-leaving .sing-skip { visibility: hidden; }
+/* 場景固定 390×360：外框跟著欄寬，裡面用 transform 縮放（--sc-k 是 JS 量的「欄寬 ÷ 390」；
+   畫面很矮、手機橫著拿的時候改照高度縮小，置中，見 fitStage）。
+   字的落點由場景自己的程式換算回 390×360 的座標，縮放、位移都不影響 */
+.sc-stage { position: relative; width: calc(var(--sc-k, 1) * 390px); max-width: 100%; margin-inline: auto; height: calc(var(--sc-k, 1) * 360px); }
+.sc-stage > .sc-scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--sc-k, 1)); }
+/* 唱的時候，頁面後面那層海報的底（網點的晨光、山形色塊、飄的茶葉）先退掉：剪影只站在茶褐的紙上，後面什麼都沒有。
+   換成字卡就回來（body 的 data-step 是 render 設的） */
+.scene > * { transition: opacity 0.45s ease; }
+body[data-step="throw"] .scene > * { opacity: 0; }
+
+/* scene:start */
+/* ══ 唱歌的場景（.sc-*）：隔著茶行喊歌的人。半身、平的、單色的剪影，輪廓照真人逆光的樣子畫：斗笠戴在頭上、側臉、脖子、肩膀、有拇指的手
+   （阿哥一手張開舉在嘴的前下方喊；阿妹包頭巾、甩著編起來的辮子、用拇指和食指捏一枝茶芽），
+   直接站在頁面自己的底色上；字從嘴巴吐出來，嘴前有幾道往外送的喊聲線（弧線＋短線）。
+   這一段連同下面的 HTML、JS（前後都有一樣的記號）是一整組，可以整組換掉；頁面只認規格（390×360、class、SilScene 的函式），不認裡面怎麼畫。
+   沒有臉、沒有背景、沒有漸層、沒有濾鏡；人身上只有一個顏色，裡面什麼都不畫。 ══ */
+.sc-scene,.sc-scene *{box-sizing:border-box}
+/* 390×360 的固定座標；透明。--sc-off：歌者從多遠的地方進來（手機上＝畫面外）；--sc-fade：進來時多久才完全現形 */
+.sc-scene{position:relative;width:390px;height:360px;--sc-boy:var(--green);--sc-girl:var(--peach);--sc-dir:1;--sc-off:-250px;--sc-fade:.1s;--sc-gone:.14s;--sc-stay:.26s}
+.sc-scene.sc-who-girl{--sc-dir:-1;--sc-off:250px}
+/* 比欄寬還寬的畫面（平板、電腦、橫著拿的手機）：欄的邊不是畫面的邊，從遠處滑進來會在半空中被切一刀，
+   改成在旁邊一點點的地方邊跳邊現形；退場也是邊退邊淡掉 */
+@media (min-width:561px){
+  .sc-scene{--sc-off:-28px;--sc-fade:.3s;--sc-gone:.3s;--sc-stay:.04s}
+  .sc-scene.sc-who-girl{--sc-off:28px}
+}
+
+/* ── 歌者：一個顏色的剪影，沒有別的。阿哥在左邊、臉朝右；阿妹在右邊、臉朝左 ── */
+.sc-figure{position:absolute;bottom:0;width:208px;height:204.5px;display:none;opacity:0;pointer-events:none;
+  /* 腳下那條線以下不畫（跳起來、沉下去的時候不露出腰部的切口，也不會蓋到場景下面的東西）；上、左、右都不切。
+     這個元素自己只做水平的移動，這條線才不會跟著上下跑 */
+  clip-path:inset(-400px -400px 0 -400px)}
+.sc-figure-boy{left:0}
+.sc-figure-girl{right:0}
+.sc-who-boy .sc-figure-boy,.sc-who-girl .sc-figure-girl{display:block}
+.sc-hop{position:relative;width:100%;height:100%;transform-origin:50% 100%}
+.sc-figure svg{position:absolute;left:0;top:0;display:block;width:100%;height:100%;overflow:visible}
+.sc-figure-boy .sc-body{fill:var(--sc-boy)}
+.sc-figure-girl .sc-body{fill:var(--sc-girl)}
+/* 嘴：字從這一點出去（沒有大小，只是一個記號；用百分比，人物放大縮小都對得上） */
+.sc-mouth{position:absolute;width:0;height:0}
+.sc-figure-boy .sc-mouth{left:72.92%;top:37.23%}
+.sc-figure-girl .sc-mouth{left:28.39%;top:36.8%}
+
+/* 跳進來：外層管水平（和現形），內層管跳 */
+.is-in .sc-figure{opacity:1;animation:sc-in-x .9s cubic-bezier(.25,.6,.45,1) both,sc-in-o var(--sc-fade) linear both}
+.is-in .sc-hop{animation:sc-in-y .9s both}
+@keyframes sc-in-x{from{transform:translateX(var(--sc-off))}70%,to{transform:translateX(0)}}
+@keyframes sc-in-o{from{opacity:0}to{opacity:1}}
+@keyframes sc-in-y{
+  0%{transform:translateY(30px) rotate(calc(var(--sc-dir)*8deg));animation-timing-function:cubic-bezier(.2,.7,.5,1)}
+  38%{transform:translateY(-30px) rotate(calc(var(--sc-dir)*3deg));animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  70%{transform:translateY(8px) rotate(calc(var(--sc-dir)*-2deg));animation-timing-function:ease-out}
+  85%{transform:translateY(-4px) rotate(0deg)}
+  100%{transform:none}}
+/* 唱：身體跟著一句一句往前送（跳進來的那個動畫留在清單裡，唱完才不會重跳一次） */
+.is-in.is-singing .sc-hop{animation:sc-in-y .9s both,sc-bob .66s ease-in-out infinite alternate}
+@keyframes sc-bob{from{transform:translateY(1.5px) rotate(calc(var(--sc-dir)*-1.2deg))}to{transform:translateY(-2px) rotate(calc(var(--sc-dir)*2.2deg))}}
+/* 唱完：往來的那一邊退出去，身體往下沉一點（沉下去的部分在腳下那條線以下，看不到） */
+.is-in.is-out .sc-figure{animation:sc-in-x .9s both,sc-in-o var(--sc-fade) linear both,sc-out-x .4s cubic-bezier(.5,0,.85,.5) both,sc-out-o var(--sc-gone) linear var(--sc-stay) both}
+.is-in.is-out .sc-hop{animation:sc-in-y .9s both,sc-out-y .4s ease-in both}
+@keyframes sc-out-x{from{transform:translateX(0)}to{transform:translateX(var(--sc-off))}}
+@keyframes sc-out-o{from{opacity:1}to{opacity:0}}
+@keyframes sc-out-y{from{transform:none}to{transform:translateY(26px) rotate(calc(var(--sc-dir)*-5deg))}}
+
+/* ── 喊聲的線：以嘴為圓心，一圈一圈往外送的弧線，最外面三道往外伸的短線。
+   弧線張開的範圍：上緣讓開飛出去的字，下緣讓開阿哥的手、阿妹的茶芽（兩個人的角度不一樣，寫在各自的 path 裡） ── */
+.sc-voice path{fill:none;stroke:var(--paper);stroke-width:4;stroke-linecap:round;opacity:0;transform-origin:0 0;transition:opacity .2s}
+.is-singing .sc-voice path{animation:sc-call 1s cubic-bezier(.3,.6,.4,1) infinite;animation-delay:var(--d,0s)}
+@keyframes sc-call{0%{opacity:0;transform:scale(.88)}14%{opacity:1}34%{transform:scale(1)}74%{opacity:1;transform:scale(1.03)}90%,100%{opacity:0;transform:scale(1.07)}}
+/* 外面的短線：接在弧線後面亮起來、順著方向往外推。一輪裡大半的時間線都在，最後一起熄掉再來一輪 */
+.is-singing .sc-voice .sc-dash{animation-name:sc-dash}
+@keyframes sc-dash{0%{opacity:0;transform:scale(.9)}16%{opacity:1;transform:scale(1)}70%{opacity:1;transform:scale(1.03)}88%,100%{opacity:0;transform:scale(1.09)}}
+
+/* ── 歌詞：四行，在歌者的上面、靠對面那一邊；和斗笠之間留一條空隙（往斗笠上面那幾格飛的字從這裡過） ── */
+.sc-lyrics{position:absolute;left:6px;right:6px;top:0;display:grid;gap:1px;font-family:var(--font-song);font-weight:900;font-size:27px;line-height:1;color:var(--paper)}
+.sc-line{display:flex;justify-content:flex-end;height:30px;align-items:center}
+.sc-who-girl .sc-line{justify-content:flex-start}
+.sc-line:nth-child(2){padding-inline:12px}
+.sc-line:nth-child(3){padding-inline:3px}
+.sc-line:nth-child(4){padding-inline:18px}
+.sc-ch,.sc-fly-ch{width:1.12em;height:1.1em;display:grid;place-items:center}
+.sc-ch{opacity:0}
+.sc-ch.is-on{opacity:1}
+.sc-ch.is-land{animation:sc-land .26s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sc-land{from{transform:translateY(4px) scale(1.25)}to{transform:none}}
+.sc-fly{position:absolute;inset:0;pointer-events:none;font-family:var(--font-song);font-weight:900;font-size:27px;line-height:1;color:var(--paper)}
+.sc-fly-ch{position:absolute;left:0;top:0;will-change:transform}
+/* 退場：人先走，字晚一點才淡掉（頁面在這個時候把字卡送上來，畫面上不會什麼都沒有） */
+.is-out .sc-lyrics,.is-out .sc-fly{opacity:0;transition:opacity .3s ease-in .38s}
+
+/* ── 靜止畫面與減少動態：只留最後的姿勢（唱的時候喊聲的線直接畫出來） ── */
+.sc-freeze *{animation:none!important;transition:none!important}
+.sc-freeze.is-singing .sc-voice path{opacity:1}
+.sc-freeze.is-out .sc-figure{opacity:0}
+@media (prefers-reduced-motion:reduce){
+  .sc-scene *{animation:none!important;transition:none!important}
+  .is-singing .sc-voice path{opacity:1}
+  .is-out .sc-figure{opacity:0}
+}
+/* scene:end */
+
+/* ---------- 字卡（一葩一張紙：阿妹蜜桃粉、阿哥茶菁綠）。搬自 duet.html；這裡一張佔整欄寬，
+   每個字的格子照這一葩最長的那一句算（老歌一句可能 7–9 個字），字太多時整張一起縮小，不會把最後一個字擠到下一行 ---------- */
+.stanza {
+  position: relative; box-sizing: border-box; width: 100%; padding: 16px 12px 20px; color: var(--ink);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; container-type: inline-size;
+}
+.stanza.r-妹 { background: var(--peach); clip-path: var(--cut-a); }
+.stanza.r-哥 { background: var(--green); clip-path: var(--cut-c); }
+.who {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  font-family: var(--font-sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0.16em; line-height: 1.5;
+}
+/* 第幾葩：赭金圖釘（圓，左下一個小尾巴） */
+.who::before {
+  content: attr(data-n); display: inline-grid; place-items: center; flex: none; width: 2em; height: 2em; border-radius: 50% 50% 50% 8%;
+  background: var(--ochre); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 0.9rem; letter-spacing: 0; line-height: 1;
+}
+.who b { font-family: var(--font-display); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.1em; }
+.tag { font-size: 0.75rem; padding: 2px 12px; border-radius: 999px; background: var(--paper); color: var(--ink-2); font-weight: 700; letter-spacing: 0.08em; }
+/* 你的回答：螢光筆（阿哥的綠紙上用蜜桃粉，阿妹的粉紙上用米白） */
+.said { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 2px 8px; background: var(--paper); font-family: var(--font-song); font-weight: 700; font-size: 0.95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.r-哥 .said { background: var(--peach); }
+/* --n：最長的一句幾個字；--lw：相鄰兩個台羅音節平均起來最寬的那一對，大約幾個 em（都是 JS 設的）。--cw：一格的寬度。
+   不認得 cqi 的舊瀏覽器（iOS 15）先用畫面的寬度估：欄寬最多 560px，56px 是兩邊的留白（2×16）加字卡的內距（2×12） */
+.lines {
+  list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 6px;
+  --gap: 2px; --cmax: 46px; --hmax: 1.75rem; --tmax: 0.8rem;
+  --cw: min(var(--cmax), calc((min(100vw, 560px) - 56px - (var(--n, 7) - 1) * var(--gap)) / var(--n, 7)));
+}
+@supports (width: 1cqi) {
+  .lines { --cw: min(var(--cmax), calc((100cqi - (var(--n, 7) - 1) * var(--gap)) / var(--n, 7))); }
+}
+/* 寬的畫面（平板、電腦）：格子與字放大一點，字卡右邊才不會空一大塊 */
+@media (min-width: 520px) { .lines { --cmax: 60px; --hmax: 2.25rem; --tmax: 0.95rem; } }
+.cells { display: flex; gap: var(--gap); justify-content: flex-start; }
+/* 格子裡的欄寬釘在格子的寬度（minmax(0, 1fr)）：台羅比格子寬的時候往兩邊均分地超出去，不會把上面的字推歪 */
+.cell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; flex: none; width: var(--cw); min-width: 0; }
+.cell .h { font-family: var(--font-song); font-weight: 900; font-size: min(var(--hmax), calc(var(--cw) * 0.82)); line-height: 1.25; padding: 0 0.1em; }
+.cell .t {
+  font-family: var(--font-latin); font-size: clamp(10.5px, calc((var(--cw) - 2px) / var(--lw, 3)), var(--tmax));
+  letter-spacing: -0.02em; white-space: nowrap; line-height: 1.35;
+}
+/* 韻腳：字後面墊一塊米白（第二組韻用墨線框） */
+.cell.rhyme .h { background: var(--paper); }
+.cell.rhyme.rb .h { background: transparent; outline: 2px solid var(--ink); outline-offset: -2px; }
+/* 台羅和字數對不上、或是音節擠在一起時（li.whole）：整句台羅寫在那一行字下面，字下面那排空的不留。
+   字級和字下面的台羅用同一個上限（寬的畫面一起放大） */
+.tl-line { display: none; padding: 0 0.1em; font-family: var(--font-latin); font-size: var(--tmax); line-height: 1.5; overflow-wrap: anywhere; }
+.lines li.whole .tl-line { display: block; }
+.lines li.whole .cell .t { display: none; }
+.trans { font-size: 0.94rem; line-height: 1.7; border-top: 1.5px dashed var(--rose); padding-top: 8px; text-wrap: pretty; }
+.r-哥 .trans { border-top-color: var(--green-deep); }
+.stanza .fine { font-size: 0.8125rem; color: var(--ink); }
+/* 剪影退場、場景正在收起來：字卡淡入、往上浮一點（按「跳過動畫」時是在原地淡入） */
+.stanza.arrive { animation: arrive 0.36s ease-out both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+.later { animation: fadeUp 0.7s ease-out both; animation-delay: var(--later, 0s); }
+
+/* ---------- 把字卡存成圖片：只有你自己的字卡下面才有。一顆米白的藥丸按鈕，下面一行畫不出來時才有的字 ---------- */
+.keep-row { display: grid; justify-items: center; margin-top: 4px; text-align: center; }
+/* 茶褐底上玫瑰色看不見：用米白的粗體。分成差不多長的幾行（最後一行不會只剩兩個字）。
+   沒有字的時候不佔位置，但是不用 display: none：這一行是 role="status"，要一直都在，字放進來的時候螢幕報讀才會念 */
+.keep-fail { margin-top: 8px; font-size: 0.94rem; font-weight: 700; line-height: 1.6; color: var(--paper); text-wrap: balance; }
+.keep-fail:empty { margin-top: 0; }
+/* 預覽：蓋住整頁的深茶褐（比紙紋的 z-index: 9 高，圖上不會再疊一層紙紋），中間一張米白的剪紙。
+   圖照畫面的高度縮小（--keep-rest：這張紙上圖以外的東西，連外面的留白，大約佔多高），按鈕一定在畫面裡；
+   真的放不下（很矮的畫面）整張可以上下捲。打開的時候後面的頁面不能捲（html.keep-open） */
+.keep-open, .keep-open body { overflow: hidden; }
+.keep {
+  position: fixed; inset: 0; z-index: 20; box-sizing: border-box; display: grid; place-items: center;
+  padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(51, 44, 27, 0.92); overflow-y: auto; overscroll-behavior: contain;
+}
+.keep-pane {
+  --keep-rest: 246px;
+  box-sizing: border-box; width: min(100%, 440px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; text-align: center;
+  background: var(--paper); color: var(--ink); padding: 18px 16px 14px; clip-path: var(--cut-b);
+}
+.keep-pane h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: 0.1em; color: var(--ink-2); }
+/* 圖要可以長按儲存：是一張真的 <img>（不是背景圖），不擋點擊、不擋選取、不關掉長按的選單 */
+#keep-img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: max(170px, calc(100vh - var(--keep-rest)));
+  -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
+}
+@supports (height: 1dvh) { #keep-img { max-height: max(170px, calc(100dvh - var(--keep-rest))); } }
+.keep-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; min-width: 0; }
+.keep-hint { font-weight: 700; line-height: 1.5; color: var(--ink-2); }
+.keep .actions { justify-content: center; }
+/* 紙上的次要按鈕反過來：茶褐底、米白字 */
+.keep .btn.line { background: var(--ink-2); color: var(--paper); }
+.keep .btn.line:focus-visible { outline-offset: 2px; }
+/* 按了之後的結果：先留兩行的位置，字出現的時候按鈕不會跟著跳 */
+.keep-status { min-height: 3em; font-size: 0.94rem; line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+.keep-status.is-error { color: var(--rose); font-weight: 700; }
+.keep :focus-visible { outline-color: var(--ink); }
+@media (hover: hover) { .keep .btn.line:hover { background: var(--ground-deep); } }
+/* 橫著拿的手機（畫面很矮）：圖放左邊、照畫面的高度縮小，字和按鈕放右邊 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .keep-pane {
+    --keep-rest: 68px;
+    width: min(100%, 680px); grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; row-gap: 8px;
+    justify-items: start; text-align: left; padding: 14px 22px 14px 24px;
+  }
+  #keep-img { grid-column: 1; grid-row: 1 / span 2; align-self: center; max-width: 40vw; }
+  .keep-pane h2 { grid-column: 2; align-self: end; }
+  .keep-side { grid-column: 2; align-self: start; justify-items: start; }
+  .keep .actions { justify-content: flex-start; }
+}
+
+/* ---------- 等精靈 ---------- */
+.summon { align-items: center; text-align: center; padding-top: max(28px, env(safe-area-inset-top, 0px)); gap: 18px; }
+/* 精靈後面一大塊不規則的茶菁綠剪紙 */
+.spirit-stage { position: relative; display: grid; place-items: center; width: 100%; height: 312px; overflow: hidden; }
+.spirit-stage::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 248px; height: 232px; margin: -116px 0 0 -124px;
+  background: var(--green); transform: rotate(-4deg);
+  clip-path: polygon(8% 4%, 62% 0, 100% 22%, 94% 78%, 70% 100%, 12% 92%, 0 48%);
+}
+.spirit-stage .spirit { z-index: 1; }
+.s-msg {
+  font-family: var(--font-display); font-weight: 900; font-size: clamp(1.25rem, 5.4vw, 1.6rem); line-height: 1.5; letter-spacing: 0.06em;
+  min-height: 3em; display: grid; place-items: center; max-width: 22em; color: var(--paper); text-wrap: balance;
+}
+.s-msg .nb { display: inline-block; }
+.s-msg.is-error { box-sizing: border-box; padding: 14px 22px; color: var(--rose); background: var(--paper); clip-path: var(--cut-b); }
+.s-meter { width: min(100%, 360px); height: 10px; background: var(--ground-deep); overflow: hidden; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.s-meter-fill { height: 100%; width: 0; background: var(--green); }
+.s-meter.stopped .s-meter-fill { background: var(--grey); }
+/* 四個步驟：虛線串起來的圖釘（做完的是茶菁綠，正在做的是赭金） */
+.s-steps {
+  position: relative; list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  width: min(100%, 400px);
+}
+.s-steps::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 11px; border-top: 1.5px dashed var(--ochre-light); }
+.s-steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; font-size: 0.82rem; color: var(--ochre-light); line-height: 1.5; }
+.s-steps .dot {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ochre-light); box-sizing: border-box; background: var(--ground);
+  display: grid; place-items: center; font-size: 12px; font-weight: 900; color: var(--ink);
+}
+.s-steps .label { padding: 0 0.3em; }
+.s-steps li.done { color: var(--paper); }
+.s-steps li.done .dot { background: var(--green); border-color: var(--green); }
+.s-steps li.done .dot::after { content: "✓"; }
+.s-steps li.now .label { background: var(--green); color: var(--ink); font-weight: 700; }
+.s-steps li.now .dot { background: var(--ochre); border-color: var(--ochre); border-radius: 50% 50% 50% 0; animation: pulse 1.2s ease-in-out infinite; }
+.s-steps li.stuck .dot { background: var(--paper); border-color: var(--paper); border-radius: 50%; animation: none; color: var(--rose); }
+.s-steps li.stuck .dot::after { content: "!"; }
+.s-steps li.stuck .label { background: var(--paper); color: var(--rose); }
+@keyframes pulse { 50% { transform: scale(1.22); } }
+.s-time { font-size: 0.94rem; color: var(--ochre-light); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.s-fact-box {
+  width: min(100%, 420px); box-sizing: border-box; padding: 16px 22px 18px; display: grid; gap: 4px;
+  background: var(--paper); color: var(--ink); clip-path: var(--cut-c);
+}
+.s-fact-label { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.22em; color: var(--green-deep); }
+.s-fact { font-size: 0.98rem; min-height: 3.4em; display: grid; place-items: center; }
+.s-fact.swap { animation: fadeUp 0.6s ease-out both; }
+.s-error { display: grid; justify-items: center; gap: 10px; }
+.s-error .actions { justify-content: center; }
+
+/* ---------- 茶葉（搬自 duet.html；送出去的那片是蜜桃粉） ---------- */
+.paper {
+  position: relative; background: var(--paper); color: var(--ink); padding: clamp(20px, 5.4vw, 28px) clamp(18px, 5vw, 26px);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; clip-path: var(--cut-b);
+}
+#leaf { margin-top: 22px; }
+.paper h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; letter-spacing: 0.08em; color: var(--ink-2); padding-right: 46px; }
+/* 窄的手機上標題要換行時換在逗號後面（一段不從中間斷開） */
+.paper h2 .nb { display: inline-block; }
+.paper-art { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; fill: none; stroke: var(--green-deep); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.leaf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.leaf-chip {
+  border: 0; background: var(--paper-2); color: var(--ink); padding: 6px 10px; min-height: 44px; min-width: 44px;
+  font-family: var(--font-song); font-weight: 900; font-size: 1.25rem; line-height: 1.4; clip-path: var(--cut-s);
+}
+.leaf-chip:nth-child(even) { clip-path: var(--cut-s2); }
+.leaf-chip[aria-pressed="true"] { background: var(--green); }
+.leaf-chip:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+.leaf-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.leaf-label { font-weight: 700; color: var(--ink-2); }
+.leaf-input {
+  box-sizing: border-box; width: 5.5em; min-width: 0; max-width: 100%; padding: 6px 10px; border-radius: 1.2em 3px 1.2em 3px; border: 2px solid var(--ink);
+  background: var(--peach); color: var(--ink); font-family: var(--font-song); font-weight: 900; font-size: 2rem; text-align: center;
+}
+#leaf-status { font-weight: 500; }
+#leaf-status:empty { margin-top: -14px; }
+/* 茶葉寫錯時的提醒：玫瑰色、左邊一條線 */
+#leaf-status.is-error { color: var(--rose); font-weight: 700; border-left: 4px solid var(--rose); padding-left: 10px; }
+.sent { display: flex; gap: 14px; align-items: center; background: var(--peach); padding: 16px 16px 18px; clip-path: var(--cut-c); }
+.sent svg { flex: none; width: 44px; height: 44px; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sent p { font-weight: 700; color: var(--ink); line-height: 1.6; text-wrap: pretty; }
+.sent .fine { font-weight: 500; font-size: 0.94rem; color: var(--ink); }
+.end { justify-content: center; margin-top: 24px; }
+
+/* ---------- 玩完了：請觀眾拿字卡去找工作人員（你的字卡正下面、「把字卡存成圖片」上面；在 #sing 那一欄裡，欄的間隔另外算）。
+   茶菁綠的剪紙（畫在 ::before，上面那張標題才不會被剪掉），標題是一張微歪的米白紙，騎在色塊的上緣 ---------- */
+.staff {
+  position: relative; isolation: isolate; box-sizing: border-box; margin-top: 24px; padding: 0 20px 20px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; color: var(--ink);
+  scroll-margin: 28px 0 20px;
+}
+.staff::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--green); clip-path: var(--cut-c); }
+.staff-h {
+  margin: -18px 0 0 -6px; padding: 7px 16px 8px 20px; background: var(--paper); color: var(--ink-2);
+  font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; letter-spacing: 0.12em;
+  transform: rotate(-3deg); transform-origin: 0 100%; clip-path: var(--cut-s2);
+}
+/* 一句話：現在這一句在 320px 寬的手機上剛好一行（字跟著畫面縮到 15px）；換成更長的句子就分成差不多長的幾行，不會最後一行只剩兩個字 */
+.staff-p { font-size: clamp(0.94rem, 4.6vw, 1.05rem); font-weight: 700; line-height: 1.7; text-wrap: balance; }
+
+/* 動畫全部尊重 prefers-reduced-motion（?nomotion=1 當作一樣的情況，給截圖與測試用）：直接出現 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .leaves i { top: var(--y); opacity: calc(var(--o) * 0.7); transform: rotate(var(--rot, 30deg)); }
+}
+.no-motion *, .no-motion *::before, .no-motion *::after { animation: none !important; transition: none !important; }
+.no-motion .leaves i { top: var(--y); opacity: calc(var(--o) * 0.7); transform: rotate(var(--rot, 30deg)); }
+</style>
+
+<template id="tpl-spirit">
+  <div class="spirit" aria-hidden="true">
+    <span class="sp-shadow"></span>
+    <span class="sp-orbit a"><i style="--a:0deg"></i><i style="--a:60deg"></i><i style="--a:120deg"></i><i style="--a:180deg"></i><i style="--a:240deg"></i><i style="--a:300deg"></i></span>
+    <span class="sp-orbit b"><i style="--a:20deg"></i><i style="--a:95deg"></i><i style="--a:165deg"></i><i style="--a:230deg"></i><i style="--a:290deg"></i><i style="--a:340deg"></i></span>
+    <svg class="sp-body" viewBox="0 0 120 140" focusable="false">
+      <g class="sp-leaf">
+        <path class="sp-line" d="M60 124 q -2 8 -9 13"/>
+        <path class="sp-paper" d="M60 8 C 93 30 99 82 60 126 C 21 82 27 30 60 8 Z"/>
+        <path class="sp-half" d="M60 8 C 93 30 99 82 60 126 Z"/>
+        <path class="sp-vein" d="M60 18 V 52 M60 92 V 118 M60 34 L 74 25 M60 34 L 46 25 M60 104 L 75 93 M60 104 L 45 93"/>
+        <path class="sp-line" d="M60 8 C 93 30 99 82 60 126 C 21 82 27 30 60 8 Z"/>
+        <g class="sp-eyes">
+          <ellipse class="sp-ink" cx="51" cy="68" rx="3.3" ry="4.4"/>
+          <ellipse class="sp-ink" cx="69" cy="68" rx="3.3" ry="4.4"/>
+        </g>
+        <ellipse class="sp-cheek" cx="44" cy="78" rx="4.6" ry="2.8"/>
+        <ellipse class="sp-cheek" cx="76" cy="78" rx="4.6" ry="2.8"/>
+        <path class="sp-line thin" d="M55 79 q 5 4.5 10 0"/>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <svg class="ridges" viewBox="0 0 400 200" preserveAspectRatio="none" focusable="false">
+    <polygon class="hill" points="0,74 62,40 118,62 206,8 282,58 338,34 400,66 400,200 0,200"/>
+    <g class="rows">
+      <path d="M-10 104 L 150 84 L 410 106"/>
+      <path d="M-10 134 L 170 112 L 410 138"/>
+      <path d="M-10 164 L 190 142 L 410 168"/>
+    </g>
+    <polygon class="hill-front" points="0,184 110,172 250,188 400,174 400,200 0,200"/>
+  </svg>
+  <div class="leaves">
+    <i style="--x:6%;--y:22%;--dur:17s;--delay:-3s;--sway:50px;--size:11px;--o:0.6;--rot:20deg"></i>
+    <i style="--x:18%;--y:61%;--dur:21s;--delay:-12s;--sway:-36px;--size:8px;--o:0.45;--rot:-40deg"></i>
+    <i style="--x:29%;--y:38%;--dur:15s;--delay:-7s;--sway:42px;--size:12px;--o:0.65;--rot:70deg"></i>
+    <i style="--x:41%;--y:12%;--dur:24s;--delay:-18s;--sway:-30px;--size:7px;--o:0.4;--rot:10deg"></i>
+    <i style="--x:53%;--y:52%;--dur:19s;--delay:-1s;--sway:56px;--size:10px;--o:0.55;--rot:-15deg"></i>
+    <i style="--x:64%;--y:30%;--dur:16s;--delay:-10s;--sway:-48px;--size:12px;--o:0.6;--rot:50deg"></i>
+    <i style="--x:76%;--y:70%;--dur:22s;--delay:-5s;--sway:34px;--size:8px;--o:0.45;--rot:-60deg"></i>
+    <i style="--x:86%;--y:18%;--dur:18s;--delay:-14s;--sway:-40px;--size:11px;--o:0.6;--rot:35deg"></i>
+    <i style="--x:94%;--y:46%;--dur:25s;--delay:-20s;--sway:-26px;--size:7px;--o:0.4;--rot:-25deg"></i>
+  </div>
+</div>
+
+<p class="demo-flag" id="demo-flag" hidden>示範模式：歌是內建的範例，答案不會送出</p>
+
+<main class="wrap" id="app">
+
+  <!-- 開場 -->
+  <section class="screen intro" id="intro" aria-labelledby="intro-title">
+    <div class="hero">
+      <div class="hero-art" aria-hidden="true">
+        <svg class="deco" viewBox="0 0 64 80" focusable="false"><path d="M32 78 V 40 M32 40 C 26 28 28 14 32 5 C 36 14 38 28 32 40 Z M32 54 C 20 52 10 42 8 28 C 20 30 30 40 32 54 Z M32 60 C 44 58 54 48 56 34 C 44 36 34 46 32 60 Z"/></svg>
+        <div data-spirit="intro"></div>
+      </div>
+      <h1 id="intro-title" tabindex="-1">茶園相褒</h1>
+      <p class="lead">走進茶園，扮成採茶的阿哥或阿妹。對面的人先唱一首相褒歌給你聽；回答三個問題，精靈替你褒回去。</p>
+      <button class="btn gold big" id="start" type="button">走進茶園</button>
+    </div>
+  </section>
+
+  <!-- 選角色（題目卡的樣子，沒有「或自己寫」） -->
+  <section class="screen" id="role" aria-labelledby="role-title" hidden>
+    <div class="q-stage">
+      <div class="q-pane in-fade">
+        <div class="q-head"><h2 class="q-text" id="role-title" tabindex="-1">走進茶園，<span class="nb">你想當採茶的誰？</span></h2></div>
+        <div class="chips" id="roles" role="group" aria-labelledby="role-title">
+          <button class="chip" type="button" data-role="妹">採茶阿妹</button>
+          <button class="chip" type="button" data-role="哥">採茶阿哥</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 唱歌：對面的人先唱（opener），之後是你褒回去（reply、leaf）。場景只有一個，兩次都用它；唱完整格藏起來，只留字卡 -->
+  <section class="screen sing" id="sing" aria-labelledby="sing-cap" hidden>
+    <!-- 你褒回去的時候，對方那一葩的字卡留在最上面 -->
+    <div id="sing-prev" hidden></div>
+    <h2 class="sing-cap" id="sing-cap" tabindex="-1"></h2>
+    <div class="sing-stage" id="sing-stage" hidden>
+      <div class="sc-stage" id="stage">
+        <!-- scene:start -->
+        <div class="sc-scene sc-who-boy" id="scene" aria-hidden="true">
+          <!-- 採茶阿哥：從左邊來、臉朝右。斗笠戴在頭上（頂上一個小尖鈕），跟著抬起來的下巴往後仰；側臉看得出鼻樑、鼻尖、上下唇、下巴，張開的嘴是輪廓上的缺口；粗脖子、後頸立起來的衣領、前面領口一個小尖角、圓圓往下斜的肩膀，近側的袖口在背後收一階。遠側那隻手張開、舉在嘴的前下方喊（不擋在嘴前）：四指併得近、指尖圓，拇指朝臉斜斜翹起；手肘在腳下那條線以下，手臂和胸口中間是透空的。一個顏色，裡面什麼都不畫 -->
+          <div class="sc-figure sc-figure-boy"><div class="sc-hop">
+            <svg viewBox="-16 14 236 232" focusable="false"><g class="sc-body">
+            <path d="M105.3,21.8Q107.1,18.2 110.1,20.9C136.8,30.1 166.3,41.2 190.2,47.4Q195.1,48.8 191.4,51.5Q117.7,72.8 41.4,80.7Q36.9,79.5 41,76.4C60.8,61.7 84,40.4 105.3,21.8Z"/>
+            <path d="M122.1,40.2C127.7,39.9 133.7,38.6 138.6,41.3C142.2,43.3 143.9,47.5 145.9,51.2C147.4,53.9 148.8,56.7 149.1,59.8C149.4,62.2 147.4,64.5 148,66.9C148.7,69.9 151.8,71.7 153.7,74.2C155,75.9 157,77.3 157.5,79.4C157.7,80.4 157.5,81.5 157,82.4C156.3,83.9 154.8,84.6 153.7,85.8C154.3,87.2 154.6,88.6 155.3,90C155.9,91.1 157.3,91.9 157.4,93.2C157.5,94.3 156.6,95.1 156.2,96.1C152.2,97.7 148.5,99.2 144.5,100.8C148.1,102.3 151.6,103.6 155.2,105.1C155.8,106.1 156.7,107 156.9,108.2C157,109.6 155.7,110.8 155.8,112.2C155.8,113.8 157.6,115 157.5,116.6C157.4,118.7 156.5,121.1 154.7,122.2C151.7,123.9 148.1,121.8 144.7,121.9C141.8,122 138.3,120.7 136.2,122.6C133.9,124.5 134.9,128.1 134.2,131C133.5,134.1 132.4,136.9 132,140C130.7,150.8 132,161.1 132,172C120.4,172 109.6,172 98,172C95.8,156.7 90.9,142.4 91.5,127C91.6,123.9 93,121.1 93.5,118C94.1,113.9 95.4,110 94.6,105.9C94,102.4 91.4,99.8 89.9,96.6C88.6,93.8 87.3,91.1 86.4,88.1C85.1,83.9 84,79.8 83.7,75.4C83.3,69.8 83.2,64.3 84.8,58.9C86.4,53.8 88.2,48.4 92.6,45.4C100.9,39.5 111.9,40.7 122.1,40.2Z"/>
+            <path d="M98,119C96.4,119.1 94.8,118.7 93.2,119.2C90.2,120.1 88.1,122.2 85.4,123.8C85,125.9 84.6,127.9 84.2,130C83.7,132.6 83.9,135.2 82.6,137.5C80.4,141.4 76.5,143.7 73,146.5C69.3,149.5 64.9,151.2 61.5,154.5C58.3,157.6 55.4,160.9 53.5,165C51.2,170.1 50.5,175.5 50,181C49.4,187.1 50.3,192.9 50.5,199C50.6,203.4 51.1,207.6 51,212C51,215.1 50.6,217.9 50.4,221C52.8,221.5 55,222.1 57.4,222.6C57.6,236 57.9,248.6 58,262C58.1,274.9 58,287.1 58,300C92,300 124,300 158,300C158.2,281.6 158.1,264.4 158.5,246C158.7,235.5 159.2,225.5 159.5,215C159.7,207.2 159.9,199.8 160,192C160.1,186.9 160.6,182.1 160,177C159.6,173.2 158.9,169.6 157.5,166C156.1,162.7 154,159.9 152,157C150.3,154.5 148.4,152.4 146.5,150C145.3,148.5 144.2,147 143,145.5C142.1,141.8 141.3,138.3 140.4,134.6C138,136.8 135.6,139 133.2,141.2C132.5,139.8 131.7,138.4 131,137C125.9,141.4 121.1,145.6 116,150C109.9,139.5 104.1,129.5 98,119Z"/>
+            <path d="M152,166C155.2,166.2 158.6,165.2 161.5,166.5C164.7,167.9 166.4,171.1 168.6,173.8C171.2,177 173.1,180.3 175.2,183.8C177.4,187.5 179.1,191.2 181,195C183.2,199.4 185.1,203.7 187.5,208C190.3,213.1 193.5,217.5 196.2,222.6C198.9,227.7 201,232.8 203.5,238C201.6,233.2 199.7,228.8 198,224C196.3,219 194.7,214.2 193.5,209C192.3,204 192.7,198.8 190.8,194.1C189.6,191.4 187.7,189.3 185.9,187C183.8,184.3 181.6,181.9 179.4,179.4C177,176.8 174.7,174.4 172.3,171.9C170.3,169.6 168.3,167.4 166.3,165.1C164.7,163.2 162.8,161.7 161.6,159.5C160.9,158 159.9,156.5 160.3,154.9C160.6,153.7 161.6,152.7 162.7,152.4C164.3,152 165.8,153.2 167.3,154C169.2,155 170.8,156.4 172.5,157.8C173.9,158.9 175,160 176.3,161.2C175.2,156.9 174.5,152.8 173.2,148.6C172.3,145.5 170.4,142.9 170.2,139.7C170.1,138.7 170.2,137.7 170.8,136.8C171.3,136 172,135.5 172.9,135.2C173.7,134.9 174.6,134.9 175.5,135.2C176.4,135.5 177.2,136.3 177.8,137.1C179.5,139.8 178.8,143.6 180.8,146C181.1,146.4 181.7,146.5 182.1,146.7C181.7,145.7 181.2,144.8 180.8,143.8C179.6,140.4 178,137.1 178,133.5C178,132.4 178.1,131.3 178.7,130.5C179.3,129.7 180.1,129.2 181,129C181.9,128.8 182.8,128.8 183.6,129.1C184.6,129.5 185.3,130.4 185.9,131.3C187.7,134.4 187.7,138.1 188.7,141.6C189,142.6 189.3,143.4 189.6,144.4C189.6,143.9 189.7,143.4 189.7,142.9C189.5,139.5 187.5,136.6 187.6,133.2C187.7,132.2 187.9,131.2 188.6,130.4C189.1,129.7 189.9,129.3 190.8,129.1C191.6,129 192.5,129 193.3,129.4C194.2,129.8 194.8,130.7 195.3,131.6C196.8,134.6 197,137.9 197.3,141.3C197.4,142.4 197.3,143.4 197.3,144.5C197.7,144.7 198.1,145.2 198.4,144.9C200.4,143.3 197,140 197.4,137.5C197.5,136.6 197.8,135.7 198.4,135C198.9,134.5 199.7,134.2 200.4,134.1C201.2,133.9 202,134 202.7,134.4C203.4,134.9 203.9,135.7 204.3,136.5C205.3,138.9 205,141.4 205.3,144C206.1,149 207.1,153.8 207.8,158.9C208.3,162.3 208.9,165.5 209.1,168.9C209.3,172.7 209.3,176.4 209,180.2C208.8,183.5 207.6,186.5 207.7,189.8C208.1,197.2 211,203.9 213,211C215,217.9 217.5,224.1 219.5,231C221.4,237.4 223.1,243.5 224.5,250C225.6,255.4 226.5,260.5 227,266C228.1,277.5 227.7,288.4 228,300C201.5,300 176.5,300 150,300C150.7,254.4 151.3,211.6 152,166Z"/>
+            </g></svg>
+            <svg class="sc-voice" viewBox="-16 14 236 232" focusable="false"><g transform="translate(158.1 99.9)"><path style="--d:0.00s" d="M43,-9.1A44,44 0 0 1 39.9,18.6"/><path style="--d:0.10s" d="M58.7,-12.5A60,60 0 0 1 54.4,25.4"/><path style="--d:0.20s" d="M74.3,-15.8A76,76 0 0 1 68.9,32.1"/><path class="sc-dash" style="--d:0.30s" d="M86.4,-10.3L105.2,-12.6"/><path class="sc-dash" style="--d:0.30s" d="M86.4,9.8L105.3,12"/><path class="sc-dash" style="--d:0.30s" d="M81.8,29.5L99.7,35.9"/></g></svg>
+            <i class="sc-mouth"></i>
+          </div></div>
+          <!-- 採茶阿妹：從右邊來、臉朝左（畫的時候朝右，整組左右對調）。斗笠底下包著頭巾，蓋住後腦、在後頸收成兩個尖尖的布角；辮子從頭巾底下甩到背後，兩邊一節一節錯開的缺口是編紋，尾端紮起來散成一撮；額頭圓、鼻子小、下巴小的側臉，細長的脖子、小立領；肩膀窄，從後頸斜斜滑下去，背往下微微收，胸線不誇張。遠側那隻手從胸前斜斜舉起，小小的手輕輕握著，拇指和彎起來的食指捏住一枝茶芽（一心二葉）的梗。一個顏色，裡面什麼都不畫 -->
+          <div class="sc-figure sc-figure-girl"><div class="sc-hop">
+            <svg viewBox="0 14 236 232" focusable="false"><g class="sc-body" transform="translate(220 0) scale(-1 1)">
+            <path d="M101.7,24.7Q103.3,21 106.4,23.6C132.6,31.6 161.8,41.5 185.2,46.7Q190.2,47.9 186.6,50.8Q115.6,74.2 41.6,84.3Q37,83.3 41,80C59.7,65 81.6,43.4 101.7,24.7Z"/>
+            <path d="M118.3,42.1C123.5,41.3 128.8,40 133.6,41.9C137.4,43.5 139.9,47 142.1,50.4C143.7,53 144.8,55.8 145.2,58.9C145.7,62 143.8,65.2 144.6,68.2C145.4,70.9 147.5,72.9 149.3,74.9C150.9,76.6 153.7,77.2 154.7,79.4C155.1,80.2 155,81.2 154.6,82C153.8,83.9 151.7,84.6 150.2,86C150.7,87.2 151,88.6 151.8,89.7C152.5,90.8 154.3,91.2 154.6,92.5C154.9,93.5 154,94.5 153.6,95.6C150.2,97.2 147,98.8 143.5,100.5C146.7,101.4 149.6,102.2 152.8,103.1C153.6,103.8 154.9,104.2 155.1,105.3C155.3,107.1 152.3,108 152.1,109.8C152,111 153.5,111.9 153.5,113.2C153.4,114.8 152.6,116.6 151.2,117.5C148.3,119.5 144.3,117.9 140.7,118.5C138.4,119 135.6,118.7 134,120.4C130.8,123.5 131.4,128.6 130.5,133C130,135.7 129.7,138.3 129.5,141C128.8,150.2 129.2,158.8 129,168C119.8,168 111.2,168 102,168C100.8,156.1 98.2,145 98.5,133C98.6,129.6 99.3,126.4 100,123C100.7,119.6 103.9,116.2 102.5,113C101.1,109.7 96.2,110 93.4,107.7C90.5,105.3 88,102.4 86,99.1C83.2,94.7 81.1,90.1 79.9,85C78.7,79.7 78.2,74.3 79,68.9C80,62.8 81.2,56.3 85.7,52.1C94.2,44.3 106.9,43.9 118.3,42.1Z"/>
+            <path d="M92,74C89.8,75.5 87.4,76.6 85.5,78.5C83.2,80.9 82,84 80.2,86.8C78.5,89.6 76.9,92.2 75.2,95C73.6,97.7 72.1,100.3 70.4,103C68.9,105.4 67.6,107.7 66,110C64.6,112.1 63.1,114 61.6,116C65,115.9 68.2,115.1 71.5,115.6C73.4,115.9 75.1,116.8 77,117.4C74.3,120.1 71.7,122.5 69,125.2C72.7,125.7 76.2,126.5 80,126.6C83.7,126.7 87.3,126.3 91,126C94.7,125.7 98.3,125.3 102,125C102.7,116.5 103.3,108.5 104,100C99.9,91.2 96.1,82.8 92,74Z"/>
+            <path d="M104.4,101.5C103.5,102.5 102.6,103.5 101.6,104.5C100,105.7 97.8,106.1 96.9,107.9C96,109.6 97,111.6 97.1,113.6C95.6,114.3 93.7,114.4 92.8,115.7C91.7,117.1 92.2,119.1 91.9,120.9C90.3,121.2 88.4,120.8 87.1,121.8C85.8,122.8 85.7,124.8 84.9,126.3C83.1,126.1 81.4,125.1 79.7,125.8C78.1,126.4 77.5,128.4 76.3,129.7C74.5,129.2 72.9,127.8 71.1,128.1C69.1,128.5 68,130.6 66.4,131.9C64.5,131.5 62.7,130.2 60.8,130.8C58.8,131.5 58,133.8 56.5,135.4C54.4,135.7 52,135.1 50.4,136.4C48.7,137.8 48.9,140.3 48.1,142.3C46.3,143.5 43.7,143.9 42.8,145.9C41.9,147.8 43.3,150 43.6,152.2C42.4,153.7 40.4,154.8 40.1,156.7C40,157.6 41.2,158.4 41.1,159.3C40.7,161.6 37.7,162.4 36.8,164.5C35.9,166.7 35.9,169.1 35.8,171.5C35.7,174.7 36.3,177.7 36.6,180.9C37.8,178.7 37.8,174.6 40.3,174.5C42.2,174.5 42.3,177.7 43.3,179.3C44.5,176.8 45.8,174.5 46.8,171.9C47.6,170 48.5,168.2 48.5,166.2C48.5,164.2 47.4,162.6 46.9,160.7C46.7,159.7 46.5,158.8 46.3,157.9C47.6,156.5 49.5,155.6 50,153.7C50.4,152.1 49.3,150.5 49,148.8C50.5,148.1 52.4,148.1 53.5,146.9C54.6,145.6 54.4,143.7 54.9,142.1C56.6,142.1 58.4,142.8 59.9,142.1C61.4,141.4 62,139.6 63,138.3C64.9,138.7 66.6,140 68.5,139.6C70.2,139.2 71.1,137.4 72.5,136.3C74.4,136.8 76.2,138.4 78.2,138C80.2,137.5 81.2,135.3 82.8,133.9C84.8,134.1 87,135.2 88.9,134.3C90.8,133.4 91.3,131 92.5,129.2C94.6,128.7 97.1,129 98.6,127.5C100.1,126 99.8,123.7 100.4,121.7C102.3,120.5 104.8,120.1 105.8,118.2C106.8,116.6 105.9,114.5 105.9,112.6C107.2,109.8 108.3,107.2 109.6,104.5C107.8,103.5 106.2,102.5 104.4,101.5Z"/>
+            <path d="M103,130C100.3,132.2 97.8,134.3 95,136.5C92.3,138.6 89.7,140.4 87,142.5C84.4,144.5 81.9,146.3 79.5,148.5C77.1,150.7 74.9,152.9 73,155.5C71.1,158.2 69.7,161 68.5,164C67.1,167.6 66.3,171.2 65.6,175C64.8,179.4 64.5,183.6 64.2,188C63.8,193.4 63.8,198.6 63.8,204C63.8,209.4 64,214.6 64.2,220C64.4,225.4 64.7,230.6 65,236C65.3,241.4 65.9,246.6 66.2,252C67.2,268.3 67.7,283.7 68.5,300C95.2,300 120.3,300 147,300C148,287.8 148.4,276.2 150,264C150.8,258.2 152.1,252.8 153,247C153.8,241.9 153.9,237 155,232C155.9,228 156.9,224.2 158.5,220.5C159.8,217.4 161.9,214.9 163.5,212C164.9,209.5 166.7,207.3 167.5,204.5C168.2,202 168.5,199.5 168,197C167.4,194.2 165.4,192 164,189.5C162.4,186.6 160.3,184.1 159,181C157.6,177.7 156.8,174.4 156,171C155.1,167.5 155.5,163.8 154,160.5C152.6,157.5 150.5,155.1 148,153C145.9,151.3 143.5,150.4 141,149.5C139.2,148.8 137.4,148.5 135.5,148C135,146.1 134.5,144.4 134,142.5C132.5,142.2 131,141.2 129.5,141.5C124.2,142.4 120.6,147.1 116,150C111.6,143.2 107.4,136.8 103,130Z"/>
+            <path d="M116,295.6C124,285.4 131.4,275.6 139.5,265.5C146.9,256.3 153.9,247.8 161.4,238.8C167,232 172.5,225.8 177.9,219C180.8,215.3 184.7,212.5 186.2,208.1C186.9,206 186,203.8 186.1,201.5C186.2,199.3 186.4,197.2 186.7,195.1C186.9,193.4 187.5,191.8 187.7,190.1C187.9,188.6 187.6,187.1 187.9,185.6C188.3,184 188.9,182.5 189.7,181C190.4,179.7 191.1,178.5 192.2,177.5C192.7,177 193.4,176.1 194.1,176.4C195,176.9 194.4,178.4 194.4,179.5C194.5,180.7 194.4,181.9 194.4,183.1C195.2,183 195.8,182.8 196.6,182.8C197.5,182.8 198.4,182.7 199.2,183C200.2,183.4 201.1,184.1 201.7,184.9C202.6,186.1 203.1,187.6 203.4,189C203.8,191 203.8,192.9 203.6,194.9C203.4,197.1 202.8,199.1 202.1,201.3C201.5,203.1 200.8,204.8 199.9,206.5C199.4,207.7 198.7,208.7 198,209.8C194.6,215.4 191,220.4 187.5,226C182.7,233.4 178.5,240.5 173.8,247.9C167.4,257.8 161.3,266.9 154.7,276.6C147.4,287.4 140.3,297.4 132.9,308.1C127.2,303.8 121.7,299.8 116,295.6Z"/>
+            <path d="M192.6,187.3C193.4,187.4 194.1,187.5 194.8,187.6C196.2,177.2 197.6,167.3 199,156.9C198.3,156.8 197.7,156.7 197,156.6C195.5,167.1 194.1,176.9 192.6,187.3Z"/>
+            <path d="M199.1,156.9C198.4,156.8 197.7,156.7 196.9,156.6C196.5,154.8 195.8,153 195.7,151.1C195.6,149.1 195.9,147.2 196.5,145.4C197.3,143 198.8,141.1 199.9,138.9C200.5,141 201.4,143 201.6,145.2C201.8,147.4 201.5,149.5 201,151.6C200.6,153.5 199.8,155.1 199.1,156.9Z"/>
+            <path d="M197.9,163C197.3,163.5 196.8,163.9 196.2,164.4C193.9,163.5 191.5,163.2 189.6,161.8C187.7,160.4 186.5,158.5 185.5,156.4C184.2,153.6 184.2,150.6 183.6,147.6C186.1,148.7 188.7,149.2 190.9,150.8C193,152.3 194.6,154.2 195.9,156.4C197,158.5 197.2,160.8 197.9,163Z"/>
+            <path d="M196.8,171.3C196.3,170.7 195.9,170.1 195.5,169.5C196.5,167.2 197,164.6 198.7,162.7C200.2,160.9 202.3,159.7 204.6,158.9C207.6,157.7 210.7,158 213.9,157.5C212.6,160 211.9,162.8 210.1,165C208.4,167 206.2,168.6 203.8,169.8C201.6,170.8 199.1,170.8 196.8,171.3Z"/>
+            </g></svg>
+            <svg class="sc-voice" viewBox="0 14 236 232" focusable="false"><g transform="translate(220 0) scale(-1 1)"><g transform="translate(155 98.9)"><path style="--d:0.00s" d="M43,-9.1A44,44 0 0 1 39.2,20"/><path style="--d:0.10s" d="M58.7,-12.5A60,60 0 0 1 53.5,27.2"/><path style="--d:0.20s" d="M74.3,-15.8A76,76 0 0 1 67.7,34.5"/><path class="sc-dash" style="--d:0.30s" d="M86.4,-9.9L105.3,-12.1"/><path class="sc-dash" style="--d:0.30s" d="M86.3,11.4L105.1,13.8"/><path class="sc-dash" style="--d:0.30s" d="M80.9,31.9L98.6,38.9"/></g></g></svg>
+            <i class="sc-mouth"></i>
+          </div></div>
+          <!-- 歌詞落點與飛行中的字（程式放進來） -->
+          <div class="sc-lyrics"></div>
+          <div class="sc-fly"></div>
+        </div>
+        <!-- scene:end -->
+      </div>
+      <div class="sing-skip" id="sing-skip"><button class="link-btn" id="skip" type="button">跳過動畫<span aria-hidden="true"> ›</span></button></div>
+    </div>
+    <!-- 場景本身不念；誰唱、唱了哪四句，在這裡念一次 -->
+    <p class="sr-only" id="sing-sr" role="status"></p>
+    <div id="sing-card" hidden></div>
+    <!-- 玩完了：請觀眾拿字卡去找工作人員。就在給字卡的地方——你的字卡正下面，字卡一站好、不用捲就看得到（只有你的字卡站好之後才有）。
+         兩句字在頁面程式最上面的 STAFF_NOTE（要改字改那裡） -->
+    <section class="staff" id="staff" aria-labelledby="staff-h" hidden>
+      <h2 class="staff-h" id="staff-h"></h2>
+      <p class="staff-p" id="staff-p"></p>
+    </section>
+    <!-- 只有你自己的字卡下面才有：畫成一張圖、打開預覽（#keep-dialog，在 main 後面） -->
+    <div class="keep-row" id="sing-keep" style="--later:0.3s" hidden>
+      <button class="btn line" id="keep" type="button">把字卡存成圖片</button>
+      <p class="keep-fail" id="keep-fail" role="status"></p>
+    </div>
+    <div class="actions" id="sing-next" style="--later:0.2s" hidden><button class="btn gold big" id="go" type="button"></button></div>
+  </section>
+
+  <!-- 題目（三題） -->
+  <section class="screen" id="question" aria-label="題目" hidden>
+    <header class="q-bar">
+      <div class="q-bar-row">
+        <button class="link-btn" id="back" type="button"><span aria-hidden="true">‹ </span>上一題</button>
+        <p class="q-count" id="q-count" aria-live="polite"></p>
+      </div>
+      <div class="q-track" aria-hidden="true"><div class="q-fill" id="q-fill"></div></div>
+    </header>
+    <p class="q-recall" id="q-recall"></p>
+    <div class="q-stage" id="q-stage"></div>
+  </section>
+
+  <!-- 等精靈褒回去 -->
+  <section class="screen summon" id="summon" aria-label="精靈正在寫歌" hidden>
+    <div class="spirit-stage" id="s-spirit"><div data-spirit="big"></div></div>
+    <p class="s-msg" id="s-msg" role="status" tabindex="-1"></p>
+    <div class="s-meter" id="s-meter" aria-hidden="true"><div class="s-meter-fill" id="s-fill"></div></div>
+    <ol class="s-steps" id="s-steps" aria-label="精靈的進度"></ol>
+    <p class="s-time" id="s-time"></p>
+    <div class="s-fact-box" id="s-fact-box">
+      <p class="s-fact-label">等待的時候</p>
+      <p class="s-fact" id="s-fact"></p>
+    </div>
+    <div class="s-error" id="s-error" hidden>
+      <div class="actions">
+        <button class="btn gold" id="retry" type="button">再試一次</button>
+        <button class="btn gold" id="swap" type="button">換一首歌</button>
+        <button class="btn line" id="edit" type="button">回去改答案</button>
+      </div>
+      <p class="fine" id="s-kept">你的答案都還在。</p>
+    </div>
+  </section>
+
+  <!-- 茶葉 -->
+  <section class="paper" id="leaf" hidden aria-labelledby="leaf-h">
+    <svg class="paper-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
+    <h2 id="leaf-h" tabindex="-1"><span class="nb">寫一片茶葉，</span><span class="nb">送進茶壺</span></h2>
+    <p>在茶葉上寫一個字（最多兩個字），留下這段情。大螢幕上的茶壺會把大家的葉子泡成一首歌。</p>
+    <div class="leaf-chips" id="leaf-chips" role="group" aria-label="可以寫的字"></div>
+    <div class="leaf-row" id="leaf-row">
+      <label class="leaf-label" for="leaf-input">茶葉上寫：</label>
+      <input class="leaf-input" id="leaf-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="leaf-status">
+      <button class="btn gold" id="leaf-send" type="button">送進茶壺</button>
+    </div>
+    <p class="fine" id="leaf-status" aria-live="polite"></p>
+    <div class="sent" id="leaf-sent" hidden tabindex="-1">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
+      <div><p>你的葉子落進茶壺了，看看大螢幕上的茶壺</p><p class="fine" id="leaf-total"></p></div>
+    </div>
+  </section>
+  <div class="actions end" id="end" hidden>
+    <button class="btn gold" id="again" type="button">再褒一首</button>
+    <button class="btn line" id="restart" type="button">從頭開始</button>
+  </div>
+
+</main>
+
+<!-- 字卡的圖：預覽。按「把字卡存成圖片」才打開。App 內建的瀏覽器常常不能下載也不能分享，長按這張 <img> 是一定走得通的路 -->
+<div class="keep" id="keep-dialog" role="dialog" aria-modal="true" aria-labelledby="keep-h" aria-describedby="keep-hint" hidden>
+  <div class="keep-pane">
+    <h2 id="keep-h" tabindex="-1">你的字卡</h2>
+    <img id="keep-img" alt="">
+    <div class="keep-side">
+      <p class="keep-hint" id="keep-hint">長按圖片可以存到相簿</p>
+      <div class="actions">
+        <button class="btn gold" id="keep-share" type="button">下載圖片</button>
+        <button class="btn line" id="keep-close" type="button">關閉</button>
+      </div>
+      <p class="keep-status" id="keep-status" role="status"></p>
+    </div>
+  </div>
+</div>
+
+<script src="js/spirit-questions.js"></script>
+<script src="js/meet-openers.js"></script>
+<script src="js/meet.js"></script>
+<script src="js/meet-card.js"></script>
+<script>
+// scene:start
+/* 唱歌的場景：SilScene／throwLines。和上面的 CSS、HTML（前後都有一樣的記號）是一整組，可以整組換掉。
+   SilScene.play(場景, 'boy'｜'girl', 四行歌詞) → 歌者跳進來、字一個一個從嘴巴飛到上面排好；最後一個字落定時 Promise 完成（歌者還在）。
+   SilScene.leave(場景) → 歌者退場、字跟著淡掉；人退完時 Promise 完成。
+   注意：被取消的那一次（又呼叫了 enter、play、throwLines、leave 或 clear）Promise 不會完成，呼叫的人不能只等它。 */
+(function () {
+  'use strict';
+  var FONT = 27, CELL = 1.12, MAXW = 360;   // 歌詞區寬 378，扣掉每行最多 18 的縮排：27px 排得下 11 個字
+  var IN_MS = 950, OUT_MS = 420;
+  // 字從嘴巴出去的路（場景的座標，以嘴為原點；x 是「往前」）：先從手和斗笠的帽緣中間出去（GATE），
+  // 帽緣的尖端在嘴的前上方（大約往前 34、往上 45），所以出去的角度比它低；喊聲的線在更下面（上緣在水平線上面 12 度），兩邊不相碰；
+  // 阿哥張開的手在嘴的前下方（往前 12–43、往下 25 以下），阿妹的茶芽更低（往前 27–54、往下 35 以下），都碰不到這條路
+  var GATE_X = 62, GATE_Y = 40, LIP = 12;
+  // 格子在斗笠上面的字（格子的正下方比出口往前不到 OVER）：先到帽緣尖端前上方的一點（從出口再往前 CLEAR_X、往上 CLEAR_Y）才往回走。
+  // UNDER：進格子之前先到格子正下方這麼遠的地方（差不多低一行）
+  var OVER = 16, CLEAR_X = 4, CLEAR_Y = 40, UNDER = 31;
+  // 飛的快慢：出嘴巴快、落定前慢下來，但不慢到停住——走同一條路的前後兩個字才不會疊在一起
+  var FLY_EASE = 'cubic-bezier(.3,.5,.7,.85)', SPEED = 0.6;   // SPEED：場景的 px／毫秒
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function whoOf(scene) { return scene.classList.contains('sc-who-girl') ? 'girl' : 'boy'; }
+  function isStill(scene) { return reduce.matches || scene.classList.contains('sc-freeze'); }
+  function setWho(scene, who) {
+    scene.classList.toggle('sc-who-girl', who === 'girl');
+    scene.classList.toggle('sc-who-boy', who !== 'girl');
+  }
+  // 讓還在跑的那一次停下來（它的 Promise 不會完成）；飛到一半的字拿掉，已經落定的留著
+  function stop(scene) {
+    scene._scRun = (scene._scRun || 0) + 1;
+    (scene._scTimers || []).forEach(clearTimeout);
+    scene._scTimers = [];
+    scene.querySelector('.sc-fly').textContent = '';
+  }
+  // 清掉歌詞與飛行中的字，並讓還在跑的那一次停下來
+  function clearWords(scene) {
+    stop(scene);
+    scene.querySelector('.sc-lyrics').textContent = '';
+  }
+  // 建四行落點；回傳每行的字格。最長的一行超過 11 個字才縮小
+  function buildSlots(scene, lines) {
+    var box = scene.querySelector('.sc-lyrics');
+    box.textContent = '';
+    var longest = Math.max.apply(null, lines.map(function (l) { return Array.from(l).length; }).concat(1));
+    var size = Math.min(FONT, Math.floor(MAXW / (longest * CELL) * 10) / 10);
+    box.style.fontSize = size + 'px';
+    scene.querySelector('.sc-fly').style.fontSize = size + 'px';
+    return lines.map(function (line) {
+      var row = document.createElement('div');
+      row.className = 'sc-line';
+      row.setAttribute('role', 'text');
+      row.setAttribute('aria-label', line);
+      var cells = Array.from(line).map(function (ch) {
+        var s = document.createElement('span');
+        s.className = 'sc-ch'; s.textContent = ch; s.setAttribute('aria-hidden', 'true');
+        row.appendChild(s); return s;
+      });
+      box.appendChild(row);
+      return cells;
+    });
+  }
+  // 畫面上的一點 → 場景自己的座標（390×360；頁面用 transform: scale(k) 縮放場景，量到的要除回去）
+  function local(scene, node) {
+    var p = scene.getBoundingClientRect(), c = node.getBoundingClientRect();
+    var k = p.width / scene.offsetWidth || 1;
+    return { x: (c.left + c.width / 2 - p.left) / k, y: (c.top + c.height / 2 - p.top) / k };
+  }
+  function slotPoint(scene, cell) {
+    var p = local(scene, cell);
+    p.w = cell.offsetWidth; p.h = cell.offsetHeight;
+    return p;
+  }
+  // 嘴在場景座標裡的位置（跟著人物的晃動走）：字從這裡出去
+  function mouthPoint(scene) {
+    return local(scene, scene.querySelector('.sc-figure-' + whoOf(scene) + ' .sc-mouth'));
+  }
+  // 一段平滑的曲線（起點、起點的方向、終點、終點的方向）上 u（0–1）的位置
+  function curve(a, ta, b, tb, u) {
+    var u2 = u * u, u3 = u2 * u;
+    var h00 = 2 * u3 - 3 * u2 + 1, h10 = u3 - 2 * u2 + u, h01 = 3 * u2 - 2 * u3, h11 = u3 - u2;
+    return { x: h00 * a.x + h10 * ta.x + h01 * b.x + h11 * tb.x, y: h00 * a.y + h10 * ta.y + h01 * b.y + h11 * tb.y };
+  }
+  function dist(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) || 1; }
+  /**
+   * 一個字從嘴（from）到它的格子（to）要走的路，回傳路上等距離的點。經過這幾個點（中間用平滑的曲線連起來）：
+   * 嘴 → 帽緣底下的出口（GATE）→〔格子在斗笠上面的才有：帽緣尖端前上方的一點，先升上去再往回走〕→ 格子的正下方（低一行）→ 格子。
+   * 這樣不壓到斗笠；最後一段是從正下方進格子，也不壓到同一行已經落定的字
+   * （比它低的那幾行這時候還是空的；第四行的下面是歌詞和斗笠中間留的那條空隙）。
+   */
+  function flightPath(scene, from, to, n) {
+    var dir = whoOf(scene) === 'girl' ? -1 : 1, j = (n % 3) - 1;
+    var gate = { x: from.x + dir * (GATE_X + j * 3), y: from.y - GATE_Y - j * 2 };
+    var under = { x: to.x, y: to.y + UNDER };
+    from = { x: from.x + dir * LIP, y: from.y - 2 };   // 從嘴唇外面一點開始，字不會畫在臉上
+    var pts0 = [from, gate];
+    if (dir * (under.x - gate.x) < OVER) pts0.push({ x: gate.x + dir * (CLEAR_X + j * 3), y: Math.max(gate.y - CLEAR_Y, under.y + 6) });
+    pts0.push(under, to);
+    // 每個點的方向：朝著「前一點 → 後一點」；頭尾另外給（出嘴巴順著出口的方向、進格子往正上方）
+    var last = pts0.length - 1, dirs = pts0.map(function (p, i) {
+      var a = pts0[Math.max(0, i - 1)], b = pts0[Math.min(last, i + 1)], d = dist(a, b);
+      return i === last ? { x: 0, y: -1 } : { x: (b.x - a.x) / d, y: (b.y - a.y) / d };
+    });
+    var segs = [];
+    for (var s0 = 0; s0 < last; s0++) {
+      var a0 = pts0[s0], b0 = pts0[s0 + 1], d0 = dist(a0, b0) * (s0 === last - 1 ? 0.7 : 1);
+      segs.push([a0, { x: dirs[s0].x * d0, y: dirs[s0].y * d0 }, b0, { x: dirs[s0 + 1].x * d0 * (s0 === last - 1 ? 2.2 : 1), y: dirs[s0 + 1].y * d0 * (s0 === last - 1 ? 2.2 : 1) }]);
+    }
+    // 先細細地取點、量長度，再照長度等分（字在路上走得均勻，快慢交給動畫的 easing）
+    var fine = [from], len = [0];
+    segs.forEach(function (s) {
+      for (var k = 1; k <= 20; k++) {
+        var p = curve(s[0], s[1], s[2], s[3], k / 20);
+        len.push(len[len.length - 1] + dist(fine[fine.length - 1], p));
+        fine.push(p);
+      }
+    });
+    var total = len[len.length - 1], pts = [], at = 0;
+    for (var i = 0; i <= 16; i++) {
+      var want = total * i / 16;
+      while (at < len.length - 2 && len[at + 1] < want) at++;
+      var f = (want - len[at]) / ((len[at + 1] - len[at]) || 1);
+      pts.push({ x: fine[at].x + (fine[at + 1].x - fine[at].x) * f, y: fine[at].y + (fine[at + 1].y - fine[at].y) * f });
+    }
+    pts.len = total;
+    return pts;
+  }
+  // 這條路要飛多久：照長度算（大家速度差不多，走同一段路的前後兩個字才不會疊在一起），最長就是 flightMs
+  function flightTime(path, flightMs) { return Math.max(flightMs * 0.45, Math.min(flightMs, path.len / SPEED)); }
+  // 路上 t（0–1）的樣子：從嘴巴出來很小，邊飛邊長到原寸；一開始歪一點，慢慢擺正
+  function poseAt(path, t, n) {
+    var f = t * (path.length - 1), i = Math.min(path.length - 2, Math.floor(f)), g = f - i, u = 1 - t;
+    return {
+      x: path[i].x + (path[i + 1].x - path[i].x) * g,
+      y: path[i].y + (path[i + 1].y - path[i].y) * g,
+      r: (n % 2 ? -1 : 1) * (16 + (n * 7) % 14) * u * u,
+      s: 0.3 + 0.7 * Math.pow(t, 0.8),
+      o: Math.min(1, 0.25 + t * 6)
+    };
+  }
+  function poseCss(p, slot) {
+    return 'translate(' + (p.x - slot.w / 2).toFixed(1) + 'px,' + (p.y - slot.h / 2).toFixed(1) + 'px) rotate(' + p.r.toFixed(1) + 'deg) scale(' + p.s.toFixed(3) + ')';
+  }
+  function makeFlyer(scene, ch) {
+    var el = document.createElement('span');
+    el.className = 'sc-fly-ch'; el.textContent = ch;
+    scene.querySelector('.sc-fly').appendChild(el);
+    return el;
+  }
+
+  /**
+   * 把四行歌詞一個字一個字從歌者的嘴巴送到上面排好。
+   * @param {Element} sceneEl  .sc-scene
+   * @param {string[]} lines   四行
+   * @param {object} [opts]    { lineMs:1300, flightMs:620, gapMs:160, origin:[x,y]（不給就用歌者的嘴） }
+   * @returns {Promise<void>}  最後一個字落定時完成；中途被打斷就不會完成
+   */
+  function throwLines(sceneEl, lines, opts) {
+    opts = opts || {};
+    var lineMs = opts.lineMs || 1300, flightMs = opts.flightMs || 620, gapMs = opts.gapMs == null ? 160 : opts.gapMs;
+    clearWords(sceneEl);
+    var run = sceneEl._scRun, timers = sceneEl._scTimers;
+    var rows = buildSlots(sceneEl, lines);
+    var fixed = opts.origin ? { x: opts.origin[0], y: opts.origin[1] } : null;
+    var still = isStill(sceneEl) || !Element.prototype.animate;
+
+    return new Promise(function (resolve) {
+      var total = 0, landed = 0, n = 0;
+      rows.forEach(function (r) { total += r.length; });
+      if (still || !total) {
+        rows.forEach(function (r) { r.forEach(function (c) { c.classList.add('is-on'); }); });
+        resolve(); return;
+      }
+      rows.forEach(function (cells, li) {
+        var step = cells.length > 1 ? (lineMs - flightMs) / (cells.length - 1) : 0;
+        cells.forEach(function (cell, ci) {
+          var id = n++;
+          timers.push(setTimeout(function () {
+            if (sceneEl._scRun !== run) return;
+            var slot = slotPoint(sceneEl, cell), el = makeFlyer(sceneEl, cell.textContent);
+            var path = flightPath(sceneEl, fixed || mouthPoint(sceneEl), slot, id);
+            var frames = path.map(function (q, k) {
+              var p = poseAt(path, k / (path.length - 1), id);
+              return { transform: poseCss(p, slot), opacity: p.o };
+            });
+            var ms = flightTime(path, flightMs);
+            var a = el.animate(frames, { duration: ms, easing: FLY_EASE, fill: 'forwards' });
+            var down = false;
+            function land() { // 動畫結束或時間到（分頁在背景時動畫可能不跑），先到的算數
+              if (down) return; down = true;
+              el.remove();
+              if (sceneEl._scRun !== run) return;
+              cell.classList.add('is-on', 'is-land');
+              if (++landed === total) resolve();
+            }
+            a.onfinish = land;
+            timers.push(setTimeout(land, ms + 90));
+          }, li * (lineMs + gapMs) + ci * step));
+        });
+      });
+    });
+  }
+
+  // 等一下再完成；被打斷就不完成
+  function after(sceneEl, ms) {
+    var run = sceneEl._scRun;
+    return new Promise(function (resolve) {
+      sceneEl._scTimers.push(setTimeout(function () { if (sceneEl._scRun === run) resolve(); }, ms));
+    });
+  }
+  // 歌者跳進來；落定後完成
+  function enter(sceneEl, who) {
+    if (who) setWho(sceneEl, who);
+    clearWords(sceneEl);
+    sceneEl.classList.remove('is-in', 'is-singing', 'is-out');
+    void sceneEl.offsetWidth; // 讓動畫重新開始
+    sceneEl.classList.add('is-in');
+    return after(sceneEl, isStill(sceneEl) ? 0 : IN_MS);
+  }
+  // 唱完：身體從晃到一半的姿勢慢慢站回來（直接拿掉 is-singing 會跳一下），喊聲的線收掉
+  function settle(sceneEl) {
+    var hop = sceneEl.querySelector('.sc-figure-' + whoOf(sceneEl) + ' .sc-hop');
+    var pose = hop && window.getComputedStyle ? window.getComputedStyle(hop).transform : '';
+    sceneEl.classList.remove('is-singing');
+    if (hop && hop.animate && pose && pose !== 'none') hop.animate([{ transform: pose }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  }
+  // 整段：跳進來 → 唱（吐字） → 唱完（歌者還站著；要他退場另外呼叫 leave）。
+  // 靜止畫面（不播動畫）：喊聲的線留著，和四行字一起停在畫面上，到 leave 或 clear 才拿掉
+  function play(sceneEl, who, lines, opts) {
+    return enter(sceneEl, who).then(function () {
+      sceneEl.classList.add('is-singing');
+      return throwLines(sceneEl, lines, opts);
+    }).then(function () { if (!isStill(sceneEl)) settle(sceneEl); });
+  }
+  // 歌者退場、字跟著淡掉；人退完時完成。還在吐字就先停下來（飛到一半的字拿掉）。
+  // 落定的字不清掉、is-in／is-out 也留著（clear、下一次 enter，或頁面自己拿掉 class 才還原）
+  function leave(sceneEl) {
+    stop(sceneEl);
+    sceneEl.classList.remove('is-singing');
+    sceneEl.classList.add('is-out');
+    return after(sceneEl, isStill(sceneEl) ? 0 : OUT_MS);
+  }
+  // 靜止畫面（截圖用）：in＝落定；throw＝兩行落定、第三行吐到一半；done＝四行都落定
+  function freeze(sceneEl, who, mode, lines) {
+    setWho(sceneEl, who);
+    clearWords(sceneEl);
+    sceneEl.classList.remove('is-out');
+    sceneEl.classList.add('sc-freeze', 'is-in');
+    sceneEl.classList.toggle('is-singing', mode === 'throw');
+    if (mode === 'in') return;
+    var rows = buildSlots(sceneEl, lines || []), from = mouthPoint(sceneEl);
+    var mid = [0.86, 0.62, 0.4, 0.2, 0.05];
+    rows.forEach(function (cells, li) {
+      cells.forEach(function (cell, ci) {
+        if (mode === 'done' || li < 2 || (li === 2 && ci < 2)) { cell.classList.add('is-on'); return; }
+        if (li === 2 && ci - 2 < mid.length) {
+          var slot = slotPoint(sceneEl, cell), id = 14 + ci;
+          var p = poseAt(flightPath(sceneEl, from, slot, id), mid[ci - 2], id), el = makeFlyer(sceneEl, cell.textContent);
+          el.style.transform = poseCss(p, slot); el.style.opacity = p.o;
+        }
+      });
+    });
+  }
+
+  window.throwLines = throwLines;
+  window.SilScene = { setWho: setWho, enter: enter, throwLines: throwLines, play: play, leave: leave, clear: clearWords, freeze: freeze };
+})();
+// scene:end
+</script>
+<script>
+(function () {
+'use strict';
+const XB = window.XB || {};
+const MEET = XB.meet || null;
+const Scene = window.SilScene || null;
+const CARD = XB.meetCard || null;   // 把字卡畫成圖（js/meet-card.js）；沒有載到就不顯示「把字卡存成圖片」
+
+// ---------- 可以改的字（要換說法、要拿掉，改這裡就好） ----------
+// 請觀眾拿字卡去找工作人員的那一塊（你的字卡正下面、「把字卡存成圖片」上面）：標題與一句話。兩個都改成 '' 就整塊不顯示
+const STAFF_NOTE = { title: '玩完了！', body: '把這張字卡拿給現場的工作人員看。' };
+// 存下來的字卡圖最下面那一行：展覽的名字（還在等策展確認）。改成 '' 就不畫這一行
+const CARD_FOOTER = '聽！來自坪林的聲音';
+
+// ---------- 設定 ----------
+// ?demo=1（照真實節奏播放；用 file: 開啟時自動）、?demo=fast（快轉）、?demo=fail（寫到一半失敗）、?demo=long（第 2 題答案太長）
+// ?role=妹｜哥：直接選好角色（跳過開場與選角色）；?nomotion=1：當作 prefers-reduced-motion；
+// ?opener=pinglin-040：指定第一首開場的老歌（截圖與測試用；只管第一首，「再褒一首」「換一首歌」照樣換）
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo') && params.get('demo') !== '0' ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? '' : '1');
+const NO_MOTION = params.has('nomotion') && params.get('nomotion') !== '0';
+const FREE_MAX = (MEET && MEET.ANSWER_MAX) || 10;
+const answerLength = (MEET && MEET.answerLength) || ((t) => Array.from(String(t || '').replace(/\s/g, '')).length);
+const CLIENT_TIMEOUT_MS = 130000;        // 伺服器最多寫兩分鐘左右（api/duet.js），多留一點給網路
+const DEVICE_KEY = 'xb-spirit-device';   // 和 spirit.html、duet.html 同一支手機 id（頻率限制以手機為單位）
+const LAST_KEY = 'xb-meet-opener';       // 上一次聽到的開場歌（sessionStorage），下一次避開
+const NAME = { 哥: '採茶阿哥', 妹: '採茶阿妹' };
+const WHO = { 哥: 'boy', 妹: 'girl' };   // 場景裡的歌者（SilScene 的 who）：阿哥從左邊跳出來、阿妹從右邊
+const other = (r) => (r === '哥' ? '妹' : '哥');
+const HAN = 'nan-Hant-TW';
+const TL = 'nan-Latn-TW';
+const HOLD_MS = 600;                     // 最後一個字落定，停一下讓人把四句看完，剪影才退場
+const STILL_MS = 1800;                   // 不播動畫（減少動態）：剪影和四句靜靜出現這麼久，再換成字卡
+const LEAVE_MS = 400;                    // 剪影退場大約這麼久；等不到場景說「退完了」就照這個時間往下走
+const COLLAPSE_MS = 320;                 // 場景那一格收起來（和 .sing-stage.is-collapsing 的 transition 一樣長）；字卡在這段時間裡淡入
+const WATCHDOG_MS = 12500;               // 從跳出來到換成字卡最多這麼久（正常約 8 秒：跳進來 0.95＋吐字 5.7＋停 0.6＋退場 0.4＋收起來 0.32）；時間到就直接給字卡
+const SHARE_LOCK_MIN = 900;              // 預覽裡的「分享或儲存／下載圖片」按了之後至少這麼久不收第二下（連點兩下不會下載兩次）
+const SHARE_LOCK_MAX = 2000;             // 最多鎖這麼久（分享選單關掉之後沒有回音的瀏覽器）
+const FONT_WAIT_AGAIN = 600;             // 畫字卡的圖：字型等過一次（3 秒）沒等到，之後每次只等這麼久（到了就用，沒到照樣用備用字型畫）
+// 字卡存成圖片：按鈕、預覽裡的字
+const KEEP_TEXT = {
+  label: '把字卡存成圖片',
+  busy: '畫圖中……',
+  fail: '圖片沒有畫出來。可以再按一次，或直接用手機截圖。',
+  held: '圖畫好了，再按一次就能看。',   // 畫得慢、觀眾已經去做別的事：畫好不自己跳出來，留在按鈕下面說一聲
+  share: '分享或儲存',      // 這個瀏覽器能把圖交給系統的分享選單
+  download: '下載圖片',     // 不能分享檔案：改成下載
+  // XB.meetCard.share 的結果 → 預覽裡的那一行字。downloaded 只表示「已經叫瀏覽器下載」，App 內建的瀏覽器可能沒有反應
+  shared: '分享出去了。',
+  downloaded: '已經請瀏覽器下載這張圖。沒有看到檔案的話，長按圖片就能存。',
+  unsupported: '這個瀏覽器不能直接存，請長按圖片。',
+};
+
+// ---------- 小工具 ----------
+const $ = (s) => document.querySelector(s);
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+/** 文字一樣就不動，aria-live 才不會重念 */
+function setText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+/** 一句話照逗號分成幾小段（每段不從中間斷開），換行就會換在逗號後面；文字一樣就不動 */
+function setClauses(node, text) {
+  if (node.dataset.text === text) return;
+  node.dataset.text = text;
+  const inner = el('span');
+  for (const part of text.match(/[^，。；：]+[，。；：]*|[，。；：]+/g) || [text]) inner.append(el('span', 'nb', part));
+  node.replaceChildren(inner);
+}
+const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/** 不播動畫：使用者要求減少動態、?nomotion=1，或場景的程式沒有載到 */
+const motionless = () => NO_MOTION || reduced() || !Scene;
+
+// ---------- 純函式（不碰畫面；test/meet.test.js 把這一段單獨拿出來測） ----------
+const MSG = {
+  fail: '精靈暫時唱不出來，請再試一次',
+  net: '連不上精靈，請檢查網路再試一次',
+  required: '選一個，或自己寫幾個字',
+  leafFail: '這片葉子沒有送出去，請再試一次',
+  leafNet: '連不上茶壺，請檢查網路再試一次',
+  noOffer: '這次沒有拿到茶葉，請再褒一首',
+};
+// /api/duet（mode: 'answer'）錯誤行的 code → 手機上的字（代碼見 api/duet.js）；認不得的 code 一律當成「暫時唱不出來」
+const ERROR_TEXT = {
+  failed: MSG.fail,
+  unavailable: '精靈正在休息，請稍後再試',
+  rate_limited: '精靈有點累了，請稍等一分鐘再試',
+  prev_gone: '這首歌找不到了，請換一首再試',
+  bad_request: '沒有送好，請重新整理頁面再試一次',
+  too_large: '答案太長了，請改短一點再試',
+  net: MSG.net,
+};
+// 帶著 question（第幾題，1 起算）的錯誤：再試一次也一樣，只能回去改那一題。hint 顯示在那一題的輸入框下面
+const FIX_TEXT = {
+  missing_answer: { message: (n) => `第 ${n} 題還沒回答`, hint: () => '這一題還沒回答，選一個或自己寫', any: () => '有一題還沒回答' },
+  answer_too_long: { message: (n, max) => `第 ${n} 題超過 ${max} 個字了，請改短一點`, hint: (max) => `最多 ${max} 個字，請改短一點`, any: (max) => `每個答案最多 ${max} 個字，請改短一點` },
+  blocked_answer: { message: (n) => `第 ${n} 題有不適合的字，請換個說法`, hint: () => '這個答案有不適合的字，請換個說法', any: () => '有一個答案有不適合的字，請換個說法' },
+};
+/**
+ * 錯誤行 → { message, fix, swap }。
+ * fix＝要回去改的那一題 { index（第幾題，0 起算）, hint }；swap＝開場歌不見了，要換一首。
+ * count：這次問了幾題；max：答案最多幾個字
+ */
+function errorOf(ev, count, max) {
+  const code = ev && typeof ev.code === 'string' ? ev.code : '';
+  if (Object.prototype.hasOwnProperty.call(FIX_TEXT, code)) {
+    const t = FIX_TEXT[code];
+    const n = Number(ev.question);
+    if (Number.isInteger(n) && n >= 1 && n <= count) return { message: t.message(n, max), fix: { index: n - 1, hint: t.hint(max) }, swap: false };
+    return { message: t.any(max), fix: null, swap: false };
+  }
+  const known = Object.prototype.hasOwnProperty.call(ERROR_TEXT, code);
+  return { message: known ? ERROR_TEXT[code] : MSG.fail, fix: null, swap: code === 'prev_gone' };
+}
+const LEAF_MAX = 2;   // 茶葉上最多寫兩個字（和 /api/word 的 text 一樣）
+const LEAF_IDEAS = ['等', '想', '茶', '心', '情', '月', '歌'];
+/** 茶葉上的字：1–2 個漢字 → ''；不然回傳提示 */
+function leafHint(text) {
+  const t = String(text || '').replace(/\s/g, '');
+  if (!t) return '寫一個字，或點一個上面的字';
+  if (!/^\p{Script=Han}+$/u.test(t)) return '茶葉上請寫漢字';
+  if (Array.from(t).length > LEAF_MAX) return '寫一個字就好（最多兩個字）';
+  return '';
+}
+/** 茶葉的建議：你的答案裡剛好是 1–2 個漢字的排最前面，再接固定的幾個字（不重複） */
+function leafIdeas(answers) {
+  const out = [];
+  for (const a of (answers || []).map((x) => String(x || '').replace(/\s/g, '')).concat(LEAF_IDEAS)) {
+    if (!leafHint(a) && out.indexOf(a) < 0) out.push(a);
+  }
+  return out;
+}
+/** 從 list 隨機挑一首開場歌，避開上一次那首（lastId）；只有一首可挑時就用它。rnd 預設 Math.random */
+function pickOpener(list, lastId, rnd) {
+  const all = Array.isArray(list) ? list : [];
+  const pool = all.length > 1 ? all.filter((o) => o.id !== lastId) : all;
+  if (!pool.length) return null;
+  const x = Number((typeof rnd === 'function' ? rnd : Math.random)());
+  return pool[Math.min(pool.length - 1, Math.max(0, Math.floor((x >= 0 && x < 1 ? x : 0) * pool.length)))];
+}
+/** 一句台羅 → 音節（空白或連字號隔開） */
+function syllables(tailo) {
+  return String(tailo || '').trim().split(/[\s\-‐-―]+/).filter(Boolean);
+}
+/** 白話最後補上句號（老歌的白話是四句用「；」接起來的，結尾沒有標點） */
+function endStop(text) {
+  const t = String(text || '').trim();
+  return !t || /[。！？…」』）]$/.test(t) ? t : t + '。';
+}
+// ---------- 純函式到這裡 ----------
+
+// 等待的時候的小知識（搬自 spirit.html，和對褒有關的排前面）
+const FACTS = [
+  '相褒歌是兩個人一來一往地唱，有誇獎、有鬥嘴，也有說不出口的心事。',
+  '老歌常常先唱眼前的景物，再帶出心裡的話。',
+  '相褒歌一首基本上四句，每句七個字。',
+  '四句押同一個韻，或是前兩句、後兩句各押一個韻；看的是台語的讀音。',
+  '精靈寫完會自己對字數和韻腳，不順就重寫。',
+];
+const STEPS = ['翻歌本', '寫歌', '對韻腳', '唱給你聽'];
+// 事件 → 進度到第幾步（之前的步驟算完成）
+const STEP_OF = { start: 0, write: 1, repair: 1, check: 2, done: 4 };
+// 進度條：每個階段慢慢逼近的目標百分比與速度（秒）
+const BASE = { start: 12, write: 78, check: 92, repair: 88, done: 100 };
+const TAU = { start: 2.5, write: 12, check: 3, repair: 9, done: 0.15 };
+
+if (DEMO) {
+  $('#demo-flag').hidden = false;
+  document.body.classList.add('has-flag');
+}
+const STAFF_ON = !!(STAFF_NOTE.title || STAFF_NOTE.body);
+$('#staff-h').textContent = STAFF_NOTE.title;
+$('#staff-h').hidden = !STAFF_NOTE.title;
+$('#staff-p').textContent = STAFF_NOTE.body;
+const scene = $('#scene');
+const stage = $('#stage');
+if (NO_MOTION) {
+  document.documentElement.classList.add('no-motion');
+  scene.classList.add('sc-freeze');   // 場景自己的「靜止畫面」：不跳、不飛，只有最後的姿勢
+}
+
+// 精靈：同一份 SVG 複製到開場與等待兩個位置
+const tpl = $('#tpl-spirit');
+for (const slot of document.querySelectorAll('[data-spirit]')) {
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node.classList.add('sp-' + slot.dataset.spirit);
+  slot.replaceWith(node);
+}
+
+if (!MEET || !MEET.OPENERS || !MEET.OPENERS.length) {
+  $('#intro').insertAdjacentHTML('afterbegin', '<p class="banner" role="alert">題目載入失敗：請確認 js/spirit-questions.js、js/meet-openers.js、js/meet.js 有一起放上去，再重新整理頁面。</p>');
+  $('#start').disabled = true;
+  document.body.dataset.phase = 'intro';
+  return;
+}
+const LAST = MEET.PICK - 1;
+
+// ---------- 狀態 ----------
+const newLeaf = () => ({ text: '', status: 'idle', message: '', total: null });
+const state = {
+  phase: 'intro',    // intro｜role｜opener｜q｜wait｜reply｜leaf
+  role: null,        // 觀眾的角色（哥｜妹）；對面唱歌的是另一方
+  opener: null,      // 對面唱的那首老歌（XB.meet 的一筆）
+  picked: [],        // 這次問的三題（題目 id）
+  index: 0,          // 第幾題
+  dir: 'fwd',        // 換題方向：fwd 往左滑出、從右滑入；back 相反
+  hint: '',          // 這一題輸入框下面的提示
+  answers: {},       // 題目 id → 選項文字或自己寫的字
+  step: 'throw',     // opener、reply：throw 剪影在唱（有場景）｜card 剪影退場了，只有字卡（沒有場景）
+  fresh: false,      // 字卡是剛唱完才出現的（要播淡入的動畫）
+  landing: false,    // throw 的最後一小段：剪影退場了、場景正在收起來，字卡已經先出現在它下面（見 collapseSing）
+  wait: null,        // { stage, attempt, startedAt, stageAt, from, pct, error, fix, swap }
+  result: null,      // 伺服器的結果（result.mine 是精靈替你寫的那一葩）
+  plays: 0,          // 第幾次褒（示範的歌輪著用）
+  leaf: newLeaf(),   // 茶葉：status idle｜sending｜sent
+};
+const drawn = { phase: '', sing: '', prev: '', card: '', settled: '', q: -1, fact: -1, leaf: -1 };
+// 字卡的圖。key 有值：這一葩的定稿（字型都載到了），再按不用重畫；url 是預覽裡 <img> 用的 blob 網址（不用了要收掉，見 releaseKeep）；
+// run：這一葩不在了就加一，畫到一半的那一張回來看到號碼不對就不算數；sharing：預覽裡的按鈕剛按過（那一下的記號），沒有就是 null；
+// away：畫的時候觀眾去做別的事了；held：畫好了但是沒有自己打開的那一張是哪一葩的（再按一次直接打開，不重畫）；slow：字型等過一次沒等到
+const keep = { key: '', blob: null, url: '', name: '', w: 0, h: 0, busy: false, fail: '', run: 0, sharing: null, away: false, held: '', slow: false };
+let runId = 0;        // 等精靈：換了一次就加一，舊的事件、計時器看到號碼不對就不動畫面
+let ctrl = null;
+let ticker = 0;
+let waitTimers = [];
+let singRun = 0;      // 唱歌的動畫：同上
+let singTimers = [];
+let tapLock = 0;      // 換題、「從頭開始」之後的一小段時間不收點擊（連點兩下不會連答兩題、不會跳過開場）
+let forcedOpener = String(params.get('opener') || '').replace(/^song:/, '');   // ?opener=：用過一次就清掉
+
+const questions = () => state.picked.map((id) => MEET.question(id, state.role));
+const answersList = () => state.picked.map((id) => String(state.answers[id] || '').trim());
+
+// ---------- 動作 ----------
+function start() {
+  if (state.phase !== 'intro' || Date.now() < tapLock) return;   // 剛按了「從頭開始」的那一小段不收（見 restart）
+  state.phase = 'role';
+  render();
+}
+function chooseRole(role) {
+  if (state.phase !== 'role' || !NAME[role]) return;
+  enterOpener(role);
+}
+/** 對面的人唱一首：挑開場歌、抽三題，然後開始唱 */
+function enterOpener(role) {
+  cancelRun();
+  dropKeep(); // 上一葩的字卡圖不留（「再褒一首」「換一首歌」都走這裡）
+  let last = '';
+  try { last = sessionStorage.getItem(LAST_KEY) || ''; } catch (e) { /* 不給用就每次都隨機 */ }
+  const list = MEET.openersFor(other(role));
+  const opener = (forcedOpener && list.find((o) => o.id === 'song:' + forcedOpener)) || pickOpener(list, last);
+  forcedOpener = '';
+  if (!opener) return;
+  try { sessionStorage.setItem(LAST_KEY, opener.id); } catch (e) { /* 同上 */ }
+  Object.assign(state, {
+    phase: 'opener', role, opener, picked: MEET.pick(), index: 0, dir: 'fwd', hint: '', answers: {},
+    wait: null, result: null, leaf: newLeaf(),
+  });
+  startSing();
+}
+/** 現在是誰唱、唱哪四句（opener：對面的人唱老歌；reply、leaf：你唱精靈寫的） */
+function singing() {
+  const mine = state.phase !== 'opener';
+  const role = mine ? state.role : other(state.role);
+  const lines = (mine ? state.result.mine.lines : state.opener.lines).slice(0, 4).map((l) => String(l.han || '').trim());
+  return { mine, role, lines };
+}
+function cancelSing() {
+  singRun++;
+  singTimers.forEach(clearTimeout);
+  singTimers = [];
+  if (Scene) Scene.clear(scene);
+  scene.classList.remove('is-singing', 'is-in', 'is-out');   // 沒在唱的時候場景是空的
+  setText($('#sing-sr'), '');   // 念「誰唱、唱了什麼」的那一行也清掉：字卡自己有這四句，照順序讀頁面不會聽到兩次
+  // 收到一半的那一格還原（下一次唱要用）
+  const box = $('#sing-stage');
+  box.classList.remove('is-collapsing');
+  box.style.height = '';
+  box.style.marginBottom = '';
+  $('#sing').classList.remove('is-leaving');
+  state.landing = false;
+}
+/**
+ * 唱一葩：剪影跳出來、字從嘴巴吐出來（throw）→ 停一下 → leaveSing 剪影退場 → collapseSing 場景收起來、字卡跟著浮上來 → endSing 只留字卡（card）。
+ * 每一步都帶著 run：按了「跳過動畫」、換了畫面、又唱了一次，舊的那一次（計時器、Promise）看到號碼不對就不動畫面。
+ */
+function startSing() {
+  cancelSing();
+  const run = singRun;
+  const s = singing();
+  Object.assign(state, { step: Scene ? 'throw' : 'card', fresh: true });
+  if (state.step === 'card' && state.phase === 'reply') state.phase = 'leaf'; // 場景的程式沒有載到：字卡直接出現，茶葉也跟著出現
+  render();
+  if (state.step === 'card') return;
+  // 誰唱、唱了哪四句（場景本身不念）：等這一格真的顯示出來、過一拍才寫——和顯示同一拍就填好的 role="status" 螢幕報讀常常不念。
+  // 換成字卡（字卡自己有這四句）就清掉，見 cancelSing
+  singTimers.push(setTimeout(() => {
+    if (run === singRun) setText($('#sing-sr'), `${s.mine ? `你（${NAME[s.role]}）` : NAME[s.role]}唱：${s.lines.join('，')}`);
+  }, 150));
+  // 被取消的 play 不會完成（Promise 不 resolve），所以另外有時間上限，「跳過動畫」也不等它
+  singTimers.push(setTimeout(() => endSing(run), WATCHDOG_MS));
+  // 減少動態：場景自己不跳、不飛（play 馬上完成），剪影和四句靜靜停一下就換成字卡
+  const hold = motionless() ? STILL_MS : HOLD_MS;
+  try {
+    Scene.play(scene, WHO[s.role], s.lines).then(() => {
+      if (run === singRun) singTimers.push(setTimeout(() => leaveSing(run), hold));
+    });
+  } catch (e) {
+    endSing(run);
+  }
+}
+/** 唱完了：剪影退場（場景裡的字晚一點才淡掉）。退完（或時間到，先到的算數）就把場景收起來 */
+function leaveSing(run) {
+  if (run !== singRun || state.step !== 'throw') return;
+  // 「跳過動畫」跟著不見（已經在收了）；焦點在它上面就先移到上面那一行字，等一下再移到字卡
+  if (document.activeElement === $('#skip')) $('#sing-cap').focus({ preventScroll: true });
+  $('#sing').classList.add('is-leaving');
+  let gone = false;
+  const next = () => {
+    if (gone || run !== singRun) return;
+    gone = true;
+    collapseSing(run);
+  };
+  try { Promise.resolve(Scene.leave(scene)).then(next); } catch (e) { /* 照時間往下走 */ }
+  if (motionless()) next();
+  else singTimers.push(setTimeout(next, LEAVE_MS + 150));
+}
+/**
+ * 場景那一格（連「跳過動畫」）的高度收到 0，收完換成字卡。減少動態：不收，直接換。
+ * 字卡不等它收完：一開始收就先出現在場景下面（state.landing），跟著往上、淡入——剪影走了之後畫面上不會只剩一行字。
+ * 這一小段還算 throw（場景那一格還在）；焦點、捲動都等 endSing 才動
+ */
+function collapseSing(run) {
+  if (run !== singRun || state.step !== 'throw') return;
+  const box = $('#sing-stage');
+  const h = box.offsetHeight;
+  if (motionless() || !(h > 0)) { endSing(run); return; }
+  state.landing = true;
+  render();
+  box.style.height = h + 'px';
+  box.classList.add('is-collapsing');
+  void box.offsetHeight; // 先讓瀏覽器記住現在的高度，下一行才會慢慢變
+  box.style.height = '0px';
+  // 它和字卡中間的那一段間隔也一起收掉：收完藏起來的時候，字卡才不會再往上跳一下
+  box.style.marginBottom = -(parseFloat(getComputedStyle($('#sing')).rowGap) || 0) + 'px';
+  singTimers.push(setTimeout(() => endSing(run), COLLAPSE_MS + 30));
+}
+/** 換成字卡：場景整格藏起來，畫面上只剩字卡。「跳過動畫」、時間到也是直接走到這裡 */
+function endSing(run) {
+  if (run !== singRun || state.step !== 'throw') return;
+  cancelSing(); // singRun 加一：還在路上的計時器、Promise 都不算數了；場景清空、那一格還原
+  state.step = 'card';
+  if (state.phase === 'reply') state.phase = 'leaf';
+  render();
+}
+function skipSing() {
+  endSing(singRun);
+}
+/** 「回他一首」：開始回答三個問題 */
+function go() {
+  if (state.phase !== 'opener' || state.step !== 'card') return;
+  showQuestion(0, 'fwd');
+}
+/** hint：一進來就顯示在這一題下面的提示（例如伺服器說答案太長） */
+function showQuestion(index, dir, hint) {
+  cancelRun();
+  cancelSing();
+  Object.assign(state, { phase: 'q', index, dir, hint: hint || '', wait: null });
+  tapLock = Date.now() + 350;
+  render();
+}
+function next() {
+  if (state.index >= LAST) summon();
+  else showQuestion(state.index + 1, 'fwd');
+}
+function back() {
+  if (state.phase !== 'q') return;
+  if (state.index > 0) { showQuestion(state.index - 1, 'back'); return; }
+  // 第 1 題的上一題：回去看對方的字卡（只有字卡，不重播動畫）
+  Object.assign(state, { phase: 'opener', step: 'card', fresh: false, hint: '' });
+  render();
+}
+function choose(label) {
+  if (state.phase !== 'q' || Date.now() < tapLock) return;
+  state.answers[state.picked[state.index]] = label;
+  next();
+}
+function hintHere(text) {
+  state.hint = text;
+  render();
+  const input = $('#q-stage .q-pane:not(.leaving) input');
+  if (input) input.focus();
+}
+function submitFree(text) {
+  if (state.phase !== 'q' || Date.now() < tapLock) return;
+  const id = state.picked[state.index];
+  const v = String(text || '').trim();
+  // 伺服器不截短、整個退回，所以這裡也不偷偷截掉
+  if (answerLength(v) > FREE_MAX) {
+    hintHere(`最多 ${FREE_MAX} 個字，請改短一點`);
+  } else if (v) {
+    state.answers[id] = v;
+    next();
+  } else if (String(state.answers[id] || '').trim()) {
+    next(); // 之前選過的選項還在
+  } else {
+    hintHere(MSG.required);
+  }
+}
+function cancelRun() {
+  runId++;
+  if (ctrl) { ctrl.abort(); ctrl = null; }
+  waitTimers.forEach(clearTimeout);
+  waitTimers = [];
+  stopTicker();
+}
+/** 把三個答案送給精靈，等它褒回去 */
+function summon() {
+  if (state.phase !== 'q' && !(state.phase === 'wait' && state.wait && state.wait.error)) return;
+  cancelRun();
+  const id = runId;
+  const now = Date.now();
+  Object.assign(state, {
+    phase: 'wait', hint: '',
+    wait: { stage: 'start', attempt: 0, startedAt: now, stageAt: now, from: 2, pct: 2, error: '', fix: null, swap: false },
+  });
+  drawn.phase = ''; // 「再試一次」也當成剛進來：捲回頂端、焦點移到訊息
+  render();
+  startTicker();
+  const payload = { mode: 'answer', openerId: state.opener.id, answers: state.picked.map((qid, i) => ({ id: qid, answer: answersList()[i] })) };
+  const emit = (ev) => { if (id === runId) onEvent(ev, id); };
+  if (DEMO) playDemo(emit, () => id !== runId);
+  else {
+    ctrl = new AbortController();
+    streamDuet(payload, ctrl, emit);
+  }
+}
+function onEvent(ev, id) {
+  const s = state.wait;
+  if (!s || state.phase !== 'wait' || s.error || s.stage === 'done' || !ev || typeof ev !== 'object') return;
+  switch (ev.stage) {
+    case 'write':
+      setStage(s, 'write');
+      break;
+    case 'check':
+      setStage(s, 'check');
+      break;
+    case 'repair':
+      setStage(s, 'repair');
+      s.attempt = Number(ev.attempt) || s.attempt + 1;
+      break;
+    case 'done': {
+      const r = cleanResult(ev.result);
+      if (!r) { fail({ code: 'failed' }); return; }
+      setStage(s, 'done');
+      render();
+      waitTimers.push(setTimeout(() => { if (id === runId) showReply(r); }, motionless() ? 300 : 1100));
+      return;
+    }
+    case 'error':
+      fail(ev);
+      return;
+    default:
+      return;
+  }
+  render();
+}
+function fail(ev) {
+  const s = state.wait;
+  if (!s) return;
+  const e = errorOf(ev, state.picked.length, FREE_MAX);
+  Object.assign(s, { error: e.message, fix: e.fix, swap: e.swap });
+  if (ctrl) { ctrl.abort(); ctrl = null; }
+  stopTicker();
+  render();
+  $(s.swap ? '#swap' : s.fix ? '#edit' : '#retry').focus({ preventScroll: true });
+  // 矮的手機上按鈕在畫面下面：捲到看得見整組按鈕（上面的訊息還留在畫面裡）
+  $('#s-error').scrollIntoView({ block: 'nearest' });
+}
+function retry() {
+  if (state.phase === 'wait' && state.wait && state.wait.error && !state.wait.fix && !state.wait.swap) summon();
+}
+function editAnswers() {
+  if (state.phase !== 'wait' || !state.wait || !state.wait.error) return;
+  const fix = state.wait.fix;
+  if (fix) showQuestion(fix.index, 'back', fix.hint); // 伺服器退回的那一題，提示直接顯示在下面
+  else showQuestion(LAST, 'back');
+}
+/** 開場歌找不到了：換一首，重新聽、重新答 */
+function swapSong() {
+  if (state.phase === 'wait' && state.wait && state.wait.swap) enterOpener(state.role);
+}
+/** 精靈寫好了：你的剪影從另一邊跳出來，把這一葩唱回去（唱完一樣只留字卡，下面接茶葉） */
+function showReply(r) {
+  cancelRun();
+  dropKeep(); // 新的一葩：預覽裡不會是上一張
+  Object.assign(state, { phase: 'reply', wait: null, result: r, plays: state.plays + 1, leaf: newLeaf() });
+  startSing();
+}
+async function sendLeaf() {
+  const L = state.leaf;
+  if (state.phase !== 'leaf' || L.status !== 'idle') return;
+  const text = $('#leaf-input').value.replace(/\s/g, '');
+  const hint = leafHint(text);
+  if (hint) {
+    L.message = hint;
+    renderLeaf();
+    return;
+  }
+  Object.assign(L, { text, status: 'sending', message: '' });
+  renderLeaf();
+  let out;
+  try {
+    out = DEMO ? await demoLeaf() : await postLeaf(state.result.offerId, text);
+  } catch (e) {
+    out = { ok: false, message: MSG.leafNet };
+  }
+  if (out.ok) Object.assign(L, { status: 'sent', total: typeof out.total === 'number' ? out.total : null });
+  else Object.assign(L, { status: 'idle', message: out.message });
+  if (state.leaf !== L || state.phase !== 'leaf') return; // 送出的時候已經按了「再褒一首」或「從頭開始」
+  renderLeaf();
+  if (!out.ok) return;
+  $('#leaf-sent').focus({ preventScroll: true });
+  staffIntoView();
+}
+/**
+ * 葉子送出去了：上面那一塊「玩完了」不在畫面裡的話（寫茶葉的時候捲過去了），輕輕捲回到看得見（減少動態：直接到），
+ * 最後的畫面就是「玩完了」＋葉子送到了＋下面的按鈕。只在送出成功的這一下做；打字、點建議的字的時候頁面不會自己動。
+ * 畫面太矮（橫著拿）、捲了之後「葉子落進茶壺了」會掉出畫面：不捲，那一句比較要緊
+ */
+function staffIntoView() {
+  const note = $('#staff');
+  if (note.hidden) return;
+  const r = note.getBoundingClientRect();
+  if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+  const margin = parseFloat(getComputedStyle(note).scrollMarginTop) || 0;
+  if (r.top < 0 && $('#leaf-sent').getBoundingClientRect().bottom + (margin - r.top) > window.innerHeight) return;
+  note.scrollIntoView({ block: 'nearest', behavior: motionless() ? 'auto' : 'smooth' });
+}
+/** 再褒一首：同一個角色，換一首開場歌、重抽三題 */
+function again() {
+  if (state.phase !== 'leaf') return;
+  enterOpener(state.role);
+}
+function restart() {
+  if (state.phase !== 'leaf') return;
+  cancelRun();
+  cancelSing();
+  dropKeep();
+  Object.assign(state, {
+    phase: 'intro', role: null, opener: null, picked: [], index: 0, dir: 'fwd', hint: '', answers: {},
+    step: 'throw', fresh: false, wait: null, result: null, leaf: newLeaf(),
+  });
+  tapLock = Date.now() + 350;   // 連點兩下：第二下可能剛好落在開場的「走進茶園」上，不要直接跳過開場
+  render();
+}
+
+// ---------- 和伺服器說話 ----------
+// 活動現場大家共用 Wi-Fi、IP 相同，伺服器的頻率限制改以這支手機的隨機代號計算
+let deviceCache = '';
+function deviceId() {
+  if (deviceCache) return deviceCache;
+  try { deviceCache = localStorage.getItem(DEVICE_KEY) || ''; } catch (e) { deviceCache = ''; }
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(deviceCache)) {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    deviceCache = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem(DEVICE_KEY, deviceCache); } catch (e) { /* 存不了就這次頁面用 */ }
+  }
+  return deviceCache;
+}
+/** POST /api/duet，讀 NDJSON：一行一個事件（讀不了串流就整包讀）；emit 收每一個事件 */
+async function streamDuet(payload, controller, emit) {
+  let finished = false;
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, CLIENT_TIMEOUT_MS);
+  const handle = (line) => {
+    let ev;
+    try { ev = JSON.parse(line); } catch (e) { return; }
+    if (ev && (ev.stage === 'done' || ev.stage === 'error')) finished = true;
+    emit(ev);
+  };
+  try {
+    const res = await fetch('/api/duet', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Spirit-Device': deviceId() },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line) handle(line);
+        }
+      }
+      buf += dec.decode();
+      if (buf.trim()) handle(buf.trim());
+    } else {
+      for (const line of (await res.text()).split('\n')) if (line.trim()) handle(line.trim());
+    }
+  } catch (e) {
+    if (controller.signal.aborted && !timedOut) return; // 使用者離開了這個畫面
+    if (!finished) emit({ stage: 'error', code: timedOut ? 'failed' : 'net' });
+    finished = true;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!finished) emit({ stage: 'error', code: 'failed' });
+}
+async function postLeaf(offerId, text) {
+  const res = await fetch('/api/word', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId, text }),
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* 不是 JSON */ }
+  if (res.ok && data && data.ok) return { ok: true, total: data.total };
+  const message = data && typeof data.error === 'string' && data.error.trim() ? data.error.trim().slice(0, 120) : MSG.leafFail;
+  return { ok: false, message };
+}
+/** 回傳的結果至少要有四句歌詞才畫得出來 */
+function cleanResult(r) {
+  const mine = r && typeof r === 'object' ? r.mine : null;
+  if (!mine || !Array.isArray(mine.lines) || mine.lines.length < 4) return null;
+  if (!mine.lines.every((l) => l && typeof l.han === 'string' && l.han.trim())) return null;
+  return r;
+}
+
+// ---------- 示範模式：開場歌照樣是真的老歌；回褒用內建的範例（搬自 duet.html），事件照真實的順序加上延遲 ----------
+const S = (han, tailo) => ({ han, tailo });
+const DEMO_STANZAS = {
+  妹: [
+    { lines: [S('雲對山頂慢慢飛', 'hûn tuì suann tíng bān bān pue'), S('茶園開滿白茶花', 'tê hn̂g khui buán pe̍h tê hue'), S('阿君問我心按怎', 'a kun mn̄g guá sim án tsuánn'), S('親像茶湯滿一碗', 'tshin tshiūnn tê thng muá tsi̍t uánn')],
+      translation: '雲從山頂慢慢飄過；茶園開滿了白色的茶花；心上人問我心裡怎麼樣；就像一碗滿滿的茶湯。', rhymePattern: 'AABB', rhymingLines: [1, 2, 3, 4] },
+    { lines: [S('茶山早起霧咧飛', 'tê suann tsá khí bū leh pue'), S('想你親像茶開花', 'siūnn lí tshin tshiūnn tê khui hue'), S('四季攏咧等你回', 'sì kuì lóng leh tán lí huê'), S('等你轉來啉一杯', 'tán lí tńg lâi lim tsi̍t pue')],
+      translation: '茶山的清晨，霧在山間飄；想你的心，就像茶樹開了花；一年四季，我都在這裡等你回來；等你回來，一起喝一杯茶。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+  ],
+  哥: [
+    { lines: [S('透早起來去挽茶', 'thàu tsá khí lâi khì bán tê'), S('茶園霧水沃茶芽', 'tê hn̂g bū tsuí ak tê gê'), S('阿娘歌聲軟又細', 'a niû kua siann nńg iū sè'), S('唱甲月娘落山下', 'tshiùnn kah gue̍h niû lo̍h suann ē')],
+      translation: '一大早起來去採茶；茶園裡的霧水滋潤著新芽；姑娘的歌聲又柔又細；一路唱到月亮落到山腳下。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+    { lines: [S('月娘浮出東爿山', 'gue̍h niû phû tshut tang pîng suann'), S('溪水清清予人看', 'khe tsuí tshing tshing hōo lâng khuànn'), S('一條歌仔唱袂煞', 'tsi̍t tiâu kua á tshiùnn bē suah'), S('唱予茶山暖心肝', 'tshiùnn hōo tê suann luán sim kuann')],
+      translation: '月亮從東邊的山頭升起；溪水清澈給人看；一首歌唱也唱不完；唱給茶山聽，暖了心。', rhymePattern: 'AAAA', rhymingLines: [1, 2, 3, 4] },
+  ],
+};
+/** 和伺服器一樣形狀的結果（contract：result.mine、reply: null、offerId、prev） */
+function demoResult() {
+  const role = state.role;
+  const mine = Object.assign({ role, roleName: NAME[role] }, DEMO_STANZAS[role][state.plays % DEMO_STANZAS[role].length]);
+  const o = state.opener;
+  return {
+    mode: 'answer', role, mine, reply: null, reference: null, offerId: 'demo-offer',
+    prev: { id: o.id, role: o.role, roleName: NAME[o.role], lines: o.lines, translation: o.translation, old: o.old }, entryId: null,
+  };
+}
+function playDemo(emit, cancelled) {
+  const speed = DEMO === 'fast' ? 0.15 : 1;
+  let script;
+  if (DEMO === 'long') {
+    // 和伺服器一樣的錯誤行：question 是第幾題（1 起算）
+    script = [[800, { stage: 'error', code: 'answer_too_long', message: '每個答案最多 10 個字', question: 2 }]];
+  } else if (DEMO === 'fail') {
+    script = [[900, { stage: 'write' }], [4200, { stage: 'error', code: 'failed', message: MSG.fail }]];
+  } else {
+    script = [
+      [600, { stage: 'write' }],
+      [3200, { stage: 'check', ok: false, errors: ['第 3 句是 8 個字'] }],
+      [300, { stage: 'repair', attempt: 1 }],
+      [2600, { stage: 'check', ok: true }],
+      [400, { stage: 'done', result: demoResult() }],
+    ];
+  }
+  let t = 0;
+  for (const [delay, ev] of script) {
+    t += delay * speed;
+    waitTimers.push(setTimeout(() => { if (!cancelled()) emit(JSON.parse(JSON.stringify(ev))); }, t));
+  }
+}
+function demoLeaf() {
+  return new Promise((resolve) => setTimeout(() => resolve({ ok: true, total: 128 }), 600));
+}
+
+// ---------- 畫面 ----------
+function render() {
+  const p = state.phase;
+  const was = drawn.phase;
+  const sing = p === 'opener' || p === 'reply' || p === 'leaf';
+  document.body.dataset.phase = p;
+  document.body.dataset.step = sing ? state.step : '';   // throw：剪影在唱，後面那層海報的底先退掉（見 CSS）
+  $('#intro').hidden = p !== 'intro';
+  $('#role').hidden = p !== 'role';
+  $('#sing').hidden = !sing;
+  $('#question').hidden = p !== 'q';
+  $('#summon').hidden = p !== 'wait';
+  $('#leaf').hidden = p !== 'leaf';
+  $('#staff').hidden = p !== 'leaf' || !STAFF_ON;   // 「玩完了」：你的字卡一站好就有，就在字卡下面（送不送茶葉都看得到）；其他畫面都沒有
+  $('#end').hidden = p !== 'leaf';
+  if (p !== 'reply' && p !== 'leaf') $('#app').style.minHeight = ''; // 你褒回去時撐高的那一段（見 renderSing）
+  const entering = was !== p;
+  if (p === 'intro') renderIntro(entering && !!was);
+  else if (p === 'role') renderRole(entering);
+  else if (p === 'q') renderQuestion(entering);
+  else if (p === 'wait') renderWait(entering);
+  else {
+    renderSing(was);
+    if (p === 'leaf') renderLeafBox(entering);
+  }
+  drawn.phase = p;
+}
+
+function renderIntro(entering) {
+  if (!entering) return;
+  window.scrollTo(0, 0);
+  $('#intro-title').focus({ preventScroll: true });
+}
+function renderRole(entering) {
+  if (!entering) return;
+  window.scrollTo(0, 0);
+  $('#role-title').focus({ preventScroll: true });
+}
+
+// ----- 唱歌 -----
+/**
+ * 場景固定 390×360：照欄寬縮放（欄寬量的是 #sing：場景那一格藏起來的時候也量得到）。
+ * 畫面很矮（手機橫著拿）時整張場景會比畫面高、歌者和「跳過動畫」掉到畫面外，
+ * 這時候改照高度縮小（144px 留給上面那一行字和下面的「跳過動畫」），最小縮到一半。
+ * 只差一點點的時候不縮：直的手機上場景要和欄一樣寬
+ */
+function fitStage() {
+  const w = $('#sing').clientWidth;
+  if (!(w > 0)) return;
+  const byWidth = w / 390;
+  const byHeight = Math.max(0.5, (window.innerHeight - 144) / 360);
+  stage.style.setProperty('--sc-k', (byHeight < byWidth * 0.8 ? byHeight : byWidth).toFixed(4));
+}
+/** 字卡剛出現：上面那一行字和字卡的開頭要在畫面裡（觀眾可能在唱的時候自己捲過頁面） */
+function cardIntoView() {
+  const cap = $('#sing-cap');
+  if (cap.getBoundingClientRect().top >= 0 && $('#sing-card').getBoundingClientRect().top <= window.innerHeight * 0.5) return;
+  cap.scrollIntoView({ block: 'start', behavior: motionless() ? 'auto' : 'smooth' });
+}
+function openerStanza() {
+  const o = state.opener;
+  return { n: 1, role: o.role, label: '老歌手唱過的', lines: o.lines, translation: endStop(o.translation), old: o.old };
+}
+function mineStanza() {
+  const m = state.result.mine;
+  return {
+    n: 2, role: state.role, label: '你唱的', said: `你的回答：${answersList().filter(Boolean).join('・')}`,
+    lines: m.lines, translation: m.translation, rhymePattern: m.rhymePattern, rhymingLines: m.rhymingLines,
+  };
+}
+// Noto Sans 小寫字母的寬度（em），用來估一個台羅音節多寬
+const LATIN_EM = {
+  a: 0.56, b: 0.62, c: 0.48, d: 0.62, e: 0.56, f: 0.34, g: 0.62, h: 0.62, i: 0.26, j: 0.26, k: 0.53, l: 0.26, m: 0.94,
+  n: 0.62, o: 0.61, p: 0.62, q: 0.62, r: 0.41, s: 0.48, t: 0.36, u: 0.62, v: 0.51, w: 0.79, x: 0.53, y: 0.51, z: 0.47, '-': 0.33,
+};
+/** 一個台羅音節大約幾個 em 寬（多估 6%：寧可小一點，也不要和旁邊的音節黏在一起） */
+function sylEm(syl) {
+  let w = 0;
+  for (const c of String(syl || '').normalize('NFD').replace(/[̀-ͯ]/g, '')) {
+    const lower = c.toLowerCase();
+    w += LATIN_EM[c] != null ? LATIN_EM[c] : LATIN_EM[lower] != null ? LATIN_EM[lower] * 1.15 : 0.62;
+  }
+  return Math.max(1, w * 1.06);
+}
+/**
+ * 一葩的字卡（搬自 duet.html 的 stanzaEl）：誰唱的、標籤、（你的回答）、四句（每字下方台羅）、白話、出處。
+ * s：{ n（第幾葩）, role, label, said?, lines, translation, rhymePattern?, rhymingLines?, old? }；arrive：播淡入的動畫
+ */
+function stanzaEl(s, arrive) {
+  const box = el('article', `stanza r-${s.role}`);
+  if (arrive && !motionless()) box.classList.add('arrive');
+  const who = el('h3', 'who');
+  who.dataset.n = String(s.n);
+  who.tabIndex = -1;
+  who.append(el('b', null, NAME[s.role]), el('span', 'tag', s.label));
+  box.append(who);
+  if (s.said) box.append(el('p', 'said', s.said));
+  const rhyme = new Set(Array.isArray(s.rhymingLines) ? s.rhymingLines.map(Number) : []);
+  const rows = s.lines.slice(0, 4).map((line) => {
+    const han = String(line.han || '').trim();
+    const tailo = String(line.tailo || '').normalize('NFC').trim();
+    const chars = Array.from(han).filter((c) => c.trim());
+    const syl = syllables(tailo);
+    return { han, tailo, chars, syl, aligned: syl.length === chars.length };
+  });
+  const ol = el('ol', 'lines');
+  // 格子照最長的那一句算，每一句的字才會上下對齊。台羅的字級照「相鄰的兩個音節」最寬的那一對算：
+  // 音節在格子裡置中、可以往兩邊超出去，只要不碰到隔壁（各佔一半，加起來不超過一格）
+  const pairEm = (syl) => {
+    const w = syl.map(sylEm);
+    return w.length > 1 ? Math.max(...w.slice(1).map((x, k) => (x + w[k]) / 2)) : w[0] || 1;
+  };
+  ol.style.setProperty('--n', String(Math.max(7, ...rows.map((r) => r.chars.length))));
+  ol.style.setProperty('--lw', Math.max(1, ...rows.filter((r) => r.aligned).map((r) => pairEm(r.syl))).toFixed(2));
+  rows.forEach((r, li) => {
+    const item = el('li');
+    const srHan = el('span', 'sr-only', r.han);
+    srHan.lang = HAN;
+    const srTl = el('span', 'sr-only', r.tailo ? `（${r.tailo}）` : '');
+    srTl.lang = TL;
+    const row = el('span', 'cells');
+    row.setAttribute('aria-hidden', 'true');
+    r.chars.forEach((c, k) => {
+      const cell = el('span', 'cell');
+      const end = rhyme.has(li + 1) && k === r.chars.length - 1;
+      if (end) cell.classList.add('rhyme');
+      if (end && s.rhymePattern === 'AABB' && li >= 2) cell.classList.add('rb');
+      cell.append(el('span', 'h', c), el('span', 't', r.aligned ? r.syl[k] : ' '));
+      row.append(cell);
+    });
+    item.append(srHan, srTl, row);
+    if (r.tailo) {
+      // 整行的台羅：音節數和字數對不上的那一句一定用它；其他句子只有音節擠在一起時才換成它（fitStanzas）
+      const whole = el('span', 'tl-line', r.tailo);
+      whole.setAttribute('aria-hidden', 'true');
+      item.append(whole);
+    }
+    if (!r.aligned) {
+      item.dataset.whole = '1';
+      item.classList.add('whole');
+    }
+    ol.append(item);
+  });
+  box.append(ol);
+  if (s.translation) box.append(el('p', 'trans', s.translation));
+  if (s.old && s.old.source && s.old.source.book) box.append(el('p', 'fine', `出處：《${s.old.source.book}》${s.old.region ? '・' + s.old.region : ''}`));
+  return box;
+}
+/** 字卡排好之後量一次：只要有一句的台羅音節互相碰到，這一葩對得上的句子就全部改成整行台羅（一張卡只用一種排法） */
+function fitStanzas() {
+  const wide = (n) => parseFloat(getComputedStyle(n).width) || 0;
+  for (const ol of document.querySelectorAll('#sing .lines')) {
+    // 音節數和字數對不上的那一句（data-whole）本來就是整行台羅，不用量
+    const items = Array.from(ol.children).filter((li) => li.dataset.whole !== '1');
+    for (const li of items) li.classList.remove('whole');
+    // 用排版算出來的寬度（不受動畫的位移影響）：音節在格子裡置中，相鄰兩個各佔一半，
+    // 加起來超過「一格＋間隔」就是碰到了；至少要留 2.5px 才分得開
+    const squeezed = items.some((li) => {
+      const cell = li.querySelector('.cell');
+      const room = cell ? wide(cell) + 2 - 2.5 : 0;
+      if (room <= 0) return false; // 還沒顯示
+      const ws = Array.from(li.querySelectorAll('.t'), wide);
+      return ws.some((w, k) => k && (w + ws[k - 1]) / 2 > room);
+    });
+    if (squeezed) for (const li of items) li.classList.add('whole');
+  }
+}
+/** was：上一次畫的是哪個畫面（從別的畫面過來，或換了一首歌、換了人唱，才捲動與移焦點） */
+function renderSing(was) {
+  const mine = state.phase !== 'opener';
+  const singer = mine ? state.role : other(state.role);
+  const card = state.step === 'card';
+  const key = `${mine ? 'mine' : 'opener'}:${state.opener.id}:${state.plays}`;
+  const entering = drawn.sing !== key || !(was === 'opener' || was === 'reply' || was === 'leaf');
+  drawn.sing = key;
+  const cap = $('#sing-cap');
+  setText(cap, mine ? `你（${NAME[state.role]}）褒回去：` : `${NAME[singer]}對你唱：`);
+
+  // 你褒回去的時候，對方那一葩的字卡留在最上面
+  const prev = $('#sing-prev');
+  const prevKey = mine ? state.opener.id : '';
+  prev.hidden = !mine;
+  if (drawn.prev !== prevKey) {
+    drawn.prev = prevKey;
+    prev.replaceChildren(...(mine ? [stanzaEl(openerStanza(), false)] : []));
+  }
+
+  // 場景那一格（剪影＋「跳過動畫」）只在唱的時候有；字卡的畫面沒有場景、沒有任何圖
+  $('#sing-stage').hidden = card;
+  if (!card) fitStage();
+
+  // 字卡：剪影退場之後才出現。場景收起來的那一小段（state.landing）先出現在場景下面、跟著往上；收完就在場景原本的位置
+  const box = $('#sing-card');
+  const shown = card || state.landing;
+  const cardKey = shown ? key : '';
+  const appeared = card && drawn.settled !== key;   // 這一次才真的換成字卡的畫面（焦點、捲動用）
+  drawn.settled = card ? key : '';
+  box.hidden = !shown;
+  if (drawn.card !== cardKey) {
+    drawn.card = cardKey;
+    box.replaceChildren(...(shown ? [stanzaEl(mine ? mineStanza() : openerStanza(), state.fresh)] : []));
+  }
+  // 回來看字卡（不是剛唱完）：display:none 再出現時 CSS 動畫會從頭播，把淡入的動畫拿掉
+  if (!state.fresh) for (const n of document.querySelectorAll('#sing .arrive')) n.classList.remove('arrive');
+  const nextBox = $('#sing-next');
+  nextBox.hidden = !card || mine;
+  nextBox.classList.toggle('later', card && state.fresh && !motionless());   // 「回他一首」跟在字卡後面浮現
+  setText($('#go'), state.role === '哥' ? '回她一首' : '回他一首');
+  // 「把字卡存成圖片」：只有你自己的字卡下面才有（中間隔著「玩完了」），和站好的字卡一起出現（唱的時候、場景收起來的那一小段都沒有；
+  // 它在字卡下面，出現的時候字卡不會動）。畫圖的程式沒有載到就整個不顯示
+  const keepBox = $('#sing-keep');
+  keepBox.hidden = !(card && mine && CARD);
+  keepBox.classList.toggle('later', card && state.fresh && !motionless());
+  fitStanzas();
+
+  if (entering) {
+    // 對面的人唱：從頁面最上面看；你褒回去：捲到「你褒回去」那一行（對方的字卡在上面），你的場景在它正下面
+    if (mine) {
+      // 頁面要夠長才捲得到（唱的時候下面還沒有字卡與茶葉）：先把整頁撐到「這一行＋一個畫面」那麼高。
+      // 一直留到離開這個畫面（見 render）：場景收起來、換成字卡的時候頁面不會變短，這一行就不會跟著跳
+      const app = $('#app');
+      app.style.minHeight = Math.ceil(cap.getBoundingClientRect().top - app.getBoundingClientRect().top - 14 + window.innerHeight) + 'px';
+      cap.scrollIntoView({ block: 'start' });
+    } else window.scrollTo(0, 0);
+    cap.focus({ preventScroll: true });
+  } else if (appeared && state.fresh) {
+    // 唱完了（或按了跳過，按鈕跟著不見）：焦點移到字卡的標題，字卡的開頭要在畫面裡
+    box.querySelector('.who').focus({ preventScroll: true });
+    cardIntoView();
+  }
+}
+
+// ----- 題目 -----
+function renderQuestion(entering) {
+  const i = state.index;
+  const qs = questions();
+  setText($('#q-count'), `第 ${i + 1} 題／共 ${qs.length} 題`);
+  $('#q-fill').style.width = ((i + 1) / qs.length * 100) + '%';
+  // 提醒對方唱了什麼（第一句）
+  const recall = $('#q-recall');
+  const first = String(state.opener.lines[0].han || '').trim();
+  if (recall.dataset.for !== state.opener.id + state.role) {
+    recall.dataset.for = state.opener.id + state.role;
+    const b = el('b', null, first);
+    b.lang = HAN;
+    recall.replaceChildren(document.createTextNode(`${MEET.ta(state.role)}唱：`), b, document.createTextNode('……'));
+  }
+  const box = $('#q-stage');
+  if (!entering && drawn.q === i) {
+    const hint = box.querySelector('.q-pane:not(.leaving) .hint');
+    if (hint) setText(hint, state.hint);
+    return;
+  }
+  for (const n of box.querySelectorAll('.q-pane.leaving')) n.remove();
+  const old = box.querySelector('.q-pane');
+  const pane = buildPane(qs[i], i);
+  const animate = !motionless();
+  if (old && !entering && animate) {
+    markChips(old, qs[drawn.q]);
+    old.classList.remove('in-left', 'in-right', 'in-fade');
+    old.classList.add('leaving', state.dir === 'back' ? 'out-right' : 'out-left');
+    old.setAttribute('aria-hidden', 'true');
+    old.inert = true;
+    setTimeout(() => old.remove(), 400);
+    pane.classList.add(state.dir === 'back' ? 'in-left' : 'in-right');
+  } else {
+    if (old) old.remove();
+    if (animate) pane.classList.add('in-fade');
+  }
+  box.append(pane);
+  drawn.q = i;
+  window.scrollTo(0, 0);
+  // 帶著提示進來（伺服器退回這一題）：焦點直接到輸入框，螢幕報讀會念出提示
+  pane.querySelector(state.hint ? 'input' : '.q-text').focus({ preventScroll: true });
+}
+/** 離開的那一頁也標出剛剛點的選項，滑出去時看得到 */
+function markChips(pane, q) {
+  if (!q) return;
+  const v = state.answers[q.id] || '';
+  for (const b of pane.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.label === v));
+}
+function buildPane(q, i) {
+  const pane = el('div', 'q-pane');
+  const current = String(state.answers[q.id] || '');
+  const isChip = q.chips.some((c) => c.label === current);
+
+  const head = el('div', 'q-head');
+  const h = el('h2', 'q-text', q.prompt);
+  h.id = 'q-text-' + i;
+  h.tabIndex = -1;
+  head.append(h);
+
+  const chips = el('div', 'chips');
+  chips.setAttribute('role', 'group');
+  chips.setAttribute('aria-labelledby', h.id);
+  for (const c of q.chips) {
+    const b = el('button', 'chip', c.label);
+    b.type = 'button';
+    b.dataset.label = c.label;
+    b.setAttribute('aria-pressed', String(c.label === current));
+    b.addEventListener('click', () => choose(c.label));
+    chips.append(b);
+  }
+
+  const form = el('form', 'free');
+  form.noValidate = true;
+  const inputId = 'free-' + i;
+  const label = el('label', null, `或自己寫（最多 ${FREE_MAX} 個字）：`);
+  label.htmlFor = inputId;
+  const row = el('div', 'free-row');
+  const input = el('input');
+  input.type = 'text';
+  input.id = inputId;
+  // 不設 maxLength：它算 UTF-16 code unit 又算空白，會不出聲地截短，也擋掉擴充區 B 的字（𪜶）；
+  // 上限交給和伺服器同算法的計數與 submitFree
+  input.autocomplete = 'off';
+  input.enterKeyHint = i === LAST ? 'done' : 'next';
+  input.placeholder = '寫幾個字';
+  input.value = isChip ? '' : current;
+  const hintId = 'hint-' + i;
+  input.setAttribute('aria-describedby', hintId);
+  const nextBtn = el('button', 'btn gold', i === LAST ? '請精靈回褒' : '下一題');
+  nextBtn.type = 'submit';
+  row.append(input, nextBtn);
+  const meta = el('div', 'free-meta');
+  const hint = el('span', 'hint', state.hint);
+  hint.id = hintId;
+  hint.setAttribute('aria-live', 'polite');
+  const count = el('span', 'count');
+  count.setAttribute('aria-hidden', 'true');
+  const recount = () => {
+    const n = answerLength(input.value);
+    count.textContent = `${n}／${FREE_MAX}`;
+    count.classList.toggle('over', n > FREE_MAX);
+  };
+  recount();
+  meta.append(hint, count);
+  input.addEventListener('input', () => {
+    recount();
+    if (state.hint) { state.hint = ''; hint.textContent = ''; }
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    // 注音／倉頡選字時的 Enter 不算送出
+    if (!e.isComposing && e.keyCode !== 229) submitFree(input.value);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); submitFree(input.value); });
+  form.append(label, row, meta);
+
+  pane.append(head, chips, form);
+  return pane;
+}
+
+// ----- 等精靈 -----
+function waitMessage(s) {
+  if (s.error) return s.error;
+  switch (s.stage) {
+    case 'write': return '精靈開始寫你的歌……';
+    case 'check': return '精靈在對韻腳……';
+    case 'repair': return '這句不太順，精靈重寫一次……';
+    case 'done': return '精靈寫好了，換你唱！';
+    default: return '精靈翻開歌本，想想怎麼替你褒回去……';
+  }
+}
+function targetOf(s) {
+  return s.stage === 'done' ? 100 : Math.max(BASE[s.stage] || 10, Math.min(97, s.from + 6));
+}
+function pctAt(s, now) {
+  const t = Math.max(0, now - s.stageAt) / 1000;
+  return s.from + (targetOf(s) - s.from) * (1 - Math.exp(-t / (TAU[s.stage] || 3)));
+}
+function setStage(s, stage) {
+  const now = Date.now();
+  s.from = pctAt(s, now);
+  s.stage = stage;
+  s.stageAt = now;
+}
+function startTicker() {
+  stopTicker();
+  ticker = setInterval(tick, 250);
+}
+function stopTicker() {
+  if (ticker) clearInterval(ticker);
+  ticker = 0;
+}
+/** 進度條、經過秒數與等待小知識；每 250 毫秒更新，只動這幾個地方 */
+function tick() {
+  const s = state.wait;
+  if (!s || state.phase !== 'wait') { stopTicker(); return; }
+  const now = Date.now();
+  if (!s.error) s.pct = pctAt(s, now);
+  $('#s-fill').style.width = s.pct.toFixed(1) + '%';
+  const sec = Math.floor((now - s.startedAt) / 1000);
+  setText($('#s-time'), s.error || s.stage === 'done' ? '' : `已經 ${sec} 秒・精靈正在寫`);
+  const fi = Math.floor(sec / 7) % FACTS.length;
+  if (fi !== drawn.fact) {
+    drawn.fact = fi;
+    const p = $('#s-fact');
+    p.classList.remove('swap');
+    void p.offsetWidth; // 重新觸發淡入
+    p.textContent = FACTS[fi];
+    p.classList.add('swap');
+  }
+}
+function drawSteps(s) {
+  const ol = $('#s-steps');
+  if (!ol.children.length) {
+    for (const label of STEPS) {
+      const li = el('li');
+      const dot = el('span', 'dot');
+      dot.setAttribute('aria-hidden', 'true');
+      li.append(dot, el('span', 'label', label));
+      ol.append(li);
+    }
+  }
+  const active = STEP_OF[s.stage] || 0;
+  Array.from(ol.children).forEach((li, i) => {
+    li.className = i < active ? 'done' : i === active ? (s.error ? 'now stuck' : 'now') : '';
+    if (i === active) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+    setText(li.querySelector('.label'), STEPS[i] + (i === 1 && s.attempt ? `（重寫 ${s.attempt} 次）` : ''));
+  });
+}
+function renderWait(entering) {
+  const s = state.wait;
+  $('#s-spirit .spirit').classList.toggle('dim', !!s.error);
+  const msg = $('#s-msg');
+  setClauses(msg, waitMessage(s));
+  msg.classList.toggle('is-error', !!s.error);
+  $('#s-meter').classList.toggle('stopped', !!s.error);
+  drawSteps(s);
+  $('#s-error').hidden = !s.error;
+  // 答案被退回：再試一次也一樣，只留「回去改第 n 題」；開場歌找不到了：只留「換一首歌」
+  $('#retry').hidden = !!s.fix || s.swap;
+  $('#swap').hidden = !s.swap;
+  const edit = $('#edit');
+  edit.hidden = s.swap;
+  edit.className = s.fix ? 'btn gold' : 'btn line';
+  setText(edit, s.fix ? `回去改第 ${s.fix.index + 1} 題` : '回去改答案');
+  $('#s-kept').hidden = s.swap;
+  $('#s-fact-box').hidden = !!s.error || s.stage === 'done';
+  if (entering) {
+    drawn.fact = -1;
+    window.scrollTo(0, 0);
+    msg.focus({ preventScroll: true });
+  }
+  tick();
+}
+
+// ----- 茶葉 -----
+function renderLeafBox(entering) {
+  if (drawn.leaf !== state.plays || entering) {
+    drawn.leaf = state.plays;
+    $('#leaf-input').value = '';
+    $('#leaf-chips').replaceChildren(...leafIdeas(answersList()).map((c) => {
+      const b = el('button', 'leaf-chip', c);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        if (state.leaf.status !== 'idle') return;
+        $('#leaf-input').value = c;
+        state.leaf.message = '';
+        renderLeaf();
+      });
+      return b;
+    }));
+    // 字卡先出現，「玩完了」、（存圖的按鈕 0.3s，見 renderSing）、茶葉和下面的按鈕照畫面上的順序晚一點才浮現
+    for (const [n, d] of [[$('#staff'), '0.2s'], [$('#leaf'), '0.42s'], [$('#end'), '0.55s']]) {
+      n.classList.toggle('later', state.fresh && !motionless());
+      n.style.setProperty('--later', d);
+    }
+  }
+  renderLeaf();
+}
+function renderLeaf() {
+  const L = state.leaf;
+  const sent = L.status === 'sent';
+  const none = !(state.result && state.result.offerId);   // 茶葉沒存起來：沒有東西可以送
+  $('#leaf-row').hidden = sent || none;
+  $('#leaf-chips').hidden = sent || none;
+  $('#leaf-sent').hidden = !sent;
+  const typed = $('#leaf-input').value.replace(/\s/g, '');
+  for (const b of $('#leaf-chips').children) b.setAttribute('aria-pressed', String(b.textContent === typed));
+  const btn = $('#leaf-send');
+  btn.disabled = L.status === 'sending';
+  setText(btn, L.status === 'sending' ? '送出中……' : '送進茶壺');
+  const st = $('#leaf-status');
+  setText(st, sent ? '' : L.message || (none ? MSG.noOffer : ''));
+  st.classList.toggle('is-error', !sent && !!L.message);
+  setText($('#leaf-total'), L.total ? `茶壺裡已經有 ${L.total} 片大家送來的葉子。` : '');
+}
+
+// ----- 字卡存成圖片 -----
+// 為什麼按了先開預覽、不是直接下載：LINE、Instagram 這類 App 內建的瀏覽器會擋下載、也不能分享檔案，長按一張 <img> 是唯一一定走得通的路；
+// 而且系統的分享選單只在觀眾剛按過的那一下准開（先畫圖再分享會被拒絕）。所以第一下畫圖、開預覽；預覽裡的按鈕那一下才分享或下載。
+const keepKey = () => (state.result && state.opener ? `${state.opener.id}:${state.plays}` : '');
+function renderKeep() {
+  const btn = $('#keep');
+  // 畫的時候不收第二下（openKeep 自己擋）。用 aria-disabled 不用 disabled：焦點留在按鈕上，「畫圖中……」螢幕報讀念得到
+  if (keep.busy) btn.setAttribute('aria-disabled', 'true');
+  else btn.removeAttribute('aria-disabled');
+  setText(btn, keep.busy ? KEEP_TEXT.busy : KEEP_TEXT.label);
+  // 按鈕下面那一行：畫不出來；或是畫好了但是沒有自己打開（見 openKeep）
+  setText($('#keep-fail'), keep.fail || (keep.held && keep.held === keepKey() && !keep.busy ? KEEP_TEXT.held : ''));
+}
+function keepStatus(text, isError) {
+  const st = $('#keep-status');
+  setText(st, text);
+  st.classList.toggle('is-error', !!isError);
+}
+/** 收掉畫好的圖：預覽裡的 <img> 不再指著它，blob 網址還給瀏覽器 */
+function releaseKeep() {
+  $('#keep-img').removeAttribute('src');
+  if (keep.url) URL.revokeObjectURL(keep.url);
+  Object.assign(keep, { key: '', blob: null, url: '', name: '', w: 0, h: 0, held: '' });
+}
+/** 關掉預覽（圖還留著）：後面的頁面又可以捲、可以操作了。本來就關著 → false */
+function hideKeep() {
+  const dlg = $('#keep-dialog');
+  if (dlg.hidden) return false;
+  dlg.hidden = true;
+  $('#app').inert = false;
+  document.documentElement.classList.remove('keep-open');
+  document.body.style.paddingRight = '';
+  return true;
+}
+/** 這一葩不在了（再褒一首、換一首歌、從頭開始、新的一葩寫好了、離開頁面）：關掉預覽、收掉圖；畫到一半的那一張也不算數 */
+function dropKeep() {
+  hideKeep();
+  releaseKeep();
+  keep.run++;
+  Object.assign(keep, { busy: false, fail: '', sharing: null, away: false });
+  $('#keep-share').removeAttribute('aria-disabled');
+  renderKeep();
+}
+/** 這個瀏覽器能不能把圖交給系統的分享選單（和 XB.meetCard.share 裡的判斷一樣）：預覽裡那顆按鈕照這個寫字 */
+function canShareFile(blob, name) {
+  try {
+    return !!blob && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function'
+      && navigator.canShare({ files: [new File([blob], name, { type: blob.type || 'image/png' })] }) === true;
+  } catch (e) {
+    return false;
+  }
+}
+/** 畫圖的時候（keep.busy）觀眾按了、點了「把字卡存成圖片」以外的地方：他已經去做別的事了 */
+function keepAway(e) {
+  if (keep.busy && !$('#sing-keep').contains(e.target)) keep.away = true;
+}
+/** 圖畫好了，可以自己打開預覽嗎：觀眾還在等（沒有去做別的事、按鈕還在畫面裡、葉子沒有正在送） */
+function keepWaited() {
+  if (keep.away || state.leaf.status === 'sending') return false;
+  const at = document.activeElement;
+  if (at && at !== document.body && at !== $('#keep')) return false;   // 焦點已經在別的東西上（例如按 Tab 走到茶葉那裡）
+  const r = $('#keep').getBoundingClientRect();
+  return r.bottom > 0 && r.top < window.innerHeight;
+}
+/** 打開預覽：圖、按鈕的字、清掉上一次的結果；後面的頁面鎖住，焦點移進來 */
+function showKeep() {
+  keep.held = '';
+  const img = $('#keep-img');
+  if (keep.w && keep.h) { img.width = keep.w; img.height = keep.h; }   // 圖還沒解出來也先有對的比例
+  img.src = keep.url;
+  img.alt = `${NAME[state.role]}的字卡：${state.result.mine.lines.slice(0, 4).map((l) => String(l.han || '').trim()).join('，')}`;
+  setText($('#keep-share'), canShareFile(keep.blob, keep.name) ? KEEP_TEXT.share : KEEP_TEXT.download);
+  keepStatus('');
+  const root = document.documentElement;
+  const bar = window.innerWidth - root.clientWidth;   // 電腦上捲軸的寬度：鎖住頁面時補在右邊，後面的頁面不會橫著跳一下
+  document.body.style.paddingRight = bar > 0 && bar < 40 ? bar + 'px' : '';
+  root.classList.add('keep-open');
+  $('#app').inert = true;
+  const dlg = $('#keep-dialog');
+  dlg.hidden = false;
+  dlg.scrollTop = 0;
+  $('#keep-h').focus({ preventScroll: true });
+}
+/** 「把字卡存成圖片」：畫這一葩的圖（畫過、而且是定稿就不重畫），打開預覽 */
+async function openKeep() {
+  if (!CARD || keep.busy || !state.result || state.step !== 'card') return;
+  const key = keepKey();
+  const run = keep.run;
+  Object.assign(keep, { busy: true, fail: '', away: false });
+  renderKeep();
+  let opened = false;
+  try {
+    // 這一葩畫過了（定稿，或是上次畫好沒有打開的那一張）：直接打開，不重畫
+    let drew = false;
+    if (!(keep.url && (keep.key === key || keep.held === key))) {
+      const data = CARD.fromStanza(mineStanza(), state.opener);
+      // 等字型（第一次最多 3 秒；等過一次沒等到，之後只等一下）＋畫圖
+      const pic = await CARD.picture(data, keep.slow ? { footer: CARD_FOOTER, fontTimeout: FONT_WAIT_AGAIN } : { footer: CARD_FOOTER });
+      if (run !== keep.run) return;   // 畫的時候這一葩已經不在了
+      releaseKeep();                  // 換圖之前，上一張的網址先收掉
+      keep.slow = !pic.fontsReady;
+      // 字型沒有載到（pic.fontsReady 是 false）：這張用備用字型畫的先給觀眾看，但不記 key——關掉預覽就收掉，下次按重畫
+      Object.assign(keep, {
+        key: pic.fontsReady ? key : '', blob: pic.blob, url: URL.createObjectURL(pic.blob), name: CARD.filename(data), w: pic.width, h: pic.height,
+      });
+      drew = true;
+    }
+    // 剛按就有（沒有等）：直接打開。等了一陣子才畫好：觀眾還在等才打開；已經去寫茶葉、捲到別的地方了就不搶畫面，
+    // 圖留著（keep.held），按鈕下面說一聲，再按一次馬上打開
+    if (!drew || keepWaited()) {
+      showKeep();
+      opened = true;
+    } else {
+      keep.held = key;
+    }
+  } catch (e) {
+    // 畫不出來（很舊的瀏覽器、記憶體不夠）：不開預覽，在按鈕下面說一聲。字卡本身還在畫面上，可以截圖
+    if (run === keep.run) keep.fail = KEEP_TEXT.fail;
+  } finally {
+    if (run === keep.run) {
+      keep.busy = false;
+      renderKeep();
+      // 畫不出來：焦點沒有在別的地方的話放回按鈕上，可以直接再按一次（畫好沒有打開的那一種不搬焦點：觀眾正在做別的事）
+      if (!opened && keep.fail && !$('#sing-keep').hidden && (document.activeElement === document.body || !document.activeElement)) $('#keep').focus({ preventScroll: true });
+    }
+  }
+}
+/** 關掉預覽，焦點回到「把字卡存成圖片」。用備用字型畫的那一張不留 */
+function closeKeep() {
+  if (!hideKeep()) return;
+  if (!keep.key) releaseKeep();
+  if (!$('#sing-keep').hidden) $('#keep').focus({ preventScroll: true });
+}
+/** 預覽裡的按鈕：圖已經準備好了，這一下直接交給 XB.meetCard.share（它之前不能 await 別的事），再把結果照實寫出來 */
+async function shareKeep() {
+  if (!CARD || !keep.blob || keep.sharing) return;
+  const btn = $('#keep-share');
+  const blob = keep.blob;
+  // 連點兩下不會送第二次、也不會下載兩次。用 aria-disabled 不用 disabled：按鈕還拿得到焦點，Tab 才不會跑掉
+  const mine = keep.sharing = { at: Date.now() };
+  btn.setAttribute('aria-disabled', 'true');
+  const unlock = () => {
+    if (keep.sharing !== mine) return;
+    keep.sharing = null;
+    btn.removeAttribute('aria-disabled');
+  };
+  setTimeout(unlock, SHARE_LOCK_MAX);   // 有些瀏覽器關掉分享選單之後 Promise 不會結束：最多鎖這麼久
+  let result;
+  try { result = await CARD.share(blob, keep.name); } catch (e) { result = 'unsupported'; }
+  setTimeout(unlock, Math.max(0, SHARE_LOCK_MIN - (Date.now() - mine.at)));   // 下載那條路馬上就回來：至少鎖這麼久
+  if (keep.blob !== blob || $('#keep-dialog').hidden) return;   // 回來的時候這張圖已經不在了、或預覽關了
+  if (result === 'cancelled') return;                           // 觀眾自己關掉分享選單（或連點被擋下來的那一下）：什麼都不說
+  const known = result === 'shared' || result === 'downloaded';
+  keepStatus(KEEP_TEXT[known ? result : 'unsupported'], !known);
+}
+/** 預覽開著的時候：Esc 關掉；Tab 只在預覽的兩顆按鈕之間走 */
+function keepKeys(e) {
+  if ($('#keep-dialog').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeKeep(); return; }
+  if (e.key !== 'Tab') return;
+  const stops = [$('#keep-share'), $('#keep-close')];
+  const at = stops.indexOf(document.activeElement);
+  const to = e.shiftKey ? (at <= 0 ? stops[stops.length - 1] : null) : (at < 0 || at === stops.length - 1 ? stops[0] : null);
+  if (to) { e.preventDefault(); to.focus(); }
+}
+
+// ---------- 事件 ----------
+$('#start').addEventListener('click', start);
+for (const b of document.querySelectorAll('#roles .chip')) b.addEventListener('click', () => chooseRole(b.dataset.role));
+$('#skip').addEventListener('click', skipSing);
+$('#go').addEventListener('click', go);
+$('#back').addEventListener('click', back);
+$('#retry').addEventListener('click', retry);
+$('#swap').addEventListener('click', swapSong);
+$('#edit').addEventListener('click', editAnswers);
+$('#leaf-send').addEventListener('click', sendLeaf);
+$('#leaf-input').addEventListener('input', () => { state.leaf.message = ''; renderLeaf(); });
+$('#leaf-input').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (!e.isComposing && e.keyCode !== 229) sendLeaf();
+});
+$('#again').addEventListener('click', again);
+$('#restart').addEventListener('click', restart);
+$('#keep').addEventListener('click', openKeep);
+document.addEventListener('pointerdown', keepAway, true);   // 畫圖的時候觀眾去點、去按別的東西了（見 openKeep）
+document.addEventListener('keydown', keepAway, true);
+$('#keep-share').addEventListener('click', shareKeep);
+$('#keep-close').addEventListener('click', closeKeep);
+$('#keep-dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeKeep(); });   // 點旁邊的深色也關
+document.addEventListener('keydown', keepKeys);
+window.addEventListener('pagehide', dropKeep);   // 離開頁面：blob 網址收掉
+// 視窗改變大小（或手機轉向）：場景跟著欄寬（與畫面的高度）縮放，字卡的台羅重新量一次。
+// 量的是 #sing 的寬度：場景那一格藏起來（只有字卡）的時候也量得到；它的高度常常在變（場景收起來、字卡出現），寬度沒變就不用做事
+let lastWidth = 0;
+function refit(resized) {
+  const w = $('#sing').clientWidth;
+  if (!w || (w === lastWidth && resized !== true)) return;
+  fitStage();
+  if (w !== lastWidth) {
+    lastWidth = w;
+    fitStanzas();
+  }
+}
+if (window.ResizeObserver) new ResizeObserver(() => refit(false)).observe($('#sing'));
+window.addEventListener('resize', () => refit(true));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!$('#sing').hidden) fitStanzas(); });
+
+// ---------- 開始 ----------
+const role0 = params.get('role');
+if (NAME[role0]) enterOpener(role0);
+else render();
+})();
+</script>

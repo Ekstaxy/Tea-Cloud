@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const PORT = Number(process.argv[2] || 5183);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
-const PAGES = { '/': 'index.html', '/stage': 'stage.html', '/tree': 'tree.html', '/quiz': 'quiz.html', '/duet': 'duet.html', '/demo': 'demo.html' };
+const PAGES = { '/': 'index.html', '/stage': 'stage.html', '/tree': 'tree.html', '/quiz': 'quiz.html', '/duet': 'duet.html', '/meet': 'meet.html', '/demo': 'demo.html' };
 
 function freshRequire(file) {
   for (const k of Object.keys(require.cache)) {

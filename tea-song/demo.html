@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
 <style>
-/* 給組員 demo 的入口：手機頁的四個版本並排比較（第三組「以歌相應」，見 ../CONCEPT.md）。
+/* 給組員 demo 的入口：手機頁的五個版本並排比較（第三組「以歌相應」，見 ../CONCEPT.md）。
    每個版本都有「示範」（內建範例，不連伺服器、不花錢）與「真的精靈」兩個按鈕。
    美術：一張攤開的展覽海報（見 ART-DIRECTION.md）——茶褐底、歪的標題紙、茶菁綠的剪紙卡片、赭金圖釘、米白的紙與藥丸。 */
 :root {
@@ -85,8 +85,14 @@ header p { color: var(--paper); max-width: 34em; }
   clip-path: polygon(0 100%, 30% 0, 100% 40%);
 }
 
-/* 四張茶菁綠的剪紙卡片：每張切角都不一樣；剪的是底下那層色塊，所以標題紙條可以探出去、焦點框也不會被剪掉 */
+/* 五張茶菁綠的剪紙卡片：每張切角都不一樣；剪的是底下那層色塊，所以標題紙條可以探出去、焦點框也不會被剪掉 */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 26px 22px; }
+/* 寬的畫面：五張排成上面三張、下面兩張（六欄的格線，上排每張佔兩欄、下排每張佔三欄），兩排都排滿 */
+@media (min-width: 1102px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 44px 22px; }
+  .card { grid-column: span 2; }
+  .card:nth-child(n + 4) { grid-column: span 3; }
+}
 .card {
   position: relative; isolation: isolate; color: var(--ink); padding: 22px 20px 26px;
   display: grid; gap: 12px; grid-template-rows: auto auto 1fr auto; align-content: start;
@@ -96,11 +102,13 @@ header p { color: var(--paper); max-width: 34em; }
   clip-path: polygon(14px 0, calc(100% - 24px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 16px) 100%, 10px 100%, 0 calc(100% - 22px), 0 12px);
 }
 @media (min-width: 761px) and (max-width: 1101px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 22px; }
+  .card:nth-child(5) { grid-column: 1 / -1; }
 }
 .card:nth-child(2)::before { clip-path: polygon(22px 0, calc(100% - 12px) 0, 100% 14px, 100% calc(100% - 20px), calc(100% - 26px) 100%, 14px 100%, 0 calc(100% - 10px), 0 20px); }
 .card:nth-child(3)::before { clip-path: polygon(10px 0, calc(100% - 30px) 0, 100% 24px, 100% calc(100% - 16px), calc(100% - 12px) 100%, 20px 100%, 0 calc(100% - 14px), 0 16px); }
 .card:nth-child(4)::before { clip-path: polygon(26px 0, calc(100% - 16px) 0, 100% 10px, 100% calc(100% - 26px), calc(100% - 18px) 100%, 8px 100%, 0 calc(100% - 18px), 0 24px); }
+.card:nth-child(5)::before { clip-path: polygon(16px 0, calc(100% - 28px) 0, 100% 16px, 100% calc(100% - 10px), calc(100% - 22px) 100%, 12px 100%, 0 calc(100% - 24px), 0 10px); }
 /* 卡片的標題：一張微歪的米白紙條，上面釘著版本字母 */
 .card-head {
   display: flex; align-items: center; gap: 12px; margin: -34px 6px 4px -10px; padding: 12px 20px 13px 14px;
@@ -143,7 +151,7 @@ header p { color: var(--paper); max-width: 34em; }
 /* 表格捲得動的時候可以被鍵盤選到：焦點框用墨色（米白的框在紙上看不見），畫在表格外緣、紙的留白裡
    （畫在裡面會被黏住的第一欄蓋掉；紙的切角碰不到這裡） */
 .table-wrap:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
-table { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 3px; font-size: 0.95rem; line-height: 1.55; }
+table { width: 100%; min-width: 900px; border-collapse: separate; border-spacing: 3px; font-size: 0.95rem; line-height: 1.55; }
 th, td { padding: 9px 12px; text-align: left; vertical-align: top; }
 th { color: var(--ink); font-weight: 700; }
 thead th { color: var(--ink-2); white-space: nowrap; vertical-align: bottom; padding-bottom: 12px; border-bottom: 2px solid var(--ink-2); letter-spacing: 0.04em; }
@@ -194,16 +202,19 @@ td.n { color: var(--ink-2); }
   .intro .bud { width: 48px; margin-top: 4px; }
   .grid { gap: 40px 22px; }
   .sheet { padding: 32px 12px 20px; }
-  /* 表格左右捲的時候，第一欄（概念要求）留在原地 */
-  table { min-width: 640px; }
-  th, td { padding: 8px 9px; }
-  tbody th { min-width: 6.4em; }
-  tbody th, thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--paper); }
   .stage { grid-template-columns: minmax(0, 1fr) auto; }
   .stage .pot { grid-row: 1; width: 84px; }
   .stage-links { grid-column: 1 / -1; }
   .ask { padding: 0 16px 26px; }
   .ask .bubble { display: none; }
+}
+/* 六欄的表格要 900px 才排得開：比這個窄（手機、直的平板、拉窄的視窗）就把表格收緊一點、可以左右捲，
+   捲的時候第一欄（概念要求）留在原地 */
+@media (max-width: 971px) {
+  table { min-width: 760px; }
+  th, td { padding: 8px 9px; }
+  tbody th { min-width: 6.4em; }
+  tbody th, thead th:first-child { position: sticky; left: 0; z-index: 2; background: var(--paper); }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn, .stage-links a { transition: none; }
@@ -224,11 +235,11 @@ td.n { color: var(--ink-2); }
         <path d="M58 86 C36 82 16 64 8 40 C34 44 52 62 58 86Z"/><path d="M58 86 C44 72 26 54 8 40"/>
         <path d="M62 94 C84 90 104 72 112 48 C86 52 68 70 62 94Z"/><path d="M62 94 C76 80 94 62 112 48"/>
       </svg>
-      <p>同一個概念，四種做法。每個版本都可以先按「示範」看流程（內建範例歌，不用等、不花錢），再按「真的精靈」實際玩一次（精靈現場寫歌，要等 20–60 秒）。請用手機打開，或把瀏覽器縮窄。</p>
+      <p>同一個概念，五種做法。每個版本都可以先按「示範」看流程（內建範例歌，不用等、不花錢），再按「真的精靈」實際玩一次（精靈現場寫歌，要等 20–60 秒）。請用手機打開，或把瀏覽器縮窄。</p>
     </div>
   </header>
 
-  <section class="grid" aria-label="四個版本">
+  <section class="grid" aria-label="五個版本">
     <article class="card">
       <div class="card-head">
         <p><span class="letter">A</span></p>
@@ -268,27 +279,37 @@ td.n { color: var(--ink-2); }
       <p class="why"><b>回應：</b>總策展給本組的核心理解「人與人如何透過歌聲互動與回應」；觀眾之間真的在對褒。<br>一次只回一葩，第一位觀眾接的是老歌。</p>
       <div class="links"><a class="btn demo" href="duet?v=chain&amp;demo=1">示範</a><a class="btn real" href="duet?v=chain">真的精靈</a></div>
     </article>
+
+    <article class="card">
+      <div class="card-head">
+        <p><span class="letter">E</span></p>
+        <h2>先聽再褒</h2>
+      </div>
+      <p class="flow">選採茶阿哥或阿妹 → 對面的人先唱一首老情歌給你聽（純色的剪影跳出來，歌詞一個字一個字從嘴巴吐出來；唱完剪影退場，只留字卡）→ 回答 3 題（從 A 的題目隨機抽，改成他／她在問你）→ 精靈替你褒回去，換你的剪影從另一邊跳出來唱；唱完留下你的字卡，字卡下面請你把它拿給現場的工作人員看（字卡可以存成圖片）→ 寫一片茶葉送進茶壺。</p>
+      <p class="why"><b>回應：</b>先聽到一首真的老歌再回，有一來一往；扮成採茶男女；題目少、每次抽的不一樣；自己寫一個字。<br>還缺：只對一輪；對的是老歌手留下的歌，不是現場其他觀眾；題目來自 A，不是自己說一句。</p>
+      <div class="links"><a class="btn demo" href="meet?demo=1">示範</a><a class="btn real" href="meet">真的精靈</a></div>
+    </article>
   </section>
 
   <section class="compare" aria-labelledby="cmp-h">
-    <h2 class="section-h" id="cmp-h">四個版本對照概念要求</h2>
+    <h2 class="section-h" id="cmp-h">五個版本對照概念要求</h2>
     <div class="sheet">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>概念要求</th><th><span class="pin">A</span> 現行版</th><th><span class="pin">B</span> 談情短問卷</th><th><span class="pin">C</span> 和精靈對褒</th><th><span class="pin">D</span> 接觀眾的歌</th></tr></thead>
+          <thead><tr><th>概念要求</th><th><span class="pin">A</span> 現行版</th><th><span class="pin">B</span> 談情短問卷</th><th><span class="pin">C</span> 和精靈對褒</th><th><span class="pin">D</span> 接觀眾的歌</th><th><span class="pin">E</span> 先聽再褒</th></tr></thead>
           <tbody>
-            <tr><th>即興對褒（你一句、我一句）</th><td class="n">沒有</td><td class="n">沒有</td><td class="y">有，最多 3 輪</td><td class="y">有，回一葩</td></tr>
-            <tr><th>題材是愛情</th><td class="n">偶爾</td><td class="y">是</td><td class="y">是</td><td class="y">是</td></tr>
-            <tr><th>扮成採茶男女</th><td class="n">最後一題可略過</td><td class="y">第一題就選</td><td class="y">一開始就選</td><td class="y">自動演另一方</td></tr>
-            <tr><th>人與人互相回應</th><td class="n">沒有</td><td class="n">沒有</td><td class="n">和精靈</td><td class="y">和前一位觀眾</td></tr>
-            <tr><th>自己寫一個字當茶葉</th><td class="n">從 3 個詞挑</td><td class="y">是</td><td class="y">是</td><td class="y">是</td></tr>
-            <tr><th>容易再玩一次</th><td class="n">要答 9 題</td><td class="y">4 題</td><td class="y">每輪一句</td><td class="y">每次一句</td></tr>
-            <tr><th>和別組重疊的風險</th><td class="n">像第四組的心情測驗、歌籤</td><td class="n">還是問卷形式</td><td class="y">低</td><td class="y">低</td></tr>
-            <tr><th>等精靈的時間</th><td>一首，約 20–40 秒</td><td>一首，約 20–40 秒</td><td>每輪兩葩，約 30–60 秒</td><td>一葩，約 20–40 秒</td></tr>
+            <tr><th>即興對褒（你一句、我一句）</th><td class="n">沒有</td><td class="n">沒有</td><td class="y">有，最多 3 輪</td><td class="y">有，回一葩</td><td class="y">有，聽一葩、回一葩</td></tr>
+            <tr><th>題材是愛情</th><td class="n">偶爾</td><td class="y">是</td><td class="y">是</td><td class="y">是</td><td class="y">開場是老情歌；題目問的是你自己</td></tr>
+            <tr><th>扮成採茶男女</th><td class="n">最後一題可略過</td><td class="y">第一題就選</td><td class="y">一開始就選</td><td class="y">自動演另一方</td><td class="y">一開始就選</td></tr>
+            <tr><th>人與人互相回應</th><td class="n">沒有</td><td class="n">沒有</td><td class="n">和精靈</td><td class="y">和前一位觀眾</td><td class="n">和老歌手留下的歌、和精靈</td></tr>
+            <tr><th>自己寫一個字當茶葉</th><td class="n">從 3 個詞挑</td><td class="y">是</td><td class="y">是</td><td class="y">是</td><td class="y">是</td></tr>
+            <tr><th>容易再玩一次</th><td class="n">要答 9 題</td><td class="y">4 題</td><td class="y">每輪一句</td><td class="y">每次一句</td><td class="y">3 題，每次重抽</td></tr>
+            <tr><th>和別組重疊的風險</th><td class="n">像第四組的心情測驗、歌籤</td><td class="n">還是問卷形式</td><td class="y">低</td><td class="y">低</td><td class="n">題目和 A 同一批，還有一點問卷的樣子</td></tr>
+            <tr><th>等精靈的時間</th><td>一首，約 20–40 秒</td><td>一首，約 20–40 秒</td><td>每輪兩葩，約 30–60 秒</td><td>一葩，約 20–40 秒</td><td>一葩，估計和 D 差不多（還沒實測）</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">送上來的字（或詞）都會落進大螢幕的茶壺，四個版本共用同一個茶壺。</p>
+      <p class="note">送上來的字（或詞）都會落進大螢幕的茶壺，五個版本共用同一個茶壺。</p>
     </div>
   </section>
 

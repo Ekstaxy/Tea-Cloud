@@ -1,12 +1,17 @@
 /*
- * /api/duet：對褒（手機 duet.html）。玩法與規則見 lib/spirit/duet.js。
+ * /api/duet：對褒（手機 duet.html）與茶園相逢（版本 E）。玩法與規則見 lib/spirit/duet.js。
  *
  * GET  → 200 { prev }：給「接觀眾的歌」（chain）的下一位觀眾接的一葩（最近觀眾留下的；還沒有就是一首老歌的第一段）
  * POST → application/x-ndjson，一行一個事件（write → check → repair → … → done／error），同 /api/spirit：
  *   和精靈對褒 { mode: 'spirit', role: '哥'|'妹', say, history: [{ role, lines: [四句漢字] }] }
  *   接觀眾的歌 { mode: 'chain', prevId, say }（觀眾的角色是 prev 的另一個）
- *   done 的 result：{ mode, role, mine, reply, reference, prev（chain）, entryId（chain：存進接歌鏈的 id）, offerId（可以送一片茶葉，/api/word 的 text） }
+ *   茶園相逢   { mode: 'answer', openerId, answers: [{ id, answer } ×3] }（不用 say）
+ *              openerId 是 js/meet.js 開場老歌的 id（系統唱給觀眾聽的那一葩），觀眾的角色是唱的人的另一個；
+ *              answers 是 XB.meet.POOL 裡不重複的三題，每個答案最多 10 個字（空白不算）。精靈只寫觀眾的那一葩，不存進接歌鏈。
+ *   done 的 result：{ mode, role, mine, reply, reference, prev（chain：要接的那一葩；answer：開場的老歌）,
+ *                     entryId（chain：存進接歌鏈的 id，其他是 null）, offerId（可以送一片茶葉，/api/word 的 text） }
  * 錯誤代碼見 MSG；手機照代碼換成自己的說法。
+ *   answer 的 missing_answer、answer_too_long、blocked_answer 另外帶 question：第幾題（從 1 算，照 answers 的順序）。
  */
 'use strict';
 
@@ -16,6 +21,7 @@ const { createLimiter, createAdmission, createGate } = require('../lib/spirit/ga
 const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
 const { createStore, defaultStore } = require('../lib/spirit/store.js');
 const { saveOffer } = require('../lib/spirit/central.js');
+const { VISITOR_ANSWER_CHARS } = require('../lib/spirit/filter.js');
 
 const MAX_BODY = 4096;
 const TIME_BUDGET_MS = 110000;
@@ -27,6 +33,9 @@ const MSG = {
   missing_say: '先說一句你想對他說的話',
   say_too_long: `一次最多說 ${duet.SAY_MAX} 個字`,
   blocked_say: '這句話有不適合的字，請換個說法',
+  missing_answer: '這一題還沒回答，選一個或自己寫',
+  answer_too_long: `每個答案最多 ${VISITOR_ANSWER_CHARS} 個字`,
+  blocked_answer: '這個答案有不適合的字，請換個說法',
   bad_role: '先選你要當採茶阿哥還是阿妹',
   prev_gone: '要接的那首歌找不到了，請換一首',
   bad_request: '請求的格式不對',
@@ -37,9 +46,10 @@ const MSG = {
 const PER_DEVICE = { perMinute: 3, perHour: 20 };
 const PER_IP = { perMinute: 10, perHour: 60 };
 
-function reply(res, status, code, headers) {
+/** extra：錯誤那一行另外帶的欄位（answer 玩法的 question：第幾題） */
+function reply(res, status, code, headers, extra) {
   res.writeHead(status, Object.assign({ 'Content-Type': NDJSON, 'Cache-Control': 'no-store' }, headers || {}));
-  res.end(JSON.stringify({ stage: 'error', code, message: MSG[code] }) + '\n');
+  res.end(JSON.stringify(Object.assign({ stage: 'error', code, message: MSG[code] }, extra || {})) + '\n');
 }
 
 /** opts（測試用）：{ model, env, now, store, rnd, limiter, ipLimiter, gateTimeoutMs, data } */
@@ -83,23 +93,33 @@ function createHandler(opts) {
     const v = body.value;
     if (body.invalid || !v || typeof v !== 'object' || Array.isArray(v)) return reply(res, 400, 'bad_request');
     if (!duet.MODES.includes(v.mode)) return reply(res, 400, 'bad_request');
-    const problem = duet.sayProblem(v.say, env);
-    if (problem) return reply(res, 400, problem);
-    const say = String(v.say).replace(/[\r\n\t]+/g, ' ').trim();
 
     let input;
-    if (v.mode === 'spirit') {
-      if (!duet.isRole(v.role)) return reply(res, 400, 'bad_role');
-      input = { mode: 'spirit', role: v.role, say, history: duet.cleanHistory(v.history, env) };
+    if (v.mode === 'answer') {
+      // 茶園相逢：沒有 say，觀眾想說的話是三題的答案
+      const opener = duet.findOpener(v.openerId);
+      if (!opener) return reply(res, 410, 'prev_gone');
+      const role = duet.otherRole(opener.role);
+      const got = duet.cleanMeetAnswers(v.answers, role, env);
+      if (got.problem) return reply(res, 400, got.problem, null, got.question ? { question: got.question } : null);
+      input = { mode: 'answer', role, prev: opener, answers: got.answers };
     } else {
-      let prev = null;
-      try {
-        prev = await duet.findPrev(store, DATA, v.prevId);
-      } catch (err) {
-        prev = null;
+      const problem = duet.sayProblem(v.say, env);
+      if (problem) return reply(res, 400, problem);
+      const say = String(v.say).replace(/[\r\n\t]+/g, ' ').trim();
+      if (v.mode === 'spirit') {
+        if (!duet.isRole(v.role)) return reply(res, 400, 'bad_role');
+        input = { mode: 'spirit', role: v.role, say, history: duet.cleanHistory(v.history, env) };
+      } else {
+        let prev = null;
+        try {
+          prev = await duet.findPrev(store, DATA, v.prevId);
+        } catch (err) {
+          prev = null;
+        }
+        if (!prev) return reply(res, 410, 'prev_gone');
+        input = { mode: 'chain', role: duet.otherRole(prev.role), say, prev };
       }
-      if (!prev) return reply(res, 410, 'prev_gone');
-      input = { mode: 'chain', role: duet.otherRole(prev.role), say, prev };
     }
     if (!(await admit(req, now()))) return reply(res, 429, 'rate_limited');
 

@@ -7,6 +7,7 @@
  *   quiz.html   → site/quiz.html  ＋ dev-quiz.html     聽！來自坪林的聲音（測驗，/quiz）
  *   stage.html  → site/stage.html ＋ dev-stage.html    投影端（/stage）
  *   duet.html   → site/duet.html  ＋ dev-duet.html     對褒（/duet，版本 C、D）
+ *   meet.html   → site/meet.html  ＋ dev-meet.html     茶園相褒（/meet，版本 E：先聽一首老歌，答三題，精靈替你褒回去）
  *   demo.html   → site/demo.html  ＋ dev-demo.html     給組員 demo 的入口，列出手機頁的各個版本（/demo）
  *   site/        公開版：上面的頁面 ＋ site/js/，整個資料夾直接放上 Vercel、Netlify 或 GitHub Pages
  *   dev*.html    本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
@@ -50,6 +51,12 @@ const PAGES = [
     out: 'duet.html',
     dev: 'dev-duet.html',
     description: '扮成採茶的阿哥或阿妹，和茶山精靈、和其他觀眾用台語相褒歌對褒談情。',
+  },
+  {
+    src: 'meet.html',
+    out: 'meet.html',
+    dev: 'dev-meet.html',
+    description: '扮成採茶的阿哥或阿妹，先聽對面唱一首老相褒歌，回答三個問題，茶山精靈替你用台語褒回去。',
   },
   {
     src: 'demo.html',
