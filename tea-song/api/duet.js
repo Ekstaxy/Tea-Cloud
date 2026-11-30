@@ -10,6 +10,8 @@
  *              answers 是 XB.meet.POOL 裡不重複的三題，每個答案最多 10 個字（空白不算）。精靈只寫觀眾的那一葩，不存進接歌鏈。
  *   done 的 result：{ mode, role, mine, reply, reference, prev（chain：要接的那一葩；answer：開場的老歌）,
  *                     entryId（chain：存進接歌鏈的 id，其他是 null）, offerId（可以送一片茶葉，/api/word 的 text） }
+ *              answer 的 mine 另外帶 keys：三個答案各唱在哪個詞 [{ q, line, at, len, text } ×3] 或 null
+ *              （手機挖空做「把字放回茶葉」的小遊戲；格式見 lib/spirit/duet.js 的 validMeetKeys）
  * 錯誤代碼見 MSG；手機照代碼換成自己的說法。
  *   answer 的 missing_answer、answer_too_long、blocked_answer 另外帶 question：第幾題（從 1 算，照 answers 的順序）。
  */

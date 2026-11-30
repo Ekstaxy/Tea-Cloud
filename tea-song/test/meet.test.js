@@ -401,7 +401,7 @@ test('茶園相逢流程：只寫觀眾的那一葩（mine）；同一首開場�
   assert.deepEqual(Object.keys(r), ['mode', 'role', 'mine', 'reply', 'reference']);
   assert.deepEqual(events.map((e) => e.stage), ['write', 'check']);
   assert.equal(model.calls.length, 1);
-  assert.equal(model.calls[0].schema, duet.CHAIN_SCHEMA);
+  assert.equal(model.calls[0].schema, duet.ANSWER_SCHEMA, 'answer 玩法的 mine 另外帶 keys');
   assert.equal(model.calls[0].system, duet.duetSystemPrompt(data), '三種玩法共用一份系統指示');
   assert.ok(model.calls[0].messages[0].content.includes(MALE.lines[0].han));
 
@@ -667,7 +667,7 @@ function pagePure() {
   const a = PAGE_SCRIPT.indexOf('// ---------- 純函式（');
   const b = PAGE_SCRIPT.indexOf('// ---------- 純函式到這裡');
   assert.ok(a >= 0 && b > a, 'meet.html 要有「純函式」那一段');
-  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, endStop };`)();
+  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, endStop, gameKeys, leafBox, leafArt, nearSlot, rectDist, dropHit, holeLines, LEAF_OF, LEAF_PAD, LEAF_H, CELL_EM };`)();
 }
 
 test('meet.html：Artifact 格式；裡面的程式解析得了；依序載入三個 js，題目與開場歌不另外寫一份', () => {
@@ -772,7 +772,7 @@ test('meet.html：唱歌的場景只有一個，CSS、HTML、JS 各用一對 sce
   const fakeWindow = { matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }), addEventListener() {} };
   const fakeDocument = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], documentElement: { classList: { add() {}, remove() {}, contains: () => false } } };
   new Function('window', 'document', 'Element', SCENE_JS)(fakeWindow, fakeDocument, function Element() {});
-  for (const f of ['setWho', 'enter', 'throwLines', 'play', 'leave', 'clear', 'freeze']) {
+  for (const f of ['setWho', 'enter', 'throwLines', 'play', 'leave', 'clear', 'freeze', 'finish', 'fill']) {
     assert.equal(typeof (fakeWindow.SilScene || {})[f], 'function', `SilScene.${f}`);
   }
   assert.equal(typeof fakeWindow.throwLines, 'function');
@@ -852,7 +852,9 @@ test('meet.html：唱完 → 剪影退場（leave）→ 場景收起來 → 只�
   const collapse = pageFn('collapseSing');
   const end = pageFn('endSing');
   // 順序：play 完成 → 停一下 → leaveSing；leaveSing 裡叫 Scene.leave，退完（或時間到）才 collapseSing；收完才 endSing；只有 endSing 換成字卡
-  assert.match(start, /Scene\.play\(scene, WHO\[s\.role\], s\.lines\)\.then\(\(\) => \{\s*if \(run === singRun\) singTimers\.push\(setTimeout\(\(\) => leaveSing\(run\), hold\)\);/);
+  // 有填字（holes）的話，唱完不停一下就先填字（startGame），填完才 leaveSing（見填字的測試）
+  assert.match(start, /Scene\.play\(scene, WHO\[s\.role\], s\.lines, holes \? \{ holes \} : undefined\)\.then\(\(\) => \{\s*if \(run !== singRun\) return;\s*if \(holes\) startGame\(run\);\s*else singTimers\.push\(setTimeout\(\(\) => leaveSing\(run\), hold\)\);/);
+  assert.match(start, /const holes = s\.mine \? prepareGame\(run, s\.lines\) : null;/, '只有你褒回去的那一葩才填字');
   assert.ok(!/collapseSing|Scene\.leave/.test(start));
   assert.match(leave, /Scene\.leave\(scene\)/);
   assert.ok(leave.indexOf('Scene.leave(scene)') > 0 && leave.indexOf('Scene.leave(scene)') < leave.indexOf('if (motionless()) next();'), '先叫 leave，才有可能往下收');
@@ -874,10 +876,12 @@ test('meet.html：唱完 → 剪影退場（leave）→ 場景收起來 → 只�
   // 每一步都帶著 run：舊的那一次不動畫面
   for (const f of [leave, collapse, end]) assert.match(f, /^\nfunction \w+\(run\) \{\n {2}if \(run !== singRun \|\| state\.step !== 'throw'\) return;/);
   // 被取消的 play／leave 不會完成：頁面不能只等它（各有計時器，「跳過動畫」直接收尾）
-  assert.match(start, /singTimers\.push\(setTimeout\(\(\) => endSing\(run\), WATCHDOG_MS\)\);/);
+  assert.match(start, /singTimers\.push\(setTimeout\(\(\) => singTimeout\(run\), WATCHDOG_MS\)\);/);
+  // 時間到：沒有填字 → 直接給字卡；有填字、還在唱 → 直接到填字（不跳過它）；正在填、填完了 → 不管（填字的時候不算時間）
+  assert.match(pageFn('singTimeout'), /if \(game && game\.run === run\) \{\s*if \(game\.phase === 'throw'\) startGame\(run\);\s*return;\s*\}\s*endSing\(run\);/);
   assert.ok(start.indexOf('WATCHDOG_MS') < start.indexOf('Scene.play('), '時間上限先設好，才叫 play');
   assert.match(leave, /if \(motionless\(\)\) next\(\);\s*else singTimers\.push\(setTimeout\(next, LEAVE_MS \+ 150\)\);/);
-  assert.match(PAGE_SCRIPT, /function skipSing\(\) \{\s*endSing\(singRun\);\s*\}/);
+  assert.match(PAGE_SCRIPT, /function skipSing\(\) \{\s*singTimeout\(singRun\);\s*\}/, '「跳過動畫」和時間到走同一條路');
   // 時間：收起來的 CSS 和程式一樣長；時間上限比正常的一整段（跳進來 0.95＋吐字 5.7 秒＋停＋退場＋收起來）寬裕
   const ms = (name) => Number((PAGE_SCRIPT.match(new RegExp(`const ${name} = (\\d+);`)) || [])[1]);
   assert.match(PAGE, /\.sing-stage\.is-collapsing \{ overflow: hidden; transition: height 0\.32s [^;]*, margin-bottom 0\.32s /);
@@ -960,9 +964,9 @@ test('meet.html：茶葉的建議（答案裡剛好 1–2 個漢字的排最前�
   assert.equal(endStop(''), '');
 });
 
-test('meet.html：示範的回褒每個角色至少兩首，四句、台羅音節數和字數一樣', () => {
+test('meet.html：示範的回褒每個角色至少兩首，四句、台羅音節數和字數一樣；每一首都有照合約寫的 keys，?demo=nokeys 給 null', () => {
   const { syllables } = pagePure();
-  const block = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('const DEMO_STANZAS = {'), PAGE_SCRIPT.indexOf('/** 和伺服器一樣形狀的結果'));
+  const block = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('const K = (q, line, at, text) =>'), PAGE_SCRIPT.indexOf('/** 和伺服器一樣形狀的結果'));
   const DEMO_STANZAS = new Function(`const S = (han, tailo) => ({ han, tailo });\n${block}\nreturn DEMO_STANZAS;`)();
   assert.deepEqual(Object.keys(DEMO_STANZAS).sort(), ['哥', '妹']);
   for (const role of ['哥', '妹']) {
@@ -972,8 +976,317 @@ test('meet.html：示範的回褒每個角色至少兩首，四句、台羅音�
       for (const l of st.lines) assert.equal(syllables(l.tailo).length, Array.from(l.han).length, l.han);
       assert.ok(st.translation && ['AAAA', 'AABB'].includes(st.rhymePattern));
       assert.equal(blockedTerm(st.lines.map((l) => l.han).join('')), null);
+      // 合約（PHONE-SPEC.md）：三筆、照答案的順序；line 0–3、at 從 0 起算、len 1–3、text 剛好是那幾個漢字；同一句裡兩段不重疊、也不相連
+      const where = st.lines[0].han;
+      assert.ok(Array.isArray(st.keys) && st.keys.length === 3, where);
+      assert.deepEqual(st.keys.map((k) => k.q), [1, 2, 3], where);
+      for (const k of st.keys) {
+        assert.deepEqual(Object.keys(k).sort(), ['at', 'len', 'line', 'q', 'text'], where);
+        assert.ok(Number.isInteger(k.line) && k.line >= 0 && k.line <= 3, where);
+        assert.ok(Number.isInteger(k.len) && k.len >= 1 && k.len <= 3, where);
+        const chars = Array.from(st.lines[k.line].han);
+        assert.ok(Number.isInteger(k.at) && k.at >= 0 && k.at + k.len <= chars.length, `${where}：${k.text}`);
+        assert.equal(chars.slice(k.at, k.at + k.len).join(''), k.text);
+        assert.match(k.text, /^\p{Script=Han}+$/u);
+      }
+      for (const a of st.keys) for (const b of st.keys) {
+        if (a === b || a.line !== b.line) continue;
+        assert.ok(a.at + a.len < b.at || b.at + b.len < a.at, `${where}：${a.text} 和 ${b.text} 重疊或相連`);
+      }
+      assert.ok(new Set(st.keys.map((k) => k.line)).size >= 2, `${where}：分在不同的句子`);
     }
   }
+  // demoResult 原樣帶過去（Object.assign 整筆）；?demo=nokeys 把 keys 換成 null，給「不玩填字」那一條路測
+  const demo = pageFn('demoResult');
+  assert.match(demo, /const mine = Object\.assign\(\{ role, roleName: NAME\[role\] \}, DEMO_STANZAS\[role\]\[state\.plays % DEMO_STANZAS\[role\]\.length\]\);\n {2}if \(DEMO === 'nokeys'\) mine\.keys = null;/);
+});
+
+/* ---------- meet.html：填字（你褒回去的那一葩挖掉三個詞，換成三種茶葉輪廓的空格） ---------- */
+
+test('meet.html 填字：gameKeys 只收照合約寫的 keys（三筆、照答案的順序、text 剛好是那幾個漢字、同一句不重疊也不相連），不然 null', () => {
+  const { gameKeys } = pagePure();
+  const lines = ['松柏孤單徛山頭', '阮心親像溪水流', '下晝茶園等哥到', '做伙起厝成一兜'];
+  const ok = [{ q: 1, line: 0, at: 2, len: 2, text: '孤單' }, { q: 2, line: 3, at: 5, len: 2, text: '一兜' }, { q: 3, line: 2, at: 0, len: 2, text: '下晝' }];
+  assert.deepEqual(gameKeys(ok, lines), ok);
+  assert.deepEqual(gameKeys(ok.map((k) => Object.assign({ extra: 1 }, k)), lines), ok, '多的欄位不帶過去');
+  const bad = (keys, why) => assert.equal(gameKeys(keys, lines), null, why);
+  bad(null, 'null');
+  bad(undefined, '沒有');
+  bad('孤單', '不是陣列');
+  bad(ok.slice(0, 2), '只有兩筆');
+  bad(ok.concat([{ q: 4, line: 1, at: 0, len: 1, text: '阮' }]), '四筆');
+  bad([ok[1], ok[0], ok[2]], 'q 不照順序');
+  bad([Object.assign({}, ok[0], { line: 4 }), ok[1], ok[2]], 'line 超過 3');
+  bad([Object.assign({}, ok[0], { line: '0' }), ok[1], ok[2]], 'line 不是整數');
+  bad([Object.assign({}, ok[0], { at: -1 }), ok[1], ok[2]], 'at 小於 0');
+  bad([Object.assign({}, ok[0], { len: 0, text: '' }), ok[1], ok[2]], 'len 0');
+  bad([{ q: 1, line: 0, at: 0, len: 4, text: '松柏孤單' }, ok[1], ok[2]], 'len 超過 3');
+  bad([Object.assign({}, ok[0], { text: '孤獨' }), ok[1], ok[2]], 'text 和歌詞對不上');
+  bad([{ q: 1, line: 3, at: 6, len: 2, text: '兜' }, ok[1], ok[2]], 'len 和 text 對不上');
+  bad([ok[0], { q: 2, line: 3, at: 6, len: 2, text: '兜' }, ok[2]], '超出那一句');
+  bad([{ q: 1, line: 0, at: 1, len: 2, text: '柏孤' }, { q: 2, line: 0, at: 2, len: 2, text: '孤單' }, ok[2]], '重疊');
+  bad([{ q: 1, line: 0, at: 0, len: 2, text: '松柏' }, { q: 2, line: 0, at: 2, len: 2, text: '孤單' }, ok[2]], '相連（中間沒有隔一個字）');
+  assert.ok(gameKeys([{ q: 1, line: 0, at: 0, len: 2, text: '松柏' }, { q: 2, line: 0, at: 3, len: 1, text: '單' }, ok[2]], lines), '隔一個字就可以');
+  assert.equal(gameKeys([{ q: 1, line: 0, at: 0, len: 1, text: '，' }, ok[1], ok[2]], ['，柏孤單徛山頭'].concat(lines.slice(1))), null, '標點不算');
+  // 擴充區的漢字：Array.from 算一個字
+  const ext = ['𪜶兜溪水流', lines[1], lines[2], lines[3]];
+  assert.ok(gameKeys([{ q: 1, line: 0, at: 1, len: 1, text: '兜' }, ok[1], ok[2]], ext));
+  assert.equal(gameKeys(ok, lines.slice(0, 3)), null, '不到四句');
+});
+
+test('meet.html 填字：三個答案三種茶葉輪廓（圓葉、長鋸齒葉、一心二葉），大小照字數，輪廓一眼分得出來；放手的判定', () => {
+  const { leafBox, leafArt, nearSlot, LEAF_OF, LEAF_PAD, CELL_EM } = pagePure();
+  assert.deepEqual(LEAF_OF, ['a', 'b', 'c']);
+  for (const shape of LEAF_OF) {
+    for (const len of [1, 2, 3]) {
+      const box = leafBox(shape, len);
+      assert.equal(box.w, Number((LEAF_PAD[shape][0] + len * CELL_EM + LEAF_PAD[shape][1]).toFixed(3)), `${shape}${len}`);
+      const art = leafArt(shape, len);
+      assert.equal(art.w, box.w);
+      assert.match(art.body, /^M[\d. LCQZ-]+Z$/, `${shape}${len}：葉身是一條封閉的路徑，只有數字`);
+      assert.ok(!/NaN|undefined/.test(art.back + art.body + art.line));
+    }
+    assert.ok(leafBox(shape, 3).w > leafBox(shape, 1).w, '字多葉子長');
+  }
+  // 三種輪廓各有自己的特徵：長葉一齒一齒（很多直線段）、一心二葉有後面的兩片小葉、圓葉兩者都沒有
+  const a = leafArt('a', 2);
+  const b = leafArt('b', 2);
+  const c = leafArt('c', 2);
+  assert.ok((b.body.match(/L/g) || []).length >= 20, '長葉的鋸齒');
+  assert.ok(!/L/.test(a.body) && !/L/.test(c.body), '圓葉、一心二葉的葉身是平滑的曲線');
+  assert.ok(c.back && !a.back && !b.back, '只有一心二葉有兩片小葉');
+  assert.equal((c.back.match(/M/g) || []).length, 2);
+  assert.ok(new Set(Object.values(LEAF_PAD).map((p) => p.join())).size === 3, '左右多留的寬度三種都不一樣');
+  // 放手：手指或葉子的中心在空格外面一圈以內（至少 22px）
+  const r = { left: 100, right: 160, top: 50, bottom: 80, width: 60, height: 30 };
+  assert.ok(nearSlot({ x: 130, y: 65 }, null, r));
+  assert.ok(nearSlot({ x: 90, y: 40 }, null, r), '外面一圈也算');
+  assert.ok(nearSlot({ x: 400, y: 400 }, { x: 165, y: 70 }, r), '手指在別處、葉子的中心在空格上也算');
+  assert.ok(!nearSlot({ x: 200, y: 65 }, { x: 300, y: 300 }, r), '太遠');
+  assert.ok(!nearSlot({ x: 130, y: 65 }, null, { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }), '空格沒有畫出來');
+  assert.ok(!nearSlot({ x: 130, y: 65 }, null, null));
+  // 兩個空格靠得很近（左右隔 16px、上下差一行）：手指落在別的空格上一律不算；離別的空格比較近也不算
+  const { dropHit, rectDist } = pagePure();
+  const other = { left: 176, right: 236, top: 56, bottom: 86, width: 60, height: 30 };
+  assert.equal(rectDist({ x: 130, y: 65 }, r), 0);
+  assert.equal(rectDist({ x: 163, y: 84 }, r), 5);
+  assert.ok(dropHit({ x: 130, y: 65 }, null, r, [other]), '放在自己的空格上');
+  assert.ok(dropHit({ x: 165, y: 66 }, null, r, [other]), '自己的空格旁邊、離自己比較近');
+  assert.ok(!dropHit({ x: 200, y: 70 }, { x: 150, y: 66 }, r, [other]), '手指落在別的空格上：葉子的中心在自己的空格上也不算');
+  assert.ok(!dropHit({ x: 172, y: 66 }, null, r, [other]), '在兩個空格中間、離別的空格比較近');
+  assert.ok(dropHit({ x: 400, y: 400 }, { x: 140, y: 70 }, r, [other]), '手指在空白處、葉子的中心在自己的空格上');
+  assert.ok(!dropHit({ x: 400, y: 400 }, { x: 200, y: 70 }, r, [other]), '葉子的中心在別的空格上');
+  assert.ok(dropHit({ x: 178, y: 70 }, null, r, []), '別的空格都填好了（不在 others 裡）：照外面一圈算');
+  assert.ok(dropHit({ x: 130, y: 65 }, null, r, [{ left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }]), '沒有畫出來的空格不算');
+  // 螢幕報讀念四句：挖掉的字念成「（空格）」
+  const { holeLines } = pagePure();
+  assert.deepEqual(holeLines(['松柏孤單徛山頭', '阮心親像溪水流', '下晝茶園等哥到', '做伙起厝成一兜'], [{ line: 0, at: 2, len: 2 }, { line: 3, at: 5, len: 2 }, { line: 2, at: 0, len: 2 }], '（空格）'),
+    ['松柏（空格）徛山頭', '阮心親像溪水流', '（空格）茶園等哥到', '做伙起厝成（空格）']);
+  assert.deepEqual(holeLines(['𪜶兜溪水流'], [{ line: 0, at: 1, len: 1 }, { line: 0, at: 3, len: 1 }], '□'), ['𪜶□溪□流'], '同一句兩個空格；擴充區的字算一個');
+});
+
+test('meet.html 填字：版面與 CSS——場景下面的那一格、三種輪廓的顏色、空格跟著場景縮放、拖的時候不捲頁面；字集中在 GAME_TEXT', () => {
+  assert.match(PAGE, /<div class="sing-skip" id="sing-skip">[\s\S]*?<\/div>\s*<!--[\s\S]*?-->\s*<div class="gm" id="game" hidden>\s*<p class="gm-tip" id="game-tip"><\/p>\s*<div class="gm-tiles" id="game-tiles" role="group" aria-labelledby="game-tip"><\/div>\s*<p class="sr-only" id="game-sr" role="status"><\/p>\s*<\/div>/);
+  assert.match(PAGE, /\.gm-tile \{[^}]*touch-action: none;[^}]*user-select: none;/, '拖的時候不捲頁面、不選到字');
+  assert.match(PAGE, /\.gm-a \{ --gm-fill: var\(--green\);/);
+  assert.match(PAGE, /\.gm-b \{ --gm-fill: var\(--peach\);/);
+  assert.match(PAGE, /\.gm-c \{ --gm-fill: var\(--paper\);/);
+  assert.match(PAGE, /\.gm-tile\.is-placed \{ visibility: hidden; \}/, '放好的那片位置留著，其他兩片不跳');
+  // 場景的空格：play／throwLines 的 opts.holes；那幾個字不飛，記號在 .sc-hole 裡
+  assert.match(SCENE_JS, /function holeAt\(holes, li, ci\)/);
+  assert.match(SCENE_JS, /if \(cell\._scHole\) \{[\s\S]*?if \(cell\._scHole\._scFirst !== cell\) return;/, '空格裡的字不飛');
+  assert.match(SCENE_CSS, /\.sc-hole\{position:relative;/);
+  // 字
+  const text = PAGE_SCRIPT.match(/\nconst GAME_TEXT = \{\n[\s\S]*?\n\};\n/);
+  assert.ok(text && PAGE_SCRIPT.indexOf(text[0]) < PAGE_SCRIPT.indexOf('// ---------- 設定'), 'GAME_TEXT 在頁面程式最上面');
+  const T = new Function(`${text[0]}; return GAME_TEXT;`)();
+  assert.equal(T.tip, '把茶葉拖回歌裡一樣形狀的空格');
+  assert.equal(T.tile('孤單'), '把「孤單」放回歌裡');
+  assert.equal(T.placed('孤單', 2), '「孤單」放回去了，還有 2 片。');
+  assert.equal(T.placed('下晝', 0), '「下晝」放回去了，三片都放好了。');
+  assert.ok(!/\bAI\b|模型/.test(Object.values(T).map((v) => (typeof v === 'function' ? v('字', 1) : v)).join('')));
+});
+
+/** 填字那一段放在假的畫面裡跑（減少動態：不飛，放了就到） */
+function gameSandbox(opt) {
+  opt = opt || {};
+  const consts = [/\nconst GAME_TEXT = \{\n[\s\S]*?\n\};\n/, /\nconst SETTLE_MS = \d+;/, /\nconst GAME_BEAT_MS = \d+;/, /\nconst DRAG_MIN = \d+;/, /\nconst DRAG_SCALE = [\d.]+;/, /\nconst TILE_GAP = \d+;/, /\nconst TILE_PAD = \d+;/, /\nconst GAME_EDGE = \d+;/]
+    .map((re) => { const m = PAGE_SCRIPT.match(re); assert.ok(m, `頁面要有 ${re}`); return m[0]; });
+  const fns = ['setText', 'singTimeout', 'skipSing', 'prepareGame', 'leafEl', 'startGame', 'fitGame', 'tileDown', 'tileMove', 'onOwnSlot', 'tileUp', 'glideBack', 'placeTile', 'fillSlot', 'endGame', 'stopGame'].map(pageFn);
+  const doc = { activeElement: null, body: {} };
+  function classes() {
+    const set = new Set();
+    return { set, add: (...c) => c.forEach((x) => set.add(x)), remove: (...c) => c.forEach((x) => set.delete(x)), contains: (c) => set.has(c), toggle: (c, on) => ((on === undefined ? !set.has(c) : on) ? set.add(c) : set.delete(c)) };
+  }
+  function node(tag) {
+    const attrs = {};
+    const on = {};
+    const n = {
+      tag, hidden: false, textContent: '', innerHTML: '', className: '', children: [], classList: classes(), style: { transform: '', setProperty(k, v) { this[k] = v; } }, dataset: {},
+      setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      append(...c) { n.children.push(...c); }, replaceChildren(...c) { n.children = c; },
+      addEventListener(t, f) { (on[t] = on[t] || []).push(f); }, fire(t, e) { (on[t] || []).forEach((f) => f(e || {})); },
+      focus() { doc.activeElement = n; }, scrollIntoView() { n.scrolled = (n.scrolled || 0) + 1; }, setPointerCapture() {},
+      getBoundingClientRect: () => n.rect || { left: 0, right: 40, top: 0, bottom: 27, width: 40, height: 27 },
+      clientWidth: 343,
+    };
+    return n;
+  }
+  const els = new Map();
+  const $ = (sel) => { if (!els.has(sel)) els.set(sel, node(sel)); return els.get(sel); };
+  const el = (tag, cls, text) => { const n = node(tag); if (cls) { n.className = cls; cls.split(' ').forEach((c) => n.classList.add(c)); } if (text != null) n.textContent = text; return n; };
+  $('#game').hidden = true;
+  const calls = { finish: 0, fill: [], leave: [], end: [] };
+  const Scene = 'Scene' in opt ? opt.Scene : { finish() { calls.finish++; }, fill(sc, i) { calls.fill.push(i); } };
+  const lines = ['松柏孤單徛山頭', '阮心親像溪水流', '下晝茶園等哥到', '做伙起厝成一兜'];
+  const keys = 'keys' in opt ? opt.keys : [{ q: 1, line: 0, at: 2, len: 2, text: '孤單' }, { q: 2, line: 3, at: 5, len: 2, text: '一兜' }, { q: 3, line: 2, at: 0, len: 2, text: '下晝' }];
+  const state = { step: 'throw', phase: 'reply', result: { mine: { lines: lines.map((han) => ({ han })), keys } } };
+  const timers = [];
+  const env = {
+    $, el, state, Scene, scene: {}, document: doc, HAN: 'nan-Hant-TW', motionless: () => true,
+    window: { innerHeight: 812, matchMedia: (q) => ({ matches: !!opt.touch && /coarse/.test(q) }) },
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    leaveSing: (run) => calls.leave.push(run), endSing: (run) => calls.end.push(run),
+  };
+  const pure = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('// ---------- 純函式（'), PAGE_SCRIPT.indexOf('// ---------- 純函式到這裡'));
+  const api = new Function('env', `'use strict';
+    const { $, el, state, Scene, scene, document, HAN, motionless, setTimeout, leaveSing, endSing, window } = env;
+    let singRun = 1, singTimers = [], game = null;
+    const centerOf = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    ${pure}
+    ${consts.join('\n')}
+    ${fns.join('\n')}
+    return { prepareGame, startGame, placeTile, skipSing, singTimeout, stopGame, tileDown, tileMove, tileUp, GAME_TEXT,
+      get game() { return game; }, bump() { singRun++; }, get run() { return singRun; } };`)(env);
+  const runTimers = () => { for (const t of timers.splice(0)) t.fn(); };
+  return { api, $, calls, state, doc, lines, timers, runTimers };
+}
+
+test('meet.html 填字：keys 對得上才玩（空格交給場景）；唱完、跳過、時間到都是先填字；三片都放好才退場；換畫面整局收掉', () => {
+  // keys 不對、沒有場景的 fill／finish：不玩，和以前一樣
+  assert.equal(gameSandbox({ keys: null }).api.prepareGame(1, gameSandbox().lines), null);
+  assert.equal(gameSandbox({ keys: [] }).api.prepareGame(1, gameSandbox().lines), null);
+  assert.equal(gameSandbox({ Scene: { finish() {} } }).api.prepareGame(1, gameSandbox().lines), null, '舊的場景（沒有 fill）');
+
+  const s = gameSandbox();
+  const { api, $, calls } = s;
+  const holes = api.prepareGame(1, s.lines);
+  assert.equal(holes.length, 3);
+  assert.deepEqual(holes.map((h) => [h.line, h.at, h.len]), [[0, 2, 2], [3, 5, 2], [2, 0, 2]]);
+  assert.deepEqual(holes.map((h) => h.mark.className), ['gm-slot gm-a', 'gm-slot gm-b', 'gm-slot gm-c'], '三種輪廓，照答案的順序');
+  const tiles = $('#game-tiles').children;
+  assert.deepEqual(tiles.map((t) => t.getAttribute('aria-label')), ['把「孤單」放回歌裡', '把「一兜」放回歌裡', '把「下晝」放回歌裡']);
+  assert.deepEqual(tiles.map((t) => t.children[0].className), ['gm-leaf gm-a', 'gm-leaf gm-b', 'gm-leaf gm-c'], '拖的那片和空格同一個輪廓');
+  assert.equal($('#game').hidden, true, '唱的時候茶葉還不出來');
+  // 唱到一半按「跳過動畫」、時間到：直接到填字，不跳過它
+  api.skipSing();
+  assert.equal(api.game.phase, 'play');
+  assert.equal(calls.finish, 1, '其他的字落定、空格都出來');
+  assert.equal($('#game').hidden, false);
+  assert.equal($('#sing-skip').hidden, true, '「跳過動畫」換成茶葉');
+  assert.deepEqual(calls.end, [], '沒有直接給字卡');
+  api.singTimeout(1);
+  api.skipSing();
+  assert.deepEqual(calls.end, [], '正在填：時間到、跳過都不管');
+  assert.equal(calls.finish, 1);
+  s.runTimers();
+  assert.equal($('#game-sr').textContent, api.GAME_TEXT.start);
+  // 一片一片放回去（點一下＝飛回去；減少動態：直接到）
+  tiles[1].fire('click');
+  assert.ok(tiles[1].classList.contains('is-placed') && holes[1].mark.classList.contains('is-filled'));
+  assert.deepEqual(calls.fill, [1]);
+  assert.equal($('#game-sr').textContent, '「一兜」放回去了，還有 2 片。');
+  tiles[1].fire('click');
+  assert.deepEqual(calls.fill, [1], '放好的那片再按不算');
+  tiles[0].fire('click');
+  assert.deepEqual(calls.leave, [], '還有一片：不退場');
+  tiles[2].fire('click');
+  assert.deepEqual(calls.fill, [1, 0, 2]);
+  assert.equal($('#game-sr').textContent, '「下晝」放回去了，三片都放好了。');
+  assert.equal(api.game.phase, 'end');
+  s.runTimers();
+  assert.deepEqual(calls.leave, [1], '三片都放好，停一拍，照常退場（給字卡）');
+  assert.ok($('#game').classList.contains('is-done'));
+  // 換成字卡（cancelSing → stopGame）：茶葉收掉、「跳過動畫」放回來
+  api.stopGame();
+  assert.equal(api.game, null);
+  assert.equal($('#game').hidden, true);
+  assert.deepEqual($('#game-tiles').children, []);
+  assert.equal($('#sing-skip').hidden, false);
+});
+
+test('meet.html 填字：焦點——「跳過動畫」不見了就移到第一片；有滑鼠的電腦上也移過去；觸控的手機上不移（不畫焦點框）；高的手機上茶葉那一格撐到畫面底', () => {
+  for (const [touch, from, moved] of [[false, 'cap', true], [true, 'cap', false], [true, 'skip', true], [false, 'skip', true], [true, 'none', false]]) {
+    const s = gameSandbox({ touch });
+    s.api.prepareGame(1, s.lines);
+    s.doc.activeElement = from === 'cap' ? s.$('#sing-cap') : from === 'skip' ? s.$('#skip') : null;
+    s.api.startGame(1);
+    const first = s.$('#game-tiles').children[0];
+    assert.equal(s.doc.activeElement === first, moved, `touch=${touch} from=${from}`);
+  }
+  // 茶葉那一格：「你褒回去」那一行（#sing-cap）在最上面時，撐到畫面底（扣掉 GAME_EDGE）
+  const s = gameSandbox();
+  s.api.prepareGame(1, s.lines);
+  s.$('#sing-cap').rect = { left: 0, right: 343, top: 14, bottom: 44, width: 343, height: 30 };
+  s.$('#game').rect = { left: 0, right: 343, top: 420, bottom: 500, width: 343, height: 80 };
+  s.$('#game').offsetHeight = 80;
+  s.api.startGame(1);
+  assert.equal(s.$('#game').style.minHeight, (812 - (420 - 14) - 30) + 'px');
+  s.api.stopGame();
+  assert.equal(s.$('#game').style.minHeight, '', '收掉的時候還原');
+  assert.match(pageFn('collapseSing'), /\$\('#game'\)\.style\.minHeight = '';[^\n]*\n {2}const h = box\.offsetHeight;/, '場景收起來之前先收回來');
+});
+
+test('meet.html 填字：拖——放在對的空格上就進去，放在別的地方（包括別人的空格）滑回原位；拖完放手的那一下 click 不算；舊的那一局什麼都不做', () => {
+  const s = gameSandbox();
+  const { api, $, calls } = s;
+  const holes = api.prepareGame(1, s.lines);
+  api.startGame(1);
+  const tiles = $('#game-tiles').children;
+  // 空格在畫面上的位置
+  holes[0].mark.rect = { left: 100, right: 160, top: 50, bottom: 80, width: 60, height: 30 };
+  holes[2].mark.rect = { left: 20, right: 80, top: 110, bottom: 140, width: 60, height: 30 };
+  const leaf0 = tiles[0].children[0];
+  leaf0.rect = { left: 40, right: 100, top: 400, bottom: 430, width: 60, height: 30 };
+  // 第一片拖到第三個空格上放手：滑回原位
+  tiles[0].fire('pointerdown', { pointerId: 7, clientX: 70, clientY: 415, button: 0 });
+  tiles[0].fire('pointermove', { pointerId: 7, clientX: 60, clientY: 300 });
+  assert.ok(tiles[0].classList.contains('is-drag'));
+  assert.match(tiles[0].style.transform, /^translate\(-10px, -115px\) scale\(/);
+  tiles[0].fire('pointermove', { pointerId: 7, clientX: 50, clientY: 125 });
+  assert.ok(!holes[0].mark.classList.contains('is-near'), '別人的空格不亮');
+  tiles[0].fire('pointerup', { pointerId: 7, clientX: 50, clientY: 125 });
+  tiles[0].fire('click');
+  assert.ok(!tiles[0].classList.contains('is-placed') && calls.fill.length === 0, '沒有放進去，拖完的 click 也不算');
+  assert.equal(tiles[0].style.transform, '', '滑回原位');
+  // 另一個手指（pointerId 不一樣）不搶
+  tiles[0].fire('pointerdown', { pointerId: 8, clientX: 70, clientY: 415, button: 0 });
+  tiles[1].fire('pointerdown', { pointerId: 9, clientX: 70, clientY: 415, button: 0 });
+  assert.equal(api.game.drag.i, 0, '一次只拖一片');
+  tiles[0].fire('pointermove', { pointerId: 8, clientX: 128, clientY: 64 });
+  assert.ok(holes[0].mark.classList.contains('is-near'), '靠近對的空格：亮起來');
+  tiles[0].fire('pointerup', { pointerId: 8, clientX: 128, clientY: 64 });
+  assert.ok(tiles[0].classList.contains('is-placed') && holes[0].mark.classList.contains('is-filled'));
+  assert.ok(!holes[0].mark.classList.contains('is-near'));
+  assert.deepEqual(calls.fill, [0]);
+  // 第三片拖到第二個空格上放手（第二個空格就在第三個旁邊，在外面那一圈裡）：照樣滑回原位
+  holes[1].mark.rect = { left: 86, right: 146, top: 112, bottom: 142, width: 60, height: 30 };
+  tiles[2].fire('pointerdown', { pointerId: 4, clientX: 70, clientY: 415, button: 0 });
+  tiles[2].fire('pointermove', { pointerId: 4, clientX: 120, clientY: 127 });
+  assert.ok(!holes[2].mark.classList.contains('is-near'), '在別人的空格上：自己的空格不亮');
+  tiles[2].fire('pointerup', { pointerId: 4, clientX: 120, clientY: 127 });
+  assert.ok(!tiles[2].classList.contains('is-placed') && calls.fill.length === 1, '放在別人的空格上不算');
+  holes[1].mark.rect = null;
+  // 被瀏覽器收走（pointercancel）：不算放進去
+  tiles[2].fire('pointerdown', { pointerId: 3, clientX: 70, clientY: 415, button: 0 });
+  tiles[2].fire('pointermove', { pointerId: 3, clientX: 50, clientY: 125 });
+  tiles[2].fire('pointercancel', { pointerId: 3, clientX: 50, clientY: 125 });
+  assert.ok(!tiles[2].classList.contains('is-placed'));
+  // 換了畫面（singRun 換了）：舊的那一局按了也不動
+  api.bump();
+  tiles[2].fire('click');
+  assert.deepEqual(calls.fill, [0]);
+  assert.ok(!tiles[2].classList.contains('is-placed'));
 });
 
 /* ---------- meet.html：把字卡存成圖片（XB.meetCard）、玩完了去找工作人員 ---------- */
@@ -989,13 +1302,14 @@ test('meet.html：js/meet-card.js 在 meet.js 後面、頁面自己的程式前�
   assert.ok(fs.existsSync(path.join(ROOT, 'js', 'meet-card.js')));
 });
 
-test('meet.html：「把字卡存成圖片」只在你自己的字卡下面；和站好的字卡一起出現，不擠到字卡', () => {
+test('meet.html：「把字卡存成圖片」只在你自己的字卡正下面；和站好的字卡一起出現，不擠到字卡', () => {
   const sing = PAGE.slice(PAGE.indexOf('<section class="screen sing" id="sing"'), PAGE.indexOf('<!-- 題目（三題） -->'));
-  // 順序：對方的字卡（#sing-prev）→ 那一行字 → 場景 → 你的字卡（#sing-card）→「玩完了」（#staff）→ 按鈕（#sing-keep）→「回他一首」
-  const at = ['id="sing-prev"', 'id="sing-cap"', 'id="sing-stage"', 'id="sing-card"', 'id="staff"', 'id="sing-keep"', 'id="keep"', 'id="keep-fail"', 'id="sing-next"'].map((s) => sing.indexOf(s));
+  // 順序：對方的字卡（#sing-prev）→ 那一行字 → 場景 → 你的字卡（#sing-card）→ 按鈕（#sing-keep）→「回他一首」
+  const at = ['id="sing-prev"', 'id="sing-cap"', 'id="sing-stage"', 'id="sing-card"', 'id="sing-keep"', 'id="keep"', 'id="keep-fail"', 'id="sing-next"'].map((s) => sing.indexOf(s));
   assert.ok(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `順序不對：${at.join('、')}`);
-  // 字卡和按鈕中間只隔著「玩完了」那一塊（沒有別的東西）
-  assert.match(sing, /<div id="sing-card" hidden><\/div>\s*<!--[^>]*-->\s*<section class="staff" id="staff"[^>]*>[\s\S]{0,200}?<\/section>\s*<!--[^>]*-->\s*<div class="keep-row" id="sing-keep" style="--later:0\.3s" hidden>\s*<button class="btn line" id="keep" type="button">把字卡存成圖片<\/button>\s*<p class="keep-fail" id="keep-fail" role="status"><\/p>\s*<\/div>/);
+  // 字卡和按鈕中間沒有別的東西（只有一行註解）
+  assert.match(sing, /<div id="sing-card" hidden><\/div>\s*<!--[^>]*-->\s*<div class="keep-row" id="sing-keep" style="--later:0\.3s" hidden>\s*<button class="btn line" id="keep" type="button">把字卡存成圖片<\/button>\s*<p class="keep-fail" id="keep-fail" role="status"><\/p>\s*<\/div>/);
+  assert.ok(!/id="staff"|玩完了/.test(sing.replace(/<!--[\s\S]*?-->/g, '')), '「玩完了」不在字卡這個畫面');
   assert.equal(PAGE.split('id="keep"').length - 1, 1, '整頁只有一顆');
   // 字卡本身（stanzaEl：對方的、你的都用它）裡面沒有按鈕；對方的那一張放在 #sing-prev，是 stanzaEl 畫的
   assert.ok(!/button|keep/.test(pageFn('stanzaEl')), '字卡裡不放按鈕');
@@ -1395,59 +1709,308 @@ test('meet.html 字卡的圖：預覽裡的按鈕直接叫 CARD.share，結果�
   assert.match(PAGE_SCRIPT, /document\.addEventListener\('keydown', keepKeys\);/);
 });
 
-test('meet.html：可以改的字集中在頁面程式最上面——「玩完了」的兩句、字卡圖的頁尾', () => {
+test('meet.html：可以改的字集中在頁面程式最上面——「玩完了」的標題與給工作人員看的那一句、茶壺旁邊的兩種說法、字卡圖的頁尾', () => {
   const top = PAGE_SCRIPT.slice(0, PAGE_SCRIPT.indexOf('// ---------- 設定 ----------'));
   assert.ok(top.length > 0 && top.length < 1500, '在「設定」前面、程式的最上面');
-  assert.match(top, /\nconst STAFF_NOTE = \{ title: '玩完了！', body: '把這張字卡拿給現場的工作人員看。' \};\n/);
+  assert.match(top, /\nconst STAFF_NOTE = \{ title: '玩完了！', body: '把這個畫面拿給現場的工作人員看領取茶葉。' \};\n/);
+  assert.match(top, /\nconst LEAF_IN = '你的葉子落進茶壺了，看看大螢幕上的茶壺';\n/);
+  const lost = (top.match(/\nconst LEAF_LOST = '([^'\n]+)';\n/) || [])[1];
+  assert.ok(lost && /沒有送進茶壺/.test(lost), lost);
   const footer = (top.match(/\nconst CARD_FOOTER = '([^'\n]*)';\n/) || [])[1];
   assert.equal(typeof footer, 'string', 'CARD_FOOTER 是一個字串（空的就是不畫）');
   // 現在是展覽的名字（等策展確認）。要換、要拿掉只改頁面這一個常數，這裡不釘住是哪幾個字：只看它不長（圖上一行放得下）、沒有不該出現的字
   assert.ok(Array.from(footer).length <= 16 && !/AI|模型/.test(footer), footer);
-  for (const text of ['玩完了！', '把這張字卡拿給現場的工作人員看。', footer].filter(Boolean)) {
+  for (const text of ['玩完了！', '把這個畫面拿給現場的工作人員看領取茶葉。', '你的葉子落進茶壺了，看看大螢幕上的茶壺', lost, footer].filter(Boolean)) {
     assert.equal(PAGE_SCRIPT.split(`'${text}'`).length - 1, 1, `「${text}」只寫在一個地方`);
+    assert.ok(!PAGE.replace(PAGE_SCRIPT, '').replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '').includes(text), `「${text}」HTML 裡不另外寫一份`);
     assert.equal(blockedTerm(text), null);
   }
   assert.equal(PAGE_SCRIPT.split('CARD_FOOTER').length - 1, 3, '定義一次，只有 openKeep 叫 picture 的那一行用（兩種等字型的時間各寫一次）');
   assert.match(pageFn('openKeep'), /CARD\.picture\(data, keep\.slow \? \{ footer: CARD_FOOTER, fontTimeout: FONT_WAIT_AGAIN \} : \{ footer: CARD_FOOTER \}\)/);
-  // HTML 裡不另外寫一份：兩個元素是空的，程式填
-  assert.match(PAGE, /<h2 class="staff-h" id="staff-h"><\/h2>\s*<p class="staff-p" id="staff-p"><\/p>/);
-  assert.match(PAGE_SCRIPT, /\$\('#staff-h'\)\.textContent = STAFF_NOTE\.title;[\s\S]{0,80}\$\('#staff-p'\)\.textContent = STAFF_NOTE\.body;/);
-  assert.match(PAGE_SCRIPT, /const STAFF_ON = !!\(STAFF_NOTE\.title \|\| STAFF_NOTE\.body\);/);
+  // HTML 裡的元素是空的，程式填；改成 '' 就不顯示那一樣
+  assert.match(PAGE, /<h2 class="done-h" id="done-h" tabindex="-1"><\/h2>/);
+  assert.match(PAGE, /<p class="staff" id="staff"><\/p>/);
+  assert.match(PAGE, /<p id="done-sent"><\/p>/);
+  assert.match(PAGE_SCRIPT, /\$\('#done-h'\)\.textContent = STAFF_NOTE\.title;\n\$\('#done-h'\)\.hidden = !STAFF_NOTE\.title;\n\$\('#staff'\)\.textContent = STAFF_NOTE\.body;\n\$\('#staff'\)\.hidden = !STAFF_NOTE\.body;/);
 });
 
-test('meet.html：「玩完了」就在給字卡的地方——你的字卡正下面（存圖的按鈕、茶葉都在它下面）；只有你的字卡站好之後（leaf）才有；葉子送出去才輕輕捲回來', () => {
+test('meet.html：你的字卡的畫面只有字卡、存圖的按鈕、寫茶葉；「玩完了」是送出茶葉之後的另一個畫面（done）：你寫的字、茶壺、給工作人員看的那一句、再褒一首／從頭開始', () => {
   const main = PAGE.slice(PAGE.indexOf('<main'), PAGE.indexOf('</main>'));
-  // 使用者要的是「在給字卡那裡」：字卡一站好、不用捲就看得到。之前放在茶葉下面，要捲過整張茶葉才看得到；
-  // 放在存圖的按鈕下面也不行——真的手機扣掉網址列只有 660px 上下高，阿哥那張比較長的字卡會把那一句擠到畫面外
-  const at = ['id="sing-card"', '<section class="staff" id="staff" aria-labelledby="staff-h" hidden>', 'id="sing-keep"', '<section class="paper" id="leaf"', '<div class="actions end" id="end" hidden>'].map((s) => main.indexOf(s));
-  assert.ok(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `順序：你的字卡 → 玩完了 → 把字卡存成圖片 → 茶葉 → 再褒一首／從頭開始（${at.join('、')}）`);
-  // 字卡和它中間沒有別的東西（只有一行註解）；它在唱歌那一格（#sing）裡，所以跟著字卡走
-  assert.match(main, /<div id="sing-card" hidden><\/div>\s*<!--[^>]*-->\s*<section class="staff" id="staff" aria-labelledby="staff-h" hidden>/);
-  const singEnd = main.indexOf('<!-- 題目（三題） -->');
-  assert.ok(at[1] > main.indexOf('<section class="screen sing" id="sing"') && at[1] < singEnd && at[3] > singEnd, '在 #sing 裡面；茶葉在 #sing 外面');
-  assert.ok(!/id="staff"/.test(main.slice(at[3])), '不在茶葉那張紙裡面，也不在它後面');
-  assert.equal(PAGE.split('id="staff"').length - 1, 1);
-  // 只有 leaf（你的字卡站好了；reply 是剪影還在唱）才顯示：對方唱、題目、等精靈、再褒一首／從頭開始之後都沒有
+  const at = ['id="sing-card"', 'id="sing-keep"', '<section class="paper" id="leaf"', '<section class="screen done" id="done" aria-labelledby="done-h" hidden>'].map((x) => main.indexOf(x));
+  assert.ok(at.every((i, k) => i > 0 && (k === 0 || i > at[k - 1])), `順序：你的字卡 → 把字卡存成圖片 → 茶葉 → 玩完了（${at.join('、')}）`);
+  const leaf = main.slice(at[2], at[3]);
+  assert.ok(!/<button[^>]*id="(again|restart)"|id="leaf-sent"|id="staff"/.test(leaf), '茶葉那一格沒有再褒一首、從頭開始，也沒有「送到了」');
+  // 玩完了：標題 → 你寫的字（葉子形狀）→ 茶壺那一句 → 給工作人員看 → 兩顆按鈕
+  const done = main.slice(at[3]);
+  const order = ['id="done-h"', 'class="done-leaf"', 'id="done-word"', 'id="done-text"', 'id="done-pot"', 'id="done-sent"', 'id="leaf-total"', 'id="staff"', 'id="again"', 'id="restart"'].map((x) => done.indexOf(x));
+  assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), `玩完了的順序：${order.join('、')}`);
+  assert.match(done, /<button class="btn gold" id="again" type="button">再褒一首<\/button>\s*<button class="btn line" id="restart" type="button">從頭開始<\/button>/);
+  for (const id of ['again', 'restart', 'staff', 'done-h']) assert.equal(PAGE.split(`id="${id}"`).length - 1, 1, id);
+  // render：每個畫面只顯示自己；舊的「玩完了在字卡下面」、送出後捲回去的程式都拿掉了
   const render = pageFn('render');
-  assert.match(render, /\$\('#staff'\)\.hidden = p !== 'leaf' \|\| !STAFF_ON;/);
-  assert.match(render, /\$\('#leaf'\)\.hidden = p !== 'leaf';/);
-  assert.match(pageFn('endSing'), /if \(state\.phase === 'reply'\) state\.phase = 'leaf';/, '字卡站好就是 leaf：不用先送茶葉');
-  assert.match(pageFn('renderLeafBox'), /\[\[\$\('#staff'\), '0\.2s'\], \[\$\('#leaf'\), '0\.42s'\], \[\$\('#end'\), '0\.55s'\]\]/, '跟在字卡後面浮現，照畫面上的順序（存圖的按鈕是 0.3s）');
-  // 捲動：只有葉子送成功的那一下；不在畫面裡才捲；減少動態就直接到
-  const send = pageFn('sendLeaf');
-  assert.match(send, /if \(!out\.ok\) return;\s*\$\('#leaf-sent'\)\.focus\(\{ preventScroll: true \}\);\s*staffIntoView\(\);\s*\}/);
-  assert.equal(PAGE_SCRIPT.split('staffIntoView()').length - 1, 2, '定義一次、只有 sendLeaf 叫');
-  const into = pageFn('staffIntoView');
-  assert.match(into, /if \(r\.top >= 0 && r\.bottom <= window\.innerHeight\) return;[\s\S]*note\.scrollIntoView\(\{ block: 'nearest', behavior: motionless\(\) \? 'auto' : 'smooth' \}\);/);
-  assert.match(into, /if \(r\.top < 0 && \$\('#leaf-sent'\)\.getBoundingClientRect\(\)\.bottom \+ \(margin - r\.top\) > window\.innerHeight\) return;/, '捲了之後「葉子落進茶壺了」會掉出畫面就不捲');
-  assert.match(PAGE_SCRIPT, /\$\('#leaf-input'\)\.addEventListener\('input', \(\) => \{ state\.leaf\.message = ''; renderLeaf\(\); \}\);/, '打字的時候只重畫茶葉那一格');
+  assert.match(render, /\$\('#leaf'\)\.hidden = p !== 'leaf';\n {2}\$\('#done'\)\.hidden = p !== 'done';/);
+  assert.match(render, /else if \(p === 'done'\) renderDone\(entering\);/);
+  assert.ok(!/staffIntoView|leaf-sent|STAFF_ON|noOffer|\$\('#end'\)/.test(PAGE), '沒用到的東西拿掉了');
   assert.ok(!/scroll|focus/.test(pageFn('renderLeaf')), '重畫茶葉不捲動、不搬焦點');
-  // 樣子：茶菁綠的剪紙＋微歪的米白標題；平的
+  // 再褒一首、從頭開始只在 done；剛換過來的那一下不收（連點兩下）
+  for (const f of ['again', 'restart']) assert.match(pageFn(f), /^\nfunction \w+\(\) \{\n {2}if \(state\.phase !== 'done' \|\| Date\.now\(\) < tapLock\) return;/, f);
+  // 樣子：平的剪紙（葉子是蜜桃粉、給工作人員看的那一句是茶菁綠的剪紙）
   const style = PAGE.slice(PAGE.indexOf('<style>'), PAGE.indexOf('</style>'));
   const css = style.slice(style.indexOf('/* ---------- 玩完了'), style.indexOf('/* 動畫全部尊重 prefers-reduced-motion'));
-  assert.match(css, /\.staff::before \{ content: ""; position: absolute; inset: 0; z-index: -1; background: var\(--green\); clip-path: var\(--cut-c\); \}/);
-  assert.match(css, /\.staff-h \{[^}]*background: var\(--paper\); color: var\(--ink-2\);[^}]*transform: rotate\(-3deg\);/);
+  assert.match(css, /\.done-leaf-body \{ fill: var\(--peach\); \}/);
+  assert.match(css, /\.staff \{[^}]*background: var\(--green\); color: var\(--ink\); clip-path: var\(--cut-c\);/);
+  assert.match(css, /\.done-h \{[^}]*background: var\(--paper\);[^}]*transform: rotate\(-3deg\);/);
   assert.ok(!/box-shadow|border-radius|gradient/.test(css));
+});
+
+/** 送茶葉、「玩完了」那幾個函式單獨拿出來，接上假的畫面跑。out：每一次送出去回什麼（陣列，照順序用；可以是丟錯的 Error） */
+function leafSandbox(opt) {
+  opt = opt || {};
+  const { leafHint, MSG } = pagePure();
+  const consts = [/\nconst LEAF_TRIES = \d+;/, /\nconst LEAF_IN = '[^'\n]*';/, /\nconst LEAF_LOST = '[^'\n]*';/, /\nconst newLeaf = [^\n]*;\n/]
+    .map((re) => { const m = PAGE_SCRIPT.match(re); assert.ok(m, `頁面要有 ${re}`); return m[0]; });
+  const fns = ['setText', 'sendLeaf', 'renderDone', 'again', 'restart'].map(pageFn);
+  const els = new Map();
+  const doc = { activeElement: null };
+  const el = (sel) => {
+    if (!els.has(sel)) {
+      const set = new Set();
+      els.set(sel, { sel, hidden: false, value: '', textContent: '', classList: { toggle: (c, on) => (on ? set.add(c) : set.delete(c)), contains: (c) => set.has(c) }, focus() { doc.activeElement = this; } });
+    }
+    return els.get(sel);
+  };
+  const outs = (opt.out || []).slice();
+  const posts = [];
+  const calls = { render: 0, renderLeaf: 0, scroll: 0, enterOpener: 0 };
+  const env = {
+    $: el, leafHint, MSG, DEMO: opt.demo || '', document: doc, Date,
+    window: { scrollTo: () => { calls.scroll++; } },
+    demoLeaf: () => Promise.resolve({ ok: true, total: 128 }),
+    postLeaf: (offerId, text) => { posts.push([offerId, text]); const o = outs.shift(); return o instanceof Error ? Promise.reject(o) : Promise.resolve(o); },
+  };
+  const api = new Function('env', `'use strict';
+    const { $, leafHint, MSG, DEMO, document, window, demoLeaf, postLeaf, Date } = env;
+    let tapLock = 0;
+    ${consts.join('\n')}
+    const state = { phase: 'leaf', role: '妹', plays: 1, result: { offerId: ${JSON.stringify('offerId' in opt ? opt.offerId : 'offer-1')} } };
+    state.leaf = newLeaf();
+    const calls = env.calls;
+    function render() { calls.render++; if (state.phase === 'done') renderDone(true); }
+    function renderLeaf() { calls.renderLeaf++; }
+    function enterOpener() { calls.enterOpener++; state.phase = 'opener'; }
+    function cancelRun() {}
+    function cancelSing() {}
+    function dropKeep() {}
+    ${fns.join('\n')}
+    return { state, sendLeaf, again, restart, unlock() { tapLock = 0; }, LEAF_IN, LEAF_LOST };`)(Object.assign(env, { calls }));
+  const send = async (text) => { el('#leaf-input').value = text; await api.sendLeaf(); };
+  return { api, el, send, posts, calls, doc };
+}
+
+test('meet.html 茶葉：一定要送一片才往下走——送出去就到「玩完了」（你寫的字、茶壺、片數）；示範模式一定送得出去', async () => {
+  const s = leafSandbox({ out: [{ ok: true, total: 57 }] });
+  await s.send('  ');
+  assert.equal(s.api.state.phase, 'leaf', '沒寫字：留在原地');
+  assert.equal(s.api.state.leaf.message, '寫一個字，或點一個上面的字');
+  assert.equal(s.posts.length, 0);
+  await s.send('三個字');
+  assert.equal(s.api.state.leaf.fails, 0, '字不對不算送不出去');
+  await s.send('想 你');
+  assert.deepEqual(s.posts, [['offer-1', '想你']]);
+  assert.equal(s.api.state.phase, 'done');
+  assert.equal(s.api.state.leaf.status, 'sent');
+  assert.equal(s.el('#done-text').textContent, '想你');
+  assert.ok(s.el('#done-word').classList.contains('is-two'), '兩個字：字小一點');
+  assert.equal(s.el('#done-sent').textContent, s.api.LEAF_IN);
+  assert.ok(!s.el('#done-pot').classList.contains('is-lost'));
+  assert.equal(s.el('#leaf-total').textContent, '茶壺裡已經有 57 片大家送來的葉子。');
+  assert.equal(s.el('#leaf-total').hidden, false);
+  assert.equal(s.calls.scroll, 1, '一進來捲到最上面');
+  assert.equal(s.doc.activeElement, s.el('#done-h'), '焦點到「玩完了！」');
+  // 剛換過來的那一下不收（連點兩下不會直接跳走）；之後再褒一首、從頭開始才收
+  s.api.again();
+  assert.equal(s.calls.enterOpener, 0);
+  s.api.unlock();
+  s.api.again();
+  assert.equal(s.calls.enterOpener, 1, '再褒一首');
+  const r = leafSandbox({ out: [{ ok: true }] });
+  await r.send('茶');
+  r.api.unlock();
+  r.api.restart();
+  assert.equal(r.api.state.phase, 'intro', '從頭開始');
+  assert.equal(r.api.state.leaf.status, 'idle', '茶葉清掉');
+  // 示範：不連伺服器、一定送得出去
+  const d = leafSandbox({ demo: 'fast' });
+  await d.send('等');
+  assert.equal(d.posts.length, 0);
+  assert.equal(d.api.state.phase, 'done');
+  assert.equal(d.el('#leaf-total').textContent, '茶壺裡已經有 128 片大家送來的葉子。');
+  assert.ok(!d.el('#done-word').classList.contains('is-two'));
+  // 片數不知道：那一行不顯示
+  const n = leafSandbox({ out: [{ ok: true }] });
+  await n.send('等');
+  assert.equal(n.el('#leaf-total').hidden, true);
+});
+
+test('meet.html 茶葉：送不出去 → 說一聲、可以再送；連兩次送不出去照樣到「玩完了」（字留著、一行安靜的說明）；沒有 offer 直接到', async () => {
+  const s = leafSandbox({ out: [{ ok: false, message: '這片葉子沒有送出去，請再試一次' }, new Error('net')] });
+  await s.send('心');
+  assert.equal(s.api.state.phase, 'leaf', '第一次送不出去：留在原地');
+  assert.equal(s.api.state.leaf.status, 'idle');
+  assert.equal(s.api.state.leaf.fails, 1);
+  assert.equal(s.api.state.leaf.message, '這片葉子沒有送出去，請再試一次');
+  await s.send('心');
+  assert.equal(s.posts.length, 2);
+  assert.equal(s.api.state.phase, 'done', '第二次：照樣往下走，現場網路斷了也不會卡住');
+  assert.equal(s.api.state.leaf.status, 'lost');
+  assert.equal(s.el('#done-text').textContent, '心');
+  assert.equal(s.el('#done-sent').textContent, s.api.LEAF_LOST);
+  assert.ok(s.el('#done-pot').classList.contains('is-lost'));
+  assert.equal(s.el('#leaf-total').hidden, true);
+  // 茶壺不收這個字（422，例如不適合的字）：要換一個字，不算送不出去，也不會帶著那個字到「玩完了」
+  const bad = leafSandbox({ out: [new Error('net'), { ok: false, message: '這個字不能送進茶壺，請換一個', rejected: true }, { ok: false, message: '這個字不能送進茶壺，請換一個', rejected: true }] });
+  await bad.send('壞');
+  await bad.send('壞');
+  await bad.send('壞');
+  assert.equal(bad.api.state.phase, 'leaf', '字不收：留在原地換一個字');
+  assert.equal(bad.api.state.leaf.fails, 0, '茶壺連得上：連著送不出去的次數重新算');
+  assert.equal(bad.api.state.leaf.message, '這個字不能送進茶壺，請換一個');
+  assert.match(pageFn('postLeaf'), /return { ok: false, message, rejected: res\.status === 422, busy: res\.status === 429, lost: res\.status === 410 };/);
+  // 送得太快（429）：說一聲、等一下再送，不算送不出去
+  const busy = leafSandbox({ out: [new Error('net'), { ok: false, message: '送得太快了，請稍等一分鐘再試', busy: true }, { ok: true, total: 9 }] });
+  await busy.send('茶');
+  await busy.send('茶');
+  assert.equal(busy.api.state.phase, 'leaf', '429：留在原地');
+  assert.equal(busy.api.state.leaf.fails, 1, '429 不算一次送不出去');
+  assert.equal(busy.api.state.leaf.message, '送得太快了，請稍等一分鐘再試');
+  await busy.send('茶');
+  assert.equal(busy.api.state.leaf.status, 'sent');
+  // 這一葩的茶葉已經收不了（410）：再送也一樣，直接到「玩完了」（沒送進去）
+  const gone = leafSandbox({ out: [{ ok: false, message: '這組詞已經上傳過或過期了', lost: true }] });
+  await gone.send('茶');
+  assert.equal(gone.posts.length, 1);
+  assert.equal(gone.api.state.phase, 'done');
+  assert.equal(gone.api.state.leaf.status, 'lost');
+  assert.equal(gone.el('#done-sent').textContent, gone.api.LEAF_LOST);
+  // 送出中：按鈕用 aria-disabled（不是 disabled），送不出去之後焦點還在按鈕上
+  const leafDraw = pageFn('renderLeaf');
+  assert.match(leafDraw, /if \(L\.status === 'sending'\) btn\.setAttribute\('aria-disabled', 'true'\);\s*else btn\.removeAttribute\('aria-disabled'\);/);
+  assert.ok(!/\.disabled\b/.test(leafDraw));
+  // 中間送成功一次就重新算
+  const ok = leafSandbox({ out: [new Error('net'), { ok: true, total: 3 }] });
+  await ok.send('月');
+  await ok.send('月');
+  assert.equal(ok.api.state.leaf.status, 'sent');
+  // 這一葩沒有 offer（茶葉沒存起來）：不送，直接到「玩完了」，說這次沒有送進茶壺
+  const none = leafSandbox({ offerId: null });
+  await none.send('歌');
+  assert.equal(none.posts.length, 0);
+  assert.equal(none.api.state.phase, 'done');
+  assert.equal(none.api.state.leaf.status, 'lost');
+  assert.match(PAGE_SCRIPT, /const LEAF_TRIES = 2;/);
+  // 送的時候已經離開這個畫面：回來的結果不動畫面
+  assert.match(pageFn('sendLeaf'), /if \(state\.leaf !== L \|\| state\.phase !== 'leaf'\) return;[^\n]*\n {2}if \(out\.ok\)/);
+});
+
+test('meet.html：回答的時候「他唱了什麼？」——題目卡下面一顆按鈕，按了跳出對方的那張字卡；點旁邊、Esc、「關閉」收起來，答案不動', () => {
+  const question = PAGE.slice(PAGE.indexOf('<section class="screen" id="question"'), PAGE.indexOf('<!-- 等精靈褒回去 -->'));
+  assert.ok(question.indexOf('id="q-stage"') < question.indexOf('class="q-peek"'), '在題目卡下面');
+  assert.match(question, /<div class="q-peek"><button class="btn line" id="peek-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="peek"><\/button><\/div>/);
+  assert.match(pageFn('renderQuestion'), /setText\(\$\('#peek-open'\), `\$\{MEET\.ta\(state\.role\)\}唱了什麼？`\);/);
+  assert.equal(`${meet.ta('妹')}唱了什麼？`, '他唱了什麼？', '你是阿妹：唱的是阿哥');
+  assert.equal(`${meet.ta('哥')}唱了什麼？`, '她唱了什麼？');
+  // 跳出來的那一層：放在 main 外面（main 會被設成 inert），是一個對話框
+  assert.ok(PAGE.indexOf('</main>') < PAGE.indexOf('<div class="peek" id="peek"'));
+  assert.match(PAGE, /<div class="peek" id="peek" role="dialog" aria-modal="true" aria-labelledby="peek-h" hidden>\s*<div class="peek-pane">\s*<div class="peek-bar">\s*<h2 class="peek-h" id="peek-h" tabindex="-1"><\/h2>\s*<button class="peek-close" id="peek-close" type="button">關閉<\/button>\s*<\/div>\s*<div id="peek-card"><\/div>/);
+  // 跑一次：打開、Tab、Esc、點旁邊
+  const els = new Map();
+  const cls = new Set();
+  const doc = { activeElement: null, body: { style: {} }, documentElement: { clientWidth: 375, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), has: (c) => cls.has(c) } } };
+  const el = (sel) => {
+    if (!els.has(sel)) {
+      const attrs = {};
+      els.set(sel, {
+        sel, hidden: sel === '#peek', inert: false, textContent: '', scrollTop: 0, kids: [],
+        focus() { doc.activeElement = this; },
+        setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+        replaceChildren(...k) { this.kids = k; },
+      });
+    }
+    return els.get(sel);
+  };
+  const made = [];
+  const state = { phase: 'q', role: '妹', opener: { id: 'song:a' }, answers: { x: '開心' }, index: 1 };
+  const env = {
+    $: el, state, document: doc, window: { innerWidth: 375 }, NAME: { 哥: '採茶阿哥', 妹: '採茶阿妹' }, other: (r) => (r === '哥' ? '妹' : '哥'),
+    drawn: { peek: '' }, stanzaEl: (st, arrive) => { made.push([st, arrive]); return { stanza: st }; }, openerStanza: () => ({ n: 1, role: '哥', label: '老歌手唱過的' }),
+    fitStanzas: () => { env.fitted = (env.fitted || 0) + 1; },
+  };
+  const api = new Function('env', `'use strict';
+    const { $, state, document, window, NAME, other, drawn, stanzaEl, openerStanza, fitStanzas } = env;
+    function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+    let peekFrom = null;
+    ${['openPeek', 'hidePeek', 'closePeek', 'peekKeys'].map(pageFn).join('\n')}
+    return { openPeek, hidePeek, closePeek, peekKeys };`)(env);
+  el('#question').hidden = false;
+  api.openPeek();
+  assert.equal(el('#peek').hidden, false);
+  assert.equal(el('#peek-h').textContent, '採茶阿哥對你唱：');
+  assert.deepEqual(made, [[{ n: 1, role: '哥', label: '老歌手唱過的' }, false]], '對方的那張字卡（和聽歌時同一張），不播淡入');
+  assert.equal(el('#app').inert, true, '後面的頁面不能操作');
+  assert.ok(doc.documentElement.classList.has('peek-open'), '後面的頁面不能捲');
+  assert.equal(el('#peek-open').getAttribute('aria-expanded'), 'true');
+  assert.equal(doc.activeElement, el('#peek-h'), '焦點移進來');
+  assert.equal(env.fitted, 1, '台羅量一次');
+  const key = (k) => { const e = { key: k, prevented: false, preventDefault() { this.prevented = true; } }; api.peekKeys(e); return e; };
+  assert.ok(key('Tab').prevented);
+  assert.equal(doc.activeElement, el('#peek-close'), 'Tab 停在「關閉」');
+  assert.ok(key('Escape').prevented);
+  assert.equal(el('#peek').hidden, true);
+  assert.equal(el('#app').inert, false);
+  assert.ok(!doc.documentElement.classList.has('peek-open'));
+  assert.equal(el('#peek-open').getAttribute('aria-expanded'), 'false');
+  assert.equal(doc.activeElement, el('#peek-open'), '焦點回到按鈕');
+  assert.ok(!key('Escape').prevented, '收著的時候不管鍵盤');
+  api.openPeek();
+  assert.equal(made.length, 1, '同一首歌：字卡不重畫');
+  api.closePeek();
+  assert.equal(el('#peek').hidden, true);
+  assert.deepEqual(state, { phase: 'q', role: '妹', opener: { id: 'song:a' }, answers: { x: '開心' }, index: 1 }, '答案、第幾題都沒動');
+  // 最上面那一行（「他唱：……」）也是一顆按鈕：一樣打開，收起來焦點回到它
+  api.openPeek({ currentTarget: el('#q-recall') });
+  assert.equal(el('#peek').hidden, false);
+  assert.equal(el('#q-recall').getAttribute('aria-expanded'), 'true');
+  key('Escape');
+  assert.equal(el('#q-recall').getAttribute('aria-expanded'), 'false');
+  assert.equal(doc.activeElement, el('#q-recall'), '焦點回到最上面那一行');
+  api.openPeek({ currentTarget: el('#peek-open') });
+  api.closePeek();
+  assert.equal(doc.activeElement, el('#peek-open'), '從下面那顆打開的：回到下面那顆');
+  assert.match(question, /<button class="q-recall" id="q-recall" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="peek"><\/button>/);
+  assert.match(PAGE_SCRIPT, /\$\('#q-recall'\)\.addEventListener\('click', openPeek\);/);
+  state.phase = 'wait';
+  api.openPeek();
+  assert.equal(el('#peek').hidden, true, '只在題目的畫面');
+  // 接線：按鈕、「關閉」、點字卡和標題以外的地方、鍵盤；換畫面就收起來；字卡的台羅也量
+  assert.match(PAGE_SCRIPT, /\$\('#peek-open'\)\.addEventListener\('click', openPeek\);/);
+  assert.match(PAGE_SCRIPT, /\$\('#peek-close'\)\.addEventListener\('click', closePeek\);/);
+  assert.match(PAGE_SCRIPT, /\$\('#peek'\)\.addEventListener\('click', \(e\) => \{ if \(!e\.target\.closest\('#peek-card \.stanza, #peek-h'\)\) closePeek\(\); \}\);/);
+  assert.match(PAGE_SCRIPT, /document\.addEventListener\('keydown', peekKeys\);/);
+  assert.match(pageFn('render'), /if \(p !== 'q'\) hidePeek\(\);/);
+  assert.match(pageFn('fitStanzas'), /document\.querySelectorAll\('#sing \.lines, #peek \.lines'\)/);
+  // CSS：蓋在紙紋（z-index: 9）上面；比畫面高就在這一層裡捲，開頭不會被切掉；平的
+  const style = PAGE.slice(PAGE.indexOf('<style>'), PAGE.indexOf('</style>'));
+  const css = style.slice(style.indexOf('/* ---------- 「他唱了什麼？」'), style.indexOf('/* ---------- 唱歌：'));
+  assert.match(css, /\.peek \{\s*position: fixed; inset: 0; z-index: 20;[^}]*overflow-y: auto; overscroll-behavior: contain;/);
+  assert.match(css, /\.peek-pane \{[^}]*margin: auto;/);
+  assert.match(css, /\.peek-open, \.peek-open body \{ overflow: hidden; \}/);
+  assert.ok(!/box-shadow|gradient|filter:/.test(css));
+});
+
+test('meet.html 開場：先說相褒歌是什麼，再說怎麼玩', () => {
+  const intro = PAGE.slice(PAGE.indexOf('<section class="screen intro" id="intro"'), PAGE.indexOf('<!-- 選角色'));
+  assert.match(intro, /<div class="leads">\s*<p class="lead">相褒歌是茶山上兩人即興對褒的歌謠，<span class="nb">你一葩、<\/span><span class="nb">我一葩，<\/span>互相傳遞心意。<\/p>\s*<p class="lead">走進茶園，扮成採茶的阿哥或阿妹。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。<\/p>\s*<\/div>\s*<button class="btn gold big" id="start" type="button">走進茶園<\/button>/);
+  assert.match(PAGE, /\.lead \.nb \{ display: inline-block; \}/, '「你一葩、我一葩」不從中間斷開');
 });
 
 test('meet.html：茶葉的標題換行換在逗號後面；念「誰唱」的那一行晚一拍才寫、換成字卡就清掉；「從頭開始」連點兩下不會跳過開場', () => {
@@ -1479,3 +2042,110 @@ test('build-site 的 PAGES 有 meet；dev-server 有 /meet；.vercelignore 有 d
   assert.match(demo, /href="meet\?demo=1">示範<\/a><a class="btn real" href="meet">真的精靈<\/a>/);
   assert.equal((demo.match(/<article class="card">/g) || []).length, 5);
 });
+
+/* ---------- meet.html 填字：場景（SilScene）這一邊的空格 ---------- */
+
+const HOLE_LINES = ['雲對山頂慢慢飛', '茶園開滿白茶花', '阿君問我心按怎', '親像茶湯滿一碗'];
+const HOLE_KEYS = [{ q: 1, line: 0, at: 2, len: 2, text: '山頂' }, { q: 2, line: 1, at: 5, len: 2, text: '茶花' }, { q: 3, line: 3, at: 2, len: 2, text: '茶湯' }];
+/** 很小的假 DOM：只夠場景的程式（SilScene）用——建元素、class、屬性、樣式變數、.a.b[x="y"] 這種選擇器 */
+function holeSceneDom(still) {
+  class El {
+    constructor(tag) {
+      this.tagName = tag; this.children = []; this.parentNode = null; this.attrs = {}; this._text = '';
+      const set = this._cls = new Set();
+      this.style = { props: {}, setProperty(k, v) { this.props[k] = v; } };
+      this.classList = {
+        add: (...c) => c.forEach((x) => set.add(x)), remove: (...c) => c.forEach((x) => set.delete(x)),
+        toggle: (c, on) => { const v = on === undefined ? !set.has(c) : !!on; if (v) set.add(c); else set.delete(c); return v; }, contains: (c) => set.has(c),
+      };
+    }
+    get className() { return [...this._cls].join(' '); }
+    set className(v) { this._cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach((c) => this._cls.add(c)); }
+    get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join('') : this._text; }
+    set textContent(v) { this.children.forEach((c) => { c.parentNode = null; }); this.children = []; this._text = String(v); }
+    appendChild(c) { if (c.parentNode) c.parentNode.children.splice(c.parentNode.children.indexOf(c), 1); c.parentNode = this; this.children.push(c); return c; }
+    remove() { if (this.parentNode) this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1); this.parentNode = null; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+    matches(sel) {
+      const m = sel.match(/^((?:\.[\w-]+)+)(?:\[([\w-]+)="([^"]*)"\])?$/);
+      assert.ok(m, `假 DOM 不認得 ${sel}`);
+      return m[1].split('.').filter(Boolean).every((c) => this._cls.has(c)) && (!m[2] || this.getAttribute(m[2]) === m[3]);
+    }
+    querySelectorAll(sel) { const out = []; const walk = (n) => n.children.forEach((c) => { if (c.matches(sel)) out.push(c); walk(c); }); walk(this); return out; }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+    get offsetWidth() { return 390; }
+    getBoundingClientRect() { return { left: 0, top: 0, width: 390, height: 360 }; }
+  }
+  const document = { createElement: (t) => new El(t), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+  const window = { matchMedia: () => ({ matches: !!still, addEventListener() {}, addListener() {} }), addEventListener() {}, getComputedStyle: () => ({ transform: 'none' }) };
+  new Function('window', 'document', 'Element', SCENE_JS)(window, document, function Element() {});
+  const scene = new El('div');
+  scene.className = 'sc-scene sc-who-girl';
+  scene.appendChild(new El('div')).className = 'sc-lyrics';
+  scene.appendChild(new El('div')).className = 'sc-fly';
+  return { El, scene, Scene: window.SilScene, lyrics: scene.querySelector('.sc-lyrics') };
+}
+
+test('meet.html 填字：場景的空格——那幾個字不飛、換成頁面給的記號；finish 直接排好；fill 放上字；沒有空格照舊', async () => {
+  const { El, scene, Scene, lyrics } = holeSceneDom(true);
+  assert.equal(typeof Scene.finish, 'function');
+  assert.equal(typeof Scene.fill, 'function');
+  const marks = [0, 1, 2].map(() => new El('span'));
+  const holes = HOLE_KEYS.map((k, i) => ({ line: k.line, at: k.at, len: k.len, pad: [0.6, 0.4], mark: marks[i] }));
+  await Scene.throwLines(scene, HOLE_LINES, { holes });   // 減少動態：馬上完成
+  assert.ok(lyrics.classList.contains('sc-has-holes'));
+  const wraps = scene.querySelectorAll('.sc-hole');
+  assert.equal(wraps.length, 3);
+  wraps.forEach((w, i) => {
+    assert.equal(w.getAttribute('data-i'), String(i), '照 holes 的順序編號');
+    assert.ok(w.classList.contains('is-on'), '空格出來了');
+    assert.equal(w.children[w.children.length - 1], marks[i], '頁面的記號放在空格裡（字的後面）');
+    assert.equal(w.style.props['--sc-pl'], '0.6em');
+    assert.equal(w.style.props['--sc-pr'], '0.4em');
+    const cells = w.querySelectorAll('.sc-ch');
+    assert.equal(cells.map((c) => c.textContent).join(''), HOLE_KEYS[i].text);
+    assert.ok(cells.every((c) => !c.classList.contains('is-on')), '空格裡的字還沒放上去');
+  });
+  const outside = scene.querySelectorAll('.sc-ch').filter((c) => !c._scHole);
+  assert.equal(outside.length, 28 - 6);
+  assert.ok(outside.every((c) => c.classList.contains('is-on')), '其他的字都落定');
+  assert.equal(lyrics.children.length, 4);
+  assert.equal(lyrics.children[0].getAttribute('aria-label'), HOLE_LINES[0], '整句的念法不變');
+  // 多留的寬度算進字級：一句 7 字＋兩段 1em 的空格 → 比 27px 小
+  const { scene: s2, Scene: Sc2, lyrics: l2 } = holeSceneDom(true);
+  const wide = ['一二三四五六七八九十', '甲乙丙丁', '春夏秋冬', '東西南北'];
+  await Sc2.throwLines(s2, wide, { holes: [{ line: 0, at: 0, len: 1, pad: [1, 1] }, { line: 0, at: 3, len: 1, pad: [1, 1] }, { line: 1, at: 0, len: 1, pad: [1, 1] }] });
+  assert.equal(l2.style.fontSize, '23.6px', '第一句 10 字（11.2em）＋兩段各多 2em：360 ÷ 15.2em');
+  // fill：第 1 個空格放上字
+  Scene.fill(scene, 1);
+  assert.ok(wraps[1].classList.contains('is-filled'));
+  assert.ok(wraps[1].querySelectorAll('.sc-ch').every((c) => c.classList.contains('is-on') && c.classList.contains('is-land')));
+  assert.ok(!wraps[0].classList.contains('is-filled'), '別的空格不動');
+  Scene.fill(scene, 9);   // 沒有這個空格：不出錯
+  // finish：還在跳進來（還沒吐字）就照 play 拿到的四句排好
+  const p = Scene.play(scene, 'girl', HOLE_LINES, { holes });
+  assert.equal(lyrics.children.length, 0, 'enter 先清空');
+  Scene.finish(scene);
+  assert.equal(scene.querySelectorAll('.sc-hole.is-on').length, 3);
+  assert.equal(scene.querySelectorAll('.sc-ch.is-on').length, 22);
+  assert.ok(!scene.classList.contains('is-singing'), '不喊了');
+  let done = false;
+  p.then(() => { done = true; });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(done, false, 'finish 之後，被打斷的那一次 play 不會完成');
+  // clear 之後 finish：沒有可排的，什麼都不做
+  Scene.clear(scene);
+  Scene.finish(scene);
+  assert.equal(lyrics.children.length, 0);
+  // 沒有空格：和以前一樣
+  await Scene.throwLines(scene, HOLE_LINES);
+  assert.ok(!lyrics.classList.contains('sc-has-holes'));
+  assert.equal(scene.querySelectorAll('.sc-hole').length, 0);
+  assert.equal(scene.querySelectorAll('.sc-ch.is-on').length, 28);
+  // CSS：空格在場景的那一段裡；頁面不碰 .sc-hole（只給 mark）
+  assert.match(SCENE_CSS, /\.sc-hole\{[^}]*padding:0 var\(--sc-pr,0\) 0 var\(--sc-pl,0\)/);
+  assert.match(SCENE_CSS, /\.sc-hole\.is-filled\{padding:0\}/);
+  assert.match(SCENE_CSS, /\.sc-lyrics\.sc-has-holes\{/);
+});
+
