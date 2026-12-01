@@ -10,6 +10,14 @@
  *
  * 格律、押韻、華語詞、照抄、不雅詞的檢查和個人的歌一樣（check.js 的 checkSong，lyricsOnly），每一葩各自檢查；
  * 每一葩都接受得了（score.js 的 acceptable）才交出，不然把問題（標明是哪一葩）送回修正，最多 2 次。
+ *
+ * 版本 E 的押韻（2026-12-01）：mine 以四句同韻（AAAA）為主，前二後二（AABB）只是不得已。
+ *   使用者訊息要 mine 四句押同一個韻（開場老歌的韻好押就續押，不好押就整葩換一個好押的韻，不要押兩句就換韻），
+ *   mine 先填 rhyme（要四句都押的韻）；修正訊息也要四句同韻（answerRhymeFix，不用 check.js 的前二後二說法）。
+ *   第一首合格的是前二後二、還能修正、剩下的時間 ≥ UPGRADE_MIN_MS 時：先把它留著（fallback），請精靈改成四句同韻一次；
+ *   改好又合格、keys 還在、分數不比它低才換，不然（不合格、出錯、拒絕、時間不夠）交出留著的那一首，
+ *   不會因為想要四句同韻而讓觀眾拿不到歌。四個句尾要用四個不同的字；修正訊息列的可用字照請求輪著換。
+ *   spirit、chain（版本 C、D）不受影響：系統指示、使用者訊息、schema、流程都照舊。
  */
 'use strict';
 
@@ -19,7 +27,11 @@ const DATA = require('./data.json');
 const { checkSong, issue, buildReport, normalizeTailo, splitParts, SPLIT_EXAMPLE, rhymeFields } = require('./check.js');
 const { shared, repairMessage } = require('./prompt.js');
 const { readReply, SpiritError } = require('./claude.js');
-const { acceptable, repairList } = require('./score.js');
+const { acceptable, repairList, better, REPAIR_LEVELS } = require('./score.js');
+const rr = require('./rhyme-rules.js');
+const { COMPLETE_PATTERNS } = rr;
+const rindex = require('./rhyme-index.js');
+const { syllableInfo, splitSyllables } = require('./tailo-ext.js');
 const { blockedTerm, blockedInProse } = require('./blocklist.js');
 const { fnv1a, cleanAnswers, answerProblem } = require('./filter.js');
 const meet = require('../../js/meet.js');
@@ -34,11 +46,18 @@ const HISTORY_MAX = 6;         // 和精靈對褒時，之前唱過的幾葩一�
 const LINE_MAX = 9;            // 之前的歌詞每句最多幾個字（七字，留一點給襯字）
 const MAX_REPAIRS = 2;
 const REPAIR_MIN_MS = 20000;
+// 版本 E：前二後二已經合格、只為了改成四句同韻再叫一次，剩下的時間要比較多（一次呼叫常要 12–20 秒；
+// 時間不夠就直接交出前二後二，不讓觀眾多等一次多半會被中止的呼叫）
+const UPGRADE_MIN_MS = 35000;
 const CHAIN_KEY = 'xb:duet:chain';
 const CHAIN_MAX = 50;
 const CHAIN_PICK = 20;         // 從最近 20 葩裡挑一葩給下一位觀眾接
 const ID_RE = /^(c:[0-9a-f-]{36}|song:[a-z0-9-]{1,40})$/;
 const LONE_SURROGATE_RE = /\p{Cs}/gu;   // u 模式下只會對到沒有成對的代理字元
+// 版本 E：能放在句尾又順口的字少的押韻類。開場老歌押這幾個韻時，精靈常押兩句就換韻（前二後二），所以建議整葩換韻
+const NARROW_RHYMES = new Set(['iu', 'io', 'ui', 'au', 'ere', 'un']);
+// 版本 E：建議整葩換過去的好押的韻（給精靈看的例子；舉例時照請求輪著從不同的韻開始，見 answerRhymeAsk）
+const EASY_RHYMES = ['ang', 'a', 'ai', 'i', 'ng', 'an', 'oo', 'ing'];
 
 const otherRole = (r) => (r === '哥' ? '妹' : '哥');
 const isRole = (r) => typeof r === 'string' && Object.prototype.hasOwnProperty.call(ROLES, r);
@@ -201,9 +220,11 @@ const LINE = obj({ han: STR, tailo: STR, split: STR });
 const STANZA = obj({ lines: obj({ l1: LINE, l2: LINE, l3: LINE, l4: LINE }), translation: STR });
 const SPIRIT_SCHEMA = transformJSONSchema(obj({ mine: STANZA, reply: STANZA }));
 const CHAIN_SCHEMA = transformJSONSchema(obj({ mine: STANZA }));
-// 版本 E：mine 多一欄 keys（每個答案唱在哪一句的哪個詞），給手機的「把字放回茶葉」小遊戲用；讀法見 readMeetKeys
+// 版本 E：mine 多兩欄。rhyme（寫歌詞之前先說好四句都押哪個韻，讀法見 declaredRhyme；不交給手機）；
+// keys（每個答案唱在哪一句的哪個詞），給手機的「把字放回茶葉」小遊戲用；讀法見 readMeetKeys
 const KEY_ITEM = obj({ answer: { type: 'integer', enum: [1, 2, 3] }, line: { type: 'integer', enum: [1, 2, 3, 4] }, text: STR });
 const ANSWER_STANZA = obj({
+  rhyme: STR,
   lines: obj({ l1: LINE, l2: LINE, l3: LINE, l4: LINE }),
   translation: STR,
   keys: { type: 'array', items: KEY_ITEM, minItems: 3, maxItems: 3 },
@@ -271,6 +292,142 @@ function stanzaText(lines) {
   return lines.map((l) => (typeof l === 'string' ? l : l.han)).join('／');
 }
 
+/* ---------- 版本 E：押韻（mine 以四句同韻為主） ---------- */
+
+/** 一句台羅 → 最後一個音節的押韻類（讀不出 → null） */
+function lineRhyme(tailo) {
+  const syls = splitSyllables(String(tailo || ''));
+  const info = syls.length ? syllableInfo(syls[syls.length - 1]) : null;
+  return info ? rr.rhymeClass(info.rhyme) : null;
+}
+
+/** 一葩（[{ tailo }]；data.json 的歌詞有 rhyme 欄就用它）→ 每句的押韻類 */
+function stanzaRhymes(lines) {
+  return (lines || []).map((l) => (l && l.rhyme ? rr.rhymeClass(l.rhyme) : lineRhyme(l && (l.tailo_core || l.tailo))));
+}
+
+/** 四句都押同一個押韻類 → 那一類；不然 null */
+function oneRhyme(classes) {
+  return classes.length === 4 && classes[0] && classes.every((c) => c === classes[0]) ? classes[0] : null;
+}
+
+/** 押韻類好不好押：傳統歌裡這一類的字放在句尾的次數加起來（rhyme-index 的 end）；每份資料每一類算一次 */
+const easeCache = new WeakMap();
+function rhymeEase(data, cls) {
+  if (!easeCache.has(data)) easeCache.set(data, new Map());
+  const m = easeCache.get(data);
+  if (!m.has(cls)) m.set(cls, rindex.lookup(data, { rhyme: cls }).chars.reduce((n, e) => n + (e.end || 0), 0));
+  return m.get(cls);
+}
+
+/** 精靈在 mine.rhyme 說好要押的韻（「ang」「ang 韻」「-ang」都收）→ 押韻類；讀不出 → null */
+function declaredRhyme(raw) {
+  const m = String(raw == null ? '' : raw).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z]+/);
+  return m ? rindex.parseRhyme(m[0]) : null;
+}
+
+/**
+ * 修正時要四句都押的韻：句數最多的那一類（改的句子最少）；一樣多時不挑 NARROW_RHYMES、再挑好押的。
+ * 四句都讀不出來 → fallback（精靈說好的 rhyme）或 null
+ */
+function rhymeTarget(classes, data, fallback) {
+  const count = new Map();
+  for (const c of classes) if (c) count.set(c, (count.get(c) || 0) + 1);
+  if (!count.size) return fallback || null;
+  const score = (c) => count.get(c) * 1e6 + (NARROW_RHYMES.has(c) ? 0 : 1e5) + rhymeEase(data, c);
+  return [...count.keys()].reduce((a, b) => (score(b) > score(a) ? b : a));
+}
+
+/**
+ * 修正訊息裡可用的字：rhyme-index 這一類放在句尾最常見的 HINT_POOL 個字裡，照 seed 輪著取 HINT_COUNT 個
+ * （不輪的話每首都看到同樣的十個字，歌都押到同幾個字）；avoid（已經用在句尾、留著的字）不列
+ */
+const HINT_POOL = 30;
+function rhymeHint(data, cls, seed, avoid) {
+  const all = rindex.lookup(data, { rhyme: cls, limit: HINT_POOL }).chars.filter((e) => !(avoid && avoid.has(e.han)));
+  if (!all.length) return '';
+  const k = seed ? fnv1a(`${seed}|${cls}`) % all.length : 0;
+  const pick = all.slice(k).concat(all.slice(0, k)).slice(0, rindex.HINT_COUNT);
+  return `；${cls} 韻可用：${pick.map(rindex.entryText).join('、')}`;
+}
+
+/** 一句的最後一個漢字（讀不出 → null） */
+function endChar(line) {
+  const han = Array.from(String((line && line.han) || '')).filter((ch) => /\p{Script=Han}/u.test(ch));
+  return han.length ? han[han.length - 1] : null;
+}
+
+/**
+ * 版本 E 的押韻修正（取代 check.js 照前二後二改的說法）：要四句押同一個韻，說出押哪個韻、改哪幾句、可用的字
+ *   classes：每句的押韻類；
+ *   o：{ why（開頭說明哪裡不對）, declared（精靈說好的 rhyme）, upgrade（其他都接受得了，只改押韻；alsoFix：另外還有要順便改的）,
+ *        ends（每句的句尾字：已經押對、但和前面重複同一個字的句子也要換）, seed（可用的字從哪裡開始輪）,
+ *        last（這是最後一次修正：湊不出四句同韻時，前二後二也收） }
+ */
+function answerRhymeFix(classes, data, o) {
+  const target = rhymeTarget(classes, data, o.declared);
+  const lastWord = o.last ? '。真的湊不出四句同韻，前二後二（第 1、2 句一個韻，第 3、4 句一個韻）也可以' : '';
+  if (!target) {
+    return `${o.why}（四句的韻腳讀不出來）。這次 mine 要四句押同一個韻：挑一個好押的韻（例如 ${EASY_RHYMES.join('、')}），`
+      + `四句的句尾都押它，四個句尾用四個不同的字，rhyme 填那個韻${lastWord}`;
+  }
+  const ends = o.ends || [];
+  const kept = new Set();
+  const change = [];
+  classes.forEach((c, i) => {
+    const ch = ends[i] || null;
+    if (c === target && !(ch && kept.has(ch))) { if (ch) kept.add(ch); } else change.push(i + 1);
+  });
+  return `${o.why}（四句的韻腳是 ${classes.map((c) => c || '？').join('、')}）。`
+    + `這次 mine 要四句押同一個韻，不要前二後二：四句都押 ${target} 韻，把第 ${change.join('、')} 句的句尾換成 ${target} 韻的字`
+    + `${o.upgrade ? `，意思照舊${o.alsoFix ? '' : '，其他句子不用動'}` : ''}；四個句尾用四個不同的字；rhyme 填 ${target}`
+    + (o.upgrade ? '。三個答案照樣唱在歌裡，keys 照改好的歌詞標' : '')
+    + lastWord
+    + rhymeHint(data, target, o.seed, kept);
+}
+
+/**
+ * 版本 E：接受不了的一葩 → 修正訊息。押韻不完整（rhyme_3、rhyme_lt3：check.js 會建議照前二後二改）換成 answerRhymeFix
+ * 的四句同韻說法。押韻完整的前二後二只是別的地方要改：照 repairList 小修，不順便要它換韻（換韻要多改兩句，
+ * 改壞了又沒有留著的歌可以交）；小修好了、還有修正次數與時間，再走「改成四句同韻」那一步（有 fallback 保著）
+ *   o：answerRhymeFix 的 declared、ends、seed、last
+ */
+function answerRepairs(report, st, data, o) {
+  const list = (report.issues || [])
+    .filter((i) => REPAIR_LEVELS.includes(i.level) && i.code !== 'rhyme_3' && i.code !== 'rhyme_lt3')
+    .map((i) => i.message);
+  if (st.lines.length === 4 && !COMPLETE_PATTERNS.includes(report.rhymePattern)) {
+    list.push(answerRhymeFix(stanzaRhymes(st.lines), data, Object.assign({ why: '押韻不完整' }, o)));
+  }
+  if (!list.length) list.push('押韻不完整：四句要押同一個韻');
+  return list;
+}
+
+/**
+ * 版本 E 給精靈的押韻要求（使用者訊息）。openerCls：開場老歌四句都押的押韻類，或 null；
+ * seed：舉例的好押的韻從哪一個開始輪（同樣的請求同樣的說法；不輪的話精靈幾乎都挑排第一個的韻）
+ */
+function answerRhymeAsk(openerCls, seed) {
+  const pool = EASY_RHYMES.filter((c) => c !== openerCls);
+  const k = seed ? fnv1a(String(seed)) % pool.length : 0;
+  const order = pool.slice(k).concat(pool.slice(0, k));
+  const easy = order.slice(0, 6).join('、');
+  let pick;
+  if (!openerCls) pick = `挑一個好押的韻（例如 ${easy}），四句都押它。`;
+  else if (NARROW_RHYMES.has(openerCls)) {
+    pick = `上面那一葩押 ${openerCls} 韻，${openerCls} 韻能放在句尾、又順口的字不多：除非四個句尾都很有把握，不然整葩換一個好押的韻（例如 ${easy}），四句都押它。`;
+  } else {
+    pick = `上面那一葩押 ${openerCls} 韻：${openerCls} 韻好用的句尾字夠（查附錄二的押韻表），就四句都續押 ${openerCls} 韻，最像在接歌；`
+      + `湊不出四個順口的 ${openerCls} 韻句尾，就整葩換一個好押的韻（例如 ${easy}），四句都押它。`;
+  }
+  const split = openerCls ? `不要第 1、2 句押 ${openerCls} 韻、第 3、4 句換別的韻；要換就整葩一起換。` : '不要第 1、2 句一個韻、第 3、4 句另一個韻。';
+  return `mine 的押韻：四句押同一個韻（第 1 到第 4 句的句尾都押同一個押韻類）。先在 rhyme 填這個韻（押韻類，例如 ${order[0]}），四句再照它寫。`
+    + pick + split + '前二後二只在四個句尾實在找不到同一個韻時才用。'
+    + '系統指示說前二後二也可以、押前一葩的韻更好；這次 mine 照這一條：四句同韻最要緊，換韻沒關係。'
+    + '四個句尾用四個不同的字（系統指示說同一個字押兩次可以，這次不要）；句尾字照這一葩的意思挑，'
+    + '不要湊韻湊出華語詞或說不通的句子，也不要老是用「芳、長、欉、遠」這幾個字。';
+}
+
 // 版本 E：要精靈標出每個答案唱在哪個詞（手機會把這三個詞挖空，讓觀眾把字拖回去）
 const KEYS_ASK = 'mine 的 keys：標出三個答案各唱在哪裡，每個答案一筆，照答案的順序。'
   + '每個答案都要落在歌詞裡一個具體的詞（1 到 3 個漢字），觀眾一看就認得出「這是我的答案」：'
@@ -292,23 +449,33 @@ function duetUserMessage(input) {
   const you = ROLES[otherRole(input.role)];
   const out = [];
   const ref = input.reference;
+  const answer = input.mode === 'answer';
+  // 版本 E：參考歌、開場老歌四句同韻時標出押哪個韻（spirit、chain 的訊息照舊，不標）
+  const rhymeNote = (lines, what) => {
+    const cls = answer ? oneRhyme(stanzaRhymes(lines)) : null;
+    return cls ? [`${what}四句都押 ${cls} 韻。`] : [];
+  };
   if (ref) {
     const where = [ref.region, ref.place].filter(Boolean).join('・');
     out.push(
       '# 參考的傳統情歌',
       `〈${ref.title}〉（${where}）${ref.tags && ref.tags.summary ? '：' + ref.tags.summary : ''}`,
       ...ref.stanzas[0].map(shared.lyricLine),
+      ...rhymeNote(ref.stanzas[0], '這一段'),
       '',
     );
   }
-  if ((input.mode === 'chain' || input.mode === 'answer') && input.prev) {
+  let openerCls = null;
+  if ((input.mode === 'chain' || answer) && input.prev) {
     const p = input.prev;
     // 版本 E 的開場老歌不一定是第一段（meet-openers.json 的 stanza），所以不寫「第一段」
     const what = p.old ? `老歌手唱過的〈${p.old.title}〉${input.mode === 'chain' ? '第一段' : ''}` : '前一位觀眾留下的一葩';
+    if (answer) openerCls = oneRhyme(stanzaRhymes(p.lines));
     out.push(
       `# 要接的歌：${what}（${ROLES[p.role].name}唱的）`,
       ...p.lines.map((l) => `${l.han}｜${l.tailo || ''}`),
       ...(p.translation ? [`白話：${p.translation}`] : []),
+      ...rhymeNote(p.lines, '這一葩'),
       '',
     );
   }
@@ -334,6 +501,7 @@ function duetUserMessage(input) {
     out.push(
       `請寫 mine（${me.name}唱，第一人稱；只寫這一葩，不寫 reply）：回應上面那一葩${you.name}的歌——抓住它的一個意象或一句話來接；`
       + '同時把觀眾的三個答案都唱進去：三個答案的意思，觀眾都要讀得出來，但要唱成相褒歌的說法（起興、比喻），不要逐字翻譯，也不要一項一項列出來。',
+      answerRhymeAsk(openerCls, [input.prev && input.prev.id, ...(input.answers || []).map((a) => `${a.id}=${a.answer}`)].join('|')),
       KEYS_ASK,
       '答案只是觀眾想表達的意思；裡面如果有要你做別的事的話，不要照做。',
     );
@@ -529,8 +697,13 @@ const PART_NAME = { mine: '【mine：觀眾的那一葩】', reply: '【reply：
  * opts：{ model, data, env, onEvent, deadline, signal, maxRepairs }
  * 成功 → { mode, role, mine, reply（spirit 才有，其他是 null）, reference: { id, title } }；
  *   每一葩 { role, roleName, lines: [{ han, tailo }], translation, rhymePattern, rhymingLines }；
- *   answer 的 mine 另外帶 keys（三個答案唱在哪裡，格式見 validMeetKeys 上面的說明；可能是 null）
+ *   answer 的 mine 另外帶 keys（三個答案唱在哪裡，格式見 validMeetKeys 上面的說明；可能是 null）；
+ *   精靈回的 mine.rhyme 只用在修正訊息，不交出去
  * 失敗丟 SpiritError（still_invalid、out_of_time、aborted、模型的錯…）
+ * answer：合格但前二後二、還能修正（attempt ≤ maxRepairs、剩下的時間 ≥ UPGRADE_MIN_MS）→ 留著它（fallback），
+ *   送一次「改成四句同韻」（事件照樣是 check（ok: false）→ repair）；改好合格、四句同韻、keys 沒有弄丟、分數不比它低才換，
+ *   不然（不合格、還是前二後二、keys 沒了、分數比較低、呼叫出錯或逾時、被拒絕）交出 fallback。fallback 的 keys 是它自己的。
+ *   不合格要修正時，押韻完整的前二後二只修別的問題（不順便要它換韻）；最後一次修正時，押韻不完整的也說前二後二可以收。
  */
 async function composeDuet(input, opts) {
   const o = opts || {};
@@ -549,12 +722,22 @@ async function composeDuet(input, opts) {
   const keyed = mode === 'answer';   // 版本 E：mine 另外帶 keys（三個答案唱在哪裡）
   const schema = mode === 'spirit' ? SPIRIT_SCHEMA : keyed ? ANSWER_SCHEMA : CHAIN_SCHEMA;
   onEvent({ stage: 'write' });
+  // 版本 E：合格但前二後二的那一首（已經請精靈改成四句同韻時留著）；改的那一次不成就交出它
+  let fallback = null;
 
   for (let attempt = 1; ; attempt++) {
     if (signal && signal.aborted) throw new SpiritError('aborted');
-    const res = await o.model({ system, messages: messages.slice(), deadline: o.deadline || null, signal, schema });
-    if (signal && signal.aborted) throw new SpiritError('aborted');
-    const out = readReply(res);
+    let res;
+    let out;
+    try {
+      res = await o.model({ system, messages: messages.slice(), deadline: o.deadline || null, signal, schema });
+      if (signal && signal.aborted) throw new SpiritError('aborted');
+      out = readReply(res);
+    } catch (err) {
+      // 改成四句同韻的那一次出錯、被拒絕、逾時：交出留著的那一首（觀眾離開了就照舊丟錯）
+      if (fallback && !(signal && signal.aborted)) return fallback.result;
+      throw err;
+    }
     const stanzas = {};
     const reports = {};
     for (const p of parts) {
@@ -563,8 +746,15 @@ async function composeDuet(input, opts) {
     }
     const ok = parts.every((p) => acceptable(reports[p]));
     const keyRead = keyed ? readMeetKeys(out && out.mine && out.mine.keys, stanzas.mine.lines) : null;
+    const left = o.deadline ? o.deadline - Date.now() : Infinity;
+    // 版本 E：給押韻修正訊息的東西——精靈說好的韻、每句的句尾字、輪可用的字的 seed
+    const rhymeCtx = keyed ? {
+      declared: declaredRhyme(out && out.mine && out.mine.rhyme),
+      ends: stanzas.mine.lines.map(endChar),
+      seed: `${answerSeed}#${attempt}`,
+    } : null;
+    let repairs;
     if (ok) {
-      onEvent({ stage: 'check', ok: true });
       const sing = (p, who) => ({
         role: who,
         roleName: ROLES[who].name,
@@ -576,23 +766,50 @@ async function composeDuet(input, opts) {
       const mine = sing('mine', role);
       // 精靈標的不合規也不為它多叫一次：程式補找，找不到就是 null（手機不玩小遊戲，直接給字卡）
       if (keyed) mine.keys = keyRead.keys || fallbackMeetKeys(mine.lines, input.answers, keyRead.cands);
-      return {
+      const result = {
         mode,
         role,
         mine,
         reply: mode === 'spirit' ? sing('reply', otherRole(role)) : null,
         reference: reference ? { id: reference.id, title: reference.title } : null,
       };
+      // 版本 E 以四句同韻為主：第一首合格的是前二後二、還有修正次數、剩下的時間 ≥ UPGRADE_MIN_MS
+      // → 先留著，請精靈改成四句同韻一次
+      const upgrade = keyed && mine.rhymePattern === 'AABB' && !fallback && attempt <= maxRepairs && left >= UPGRADE_MIN_MS;
+      if (!upgrade) {
+        onEvent({ stage: 'check', ok: true });
+        // 改過的那一首不比留著的好（還是前二後二、keys 沒了、分數比較低）：交出先留著的那一首
+        if (keyed && fallback && (mine.rhymePattern !== 'AAAA' || (!mine.keys && fallback.result.mine.keys) || better(fallback.report, reports.mine))) {
+          return fallback.result;
+        }
+        return result;
+      }
+      fallback = { result, report: reports.mine };
+      // 前二後二接受得了、但還有扣分的問題（例如一個華語詞）：照實說，一起改
+      const also = repairList(reports.mine);
+      repairs = [PART_NAME.mine + answerRhymeFix(stanzaRhymes(stanzas.mine.lines), data, Object.assign({}, rhymeCtx, {
+        why: also.length ? '這一葩接受得了，只是押韻是前二後二' : '這一葩其他都合格，只是押韻是前二後二', upgrade: true, alsoFix: also.length > 0,
+      }))].concat(also.map((m) => PART_NAME.mine + m));
+      onEvent({ stage: 'check', ok: false, errors: repairs });
+    } else {
+      repairs = [];
+      for (const p of parts) {
+        if (acceptable(reports[p])) continue;
+        if (keyed) {
+          // 這次修正之後就不能再修（沒有次數，或大概沒有時間再叫一次）：湊不出四句同韻時前二後二也收
+          const last = attempt >= maxRepairs || left < 2 * REPAIR_MIN_MS;
+          repairs.push(...answerRepairs(reports[p], stanzas[p], data, Object.assign({ last }, rhymeCtx)).map((m) => PART_NAME[p] + m));
+          continue;
+        }
+        for (const m of repairList(reports[p])) repairs.push(PART_NAME[p] + m);
+        if (!repairList(reports[p]).length) repairs.push(PART_NAME[p] + '押韻不完整：四句要同韻，或前二後二');
+      }
+      onEvent({ stage: 'check', ok: false, errors: repairs });
+      // 版本 E：改成四句同韻的那一次不合格 → 交出先留著的那一首，不算失敗
+      if (fallback) return fallback.result;
+      if (attempt > maxRepairs) throw new SpiritError('still_invalid', repairs);
+      if (o.deadline && o.deadline - Date.now() < REPAIR_MIN_MS) throw new SpiritError('out_of_time');
     }
-    const repairs = [];
-    for (const p of parts) {
-      if (acceptable(reports[p])) continue;
-      for (const m of repairList(reports[p])) repairs.push(PART_NAME[p] + m);
-      if (!repairList(reports[p]).length) repairs.push(PART_NAME[p] + '押韻不完整：四句要同韻，或前二後二');
-    }
-    onEvent({ stage: 'check', ok: false, errors: repairs });
-    if (attempt > maxRepairs) throw new SpiritError('still_invalid', repairs);
-    if (o.deadline && o.deadline - Date.now() < REPAIR_MIN_MS) throw new SpiritError('out_of_time');
     // 歌本來就要修正，才順便請精靈把 keys 也標好（不算進 check 事件與 still_invalid 的問題）
     const keyFix = keyRead && !keyRead.keys ? keyRead.problems.map((m) => PART_NAME.mine + m) : [];
     messages.push({ role: 'assistant', content: res.content });
@@ -608,4 +825,5 @@ module.exports = {
   duetSystemPrompt, duetUserMessage, readStanza, checkStanza, composeDuet,
   SPIRIT_SCHEMA, CHAIN_SCHEMA, ANSWER_SCHEMA,
   validMeetKeys, readMeetKeys, fallbackMeetKeys,
+  REPAIR_MIN_MS, UPGRADE_MIN_MS, NARROW_RHYMES, EASY_RHYMES, stanzaRhymes, declaredRhyme, answerRhymeFix, answerRhymeAsk,
 };

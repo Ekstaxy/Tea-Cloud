@@ -325,7 +325,11 @@ test('茶園相逢：給精靈的訊息帶開場老歌的四句、三題的問�
     assert.match(msg, /^# 參考的傳統情歌\n/);
     assert.ok(msg.includes(`# 要接的歌：老歌手唱過的〈${opener.old.title}〉（${duet.ROLES[opener.role].name}唱的）`), msg);
     for (const l of opener.lines) assert.ok(msg.includes(`${l.han}｜${l.tailo}`), l.han);
-    assert.ok(msg.includes(`白話：${opener.translation}`));
+    // 開場老歌四句同韻：白話後面標出押哪個韻（版本 E 要 mine 也四句押同一個韻，見 meet-keys.test.js 的「押韻（E）」）
+    assert.ok(msg.includes(`白話：${opener.translation}
+這一葩四句都押 ${duet.stanzaRhymes(opener.lines)[0]} 韻。
+
+# 觀眾：`), msg);
     const singer = duet.ROLES[opener.role].name;
     // 問法裡的「他／她」是誰、三個答案就是觀眾想說的話（系統指示講的是「觀眾想說的話」），接著剛好三行答案
     assert.ok(msg.includes([
