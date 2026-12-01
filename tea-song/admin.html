@@ -1,0 +1,1296 @@
+<title>茶山後台</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
+<style>
+/* 茶山後台（/admin）：現場工作人員用的工具頁，不連到任何觀眾的頁面。
+   給字／拿掉字、看投影幕上最新的歌與以往的歌、看詞庫、選投影幕版面、馬上寫一首新歌。API 是 /api/admin（CENTRAL-SPEC.md「後台 /admin」）。
+   美術照 ART-DIRECTION.md（茶褐底、米白的剪紙、茶菁綠的主要按鈕、赭金圖釘、藥丸標籤），但這是工具：清楚、好按優先，裝飾很少。 */
+:root {
+  --ground: #695B3F;
+  --ground-deep: #4A4029;
+  --ground-dark: #332C1B;
+  --paper: #F4F1EA;
+  --paper-2: #E8E2D3;
+  --green: #A8BA56;
+  --green-2: #C6D283;
+  --green-deep: #55632A;
+  --ink: #3B3220;
+  --ink-2: #695B3F;
+  --ochre: #BF9A52;
+  --ochre-light: #EBD9AC;
+  --peach: #F0B49E;
+  --rose: #A84A35;
+  --grey: #C2BCB9;
+  --font-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-song: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--paper); background: var(--ground);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.7;
+}
+/* 紙紋與摺痕：很淡，不擋點擊 */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; mix-blend-mode: multiply; opacity: 0.35;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.10) 50%, transparent calc(50% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { line-height: 1.3; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.card :focus-visible, dialog :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 剪紙 ---------- */
+.cut   { clip-path: polygon(14px 0, calc(100% - 24px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 16px) 100%, 10px 100%, 0 calc(100% - 22px), 0 12px); }
+.cut-b { clip-path: polygon(22px 0, calc(100% - 12px) 0, 100% 14px, 100% calc(100% - 20px), calc(100% - 26px) 100%, 14px 100%, 0 calc(100% - 10px), 0 20px); }
+.cut-c { clip-path: polygon(10px 0, calc(100% - 18px) 0, 100% 10px, 100% calc(100% - 16px), calc(100% - 10px) 100%, 20px 100%, 0 calc(100% - 14px), 0 16px); }
+
+/* ---------- 按鈕 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; min-height: 46px; padding: 8px 20px;
+  border: 0; cursor: pointer; font-weight: 700; letter-spacing: 0.06em; text-align: center; line-height: 1.3;
+  background: var(--green); color: var(--ink);
+  clip-path: polygon(8px 0, calc(100% - 12px) 0, 100% 9px, 100% calc(100% - 7px), calc(100% - 9px) 100%, 6px 100%, 0 calc(100% - 10px), 0 7px);
+}
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+.btn:hover:not(:disabled) { background: var(--green-2); }
+.btn:disabled { background: var(--grey); color: var(--ink-2); cursor: default; }
+.btn.big { min-height: 54px; font-size: 1.08rem; padding: 10px 26px; }
+/* 次要：藥丸 */
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px; border-radius: 999px;
+  border: 2px solid var(--ink-2); background: transparent; color: var(--ink-2); font-weight: 700; cursor: pointer; letter-spacing: 0.04em; line-height: 1.2;
+}
+.pill-btn:hover:not(:disabled) { background: var(--paper-2); }
+.pill-btn:disabled { opacity: 0.5; cursor: default; }
+.pill-btn.danger { border-color: var(--rose); color: var(--rose); }
+.pill-btn.small { min-height: 40px; padding: 4px 14px; font-size: 0.92rem; }
+.on-ground .pill-btn, .bar .pill-btn { border-color: var(--paper); color: var(--paper); }
+.on-ground .pill-btn:hover:not(:disabled), .bar .pill-btn:hover:not(:disabled) { background: rgba(244, 241, 234, 0.12); }
+
+/* 藥丸標籤 */
+.tag { display: inline-flex; align-items: center; gap: 0.3em; border-radius: 999px; padding: 1px 11px; font-size: 0.85rem; font-weight: 700; line-height: 1.6;
+  background: var(--paper); color: var(--ink-2); white-space: nowrap; }
+.card .tag { background: var(--ink-2); color: var(--paper); }
+.card .tag.green, .tag.green { background: var(--green); color: var(--ink); }
+.card .tag.ochre, .tag.ochre { background: var(--ochre); color: var(--ink); }
+.card .tag.peach, .tag.peach { background: var(--peach); color: var(--ink); }
+.card .tag.line { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+
+/* 圖釘（第幾首） */
+.pin { position: relative; display: inline-grid; place-items: center; flex: none; min-width: 2.3em; height: 2.3em; padding: 0 0.35em; border-radius: 999px;
+  background: var(--ochre); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 0.9rem; line-height: 1; }
+.pin::after { content: ""; position: absolute; left: 10%; bottom: -10%; width: 32%; height: 32%; background: var(--ochre); clip-path: polygon(0 100%, 30% 0, 100% 40%); }
+
+/* ---------- 登入 ---------- */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.login-box { width: min(420px, 100%); display: grid; gap: 22px; }
+.login-title { justify-self: start; background: var(--paper); color: var(--ink-2); padding: 18px 26px 20px; transform: rotate(-3deg); margin-left: 6px;
+  font-family: var(--font-display); font-weight: 900; font-size: 1.8rem; letter-spacing: 0.12em; }
+.login form { background: var(--paper); color: var(--ink); padding: 26px 22px 24px; display: grid; gap: 14px; }
+.login label { font-weight: 700; color: var(--ink-2); letter-spacing: 0.12em; }
+.field { width: 100%; min-height: 48px; padding: 10px 14px; border: 2px solid var(--ink-2); border-radius: 0; background: #fff; color: var(--ink); }
+.field:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 1px; }
+.login .note { color: var(--ink-2); font-size: 0.9rem; }
+
+/* ---------- 上面的狀態列 ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20; background: var(--ground-dark); color: var(--paper);
+  padding: 8px max(16px, env(safe-area-inset-left)) 8px max(16px, env(safe-area-inset-right));
+}
+.bar-in { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.bar-title { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.12em; margin-right: 4px; font-size: 1.05rem; }
+.bar .tag.gen { background: var(--green); color: var(--ink); }
+.bar .tag.cool { background: var(--peach); color: var(--ink); }
+.bar .updated { color: var(--ochre-light); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.bar .spacer { flex: 1; }
+.banner { max-width: 1280px; margin: 6px auto 0; background: var(--paper); color: var(--rose); font-weight: 700; padding: 6px 14px; font-size: 0.92rem; }
+
+/* ---------- 版面：手機一欄；寬螢幕兩欄（左：給字、字詞、紀錄；右：目前的歌、版面、以往的歌） ---------- */
+.main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
+.col { display: contents; }
+#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-log { order: 6; }
+@media (min-width: 900px) {
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 24px; padding: 24px 24px 72px; }
+  .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+}
+
+.card { background: var(--paper); color: var(--ink); padding: 20px 18px 22px; display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 600px) { .card { padding: 24px 26px 26px; } }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.card h2 { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; letter-spacing: 0.1em; color: var(--ink-2); }
+.card h2 .hl { background: var(--green); color: var(--ink); padding: 0 0.2em; }
+.card .sub { color: var(--ink-2); font-size: 0.9rem; }
+.hint { color: var(--ink-2); font-size: 0.9rem; line-height: 1.6; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.msg { font-size: 0.95rem; font-weight: 700; line-height: 1.5; }
+.msg:empty { display: none; }
+.msg.ok { color: var(--green-deep); }
+.msg.err { color: var(--rose); }
+.msg.info { color: var(--ink-2); }
+.empty { color: var(--ink-2); background: var(--paper-2); padding: 14px 16px; line-height: 1.6; }
+
+/* ---------- 給字 ---------- */
+textarea.field { min-height: 108px; resize: vertical; font-family: var(--font-song); font-weight: 700; font-size: 1.15rem; line-height: 1.6; }
+textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; font-size: 0.95rem; color: #A9A196; opacity: 1; }
+.count-line { color: var(--ink-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.result { display: grid; gap: 8px; }
+.result .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-song); font-weight: 900; font-size: 1.05rem; background: var(--green); color: var(--ink); padding: 2px 12px; border-radius: 999px; }
+.rejects { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rejects li { color: var(--rose); font-weight: 700; }
+.rejects b { font-family: var(--font-song); color: var(--ink); background: var(--paper-2); padding: 0 6px; margin-right: 6px; }
+
+/* ---------- 歌 ---------- */
+.song { display: grid; gap: 12px; }
+.song-head { display: flex; align-items: center; gap: 12px; }
+.song-title { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: 0.08em; color: var(--ink); }
+.song-time { color: var(--ink-2); font-size: 0.88rem; }
+.lines { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lines li { display: grid; }
+.lines .h { font-family: var(--font-song); font-weight: 900; font-size: clamp(1.2rem, 5.6vw, 1.6rem); letter-spacing: 0.12em; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.lines .h .aud { background: var(--green); padding: 0 0.04em; }
+.lines .t { font-family: var(--font-latin); color: var(--ink-2); font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.translation { color: var(--ink-2); line-height: 1.7; }
+.song-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--ink-2); font-size: 0.9rem; }
+.song-meta .used b { background: var(--green); color: var(--ink); padding: 0 4px; font-weight: 700; }
+.song.fresh { animation: fresh 2.4s ease-out 1; }
+@keyframes fresh { 0%, 30% { background: var(--green-2); } 100% { background: transparent; } }
+.song-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 4px; }
+.refresh-note { color: var(--ink-2); font-size: 0.9rem; }
+
+/* 以往的歌 */
+.past { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.past > li { border-top: 2px dashed var(--paper-2); padding-top: 12px; display: grid; gap: 8px; }
+.past > li:first-child { border-top: 0; padding-top: 0; }
+.past .lines .h { font-size: 1.1rem; }
+.past .lines { gap: 4px; }
+.past-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.past-head .song-title { font-size: 1rem; }
+.past-group { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.18em; font-size: 0.9rem; color: var(--ink-2); padding-top: 6px; }
+.han-only { font-family: var(--font-song); font-weight: 700; color: var(--ink); line-height: 1.6; }
+/* 以往的歌：先收起來（題目、時間、第一句），點開才看全部 */
+.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px 10px; min-height: 48px; padding: 2px 0; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "看全部"; margin-left: auto; flex: none; font-size: 0.85rem; font-weight: 700; color: var(--ink-2);
+  border: 1.5px solid var(--ink-2); border-radius: 999px; padding: 0 10px; line-height: 1.7; }
+.fold[open] > summary::after { content: "收起來"; }
+.fold[open] .first { display: none; }
+.fold > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.fold .sum { display: grid; min-width: 0; }
+.fold .sum .song-title { font-size: 1rem; }
+.fold .first { font-family: var(--font-song); font-weight: 700; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold > .song { padding-top: 8px; }
+.fold.gone .song-title { text-decoration: line-through; color: var(--ink-2); }
+.show-all { justify-self: start; }
+
+/* ---------- 字詞 ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button {
+  min-height: 42px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--ink-2); background: transparent; color: var(--ink-2);
+  font-weight: 700; cursor: pointer; letter-spacing: 0.04em;
+}
+.tabs button[aria-selected="true"] { background: var(--ink-2); color: var(--paper); }
+.tabs .n { font-family: var(--font-latin); font-variant-numeric: tabular-nums; margin-left: 4px; font-weight: 600; }
+.words { margin: 0; padding: 0; list-style: none; display: grid; }
+.words li { display: flex; align-items: center; gap: 8px 10px; padding: 8px 0; border-top: 1px solid var(--paper-2); min-height: 56px; }
+.words li:first-child { border-top: 0; }
+.words .idx { width: 1.6em; flex: none; text-align: right; color: var(--ink-2); font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.words .w { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.words .han { font-family: var(--font-song); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.08em; color: var(--ink); overflow-wrap: anywhere; }
+.words .tl { font-family: var(--font-latin); color: var(--ink-2); font-size: 0.85rem; }
+.words .meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 0.85rem; color: var(--ink-2); }
+.words .x { font-family: var(--font-latin); font-weight: 600; color: var(--ink); }
+
+/* ---------- 版面 ---------- */
+.seg { display: inline-grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink-2); border-radius: 999px; overflow: hidden; width: min(100%, 360px); }
+.seg label { position: relative; display: grid; place-items: center; min-height: 46px; cursor: pointer; font-weight: 700; color: var(--ink-2); letter-spacing: 0.08em; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--ink-2); color: var(--paper); }
+.seg label:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: -5px; }
+.half-opts { display: grid; gap: 14px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.half-opts legend { padding: 0; }
+.opt { display: grid; gap: 6px; }
+.opt > span { font-weight: 700; color: var(--ink-2); letter-spacing: 0.06em; }
+.slider { display: flex; align-items: center; gap: 12px; }
+.slider input[type="range"] { flex: 1; min-width: 0; height: 44px; accent-color: var(--green-deep); }
+.slider output { min-width: 3.2em; font-family: var(--font-latin); font-weight: 600; font-variant-numeric: tabular-nums; }
+.preview { display: flex; width: min(100%, 320px); aspect-ratio: 16 / 9; border: 2px solid var(--ink); background: var(--ground-deep); }
+.preview .b { background: #000; flex: none; }
+.preview .r { flex: 1; display: grid; place-items: center; padding: 6%; }
+.preview .r i { display: block; width: 100%; height: 70%; background: var(--paper); }
+.preview.full .b { display: none; }
+.pot-field { display: flex; align-items: center; gap: 10px; }
+.pot-field .field { width: 7em; min-height: 46px; }
+.now-display { background: var(--paper-2); padding: 10px 14px; line-height: 1.6; }
+.now-display b { color: var(--ink); }
+
+/* ---------- 紀錄 ---------- */
+.log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; }
+.log li { display: flex; gap: 10px; }
+.log time { flex: none; color: var(--ink-2); font-family: var(--font-latin); font-variant-numeric: tabular-nums; }
+
+/* ---------- 確認的對話框 ---------- */
+dialog { border: 0; padding: 0; background: transparent; color: var(--ink); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
+.dlg { background: var(--paper); padding: 24px 22px 22px; display: grid; gap: 14px; }
+.dlg h3 { font-family: var(--font-display); font-weight: 900; font-size: 1.2rem; letter-spacing: 0.08em; color: var(--ink); }
+.dlg h3 b { font-family: var(--font-song); background: var(--green); padding: 0 0.2em; }
+.dlg .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding-top: 4px; }
+.check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 700; }
+.check input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--green-deep); flex: none; }
+.btn.danger { background: var(--peach); }
+.btn.danger:hover:not(:disabled) { background: #F5C7B6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<section class="login" id="login" hidden>
+  <div class="login-box">
+    <h1 class="login-title cut">茶山後台</h1>
+    <form class="cut-b" id="login-form" autocomplete="on">
+      <label for="key">後台密碼</label>
+      <input class="field" id="key" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn big" id="login-btn" type="submit">進入後台</button>
+      <p class="msg err" id="login-msg" role="alert"></p>
+      <p class="note">密碼只留在這個分頁，關掉分頁就要重新輸入。</p>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="bar">
+    <div class="bar-in">
+      <span class="bar-title">茶山後台</span>
+      <span class="tag" id="bar-status">讀取中…</span>
+      <span class="tag" id="bar-display"></span>
+      <span class="tag" id="bar-total"></span>
+      <span class="spacer"></span>
+      <span class="updated" id="bar-updated"></span>
+      <button class="pill-btn small" id="logout" type="button">登出</button>
+    </div>
+    <p class="banner" id="banner" role="status" hidden></p>
+  </header>
+
+  <div class="main">
+    <div class="col">
+      <section class="card cut" id="sec-give" aria-labelledby="h-give">
+        <div class="card-head">
+          <h2 id="h-give">給字</h2>
+          <span class="sub" id="room"></span>
+        </div>
+        <label class="sr-only" for="give-text">要送進茶壺的詞</label>
+        <textarea class="field" id="give-text" rows="3" placeholder="例：茶 霧 坪林" aria-describedby="give-help"></textarea>
+        <p class="hint" id="give-help">一行一個，或用空白、逗號分開；每個詞 1–4 個漢字（一句歌只有七個字），一次最多 10 個。和觀眾的詞一樣排進待寫、放進茶壺。</p>
+        <div class="row">
+          <button class="btn big" id="give-btn" type="button">送進茶壺</button>
+          <span class="count-line" id="give-count"></span>
+        </div>
+        <p class="msg" id="give-msg" role="status" aria-live="polite"></p>
+        <div class="result" id="give-result" hidden></div>
+        <p class="hint">投影幕半分鐘內會把這些詞寫進新歌；想馬上寫就按「目前的歌」裡的「馬上寫一首新歌」。</p>
+      </section>
+
+      <section class="card cut-c" id="sec-words" aria-labelledby="h-words">
+        <div class="card-head">
+          <h2 id="h-words">字詞</h2>
+          <span class="sub">拿掉一個詞會拿掉它所有的筆數</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="字詞">
+          <button type="button" role="tab" id="tab-pending" aria-controls="words-list" aria-selected="true" data-tab="pending">待寫<span class="n" id="n-pending"></span></button>
+          <button type="button" role="tab" id="tab-words" aria-controls="words-list" aria-selected="false" data-tab="words">詞庫<span class="n" id="n-words"></span></button>
+          <button type="button" role="tab" id="tab-top" aria-controls="words-list" aria-selected="false" data-tab="top">最常出現</button>
+        </div>
+        <p class="hint" id="words-hint"></p>
+        <div id="words-list" role="tabpanel" aria-labelledby="tab-pending"></div>
+        <p class="msg" id="words-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card cut-b" id="sec-log" aria-labelledby="h-log">
+        <h2 id="h-log">紀錄</h2>
+        <ol class="log" id="log"></ol>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card cut-b" id="sec-song" aria-labelledby="h-song">
+        <div class="card-head">
+          <h2 id="h-song">目前的歌</h2>
+          <span class="sub">最新的一首（投影幕會輪流唱這一壺的歌）</span>
+        </div>
+        <div id="song-box"></div>
+        <div class="song-actions">
+          <button class="btn big" id="refresh-btn" type="button">馬上寫一首新歌</button>
+          <button class="pill-btn danger" id="drop-btn" type="button">撤下這首</button>
+        </div>
+        <p class="refresh-note" id="refresh-note"></p>
+        <p class="msg" id="song-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card cut" id="sec-display" aria-labelledby="h-display">
+        <div class="card-head">
+          <h2 id="h-display">投影幕版面</h2>
+        </div>
+        <p class="now-display" id="display-now"></p>
+        <div class="seg" role="radiogroup" aria-label="版面">
+          <label><input type="radio" name="mode" value="full" checked>全螢幕</label>
+          <label><input type="radio" name="mode" value="half">右半邊</label>
+        </div>
+        <fieldset class="half-opts" id="half-opts">
+          <legend class="sr-only">右半邊的設定</legend>
+          <label class="opt">
+            <span>左邊黑色區塊</span>
+            <span class="slider"><input type="range" id="black" min="30" max="70" step="5" value="50"><output id="black-out" for="black">50%</output></span>
+          </label>
+          <div class="preview" id="preview" aria-hidden="true"><span class="b" id="preview-b"></span><span class="r"><i></i></span></div>
+          <label class="opt">
+            <span>茶壺多久浮上來一次</span>
+            <span class="pot-field"><input class="field" type="number" id="pot" min="0" max="120" step="1" value="3" inputmode="numeric"> 分鐘</span>
+            <span class="hint">0 = 不定時（只有新葉子落進來、精靈寫歌時才浮上來）</span>
+          </label>
+        </fieldset>
+        <div class="row">
+          <button class="btn" id="display-btn" type="button">套用到投影幕</button>
+          <button class="pill-btn small" id="display-reset" type="button">回到預設</button>
+        </div>
+        <p class="msg" id="display-msg" role="status" aria-live="polite"></p>
+        <p class="hint">半分鐘內換過去，不用重新整理投影幕；網址上有 half= 的投影幕照網址，不受這裡影響。</p>
+      </section>
+
+      <section class="card cut-c" id="sec-past" aria-labelledby="h-past">
+        <div class="card-head">
+          <h2 id="h-past">以往的歌</h2>
+          <span class="sub">新的在前</span>
+        </div>
+        <ol class="past" id="past"></ol>
+        <ol class="past" id="archive"></ol>
+        <div class="row">
+          <button class="pill-btn" id="more-btn" type="button">再看 20 首更早的歌</button>
+          <span class="msg info" id="more-msg"></span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog id="remove-dlg" aria-labelledby="remove-title">
+  <form class="dlg cut" method="dialog">
+    <h3 id="remove-title">拿掉「<b id="remove-word"></b>」？</h3>
+    <p id="remove-info">正在查這個詞在哪裡…</p>
+    <label class="check" id="remove-drop-wrap" hidden><input type="checkbox" id="remove-drop">用到這個詞的歌也一起撤下</label>
+    <p class="msg" id="remove-msg" role="alert"></p>
+    <div class="actions">
+      <button class="pill-btn" value="cancel" type="submit">取消</button>
+      <button class="btn danger" id="remove-ok" type="button" disabled>確定拿掉</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="drop-dlg" aria-labelledby="drop-title">
+  <form class="dlg cut-b" method="dialog">
+    <h3 id="drop-title">撤下這首？</h3>
+    <p id="drop-info"></p>
+    <p class="msg" id="drop-msg" role="alert"></p>
+    <div class="actions">
+      <button class="pill-btn" value="cancel" type="submit">取消</button>
+      <button class="pill-btn danger" id="drop-ok" type="button">撤下</button>
+      <button class="btn danger" id="drop-write" type="button">撤下後馬上寫一首</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- 後台的小工具（純計算，不碰畫面；test/admin-page.test.js 把這一段單獨拿出來跑） ----------
+  const pad2 = (n) => String(n).padStart(2, '0');
+  /** 14:03:12 */
+  function fmtClock(ms) {
+    const d = new Date(ms);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  /** 同一天 → 14:03；別天 → 12/1 14:03 */
+  function fmtWhen(ms, now) {
+    if (!ms) return '';
+    const d = new Date(ms), n = new Date(now);
+    const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return d.toDateString() === n.toDateString() ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+  /** 秒 → 1:05 */
+  function fmtMinSec(s) {
+    const t = Math.max(0, Math.round(s));
+    return Math.floor(t / 60) + ':' + pad2(t % 60);
+  }
+  /** 給字框裡的字 → 要送的詞（和伺服器同一套切法：空白、換行、逗號、頓號、分號；重複的只算一次） */
+  function splitWords(text) {
+    const out = [];
+    for (const part of String(text || '').split(/[\s,，、;；]+/u)) {
+      const t = part.trim();
+      if (t && !out.includes(t)) out.push(t);
+    }
+    return out;
+  }
+  /** 還要冷卻幾秒（伺服器的時間 now 收到時，這台的時間是 receivedAt） */
+  function cooldownLeft(st, clock) {
+    if (!st || !st.fail || !st.fail.until) return 0;
+    return Math.max(0, Math.ceil((st.fail.until - st.now - (clock - st.receivedAt)) / 1000));
+  }
+  /** 狀態列的第一顆藥丸 → { text, kind: gen | cool | wait | idle } */
+  function statusOf(st, clock) {
+    if (!st) return { text: '讀取中…', kind: 'idle' };
+    if (st.generating) return { text: '正在寫新歌…', kind: 'gen' };
+    const cool = cooldownLeft(st, clock);
+    if (cool > 0) return { text: '休息中，' + fmtMinSec(cool) + ' 後再寫', kind: 'cool' };
+    const n = (st.pending || []).length;
+    return n ? { text: '待寫 ' + n + ' 個詞', kind: 'wait' } : { text: '沒有待寫的詞', kind: 'idle' };
+  }
+  /** 給字框裡的詞先在這台檢查一次（只看漢字與長度；不雅詞等伺服器說）→ { ok: [...], bad: [...] } */
+  function giveCheck(words, max) {
+    const ok = [], bad = [];
+    for (const w of words) (/^\p{Script=Han}+$/u.test(w) && Array.from(w).length <= (max || 4) ? ok : bad).push(w);
+    return { ok, bad };
+  }
+  /** 「馬上寫」按鈕下面那一行：休息中會不會自己再試、詞庫太少、下一首一定用到的詞 */
+  function refreshNote(st, cool) {
+    if (!st) return '';
+    const pending = (st.pending || []).length;
+    const distinct = (st.words || []).length;
+    const few = st.fewWords || 8;
+    if (cool > 0) {
+      return pending ? '上一次沒寫成；投影幕 ' + fmtMinSec(cool) + ' 後會自己再試，也可以現在按。'
+        : '上一次沒寫成；沒有待寫的詞，投影幕不會自己再寫——可以現在再按一次，或先給字。';
+    }
+    if (distinct < few) return '詞庫只有 ' + distinct + ' 個詞，建議先給 ' + few + ' 個以上的短詞再按（一首要用到 4 個）。';
+    if ((st.next || []).length) return '下一首一定會用到：' + st.next.join('、') + (st.due ? '（投影幕半分鐘內會寫）' : '');
+    return '沒有待寫的詞時，按下去會用詞庫裡的詞寫一首。';
+  }
+  /** 版面 → 「全螢幕」／「右半邊・黑 50%・茶壺每 3 分鐘浮上來」 */
+  function displayText(d) {
+    if (!d || d.mode !== 'half') return '全螢幕';
+    return '右半邊・黑 ' + d.black + '%・' + (d.pot > 0 ? '茶壺每 ' + d.pot + ' 分鐘浮上來' : '茶壺不定時浮');
+  }
+  function displayShort(d) {
+    return d && d.mode === 'half' ? '右半邊・黑 ' + d.black + '%' : '全螢幕';
+  }
+  /** 一句裡哪些字是用到的詞（長的詞先找、不重疊）→ 每個字一個 true／false */
+  function marksFor(chars, words) {
+    const taken = chars.map(() => false);
+    const list = [];
+    for (const w of words || []) {
+      const han = typeof w === 'string' ? w : (w && w.han);
+      if (han && !list.includes(han)) list.push(han);
+    }
+    list.sort((a, b) => Array.from(b).length - Array.from(a).length);
+    for (const w of list) {
+      const wc = Array.from(w);
+      for (let i = 0; i + wc.length <= chars.length; i++) {
+        if (wc.every((ch, k) => chars[i + k] === ch && !taken[i + k])) {
+          for (let k = 0; k < wc.length; k++) taken[i + k] = true;
+          i += wc.length - 1;
+        }
+      }
+    }
+    return taken;
+  }
+  /** 用到的詞（去重） */
+  function usedList(words) {
+    const out = [];
+    for (const w of words || []) {
+      const han = typeof w === 'string' ? w : (w && w.han);
+      if (han && !out.includes(han)) out.push(han);
+    }
+    return out;
+  }
+  /** 一筆後台紀錄 → 一行字 */
+  function logText(e) {
+    const words = Array.isArray(e.words) ? e.words.join('、') : '';
+    switch (e.act) {
+      case 'add': return '給字「' + words + '」';
+      case 'remove': return '拿掉「' + words + '」' + (e.songDropped ? '，用到它的歌也撤下' : '');
+      case 'drop_song': return e.where === 'current' ? '撤下目前的歌' : e.where === 'archive' ? '撤下更早的一首歌' : '撤下之前的一首歌';
+      case 'refresh': return '馬上寫一首新歌：' + (e.ok ? '寫好了' : '沒寫成');
+      case 'display': return '換版面：' + displayText(e);
+      default: return String(e.act || '');
+    }
+  }
+  /**
+   * 「馬上寫一首新歌」的回應 → { kind: ok | wait | err | empty, text }
+   * 500 照伺服器說的原因（服務連不上要找技術人員、詞太少、哪個詞放不進去…）；投影幕會不會自己再試由按鈕下面那一行說（refreshNote），這裡不重複
+   */
+  function refreshResult(status, body) {
+    const b = body || {};
+    if (status === 200) return { kind: 'ok', text: '寫好了〈' + ((b.song && b.song.title) || '新歌') + '〉，投影幕會在半分鐘內換上。' };
+    if (status === 202) return { kind: 'wait', text: '投影幕剛好也在寫，等它寫好（這裡會自己更新）。' };
+    if (status === 409) return b.code === 'removed_word' ? { kind: 'err', text: b.error } : { kind: 'empty', text: (b.error || '詞庫裡還沒有詞') + '。' };
+    if (status === 500) return { kind: 'err', text: '這次沒寫成：' + (b.message || '可以再按一次') + '。' };
+    if (status === 0) return { kind: 'wait', text: '連線斷了；伺服器可能還在寫，等一下看最新的歌。' };
+    return { kind: 'err', text: b.error || ('沒寫成（' + status + '）') };
+  }
+  /** 拿掉之前查到的 → 一句說明 */
+  function previewText(p) {
+    const parts = ['詞庫裡有 ' + (p.entries || 0) + ' 筆'];
+    if (p.inPending) parts.push('還在待寫（拿掉就不會寫進新歌）');
+    if (p.inSong) parts.push('目前的歌用到它');
+    if (p.inRecent) parts.push('之前的歌有 ' + p.inRecent + ' 首用到它');
+    if (!p.entries && !p.inPending && !p.inSong && !p.inRecent) return '詞庫、待寫和歌裡都沒有這個詞。';
+    return parts.join('；') + '。';
+  }
+  /** 拿掉之前：撤下用到它的歌以後，投影幕還剩幾首可以輪流 */
+  function leftText(p) {
+    if (!p || typeof p.songsLeft !== 'number') return '';
+    return p.songsLeft > 0 ? '一起撤下的話，投影幕還有 ' + p.songsLeft + ' 首可以輪流。'
+      : '一起撤下的話，投影幕會暫時沒有歌，要等下一首寫好（約半分鐘到一分鐘）。';
+  }
+  /** 待寫有空位嗎（後台只給到留 5 個空位給觀眾為止） */
+  function roomText(st) {
+    if (!st || typeof st.room !== 'number') return '';
+    const keep = st.roomReserve ? '（另外留 ' + st.roomReserve + ' 個給觀眾）' : '';
+    return st.room > 0 ? '待寫還有 ' + st.room + ' 個空位' + keep : '待寫快滿了' + keep + '，等投影幕寫掉幾個再送';
+  }
+  /** 一首歌的辨識 */
+  const songKey = (c) => (c ? c.at + '|' + ((c.song && c.song.lines) || []).map((l) => l && l.han).join('/') : '');
+  // ---------- 小工具到這裡
+
+  const $ = (s) => document.querySelector(s);
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  const say = (node, text, kind) => { node.className = 'msg' + (kind ? ' ' + kind : ''); node.textContent = text || ''; };
+
+  const POLL_MS = 15000;
+  const FAST_MS = 5000;
+  const GET_TIMEOUT_MS = 15000;
+  const POST_TIMEOUT_MS = 20000;
+  const REFRESH_TIMEOUT_MS = 130000;   // 函式最長 120 秒
+  const KEY_STORE = 'xb:admin:key';
+
+  // ---------- 密碼（只放在這個分頁的 sessionStorage） ----------
+  let memKey = '';
+  function getKey() {
+    try { return sessionStorage.getItem(KEY_STORE) || memKey; } catch (e) { return memKey; }
+  }
+  function setKey(k) {
+    memKey = k;
+    try { sessionStorage.setItem(KEY_STORE, k); } catch (e) { /* 只留在記憶體 */ }
+  }
+  function clearKey() {
+    memKey = '';
+    try { sessionStorage.removeItem(KEY_STORE); } catch (e) { /* */ }
+  }
+
+  // ---------- 與伺服器 ----------
+  async function call(method, body, timeoutMs, key) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs || POST_TIMEOUT_MS);
+    try {
+      const headers = { 'X-Admin-Key': key || getKey() };
+      if (body) headers['Content-Type'] = 'application/json';
+      const res = await fetch('/api/admin', { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: ctl.signal });
+      const data = await res.json().catch(() => null);
+      if (res.status === 401 && !key) kickOut('密碼換過了，請重新輸入');
+      return { status: res.status, body: data };
+    } catch (e) {
+      return { status: 0, body: null };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const post = (action, extra, timeoutMs) => call('POST', Object.assign({ action }, extra || {}), timeoutMs);
+
+  // ---------- 登入 ----------
+  let lockTimer = 0;
+  function showLogin(text) {
+    stopPolling();
+    $('#app').hidden = true;
+    $('#login').hidden = false;
+    say($('#login-msg'), text || '', 'err');
+    $('#key').value = '';
+    setTimeout(() => $('#key').focus(), 0);
+  }
+  function kickOut(text) {
+    clearKey();
+    showLogin(text);
+  }
+  function loginError(r) {
+    if (r.status === 401) return r.body && r.body.error === '請先輸入後台密碼' ? '請輸入後台密碼' : '密碼不對';
+    if (r.status === 429) return (r.body && r.body.error) || '試太多次了，請一分鐘後再試';
+    if (r.status === 503) return r.body && r.body.error === '後台沒有開放' ? '後台沒有開放（伺服器沒有設定後台密碼）' : ((r.body && r.body.error) || '伺服器暫時不能用');
+    if (r.status === 0) return '連不上伺服器，請檢查網路';
+    return (r.body && r.body.error) || ('進不去（' + r.status + '）');
+  }
+  $('#login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = $('#key').value.trim();
+    if (!key) return say($('#login-msg'), '請輸入後台密碼', 'err');
+    // 標頭只能放英文字母、數字和符號（伺服器也只接受這種密碼）
+    if (!/^[\x20-\x7e]+$/.test(key)) return say($('#login-msg'), '密碼不對（後台密碼只有英文字母、數字和符號）', 'err');
+    const btn = $('#login-btn');
+    btn.disabled = true;
+    say($('#login-msg'), '');
+    const r = await call('GET', null, GET_TIMEOUT_MS, key);
+    if (r.status === 200 && r.body) {
+      btn.disabled = false;
+      setKey(key);
+      $('#key').value = '';   // 登入後不把密碼留在輸入框裡
+      enter(r.body);
+      return;
+    }
+    say($('#login-msg'), loginError(r), 'err');
+    if (r.status === 429) {
+      let left = Math.min(3600, Math.max(1, Number(r.body && r.body.retryAfter) || 60));
+      const wait = () => (left > 90 ? '請等 ' + Math.ceil(left / 60) + ' 分鐘' : '請等 ' + left + ' 秒');
+      clearInterval(lockTimer);
+      btn.textContent = wait();
+      lockTimer = setInterval(() => {
+        left--;
+        if (left > 0) { btn.textContent = wait(); return; }
+        clearInterval(lockTimer);
+        btn.textContent = '進入後台';
+        btn.disabled = false;
+      }, 1000);
+      return;
+    }
+    btn.disabled = false;
+  });
+  $('#logout').addEventListener('click', () => kickOut(''));
+
+  function enter(st) {
+    $('#login').hidden = true;
+    $('#app').hidden = false;
+    applyState(st);
+    schedule();
+  }
+
+  // ---------- 狀態與輪詢 ----------
+  let state = null;
+  let pollTimer = 0, polling = false, pollFails = 0;
+  let refreshing = false, refreshAt = 0, refreshWait = false;
+
+  function stopPolling() {
+    clearTimeout(pollTimer);
+    pollTimer = 0;
+  }
+  function schedule(ms) {
+    stopPolling();
+    if (document.hidden || !getKey()) return;
+    const fast = refreshing || refreshWait || (state && state.generating);
+    pollTimer = setTimeout(poll, ms != null ? ms : fast ? FAST_MS : POLL_MS);
+  }
+  async function poll() {
+    stopPolling();
+    if (polling || !getKey()) return;
+    polling = true;
+    const r = await call('GET', null, GET_TIMEOUT_MS);
+    polling = false;
+    if (r.status === 401) return;   // call() 已經回到登入
+    if (r.status === 200 && r.body) {
+      pollFails = 0;
+      $('#banner').hidden = true;
+      applyState(r.body);
+    } else {
+      pollFails++;
+      const b = $('#banner');
+      b.hidden = false;
+      b.textContent = (r.status === 0 ? '連不上伺服器' : (r.body && r.body.error) || ('伺服器回 ' + r.status)) +
+        '，' + Math.round((refreshing ? FAST_MS : POLL_MS) / 1000) + ' 秒後再試（畫面是 ' + (state ? fmtClock(state.receivedAt) : '—') + ' 的狀態）';
+    }
+    schedule();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPolling();
+    else if (getKey() && !$('#app').hidden) poll();
+  });
+
+  const sigs = {};
+  function changed(name, value) {
+    const s = JSON.stringify(value);
+    if (sigs[name] === s) return false;
+    sigs[name] = s;
+    return true;
+  }
+
+  // 「目前的歌」下面的那句話是哪一種：狀態變了就換掉或收起來，不留過時的話
+  let songMsgKind = '';
+  function songMsg(text, kind, tag) {
+    songMsgKind = text ? (tag || kind || 'info') : '';
+    say($('#song-msg'), text, kind);
+  }
+  const titleOf = (c) => (c && c.song && c.song.title) || '新歌';
+  function applyState(st) {
+    const prev = state;
+    st.receivedAt = Date.now();
+    state = st;
+    const fresh = Boolean(prev && st.song && songKey(st.song) !== songKey(prev.song));
+    if (refreshWait && !st.generating) {
+      refreshWait = false;
+      if (fresh) songMsg('投影幕剛寫好〈' + titleOf(st.song) + '〉，半分鐘內換上。', 'ok');
+      else songMsg('那一首沒寫成' + ((st.pending || []).length ? '，投影幕會自己再試。' : '。'), 'info');
+    } else if (fresh && songMsgKind && songMsgKind !== 'ok') {
+      songMsg('');   // 新歌來了：之前的「沒寫成」「沒有詞」都過時了
+    } else if (songMsgKind === 'empty' && (st.words || []).length) {
+      songMsg('');   // 已經有詞了
+    }
+    renderBar();
+    $('#room').textContent = roomText(st);
+    if (changed('song', [st.song, st.wordsUsed])) renderSong(fresh);
+    renderRefresh();
+    if (changed('words', [st.pending, st.next, st.words, st.top])) renderWords();
+    if (changed('past', [st.recent, st.dropped])) renderPast();
+    renderDisplayNow();
+    if (changed('log', st.log)) renderLog();
+  }
+
+  // ---------- 狀態列 ----------
+  function renderBar() {
+    const st = state;
+    const s = refreshing ? { text: '正在寫新歌…', kind: 'gen' } : statusOf(st, Date.now());
+    const pill = $('#bar-status');
+    pill.textContent = s.text;
+    pill.className = 'tag' + (s.kind === 'gen' ? ' gen' : s.kind === 'cool' ? ' cool' : '');
+    $('#bar-display').textContent = displayShort(st && st.display);
+    $('#bar-total').textContent = '累計 ' + ((st && st.total) || 0) + ' 個詞';
+    $('#bar-updated').textContent = st ? '更新於 ' + fmtClock(st.receivedAt) : '';
+  }
+
+  // ---------- 給字 ----------
+  const giveText = $('#give-text');
+  function renderGiveCount() {
+    const c = giveCheck(splitWords(giveText.value), state && state.wordMax);
+    const n = c.ok.length;
+    $('#give-count').textContent = (n ? '準備送 ' + n + ' 個詞' + (n > 10 ? '（一次最多 10 個，多的會留在框裡）' : '') : '') +
+      (c.bad.length ? (n ? '；' : '') + c.bad.length + ' 個不能用（只能寫 1–' + ((state && state.wordMax) || 4) + ' 個漢字）' : '');
+  }
+  giveText.addEventListener('input', () => {
+    renderGiveCount();
+    if ($('#give-msg').classList.contains('err')) say($('#give-msg'), '');
+  });
+  $('#give-btn').addEventListener('click', async () => {
+    const words = splitWords(giveText.value);
+    const msg = $('#give-msg'), box = $('#give-result');
+    if (!words.length) {
+      say(msg, '先寫幾個詞', 'err');
+      giveText.focus();
+      return;
+    }
+    const btn = $('#give-btn');
+    btn.disabled = true;
+    say(msg, '送出中…', 'info');
+    box.hidden = true;
+    const r = await post('add', { words: giveText.value });
+    btn.disabled = false;
+    const b = r.body || {};
+    const rejected = Array.isArray(b.rejected) ? b.rejected : [];
+    box.replaceChildren();
+    if (r.status === 200) {
+      say(msg, '送進茶壺了：' + b.added.length + ' 個詞' + (rejected.length ? '；有 ' + rejected.length + ' 個不能用，留在框裡' : '') + '。', 'ok');
+      const chips = el('div', 'chips');
+      for (const a of b.added) chips.append(el('span', 'chip', a.han));
+      box.append(chips);
+    } else if (r.status === 0) {
+      say(msg, '連不上伺服器，詞還在框裡，等一下再送。', 'err');
+    } else {
+      say(msg, b.error || ('沒送出去（' + r.status + '）'), 'err');
+    }
+    if (rejected.length) {
+      const ul = el('ul', 'rejects');
+      for (const x of rejected) {
+        const li = el('li');
+        li.append(el('b', null, x.text), document.createTextNode(x.reason || '不能用'));
+        ul.append(li);
+      }
+      box.append(ul);
+    }
+    box.hidden = !box.childNodes.length;
+    // 收下的從框裡拿掉；不能用的（和 409 時全部）留著，改一改再送
+    if (r.status === 200 || r.status === 422) {
+      giveText.value = rejected.map((x) => x.text).join('\n');
+      renderGiveCount();
+    }
+    if (r.status === 200) poll();
+  });
+
+  // ---------- 歌 ----------
+  function songLines(c, opts) {
+    const ol = el('ol', 'lines');
+    const lines = ((c.song && c.song.lines) || []).slice(0, 4);
+    for (const line of lines) {
+      const li = el('li');
+      const chars = Array.from(String((line && line.han) || ''));
+      const marks = marksFor(chars, c.wordsUsed);
+      const h = el('span', 'h');
+      let i = 0;
+      while (i < chars.length) {
+        if (marks[i]) {
+          let j = i;
+          while (j < chars.length && marks[j]) j++;
+          h.append(el('span', 'aud', chars.slice(i, j).join('')));
+          i = j;
+        } else {
+          let j = i;
+          while (j < chars.length && !marks[j]) j++;
+          h.append(document.createTextNode(chars.slice(i, j).join('')));
+          i = j;
+        }
+      }
+      li.append(h);
+      if (line && line.tailo && !(opts && opts.noTailo)) li.append(el('span', 't', line.tailo));
+      ol.append(li);
+    }
+    return ol;
+  }
+  function songCard(c, opts) {
+    const o = opts || {};
+    const wrap = el('div', 'song');
+    const head = el('div', o.small ? 'past-head' : 'song-head');
+    if (c.n) head.append(el('span', 'pin', '第 ' + c.n + ' 首'));
+    const tb = el('div');
+    tb.append(el('p', 'song-title', c.song && c.song.title ? '〈' + c.song.title + '〉' : '（沒有題目）'));
+    if (c.at) tb.append(el('p', 'song-time', fmtWhen(c.at, Date.now())));
+    head.append(tb);
+    if (o.action && !o.noHead) head.append(o.action);
+    if (!o.noHead) wrap.append(head);
+    wrap.append(songLines(c));
+    if (c.song && c.song.translation && !o.small) wrap.append(el('p', 'translation', c.song.translation));
+    const meta = el('p', 'song-meta');
+    if (c.reference && c.reference.title) meta.append(el('span', null, '參考〈' + c.reference.title + '〉'));
+    const used = usedList(c.wordsUsed);
+    if (used.length) {
+      const u = el('span', 'used');
+      u.append(document.createTextNode('用到的詞：'));
+      used.forEach((w, i) => {
+        if (i) u.append(document.createTextNode('、'));
+        u.append(el('b', null, w));
+      });
+      meta.append(u);
+    }
+    if (meta.childNodes.length) wrap.append(meta);
+    if (o.action && o.noHead) { const row = el('div', 'row'); row.append(o.action); wrap.append(row); }
+    return wrap;
+  }
+  function renderSong(fresh) {
+    const box = $('#song-box');
+    box.replaceChildren();
+    const c = state.song;
+    $('#drop-btn').hidden = !c;
+    if (!c) {
+      box.append(el('p', 'empty', state.total > 0 || (state.pending || []).length
+        ? '投影幕現在沒有最新的一首（可能剛撤下）。按「馬上寫一首新歌」，或等投影幕半分鐘內自己寫。'
+        : '還沒有歌。先在「給字」送幾個詞，再按「馬上寫一首新歌」。'));
+      return;
+    }
+    const card = songCard(c);
+    if (fresh) card.classList.add('fresh');
+    box.append(card);
+  }
+  function renderRefresh() {
+    const btn = $('#refresh-btn'), note = $('#refresh-note');
+    if (state) renderGiveCount();
+    const st = state;
+    if (refreshing) {
+      btn.disabled = true;
+      btn.textContent = '正在寫… ' + fmtMinSec((Date.now() - refreshAt) / 1000);
+    } else if (st && st.generating) {
+      btn.disabled = true;
+      btn.textContent = '正在寫新歌…';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '馬上寫一首新歌';
+    }
+    let text = '';
+    if (refreshing) text = '一首歌大約寫 15–60 秒；寫好以後投影幕半分鐘內換上。';
+    else if (st && st.generating) text = '投影幕（或別的工作人員）正在寫，寫好會出現在這裡。';
+    else if (st) text = refreshNote(st, cooldownLeft(st, Date.now()));
+    note.textContent = text;
+  }
+  $('#refresh-btn').addEventListener('click', () => refreshNow());
+  async function refreshNow() {
+    if (refreshing) return;
+    refreshing = true;
+    refreshAt = Date.now();
+    songMsg('');
+    renderBar();
+    renderRefresh();
+    schedule();   // 寫歌的時候 5 秒更新一次
+    const r = await post('refresh', {}, REFRESH_TIMEOUT_MS);
+    refreshing = false;
+    if (r.status === 401) return;
+    const res = refreshResult(r.status, r.body);
+    songMsg(res.text, res.kind === 'ok' ? 'ok' : res.kind === 'wait' ? 'info' : 'err', res.kind);
+    if (r.status === 202 || r.status === 0) refreshWait = true;
+    if (res.kind === 'empty') {
+      const a = el('button', 'pill-btn small', '去給字');
+      a.type = 'button';
+      a.style.marginLeft = '8px';
+      a.addEventListener('click', () => { giveText.focus(); giveText.scrollIntoView({ block: 'center' }); });
+      $('#song-msg').append(a);
+    }
+    renderRefresh();
+    poll();
+  }
+
+  // ---------- 撤下一首 ----------
+  let dropAt = null;
+  const dropDlg = $('#drop-dlg');
+  function openDrop(c, current) {
+    dropAt = c.at;
+    $('#drop-title').textContent = current ? '撤下目前的歌？' : '撤下這首之前的歌？';
+    const left = ((state && state.song) ? 1 : 0) + ((state && state.recent) || []).length - 1;
+    $('#drop-info').textContent = (c.song && c.song.title ? '〈' + c.song.title + '〉' : '這首歌') +
+      (current ? '：投影幕會改唱之前的歌，半分鐘內再寫一首新的。' : '：投影幕輪流的歌裡不會再出現這首。') +
+      (current && left <= 0 ? '投影幕會暫時沒有歌，直到下一首寫好。' : '') + '（後台的紀錄還留著。）';
+    $('#drop-write').hidden = !current;
+    say($('#drop-msg'), '');
+    for (const b of dropDlg.querySelectorAll('button')) b.disabled = false;
+    dropDlg.showModal();
+  }
+  async function doDrop(thenWrite) {
+    for (const b of dropDlg.querySelectorAll('button')) b.disabled = true;
+    const r = await post('drop_song', { at: dropAt });
+    for (const b of dropDlg.querySelectorAll('button')) b.disabled = false;
+    if (r.status === 401) return dropDlg.close();
+    if (r.status !== 200) {
+      say($('#drop-msg'), (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器' : '沒撤下（' + r.status + '）'), 'err');
+      return;
+    }
+    dropDlg.close();
+    const where = r.body.where;
+    const text = where === 'current' ? '撤下了，投影幕半分鐘內改唱之前的歌。' : where === 'archive' ? '撤下了；投影幕這一壺裡如果還有這首，半分鐘內也會拿掉。' : '撤下了。';
+    if (where === 'current') songMsg(text, 'ok');
+    else say($('#more-msg'), text, 'ok');
+    if (thenWrite) refreshNow();
+    else poll();
+  }
+  $('#drop-btn').addEventListener('click', () => { if (state && state.song) openDrop(state.song, true); });
+  $('#drop-ok').addEventListener('click', () => doDrop(false));
+  $('#drop-write').addEventListener('click', () => doDrop(true));
+
+  // ---------- 以往的歌 ----------
+  let archive = [], archiveOffset = 0, archiveDone = false, history = [];
+  const RECENT_FULL = 9;   // 伺服器輪流的最多 9 首；不到 9 首就沒有更早的歌
+  /** 一首以往的歌：收起來只看題目、時間、第一句，點開看全部（手機上整頁才不會太長） */
+  function foldCard(c, canDrop) {
+    const d = el('details', 'fold');
+    const gone = ((state && state.dropped) || []).includes(c.at);
+    if (gone) d.classList.add('gone');
+    const sum = el('summary');
+    if (c.n) sum.append(el('span', 'pin', '第 ' + c.n + ' 首'));
+    const t = el('span', 'sum');
+    t.append(el('span', 'song-title', (c.song && c.song.title ? '〈' + c.song.title + '〉' : '（沒有題目）') + (gone ? '（已撤下）' : '')));
+    const first = ((c.song && c.song.lines) || [])[0];
+    t.append(el('span', 'song-time', fmtWhen(c.at, Date.now())), el('span', 'first', (first && first.han) || ''));
+    sum.append(t);
+    d.append(sum);
+    let action = null;
+    if (canDrop && !gone) {
+      action = el('button', 'pill-btn danger small', '撤下');
+      action.type = 'button';
+      action.addEventListener('click', () => openDrop(c, false));
+    }
+    d.addEventListener('toggle', () => {
+      if (d.open && d.childNodes.length === 1) d.append(songCard(c, { small: true, action, noHead: true }));   // 題目、時間已經在上面那一行
+    }, { once: false });
+    return d;
+  }
+  function renderPast() {
+    const ol = $('#past');
+    const open = new Set(Array.from(ol.querySelectorAll('details[open]')).map((d) => d.dataset.key));
+    ol.replaceChildren();
+    const recent = state.recent || [];
+    if (!recent.length) ol.append(el('li', 'empty', '還沒有之前的歌。'));
+    else ol.append(el('li', 'past-group', '投影幕輪流的之前 ' + recent.length + ' 首'));
+    for (const c of recent) {
+      const li = el('li');
+      const d = foldCard(c, true);
+      d.dataset.key = songKey(c);
+      li.append(d);
+      ol.append(li);
+      if (open.has(d.dataset.key)) d.open = true;
+    }
+    renderArchive();
+  }
+  function renderArchive() {
+    const ol = $('#archive');
+    ol.replaceChildren();
+    const shown = new Set([songKey(state && state.song), ...((state && state.recent) || []).map(songKey)]);
+    const more = archive.filter((c) => !shown.has(songKey(c)));
+    if (more.length) ol.append(el('li', 'past-group', '更早的歌'));
+    for (const c of more) {
+      const li = el('li');
+      li.append(foldCard(c, true));
+      ol.append(li);
+    }
+    if (history.length) ol.append(el('li', 'past-group', '更早（只記了漢字）'));
+    for (const h of history) {
+      const li = el('li');
+      li.append(el('p', 'song-time', fmtWhen(h.at, Date.now())), el('p', 'han-only', (h.lines || []).join('，') + '。'));
+      ol.append(li);
+    }
+    // 輪流的不到 9 首就沒有更早的歌（除了撤下過的）；翻到底了也收起來
+    $('#more-btn').hidden = archiveDone || (!archive.length && ((state && state.recent) || []).length < RECENT_FULL);
+  }
+  $('#more-btn').addEventListener('click', async () => {
+    const btn = $('#more-btn'), msg = $('#more-msg');
+    btn.disabled = true;
+    msg.textContent = '讀取中…';
+    const r = await post('songs', { offset: archiveOffset, limit: 20 });
+    btn.disabled = false;
+    if (r.status !== 200 || !r.body) {
+      msg.textContent = (r.body && r.body.error) || '讀不到，等一下再試';
+      return;
+    }
+    archive = archive.concat(r.body.archive || []);
+    archiveOffset += (r.body.archive || []).length;
+    if (Array.isArray(r.body.history)) {
+      history = r.body.history;
+      archiveDone = true;
+    }
+    msg.textContent = archiveDone ? (archive.length || history.length ? '已經是最早的歌了。' : '沒有更早的歌。') : '';
+    renderArchive();
+  });
+
+  // ---------- 字詞 ----------
+  let tab = 'pending';
+  let showAll = false;
+  const WORDS_SHOWN = 30;   // 一個分頁先列 30 個，手機上才不會一長串
+  for (const b of document.querySelectorAll('.tabs button')) {
+    b.addEventListener('click', () => {
+      tab = b.dataset.tab;
+      showAll = false;
+      for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', String(x === b));
+      $('#words-list').setAttribute('aria-labelledby', b.id);
+      renderWords();
+    });
+  }
+  function removeButton(han) {
+    const b = el('button', 'pill-btn danger small', '拿掉');
+    b.type = 'button';
+    b.setAttribute('aria-label', '拿掉「' + han + '」');
+    b.addEventListener('click', () => openRemove(han));
+    return b;
+  }
+  function wordRow(idx, han, extra, tags) {
+    const li = el('li');
+    li.append(el('span', 'idx', idx));
+    const w = el('div', 'w');
+    w.append(el('span', 'han', han));
+    if (extra) w.append(extra);
+    if (tags && tags.length) {
+      const m = el('span', 'meta');
+      for (const t of tags) m.append(t);
+      w.append(m);
+    }
+    li.append(w, removeButton(han));
+    return li;
+  }
+  function renderWords() {
+    const st = state;
+    const pending = st.pending || [], words = st.words || [], top = st.top || [], next = st.next || [];
+    $('#n-pending').textContent = pending.length;
+    $('#n-words').textContent = words.length;
+    const list = $('#words-list');
+    list.replaceChildren();
+    const ul = el('ul', 'words');
+    const hint = $('#words-hint');
+    if (tab === 'pending') {
+      hint.textContent = '最舊的在前；「下一首」的詞一定會寫進下一首歌。';
+      pending.forEach((han, i) => {
+        const tags = [];
+        if (next.includes(han)) tags.push(el('span', 'tag green', '下一首'));
+        ul.append(wordRow(String(i + 1), han, null, tags));
+      });
+      if (!pending.length) return list.append(el('p', 'empty', '沒有等著寫的詞。觀眾送的詞、這裡給的詞都會先排在這裡。'));
+    } else if (tab === 'words') {
+      hint.textContent = '詞庫裡的詞（新的在前），同一個詞合成一行；「投影幕上」是茶壺裡看得到的那幾片。';
+      (showAll ? words : words.slice(0, WORDS_SHOWN)).forEach((w, i) => {
+        const tags = [el('span', 'x', '×' + w.count), el('span', null, fmtWhen(w.lastAt, Date.now()))];
+        if (w.onStage) tags.push(el('span', 'tag green', '投影幕上'));
+        if (w.staff) tags.push(el('span', 'tag line', w.staffCount && w.staffCount < w.count ? '工作人員 ' + w.staffCount + ' 筆' : '工作人員'));
+        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags));
+      });
+      if (!words.length) return list.append(el('p', 'empty', '詞庫是空的。'));
+      if (!showAll && words.length > WORDS_SHOWN) {
+        list.append(ul);
+        const more = el('button', 'pill-btn small show-all', '顯示全部 ' + words.length + ' 個');
+        more.type = 'button';
+        more.addEventListener('click', () => { showAll = true; renderWords(); });
+        return list.append(more);
+      }
+    } else {
+      hint.textContent = '累計被給最多次的詞（拿掉的詞不算）；精靈寫歌時會拿來當材料。';
+      top.forEach((t, i) => ul.append(wordRow(String(i + 1), t.han, null, [el('span', 'x', '×' + t.count)])));
+      if (!top.length) return list.append(el('p', 'empty', '還沒有詞。'));
+    }
+    list.append(ul);
+  }
+
+  // ---------- 拿掉一個詞 ----------
+  const removeDlg = $('#remove-dlg');
+  let removeWord = '';
+  async function openRemove(han) {
+    removeWord = han;
+    removePreview = null;
+    removeArmed = false;
+    $('#remove-ok').textContent = '確定拿掉';
+    $('#remove-word').textContent = han;
+    $('#remove-info').textContent = '正在查這個詞在哪裡…';
+    $('#remove-drop-wrap').hidden = true;
+    $('#remove-ok').disabled = true;
+    say($('#remove-msg'), '');
+    removeDlg.showModal();
+    const r = await post('remove_preview', { word: han });
+    if (removeWord !== han || !removeDlg.open) return;
+    if (r.status !== 200 || !r.body) {
+      $('#remove-info').textContent = '';
+      say($('#remove-msg'), (r.body && r.body.error) || '查不到，等一下再試', 'err');
+      return;
+    }
+    const p = r.body;
+    removePreview = p;
+    $('#remove-info').textContent = previewText(p) + ' 拿掉以後投影幕半分鐘內跟著拿掉。';
+    const songs = Boolean(p.inSong || p.inRecent);
+    $('#remove-drop-wrap').hidden = !songs;
+    $('#remove-drop').checked = false;   // 預設只拿掉詞；歌要不要一起撤下由工作人員決定
+    syncRemoveDrop();
+    $('#remove-ok').disabled = false;
+  }
+  let removePreview = null, removeArmed = false;
+  /** 勾了「一起撤下」：說投影幕還剩幾首；一首都不剩時「確定」要按兩次 */
+  function syncRemoveDrop() {
+    const drop = !$('#remove-drop-wrap').hidden && $('#remove-drop').checked;
+    removeArmed = false;
+    $('#remove-ok').textContent = '確定拿掉';
+    say($('#remove-msg'), drop ? leftText(removePreview) : '', drop && removePreview && removePreview.songsLeft === 0 ? 'err' : 'info');
+  }
+  $('#remove-drop').addEventListener('change', syncRemoveDrop);
+  $('#remove-ok').addEventListener('click', async () => {
+    const han = removeWord;
+    const dropSong = !$('#remove-drop-wrap').hidden && $('#remove-drop').checked;
+    if (dropSong && removePreview && removePreview.songsLeft === 0 && !removeArmed) {
+      removeArmed = true;
+      $('#remove-ok').textContent = '再按一次：拿掉，歌也全部撤下';
+      return;
+    }
+    $('#remove-ok').disabled = true;
+    const r = await post('remove', { word: han, dropSong });
+    if (r.status === 401) return removeDlg.close();
+    if (r.status !== 200 || !r.body) {
+      $('#remove-ok').disabled = false;
+      say($('#remove-msg'), (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器' : '沒拿掉（' + r.status + '）'), 'err');
+      return;
+    }
+    removeDlg.close();
+    say($('#words-msg'), '拿掉了「' + han + '」（' + r.body.removed + ' 筆）' + (r.body.songDropped ? '，目前的歌也撤下了' : dropSong ? '，用到它的歌也撤下了' : '') + '。', 'ok');
+    removePreview = null;
+    poll();
+  });
+
+  // ---------- 投影幕版面 ----------
+  let displayDirty = false;
+  const modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
+  const formMode = () => (modeInputs.find((x) => x.checked) || {}).value || 'full';
+  function syncDisplayForm() {
+    const half = formMode() === 'half';
+    $('#half-opts').hidden = !half;
+    const b = Number($('#black').value);
+    $('#black-out').textContent = b + '%';
+    $('#preview-b').style.width = b + '%';
+    $('#preview').classList.toggle('full', !half);
+  }
+  function setDisplayForm(d) {
+    for (const x of modeInputs) x.checked = x.value === (d.mode === 'half' ? 'half' : 'full');
+    $('#black').value = String(d.black);
+    $('#pot').value = String(d.pot);
+    syncDisplayForm();
+  }
+  function renderDisplayNow() {
+    const d = state.display || { mode: 'full', black: 50, pot: 3, v: 0 };
+    const now = $('#display-now');
+    now.replaceChildren(document.createTextNode('投影幕現在照：'), el('b', null, displayText(d)),
+      document.createTextNode(d.v ? '（' + fmtWhen(d.v, Date.now()) + ' 設定）' : '（還沒設定過，預設全螢幕）'));
+    if (!displayDirty && changed('display', d)) setDisplayForm(d);
+  }
+  for (const x of [...modeInputs, $('#black'), $('#pot')]) {
+    x.addEventListener('input', () => { displayDirty = true; syncDisplayForm(); });
+  }
+  async function saveDisplay(body) {
+    const btn = $('#display-btn'), msg = $('#display-msg');
+    btn.disabled = true;
+    say(msg, '套用中…', 'info');
+    const r = await post('display', body);
+    btn.disabled = false;
+    if (r.status !== 200 || !r.body) {
+      say(msg, (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器' : '沒套用（' + r.status + '）'), 'err');
+      return;
+    }
+    displayDirty = false;
+    state.display = r.body.display;
+    sigs.display = null;
+    renderDisplayNow();
+    renderBar();
+    say(msg, '好了：' + displayText(r.body.display) + '。投影幕會在半分鐘內換過去。', 'ok');
+    poll();
+  }
+  $('#display-btn').addEventListener('click', () => {
+    const pot = $('#pot').value.trim();
+    if (pot === '' || !isFinite(Number(pot))) {
+      say($('#display-msg'), '茶壺的時間要寫數字（0–120）', 'err');
+      return;
+    }
+    saveDisplay({ mode: formMode(), black: Number($('#black').value), pot: Number(pot) });
+  });
+  $('#display-reset').addEventListener('click', () => {
+    setDisplayForm({ mode: 'full', black: 50, pot: 3 });
+    saveDisplay({ mode: 'full', black: 50, pot: 3 });
+  });
+
+  // ---------- 紀錄 ----------
+  function renderLog() {
+    const ol = $('#log');
+    ol.replaceChildren();
+    const log = state.log || [];
+    if (!log.length) ol.append(el('li', 'empty', '還沒有紀錄。'));
+    for (const e of log) {
+      const li = el('li');
+      const t = el('time', null, fmtWhen(e.at, Date.now()));
+      if (e.at) t.dateTime = new Date(e.at).toISOString();
+      li.append(t, el('span', null, logText(e)));
+      ol.append(li);
+    }
+  }
+
+  // ---------- 每秒：冷卻倒數、寫歌計時 ----------
+  setInterval(() => {
+    if (!state || $('#app').hidden) return;
+    renderBar();
+    renderRefresh();
+  }, 1000);
+
+  // ---------- 開始 ----------
+  syncDisplayForm();
+  renderGiveCount();
+  (async function start() {
+    if (!getKey()) return showLogin('');
+    const r = await call('GET', null, GET_TIMEOUT_MS, getKey());
+    if (r.status === 200 && r.body) return enter(r.body);
+    if (r.status === 401) clearKey();
+    showLogin(r.status === 401 ? '' : loginError(r));
+  })();
+})();
+</script>

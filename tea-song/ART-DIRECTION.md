@@ -1,7 +1,8 @@
 # 美術方向：摺過的展覽海報
 
 《聽！來自坪林的聲音》（第三組「以歌相應」）的網頁，和展覽主視覺《茶褒一曲日常情》的三張海報用同一套顏色與形狀。
-適用：手機頁 `spirit.html`（版本 A、B）、`duet.html`（版本 C、D）、`meet.html`（版本 E）、投影端 `stage.html`、試玩入口 `demo.html`。
+適用：手機頁 `spirit.html`（版本 A、B）、`duet.html`（版本 C、D）、`meet.html`（版本 E）、投影端 `stage.html`、試玩入口 `demo.html`；
+工作人員的後台 `admin.html`（`/admin`）是工具頁，用同一組顏色、字與剪紙、藥丸、圖釘，但清楚好按優先：裝飾只留很淡的紙紋，按鈕至少 44px 高，錯誤用 `--rose` 寫在紙上。
 （`index.html` 茶樹、`quiz.html`、`lab.html` 是舊頁面與工具，不在這次範圍。）
 
 ## 一句話的設計 prompt

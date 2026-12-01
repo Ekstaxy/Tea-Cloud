@@ -610,13 +610,22 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
 </style>
 
 <script>
-  // 只放右半邊（?half=right、?black；說明在下面主程式「右半邊的參數」那一段，規則和那裡的 halfOptions 一樣，test/stage-half.test.js 對過）：
-  // 在畫出任何東西以前就換版面，重新整理時左邊連一格畫面都不要亮
+  // 只放右半邊（?half=right、?black；說明在下面主程式「右半邊的參數」那一段，規則和那裡的 displayOptions 一樣，test/stage-half.test.js 對過）：
+  // 在畫出任何東西以前就換版面，重新整理時左邊連一格畫面都不要亮。
+  // 網址沒有指定的（?half=right／?half=full、?black），照這台上次從後台拿到的版面（localStorage 的 xb:stage:display）；示範模式不看後台
   (function () {
     var p = new URLSearchParams(location.search);
-    if (String(p.get('half') || '').trim().toLowerCase() !== 'right') return;
+    var mode = String(p.get('half') || '').trim().toLowerCase();
+    var saved = null;
+    if (!p.has('demo') && /^https?:$/.test(location.protocol)) {
+      try {
+        saved = JSON.parse(window.localStorage.getItem('xb:stage:display') || 'null');
+      } catch (e) { saved = null; }
+    }
+    if (!(mode === 'right' || (mode !== 'full' && saved && saved.mode === 'half'))) return;
     var raw = p.get('black'), v = Number(raw);
-    var black = raw != null && raw.trim() !== '' && isFinite(v) ? Math.min(70, Math.max(30, v)) : 50;
+    var sb = saved && typeof saved.black === 'number' && isFinite(saved.black) ? saved.black : 50;
+    var black = Math.min(70, Math.max(30, raw != null && raw.trim() !== '' && isFinite(v) ? v : sb));
     document.documentElement.classList.add('half');
     document.documentElement.style.setProperty('--black', black + 'vw');
   })();
@@ -779,16 +788,40 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   //   ?half=right  左邊全黑，整張海報縮進右邊；茶壺平常收著，時候到了才從下面浮上來，蓋住歌紙
   //   ?black=50    全黑的那塊佔畫面寬的幾 %（30–70，預設 50）
   //   ?pot=3       每隔幾分鐘讓茶壺浮上來一次、停 12 秒（預設 3；0 = 不定時浮，只有新葉子落進來、精靈寫歌時才浮）
-  function halfOptions(p) {
-    const num = (k, d, lo, hi) => {
-      const raw = p.get(k), v = Number(raw);
-      return raw != null && raw.trim() !== '' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  //   ?half=full   一定放全螢幕（不管後台怎麼選）
+  // 後台（/admin）也可以選版面：GET /api/central 的 display { mode: full|half, black, pot, v }，開著的投影幕不用重新整理就換過去
+  // （按 F 的全螢幕不會掉）。網址上有的參數照網址、一個一個看：?half=right／?half=full 鎖住版面，?black、?pot 各自鎖住自己；
+  // 網址沒有的照後台，後台沒設定過就是全螢幕、黑 50 %、3 分鐘。示範模式（?demo）不看後台。
+  /** 網址參數 p ＋ 後台的設定 saved（可以是 null）→ { on, black, potMs, lock: { mode, black, pot }（哪些是網址鎖住的） } */
+  function displayOptions(p, saved) {
+    const num = (raw, lo, hi) => {
+      const v = Number(raw);
+      return raw != null && String(raw).trim() !== '' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
     };
+    const s = saved && typeof saved === 'object' ? saved : {};
+    const fromSaved = (k, lo, hi) => (typeof s[k] === 'number' ? num(s[k], lo, hi) : null);
+    const half = String(p.get('half') || '').trim().toLowerCase();
+    const urlMode = half === 'right' ? 'half' : half === 'full' ? 'full' : null;
+    const savedMode = s.mode === 'half' || s.mode === 'full' ? s.mode : null;
+    const urlBlack = num(p.get('black'), 30, 70), urlPot = num(p.get('pot'), 0, 120);
+    const black = urlBlack !== null ? urlBlack : fromSaved('black', 30, 70);
+    const pot = urlPot !== null ? urlPot : fromSaved('pot', 0, 120);
     return {
-      on: String(p.get('half') || '').trim().toLowerCase() === 'right',
-      black: num('black', 50, 30, 70),
-      potMs: Math.round(num('pot', 3, 0, 120) * 60000),
+      on: (urlMode || savedMode || 'full') === 'half',
+      black: black !== null ? black : 50,
+      potMs: Math.round((pot !== null ? pot : 3) * 60000),
+      lock: { mode: urlMode !== null, black: urlBlack !== null, pot: urlPot !== null },
     };
+  }
+  /** 只看網址（沒有後台的設定時） */
+  function halfOptions(p) {
+    const o = displayOptions(p, null);
+    return { on: o.on, black: o.black, potMs: o.potMs };
+  }
+  /** 後台的設定 d 比手上的版本 v 新嗎（CDN 可能回舊的一份；v 是後台存的時間，一定越來越大） */
+  function newerDisplay(d, v) {
+    return Boolean(d) && typeof d === 'object' && (d.mode === 'full' || d.mode === 'half') &&
+      typeof d.v === 'number' && isFinite(d.v) && d.v > v;
   }
   const HALF_PEEK_MS = 12000;   // 定時浮上來停多久（從開始浮算）
   const HALF_POUR_HOLD_MS = 4600;   // 倒茶：壺擺正、放大回來（POUR_AT.done）之後才沉下去、歌紙才回來
@@ -822,6 +855,34 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   // ---------- 右半邊的參數到這裡
   // 換版面（html.half、--black）在樣式表後面那一小段 script 就做了，不等這裡
   const HALF = halfOptions(params);
+  // 後台選的版面：先用這台上次拿到的那一份（樣式表後面那一小段 script 已經照它換好版面了），
+  // 之後每次 GET /api/central 帶回更新的一份（takeDisplay），倒茶的空檔就換過去（applyDisplay）
+  const DISPLAY_KEY = 'xb:stage:display';
+  let displayV = 0;            // 手上這份後台設定的版本（後台存的時間）
+  let pendingDisplay = null;   // 等著換上去的版面（displayOptions 的結果）
+  (function () {
+    if (DEMO) return;
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(DISPLAY_KEY) || 'null');
+    } catch (e) { saved = null; }
+    if (!saved || (saved.mode !== 'half' && saved.mode !== 'full')) return;
+    displayV = typeof saved.v === 'number' && isFinite(saved.v) ? saved.v : 0;
+    const o = displayOptions(params, saved);
+    HALF.on = o.on;
+    HALF.black = o.black;
+    HALF.potMs = o.potMs;
+  })();
+  // GET /api/central 的 display（後台設定過才有）：比手上的新才收，記在這台（重新整理、重開投影機也照它），等著換上去
+  function takeDisplay(d) {
+    if (DEMO || !newerDisplay(d, displayV)) return;
+    displayV = d.v;
+    try {
+      localStorage.setItem(DISPLAY_KEY, JSON.stringify({ mode: d.mode, black: d.black, pot: d.pot, v: d.v }));
+    } catch (e) { /* 存不了就只換這一次 */ }
+    pendingDisplay = displayOptions(params, d);
+    applyDisplay();
+  }
 
   const $ = (s) => document.querySelector(s);
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -872,6 +933,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     async get() {
       const r = await fetchJSON('/api/central', { method: 'GET' }, GET_TIMEOUT_MS);
       if (r.status !== 200 || !r.body) throw new Error('GET /api/central ' + r.status);
+      takeDisplay(r.body.display);
       return r.body;
     },
     post() {
@@ -901,6 +963,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   //   rev 比較新 → 全部照伺服器：工作人員拿掉的詞跟著消失，就算它是最新的那個；目前的歌被刪掉就不再放它
   // 沒有 rev 的回應（舊版伺服器）照以前：詞看最新的時間、歌看 at。
   // → { arrived（來了一首更新的歌）, current（這份狀態至少和手上的一樣新，裡面的 recent、pending、generating 可以信） }
+  let dropped = new Set();   // 後台撤下的歌的 at（伺服器的 dropped）：這台的壺裡也不再放
   function apply(data) {
     if (!data || typeof data !== 'object') return { arrived: false, current: false };
     const rev = typeof data.rev === 'number' && isFinite(data.rev) ? data.rev : null;
@@ -909,7 +972,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     if (rev !== null) view.rev = rev;
     const total = data.total != null && isFinite(Number(data.total)) ? Number(data.total) : null;
     if (Array.isArray(data.words)) {
-      const incoming = data.words.filter((w) => w && w.han).slice(0, 24);
+      const incoming = data.words.filter((w) => w && w.han).slice(0, 40);   // 伺服器的 STAGE_WORDS（茶壺最多 LEAF_MAX 40 片）
       if (rev !== null || newestAt(incoming) >= newestAt(view.words)) {
         view.words = incoming;
         if (total !== null) view.total = total;
@@ -932,6 +995,8 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
       arrived = true;
     }
     if (current) {
+      // 後台撤下的歌：伺服器給的 dropped 只會變多（最多 100 個），整份換掉就好
+      if (Array.isArray(data.dropped)) dropped = new Set(data.dropped.map(toMs).filter((t) => t > 0));
       if (Array.isArray(data.recent)) view.recent = data.recent.map(songOf).filter(Boolean);
       if (Array.isArray(data.pending)) view.pending = data.pending.filter((w) => typeof w === 'string' && w);
     }
@@ -957,7 +1022,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
 
   // ---------- 一壺一壺的茶（只在這台投影機上算，不問伺服器） ----------
   // 伺服器只留最新的 10 首，所以這台把看過的歌照時間收進各自的那一壺，存在 localStorage（重新整理也還在）。
-  // 葉子數：伺服器只給最新 24 個詞，所以第一次看到這一壺時記下「累計上傳數 − 壺裡看得到的詞」當基準，之後用累計數相減。
+  // 葉子數：伺服器只給最新 40 個詞，所以第一次看到這一壺時記下「累計上傳數 − 壺裡看得到的詞」當基準，之後用累計數相減。
   const POTS_KEY = 'xb:stage:pots';
   let synced = false;   // 第一次拿到伺服器的狀態以前，累計數還不能信
   const potStartOf = (t) => (EVERY_MS ? ANCHOR + Math.floor((t - ANCHOR) / EVERY_MS) * EVERY_MS : 0);
@@ -1013,16 +1078,17 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     return Math.max(seen, view.total - p.base);
   }
   // 把伺服器給的歌收進各自的那一壺。伺服器還留著的範圍裡（它最舊那首之後）卻不見了的歌，
-  // 是工作人員刪掉的（remove-word --drop-song），這裡也跟著拿掉
+  // 是工作人員刪掉的（remove-word --drop-song），這裡也跟著拿掉；後台撤下的歌（dropped，伺服器只留最新 10 首，
+  // 更早的撤下了也要靠它）不管在哪一壺都拿掉。伺服器一首都沒有時不照範圍刪（不然整台的紀錄都會被清掉）
   function syncPots(current) {
     synced = true;
     const list = rotation();
-    for (const c of list) if (c.at) potOf(potStartOf(c.at)).songs.set(songKey(c), c);
+    for (const c of list) if (c.at && !dropped.has(c.at)) potOf(potStartOf(c.at)).songs.set(songKey(c), c);
     if (current) {
       const keys = new Set(list.map(songKey));
-      const floor = list.length ? Math.min(...list.map((c) => c.at || Infinity)) : -Infinity;
+      const floor = list.length ? Math.min(...list.map((c) => c.at || Infinity)) : Infinity;
       for (const p of pots.values()) {
-        for (const [k, c] of p.songs) if (c.at >= floor && !keys.has(k)) p.songs.delete(k);
+        for (const [k, c] of p.songs) if ((c.at >= floor && !keys.has(k)) || dropped.has(c.at)) p.songs.delete(k);
       }
     }
     if (EVERY_MS) {   // 只留這一壺和前兩壺
@@ -1186,6 +1252,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     renderConjure();
     renderFoot();
     if (HALF.on) renderHalf();
+    applyDisplay();   // 後台換了版面：倒完茶才換
   }
 
   function syllablesOf(tailo) {
@@ -1857,10 +1924,47 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     half.held = key !== shown.songKey && (half.up || half.pourWait || half.pour || Date.now() < pourHoldUntil);
     return half.held;
   }
+  // 後台換了版面（takeDisplay）：倒茶中、等著倒茶時先不換（不把倒茶切掉），之後每次 render 再看一次。
+  //   只換黑色區塊的寬度、茶壺多久浮一次 → 直接換（歌照寬度重新縮放）；
+  //   全螢幕 ↔ 右半邊 → 茶壺收回去、右半邊的狀態從頭來、紙條搬到該在的地方，目前這首在新的版面上重新浮現一次。
+  //   不重新整理頁面：按 F 的全螢幕重新整理就掉了，要有人在投影機前按鍵才回得來
+  let halfTicker = 0;
+  function applyDisplay() {
+    const d = pendingDisplay;
+    if (!d) return;
+    if (half.pour || half.pourWait || Date.now() < pourHoldUntil) return;
+    pendingDisplay = null;
+    const root = document.documentElement;
+    const widthChanged = d.on && HALF.on && d.black !== HALF.black;
+    HALF.black = d.black;
+    HALF.potMs = d.potMs;
+    if (d.on) root.style.setProperty('--black', d.black + 'vw');
+    if (d.on === HALF.on) {
+      if (widthChanged) fitSong();
+      return;
+    }
+    clearTimeout(half.timer);
+    Object.assign(half, {
+      up: false, upAt: 0, downAt: Date.now(), gen: false, peekUntil: 0, leaves: 0, dropUntil: 0, ready: synced, held: false, timer: 0,
+      pourWait: false, pour: false, pourAt: 0, sink: false,
+    });
+    $('#stage').classList.remove('pot-up');
+    HALF.on = d.on;
+    root.classList.toggle('half', d.on);
+    if (d.on) {
+      setupHalf();
+    } else {
+      root.style.removeProperty('--black');
+      $('.song-area').append($('#conjure'));   // 紙條回到歌紙上（原本的位置）
+    }
+    $('#song').style.removeProperty('--fit');
+    shown.songKey = null;                       // 目前這首在新的版面上重新浮現一次
+    render();
+  }
   function setupHalf() {
     // 「精靈正在把葉子泡成下一泡歌……」不跟著歌紙（茶壺浮上來時歌紙會淡掉）：搬到最外層，貼在右下角
     $('#stage').append($('#conjure'));
-    setInterval(renderHalf, 500);
+    if (!halfTicker) halfTicker = setInterval(() => { if (HALF.on) renderHalf(); }, 500);
   }
 
   function renderFoot() {

@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const PORT = Number(process.argv[2] || 5183);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
-const PAGES = { '/': 'index.html', '/stage': 'stage.html', '/tree': 'tree.html', '/quiz': 'quiz.html', '/duet': 'duet.html', '/meet': 'meet.html', '/demo': 'demo.html' };
+const PAGES = { '/': 'index.html', '/stage': 'stage.html', '/tree': 'tree.html', '/quiz': 'quiz.html', '/duet': 'duet.html', '/meet': 'meet.html', '/demo': 'demo.html', '/admin': 'admin.html' };
 
 function freshRequire(file) {
   for (const k of Object.keys(require.cache)) {
@@ -59,6 +59,6 @@ http.createServer(async (req, res) => {
     res.end();
   }
 }).listen(PORT, '127.0.0.1', () => {
-  console.log(`茶山精靈本機試用：http://localhost:${PORT}/   投影端：http://localhost:${PORT}/stage   精靈實驗室：http://localhost:${PORT}/lab`);
+  console.log(`茶山精靈本機試用：http://localhost:${PORT}/   投影端：http://localhost:${PORT}/stage   後台：http://localhost:${PORT}/admin   精靈實驗室：http://localhost:${PORT}/lab`);
   console.log(process.env.ANTHROPIC_API_KEY ? '金鑰：已從 .env.local 讀到' : '金鑰：沒有讀到（請用 node --env-file=.env.local 啟動）');
 });

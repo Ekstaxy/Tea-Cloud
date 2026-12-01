@@ -1,0 +1,166 @@
+/*
+ * 後台頁面 admin.html（/admin）：頁面的格式、密碼只放 sessionStorage、純計算的小工具、build-site 包得出 site/admin.html
+ * 執行：node --test test/admin-page.test.js
+ * API 本身在 test/admin.test.js。
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..');
+const PAGE = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+
+/** admin.html「後台的小工具」那一段 */
+function helpers() {
+  const a = PAGE.indexOf('// ---------- 後台的小工具（');
+  const b = PAGE.indexOf('// ---------- 小工具到這裡');
+  assert.ok(a >= 0 && b > a, 'admin.html 要有「後台的小工具」那一段');
+  return new Function(`'use strict'; ${PAGE.slice(a, b)}
+    return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
+      refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText };`)();
+}
+
+test('後台頁面：Artifact 格式（沒有 doctype）、標題、noindex 在 <style> 前面（build-site 搬進 head）', () => {
+  assert.ok(!/<!doctype|<html[\s>]|<head[\s>]|<body[\s>]/i.test(PAGE));
+  assert.match(PAGE, /^<title>茶山後台<\/title>/);
+  const robots = PAGE.indexOf('<meta name="robots" content="noindex, nofollow">');
+  assert.ok(robots > 0 && robots < PAGE.indexOf('<style>'));
+});
+
+test('後台頁面：密碼只走 X-Admin-Key 標頭、只放 sessionStorage；網址不帶查詢字串；字都用 textContent', () => {
+  assert.match(PAGE, /'X-Admin-Key': key \|\| getKey\(\)/);
+  assert.match(PAGE, /sessionStorage\.setItem\(KEY_STORE, k\)/);
+  assert.ok(!/localStorage/.test(PAGE), '不碰 localStorage');
+  const urls = PAGE.match(/fetch\(([^,]+),/g) || [];
+  assert.deepEqual(urls, ["fetch('/api/admin',"], '只打 /api/admin，不帶查詢字串');
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(PAGE), '不用 innerHTML');
+  assert.match(PAGE, /type="password" autocomplete="current-password"/);
+});
+
+test('後台頁面：給工作人員看的字沒有 AI、阿山；觀眾的頁面都不連到 /admin', () => {
+  assert.ok(!/\bAI\b|阿山|人工智慧/.test(PAGE));
+  for (const f of ['spirit.html', 'index.html', 'quiz.html', 'stage.html', 'duet.html', 'meet.html', 'demo.html']) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.ok(!/href="[^"#]*admin/.test(src) && !/['"]\/admin['"]/.test(src), f + ' 連到後台了');
+  }
+});
+
+test('後台頁面：build-site 包出 site/admin.html（noindex 在 head 裡）＋ dev-admin.html；dev-server 有 /admin；.vercelignore 有 dev-admin.html', () => {
+  const build = fs.readFileSync(path.join(ROOT, 'tools', 'build-site.js'), 'utf8');
+  assert.match(build, /src: 'admin\.html',\s*out: 'admin\.html',\s*dev: 'dev-admin\.html'/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'tools', 'dev-server.js'), 'utf8'), /'\/admin': 'admin\.html'/);
+  assert.ok(fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8').split(/\r?\n/).includes('dev-admin.html'));
+  // 在暫存資料夾裡跑一次 build-site（不動專案裡的 site/）
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tea-admin-build-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'tools'));
+    fs.copyFileSync(path.join(ROOT, 'tools', 'build-site.js'), path.join(tmp, 'tools', 'build-site.js'));
+    fs.cpSync(path.join(ROOT, 'js'), path.join(tmp, 'js'), { recursive: true });
+    for (const f of ['admin.html', 'stage.html']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+    execFileSync(process.execPath, [path.join(tmp, 'tools', 'build-site.js')], { stdio: 'ignore' });
+    const out = fs.readFileSync(path.join(tmp, 'site', 'admin.html'), 'utf8');
+    assert.ok(out.startsWith('<!doctype html>'));
+    const head = out.slice(0, out.indexOf('</head>'));
+    assert.match(head, /<meta name="robots" content="noindex, nofollow">/);
+    assert.match(head, /<title>茶山後台<\/title>/);
+    assert.equal(fs.readFileSync(path.join(tmp, 'dev-admin.html'), 'utf8'), out);
+    assert.ok(!/href="[^"]*admin/.test(fs.readFileSync(path.join(tmp, 'site', 'stage.html'), 'utf8')), '投影端不連到後台');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('後台小工具：給字框的切法和伺服器一樣（空白、換行、逗號、頓號、分號；重複的只算一次）', () => {
+  const { splitWords } = helpers();
+  const central = require('../lib/spirit/central.js');
+  const samples = ['茶 霧', '茶，霧、坪林;山；水\n茶山的歌\t月', '  茶  ', '', '茶 茶 茶,霧'];
+  for (const s of samples) assert.deepEqual(splitWords(s), central.splitStaffWords(s), JSON.stringify(s));
+  assert.deepEqual(splitWords('茶,霧、坪林'), ['茶', '霧', '坪林']);
+});
+
+test('後台小工具：狀態列的藥丸（寫歌中 > 休息中 > 待寫幾個 > 沒有待寫）、冷卻倒數照伺服器的時間', () => {
+  const { statusOf, cooldownLeft, fmtMinSec } = helpers();
+  const base = { now: 1000000, receivedAt: 5000, generating: false, fail: null, pending: [] };
+  assert.deepEqual(statusOf(null, 0), { text: '讀取中…', kind: 'idle' });
+  assert.deepEqual(statusOf(base, 5000), { text: '沒有待寫的詞', kind: 'idle' });
+  assert.deepEqual(statusOf({ ...base, pending: ['茶', '霧'] }, 5000), { text: '待寫 2 個詞', kind: 'wait' });
+  const cool = { ...base, pending: ['茶'], fail: { fails: 1, until: 1000000 + 80000 } };
+  assert.equal(cooldownLeft(cool, 5000), 80);
+  assert.equal(cooldownLeft(cool, 5000 + 30000), 50, '這台的時間過了 30 秒');
+  assert.equal(cooldownLeft(cool, 5000 + 90000), 0);
+  assert.deepEqual(statusOf(cool, 5000), { text: '休息中，1:20 後再寫', kind: 'cool' });
+  assert.deepEqual(statusOf({ ...cool, generating: true }, 5000), { text: '正在寫新歌…', kind: 'gen' });
+  assert.equal(fmtMinSec(5), '0:05');
+  assert.equal(fmtMinSec(65.4), '1:05');
+  assert.equal(fmtMinSec(-3), '0:00');
+});
+
+test('後台小工具：版面的說明、紀錄的一行字、待寫的空位', () => {
+  const { displayText, displayShort, logText, roomText } = helpers();
+  assert.equal(displayText({ mode: 'full', black: 40, pot: 5 }), '全螢幕');
+  assert.equal(displayText(null), '全螢幕');
+  assert.equal(displayText({ mode: 'half', black: 50, pot: 3 }), '右半邊・黑 50%・茶壺每 3 分鐘浮上來');
+  assert.equal(displayText({ mode: 'half', black: 60, pot: 0 }), '右半邊・黑 60%・茶壺不定時浮');
+  assert.equal(displayShort({ mode: 'half', black: 55, pot: 3 }), '右半邊・黑 55%');
+  assert.equal(logText({ act: 'add', words: ['茶', '霧'], at: 1 }), '給字「茶、霧」');
+  assert.equal(logText({ act: 'remove', words: ['茶'], songDropped: true }), '拿掉「茶」，用到它的歌也撤下');
+  assert.equal(logText({ act: 'drop_song', where: 'current' }), '撤下目前的歌');
+  assert.equal(logText({ act: 'refresh', ok: false }), '馬上寫一首新歌：沒寫成');
+  assert.equal(logText({ act: 'display', mode: 'half', black: 40, pot: 5 }), '換版面：右半邊・黑 40%・茶壺每 5 分鐘浮上來');
+  assert.equal(roomText({ room: 22, pendingMax: 30, roomReserve: 5 }), '待寫還有 22 個空位（另外留 5 個給觀眾）');
+  assert.equal(roomText({ room: 0, pendingMax: 30, roomReserve: 5 }), '待寫快滿了（另外留 5 個給觀眾），等投影幕寫掉幾個再送');
+  assert.equal(logText({ act: 'drop_song', where: 'archive' }), '撤下更早的一首歌');
+  assert.equal(roomText(null), '');
+});
+
+test('後台小工具：歌裡用到的詞標出來（長的先找、不重疊）；馬上寫的每一種回應都有話說', () => {
+  const { marksFor, usedList, refreshResult, previewText } = helpers();
+  const chars = Array.from('坪林透早霧罩山');
+  assert.deepEqual(marksFor(chars, ['坪林', '霧', { han: '山' }]), [true, true, false, false, true, false, true]);
+  assert.deepEqual(marksFor(Array.from('茶山茶'), ['茶山', '茶']), [true, true, true]);
+  assert.deepEqual(marksFor(chars, []), chars.map(() => false));
+  assert.deepEqual(usedList(['茶', { han: '茶' }, '霧', null]), ['茶', '霧']);
+  assert.equal(refreshResult(200, { song: { title: '坪林茶山歌' } }).kind, 'ok');
+  assert.match(refreshResult(200, { song: { title: '坪林茶山歌' } }).text, /〈坪林茶山歌〉/);
+  assert.equal(refreshResult(202, { generating: true }).kind, 'wait');
+  assert.match(refreshResult(409, { error: '詞庫裡還沒有詞，先給幾個詞' }).text, /先給幾個詞/);
+  assert.equal(refreshResult(500, { error: '這次沒寫成', reason: 'service', message: '寫歌的服務連不上（設定或帳號有問題），再按也一樣，請找技術人員', cooldownS: 75 }).text,
+    '這次沒寫成：寫歌的服務連不上（設定或帳號有問題），再按也一樣，請找技術人員。');
+  assert.ok(!/自己再試/.test(refreshResult(500, { cooldownS: 75 }).text), '會不會自己再試由按鈕下面那一行說');
+  assert.equal(refreshResult(409, { error: '詞庫裡還沒有詞，先給幾個詞' }).kind, 'empty');
+  assert.equal(refreshResult(409, { error: '寫好的歌用到剛拿掉的「茶」，沒有放上去；可以再按一次', code: 'removed_word' }).kind, 'err');
+  assert.equal(refreshResult(429, { error: '剛剛才按過，等十幾秒再按' }).text, '剛剛才按過，等十幾秒再按');
+  assert.match(refreshResult(0, null).text, /連線斷了/);
+  assert.equal(refreshResult(503, { error: '精靈暫時休息中' }).text, '精靈暫時休息中');
+  assert.equal(previewText({ entries: 3, inPending: true, inSong: true, inRecent: 2 }),
+    '詞庫裡有 3 筆；還在待寫（拿掉就不會寫進新歌）；目前的歌用到它；之前的歌有 2 首用到它。');
+  assert.equal(previewText({ entries: 0, inPending: false, inSong: false, inRecent: 0 }), '詞庫、待寫和歌裡都沒有這個詞。');
+});
+
+test('後台小工具：給字框先檢查漢字與長度（不能用的另外算）；馬上寫下面那一行只在有待寫的詞時說投影幕會自己再試；詞太少時提醒；拿掉前說投影幕還剩幾首', () => {
+  const { giveCheck, refreshNote, leftText } = helpers();
+  assert.deepEqual(giveCheck(['茶', '坪林茶山', 'abc', '坪林的茶山', '茶!'], 4), { ok: ['茶', '坪林茶山'], bad: ['abc', '坪林的茶山', '茶!'] });
+  const words = Array.from({ length: 9 }, (_, i) => ({ han: '詞' + i }));
+  const st = { pending: ['茶'], words, next: ['茶'], due: true, fewWords: 8 };
+  assert.match(refreshNote(st, 40), /0:40 後會自己再試/);
+  assert.match(refreshNote({ ...st, pending: [] }, 40), /投影幕不會自己再寫/);
+  assert.ok(!/自己再試/.test(refreshNote({ ...st, pending: [] }, 40)));
+  assert.match(refreshNote({ ...st, words: words.slice(0, 3) }, 0), /詞庫只有 3 個詞，建議先給 8 個以上/);
+  assert.equal(refreshNote(st, 0), '下一首一定會用到：茶（投影幕半分鐘內會寫）');
+  assert.match(leftText({ songsLeft: 2 }), /還有 2 首/);
+  assert.match(leftText({ songsLeft: 0 }), /暫時沒有歌/);
+  assert.equal(leftText(null), '');
+});
+
+test('後台頁面：拿掉詞時「用到這個詞的歌也一起撤下」預設不勾；撤下後一首都不剩要按兩次；登入後清掉密碼框；以往的歌先收起來', () => {
+  assert.ok(PAGE.includes("$('#remove-drop').checked = false;"));
+  assert.ok(!PAGE.includes("$('#remove-drop').checked = songs"));
+  assert.ok(PAGE.includes('removePreview.songsLeft === 0 && !removeArmed'));
+  assert.match(PAGE, /setKey\(key\);\s*\$\('#key'\)\.value = '';/);
+  assert.ok(PAGE.includes("el('details', 'fold')"));
+});

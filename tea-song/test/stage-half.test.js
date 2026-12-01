@@ -271,3 +271,106 @@ test('只放右半邊：參數寫在註解裡；畫面上不提（沒有「右�
   assert.ok(!/half|右半邊|全黑/.test(html));
   assert.ok(!/阿山|\bAI\b/.test(STAGE));
 });
+
+/* ---------- 後台選的版面（/admin → GET /api/central 的 display） ---------- */
+
+/** 「右半邊的參數」那一段的 displayOptions、newerDisplay */
+function displaySection() {
+  const a = STAGE.indexOf('// ---------- 右半邊的參數（');
+  const b = STAGE.indexOf('// ---------- 右半邊的參數到這裡');
+  return new Function(`'use strict'; ${STAGE.slice(a, b)} return { displayOptions, newerDisplay, halfOptions };`)();
+}
+/** 用假的 location／document／window 跑樣式表後面那一小段（http 開的頁面、這台存過後台的版面） */
+function runEarlyWith(q, saved, opts) {
+  const cls = new Set(), style = {};
+  const document = { documentElement: { classList: { add: (c) => cls.add(c) }, style: { setProperty: (k, v) => { style[k] = v; } } } };
+  const store = { 'xb:stage:display': saved === undefined ? null : JSON.stringify(saved) };
+  const window = (opts && opts.noStorage) ? {} : { localStorage: { getItem: (k) => (k in store ? store[k] : null) } };
+  const location = { search: '?' + q, protocol: (opts && opts.protocol) || 'https:' };
+  new Function('location', 'document', 'URLSearchParams', 'window', earlyScript().src)(location, document, URLSearchParams, window);
+  return { half: cls.has('half'), black: style['--black'] || null };
+}
+
+test('後台選的版面：網址優先、一個參數一個參數看（?half=right／?half=full 鎖版面，?black、?pot 各自鎖）', () => {
+  const { displayOptions } = displaySection();
+  const o = (q, saved) => displayOptions(new URLSearchParams(q), saved);
+  const half = { mode: 'half', black: 40, pot: 5, v: 10 };
+  const full = { mode: 'full', black: 60, pot: 1, v: 10 };
+  // 沒有後台的設定：和以前一樣
+  assert.deepEqual(o('', null), { on: false, black: 50, potMs: 180000, lock: { mode: false, black: false, pot: false } });
+  // 網址沒指定 → 照後台
+  assert.deepEqual(o('', half), { on: true, black: 40, potMs: 300000, lock: { mode: false, black: false, pot: false } });
+  assert.equal(o('', full).on, false);
+  assert.equal(o('half=left', half).on, true, '別的值 = 照後台');
+  // 網址鎖住版面
+  assert.equal(o('half=right', full).on, true);
+  assert.equal(o('half=full', half).on, false);
+  assert.equal(o('half=FULL', half).lock.mode, true);
+  // ?black、?pot 各自鎖住
+  assert.deepEqual(o('half=right&black=35', half), { on: true, black: 35, potMs: 300000, lock: { mode: true, black: true, pot: false } });
+  assert.deepEqual(o('pot=0', half), { on: true, black: 40, potMs: 0, lock: { mode: false, black: false, pot: true } });
+  // 後台的數字也夾在範圍裡；壞掉的就用預設
+  assert.deepEqual(o('', { mode: 'half', black: 99, pot: -4 }).black, 70);
+  assert.equal(o('', { mode: 'half', black: 99, pot: -4 }).potMs, 0);
+  assert.equal(o('', { mode: 'half', black: '40', pot: null }).black, 50);
+  assert.equal(o('', { mode: 'weird', black: 40 }).on, false);
+  // halfOptions（只看網址）和以前一樣
+  const { halfOptions } = displaySection();
+  assert.deepEqual(halfOptions(new URLSearchParams('half=right&black=40&pot=1')), { on: true, black: 40, potMs: 60000 });
+  assert.deepEqual(halfOptions(new URLSearchParams('half=full')), { on: false, black: 50, potMs: 180000 });
+});
+
+test('後台選的版面：只收比手上新的一份（CDN 回舊的一份不會把版面換回去）', () => {
+  const { newerDisplay } = displaySection();
+  assert.equal(newerDisplay({ mode: 'half', black: 50, pot: 3, v: 11 }, 10), true);
+  assert.equal(newerDisplay({ mode: 'half', black: 50, pot: 3, v: 10 }, 10), false, '一樣的版本');
+  assert.equal(newerDisplay({ mode: 'full', black: 50, pot: 3, v: 9 }, 10), false, '舊的');
+  assert.equal(newerDisplay({ mode: 'half', v: 'x' }, 0), false);
+  assert.equal(newerDisplay({ mode: 'left', v: 5 }, 0), false);
+  assert.equal(newerDisplay(undefined, 0), false);
+  assert.equal(newerDisplay(null, 0), false);
+});
+
+test('後台選的版面：開頁時照這台上次拿到的那一份先換好版面（網址有 half= 就照網址；示範、本機檔案不看）', () => {
+  const saved = { mode: 'half', black: 40, pot: 3, v: 5 };
+  assert.deepEqual(runEarlyWith('', saved), { half: true, black: '40vw' });
+  assert.deepEqual(runEarlyWith('black=60', saved), { half: true, black: '60vw' }, '網址的 ?black 優先');
+  assert.deepEqual(runEarlyWith('half=full', saved), { half: false, black: null });
+  assert.deepEqual(runEarlyWith('demo=1', saved), { half: false, black: null });
+  assert.deepEqual(runEarlyWith('', saved, { protocol: 'file:' }), { half: false, black: null });
+  assert.deepEqual(runEarlyWith('', { mode: 'full', black: 40, v: 5 }), { half: false, black: null });
+  assert.deepEqual(runEarlyWith('', { mode: 'half', black: 95, v: 5 }), { half: true, black: '70vw' });
+  assert.deepEqual(runEarlyWith('', 'garbage'), { half: false, black: null });
+  assert.deepEqual(runEarlyWith('', saved, { noStorage: true }), { half: false, black: null }, '沒有 localStorage 就和以前一樣');
+  assert.deepEqual(runEarlyWith('half=right&black=35', { mode: 'full', v: 5 }), { half: true, black: '35vw' });
+  assert.deepEqual(runEarlyWith('half=right', { mode: 'full', black: 45, v: 5 }), { half: true, black: '45vw' }, '?half 只鎖版面，黑色寬度照後台');
+  // 和主程式的判斷一樣
+  const { displayOptions } = displaySection();
+  for (const [q, s] of [['', saved], ['black=60', saved], ['half=full', saved], ['half=right', { mode: 'full', black: 45, v: 1 }], ['', null]]) {
+    const o = displayOptions(new URLSearchParams(q), s), got = runEarlyWith(q, s === null ? undefined : s);
+    assert.equal(got.half, o.on, q);
+    assert.equal(got.black, o.on ? o.black + 'vw' : null, q);
+  }
+});
+
+test('後台選的版面：開著的投影幕不重新整理就換（GET 帶回來的才收、倒茶中先不換、換的時候右半邊的狀態從頭來）', () => {
+  // 只有真的連伺服器時收（示範模式不看後台），收到就記在這台
+  assert.match(STAGE, /takeDisplay\(r\.body\.display\);\s*return r\.body;/);
+  assert.match(STAGE, /function takeDisplay\(d\) \{\s*if \(DEMO \|\| !newerDisplay\(d, displayV\)\) return;/);
+  assert.match(STAGE, /localStorage\.setItem\(DISPLAY_KEY,/);
+  // 倒茶中、等著倒茶時先不換；每次 render 再看一次
+  const a = STAGE.indexOf('function applyDisplay()');
+  const body = STAGE.slice(a, STAGE.indexOf('\n  }\n', a));
+  assert.ok(a > 0);
+  assert.match(body, /if \(half\.pour \|\| half\.pourWait \|\| Date\.now\(\) < pourHoldUntil\) return;/);
+  assert.match(STAGE, /if \(HALF\.on\) renderHalf\(\);\s*applyDisplay\(\);/);
+  // 換版面：計時器清掉、茶壺收回去、class 用 toggle（主程式不 add）、紙條搬回原位、目前的歌重新浮現
+  assert.match(body, /clearTimeout\(half\.timer\);/);
+  assert.match(body, /\$\('#stage'\)\.classList\.remove\('pot-up'\);/);
+  assert.match(body, /root\.classList\.toggle\('half', d\.on\);/);
+  assert.match(body, /\$\('\.song-area'\)\.append\(\$\('#conjure'\)\);/);
+  assert.match(body, /shown\.songKey = null;/);
+  assert.ok(!/location\.reload/.test(STAGE), '不重新整理（F 的全螢幕會掉）');
+  // 右半邊的計時只開一次，全螢幕時不跑
+  assert.match(STAGE, /if \(!halfTicker\) halfTicker = setInterval\(\(\) => \{ if \(HALF\.on\) renderHalf\(\); \}, 500\);/);
+});

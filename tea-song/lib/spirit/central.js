@@ -17,6 +17,17 @@
  *   xb:central:lock      string，NX EX 150：生成鎖
  *   xb:central:fail      string（JSON），EX 3600：上次寫失敗 { fails（連續失敗幾次）, n（下次輪到第幾首參考歌）, at, until,
  *                        blame（詞 → 連續被怪幾次）, solo（下一次只要求最舊的一個詞） }；until 之前不 due；寫成功就刪掉
+ *   xb:central:archive   list：每一首寫好的中央歌（stageSong 的形狀＋n、startedAt），新的在前，最多 500 首；後台「以往的歌」用，
+ *                        投影端不讀。第 0 筆就是目前這首
+ *   xb:stage:display     string（JSON）：後台選的投影幕版面 { mode: 'full'|'half', black（30–70）, pot（分鐘 0–120）, v（設定的時間） }
+ *   xb:central:dropped   string（JSON）：撤下的歌的 at（數字陣列，新的在前，最多 100 個）。投影端照它把自己 localStorage
+ *                        的壺裡的那幾首也拿掉；寫歌存檔前也照它把 recent 裡撤下的再濾一次（撤下時剛好有人在寫歌）
+ *   xb:words:removed     string（JSON）：最近拿掉的詞 [{ han, at }]（新的在前，最多 30 個）。寫好的歌存檔前，15 分鐘內拿掉的詞
+ *                        如果出現在歌裡（wordsUsed，或兩個字以上的出現在歌詞裡），這首就不放上去
+ *   xb:admin:log         list：後台做過的事 { act, words?, mode?, ok?, at }，新的在前，最多 100 筆（不存 IP、不存密碼）
+ *   xb:admin:try:<h>     counter，EX 60：這個 IP 一分鐘內帶密碼的請求數（對的錯的都算）
+ *   xb:admin:bad:m:<h>   counter，EX 60；xb:admin:bad:h:<h> counter，EX 3600：後台密碼打錯的次數（h 是 IP 的 HMAC，見 api/admin.js）
+ *   xb:admin:refresh     string，NX EX 15：後台「馬上寫一首」剛按過（全部工作人員共用，不管哪一台執行個體）
  */
 'use strict';
 
@@ -40,6 +51,12 @@ const KEY = {
   history: 'xb:central:history',
   lock: 'xb:central:lock',
   fail: 'xb:central:fail',
+  archive: 'xb:central:archive',
+  display: 'xb:stage:display',
+  adminLog: 'xb:admin:log',
+  dropped: 'xb:central:dropped',
+  removed: 'xb:words:removed',
+  adminRefresh: 'xb:admin:refresh',
 };
 const OFFER_TTL_S = 3600;
 const WORDS_MAX = 500;
@@ -49,6 +66,21 @@ const PENDING_MAX = 30;
 const REQUIRED_PER_SONG = 3;     // 一首一定要寫進幾個待寫的詞（最舊的先）；另外留一個位置給精靈自己挑
 const RECENT_MAX = 9;            // 投影端輪流的：目前這首＋之前 9 首
 const HISTORY_MAX = 50;
+const ARCHIVE_MAX = 500;         // 後台「以往的歌」：30 秒一首約 4 小時，實際上是一整天
+const ADMIN_LOG_MAX = 100;
+const STAFF_MAX_WORDS = 10;      // 後台一次最多給幾個詞
+// 後台一個詞最多幾個字：一句歌只有七個字（2／2／3），太長的詞放不進去，會讓投影端連續寫失敗、冷卻好幾分鐘；
+// 茶壺裡的葉子也會比觀眾的（最多兩個字）寬很多
+const STAFF_WORD_MAX_CHARS = 4;
+const STAFF_ROOM_RESERVE = 5;    // 待寫留 5 個空位給觀眾（後台給字和觀眾同時送時，不會把排隊的觀眾的詞擠掉）
+const DROPPED_MAX = 100;
+const REMOVED_MAX = 30;
+const REMOVED_WINDOW_MS = 15 * 60 * 1000;
+const FEW_WORDS = 8;             // 詞庫不到 8 個不同的詞時，後台提醒先多給幾個（一首要用 4 個以上）
+const ARCHIVE_DROP_SCAN = 200;  // 撤下更早的歌：只找 archive 最新的 200 首（投影端的壺最多留三壺，約一小時）
+// 投影幕版面（後台設定；網址上的 half／black／pot 另外優先，見 stage.html）
+const DISPLAY_DEFAULT = { mode: 'full', black: 50, pot: 3 };
+const DISPLAY_RANGE = { black: [30, 70], pot: [0, 120] };
 const LOCK_TTL_S = 150;
 const STAGE_WORDS = 40;          // 投影端顯示最新幾個詞（茶壺最多放 40 片葉子：stage.html 的 LEAF_MAX）
 const RECENT_MATERIAL = 16;      // 素材：最新 16 個詞
@@ -185,10 +217,9 @@ function isOfferId(v) {
  * 一個詞進詞庫，也排進待寫（LPUSH、LTRIM、INCR total、ZINCRBY wordfreq、LPUSH／LTRIM pending、INCR rev；
  * MULTI，一次往返、不會只寫一半）→ { word, total }。不能上投影幕的詞（空的、超過 10 個字、lib/spirit/blocklist.js）不收，回傳 null。
  */
-async function addWord(store, word, now) {
-  const entry = Object.assign(cleanWord(word), { at: now });
-  if (wordProblem(entry)) return null;
-  const res = await store.batch([
+/** 一個詞進詞庫、排進待寫的 7 個指令（觀眾的詞與後台給的詞走同一條路） */
+function addCommands(entry) {
+  return [
     ['lpush', KEY.words, JSON.stringify(entry)],
     ['ltrim', KEY.words, 0, WORDS_MAX - 1],
     ['incr', KEY.total],
@@ -196,7 +227,13 @@ async function addWord(store, word, now) {
     ['lpush', KEY.pending, entry.han],
     ['ltrim', KEY.pending, 0, PENDING_MAX - 1],
     ['incr', KEY.rev],
-  ], { atomic: true });
+  ];
+}
+
+async function addWord(store, word, now) {
+  const entry = Object.assign(cleanWord(word), { at: now });
+  if (wordProblem(entry)) return null;
+  const res = await store.batch(addCommands(entry), { atomic: true });
   return { word: entry, total: Number(res[2]) };
 }
 
@@ -251,13 +288,16 @@ function leafText(text) {
   return Array.from(str(text).replace(/\s/g, '')).map(nfkc).join('');
 }
 
-/** 觀眾寫的字 → null（可以收）｜'empty'｜'not_han'（不是漢字）｜'too_long'（超過兩個字）｜'blocked' */
-function leafProblem(text) {
+/**
+ * 觀眾寫的字 → null（可以收）｜'empty'｜'not_han'（不是漢字）｜'too_long'（超過 max 個字，預設兩個）｜'blocked'
+ * 後台給的詞也用這個檢查，max 是 4（STAFF_WORD_MAX_CHARS）。含「幹」「屎」的詞只收 LEAF_EXACT_OK 裡的，所以三個字以上的（例如「目屎流」）一律不收
+ */
+function leafProblem(text, max) {
   const t = leafText(text);
   if (!t) return 'empty';
   const chars = Array.from(t);
   if (!chars.every((c) => LEAF_CHAR_RE.test(c))) return 'not_han';
-  if (chars.length > LEAF_MAX_CHARS) return 'too_long';
+  if (chars.length > (max || LEAF_MAX_CHARS)) return 'too_long';
   if (isBlockedWord(t)) return 'blocked';
   const norm = normalizeChars(chars);
   if (norm.some((c) => BLOCKED_EXACT.includes(c)) && !LEAF_EXACT_OK.includes(norm.join(''))) return 'blocked';
@@ -293,18 +333,113 @@ async function takeText(store, offerId, text, now, data) {
   }
 }
 
-/** 這首中央歌（xb:central 或 recent 的一筆）有沒有用到 han（wordsUsed 或歌詞裡有） */
-function usesWord(c, han) {
-  return Boolean(c && ((Array.isArray(c.wordsUsed) && c.wordsUsed.includes(han))
-    || (c.song && Array.isArray(c.song.lines) && c.song.lines.some((l) => l && typeof l.han === 'string' && l.han.includes(han)))));
+/* ---------- 後台（api/admin.js）：工作人員給的詞 ---------- */
+
+/** 後台給的詞（字串或字串陣列）→ 去掉頭尾空白、照順序、不重複的一串字；用空白、逗號、頓號、分號、換行分開 */
+function splitStaffWords(input) {
+  const list = Array.isArray(input) ? input.filter((x) => typeof x === 'string') : typeof input === 'string' ? [input] : [];
+  const out = [];
+  const seen = new Set();
+  for (const part of list.join('\n').split(/[\s,，、;；]+/u)) {
+    const t = part.trim();
+    const k = leafText(t) || t;
+    if (!t || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out;
+}
+
+/** 後台給的詞能不能收：和觀眾的茶葉同一套檢查（只收漢字、不雅詞名單、幹／屎的規則），但最多 4 個字（STAFF_WORD_MAX_CHARS） */
+function staffProblem(text) {
+  return leafProblem(text, STAFF_WORD_MAX_CHARS);
+}
+
+/** 後台還能給幾個詞：待寫最多 30 筆，留 5 個給觀眾 */
+function staffRoom(pendingLen) {
+  return Math.max(0, PENDING_MAX - STAFF_ROOM_RESERVE - (Number(pendingLen) || 0));
+}
+
+/** 後台紀錄（xb:admin:log）的 2 個指令 */
+function adminLogCommands(entry) {
+  return [['lpush', KEY.adminLog, JSON.stringify(entry)], ['ltrim', KEY.adminLog, 0, ADMIN_LOG_MAX - 1]];
 }
 
 /**
- * 工作人員拿掉一個詞（tools/remove-word.js）：xb:words 裡所有這個詞（LREM）、xb:wordfreq 的次數（ZREM）、待寫的（LREM），
+ * 工作人員一次給幾個詞（最多 10 個）：每個詞和觀眾送上來的一樣進詞庫、排進待寫（addCommands），全部在同一個 MULTI，
+ * 另外記一筆後台紀錄（同一個 at，後台靠 (han, at) 認出哪些是工作人員給的；詞庫本身不標記，投影端分不出來）。
+ * 待寫只給到 30 − 5 筆（staffRoom：留 5 個空位給觀眾，不然 LTRIM 會把排最久的觀眾的詞擠掉）：
+ *   一個空位都沒有 → { full: true, room: 0, rejected }
+ *   空位比詞少 → 先收前面幾個，其他的退回（problem 'no_room'）
+ * → { added: [{ han, tailo, at }], rejected: [{ text, problem }], total, rev, room（加完還剩幾個空位） }
+ * 沒有一個能收的 → added 是空的，不碰 Redis
+ */
+async function addStaffWords(store, input, now, data) {
+  const rejected = [];
+  const valid = [];
+  for (const text of splitStaffWords(input)) {
+    const problem = staffProblem(text);
+    const han = leafText(text);
+    if (problem) rejected.push({ text, problem });
+    else if (valid.includes(han)) continue;
+    else if (valid.length >= STAFF_MAX_WORDS) rejected.push({ text, problem: 'too_many' });
+    else valid.push(han);
+  }
+  if (!valid.length) return { added: [], rejected, total: null, rev: null, room: null };
+  const room = staffRoom(await store.llen(KEY.pending));
+  if (!room) return { full: true, room, rejected };
+  for (const han of valid.splice(room)) rejected.push({ text: han, problem: 'no_room' });
+  const entries = valid.map((han) => ({ han, tailo: leafTailo(han, data || DATA), mandarin: han, at: now }));
+  const cmds = entries.flatMap(addCommands);
+  cmds.push(...adminLogCommands({ act: 'add', words: valid, at: now }));
+  const res = await store.batch(cmds, { atomic: true });
+  const last = (entries.length - 1) * 7;
+  return {
+    added: entries.map((e) => ({ han: e.han, tailo: e.tailo, at: e.at })),
+    rejected,
+    total: Number(res[last + 2]),
+    rev: Number(res[last + 6]),
+    room: room - valid.length,
+  };
+}
+
+/**
+ * 這首中央歌（xb:central 或 recent 的一筆）有沒有用到 han：wordsUsed 裡有，或（兩個字以上的詞）原樣出現在歌詞裡。
+ * 一個字的詞只看 wordsUsed：不然拿掉「水」「山」會把幾乎每一首都算進去（歌詞裡到處都有這些字）。
+ */
+function usesWord(c, han) {
+  return Boolean(c && ((Array.isArray(c.wordsUsed) && c.wordsUsed.includes(han))
+    || (Array.from(han).length >= 2 && c.song && Array.isArray(c.song.lines)
+      && c.song.lines.some((l) => l && typeof l.han === 'string' && l.han.includes(han)))));
+}
+
+/** xb:central:dropped 的原始字串 → 撤下的歌的 at（數字陣列，新的在前） */
+function droppedOf(raw) {
+  const v = parse(raw);
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'number' && Number.isFinite(x) && x > 0).slice(0, DROPPED_MAX) : [];
+}
+/** xb:words:removed 的原始字串 → [{ han, at }] */
+function removedOf(raw) {
+  const v = parse(raw);
+  return Array.isArray(v) ? v.filter((x) => x && typeof x.han === 'string' && x.han && Number.isFinite(x.at)).slice(0, REMOVED_MAX) : [];
+}
+/** 把這幾首撤下的 at 記進 xb:central:dropped 的指令（已經有的不重複）；沒有要記的 → null */
+function droppedCommand(prevRaw, ats) {
+  const prev = droppedOf(prevRaw);
+  const add = [...new Set(ats.filter((x) => typeof x === 'number' && Number.isFinite(x) && x > 0 && !prev.includes(x)))];
+  if (!add.length) return null;
+  return ['set', KEY.dropped, JSON.stringify([...add, ...prev].slice(0, DROPPED_MAX))];
+}
+
+/**
+ * 工作人員拿掉一個詞（tools/remove-word.js、後台）：xb:words 裡所有這個詞（LREM）、xb:wordfreq 的次數（ZREM）、待寫的（LREM），
  * 詞庫版本加一（開著的投影端才會照新的詞庫換掉畫面上的詞，就算拿掉的是最新的那個）。
- * 累計上傳數不變。dropSong：目前的中央歌用到這個詞（wordsUsed 或歌詞裡有）就一起刪掉，投影端會再寫一首；
- * 投影端輪流的之前幾首用到的也一起拿掉。
+ * 累計上傳數不變。dropSong：目前的中央歌用到這個詞（usesWord：wordsUsed，或兩個字以上的詞出現在歌詞裡）就一起刪掉，
+ * 投影端會再寫一首；投影端輪流的之前幾首用到的也一起拿掉，撤下的歌的 at 記進 xb:central:dropped（投影端的壺也跟著拿掉）。
+ * 不管 dropSong，這個詞都記進 xb:words:removed（正在寫的那一首如果用到它，就不放上去，見 runCentral）。
  * dryRun：只看不刪。→ { entries（詞庫裡有幾筆）, removed, freq（ZREM 刪掉的數量）, inSong, inRecent（之前幾首裡用到的首數）, songDropped }
+ * opts.detail：另外帶 { songs（投影端現在輪流的首數）, songsLeft（照 dropSong 撤下後還剩幾首） }（後台用）
+ * opts.now：記進 xb:words:removed 的時間（預設 Date.now()）
  */
 async function removeWord(store, han, opts) {
   const o = opts || {};
@@ -312,25 +447,118 @@ async function removeWord(store, han, opts) {
   if (!target) throw new Error('沒有給要拿掉的詞');
   const [all, values] = await store.batch([
     ['lrange', KEY.words, 0, WORDS_MAX - 1],
-    ['mget', KEY.central, KEY.recent],
+    ['mget', KEY.central, KEY.recent, KEY.dropped, KEY.removed],
   ]);
-  const [centralRaw, recentRaw] = Array.isArray(values) ? values : [];
+  const [centralRaw, recentRaw, droppedRaw, removedRaw] = Array.isArray(values) ? values : [];
   const raws = [...new Set((all || []).filter((r) => { const w = parse(r); return w && w.han === target; }))];
   const entries = (all || []).filter((r) => raws.includes(r)).length;
-  const inSong = usesWord(parse(centralRaw), target);
+  const c = parse(centralRaw);
+  const inSong = usesWord(c, target);
   const recent = recentOf(recentRaw);
   const keep = recent.filter((r) => !usesWord(r, target));
   const inRecent = recent.length - keep.length;
-  if (o.dryRun) return { entries, removed: 0, freq: 0, inSong, inRecent, songDropped: false };
+  const dropSong = Boolean(o.dropSong && inSong);
+  const detail = o.detail ? {
+    songs: (c ? 1 : 0) + recent.length,
+    songsLeft: o.dryRun ? (c && !inSong ? 1 : 0) + keep.length : (c && !dropSong ? 1 : 0) + (o.dropSong ? keep.length : recent.length),
+  } : {};
+  if (o.dryRun) return Object.assign({ entries, removed: 0, freq: 0, inSong, inRecent, songDropped: false }, detail);
   const cmds = raws.map((r) => ['lrem', KEY.words, 0, r]);
   cmds.push(['zrem', KEY.freq, target], ['lrem', KEY.pending, 0, target]);
-  const dropSong = Boolean(o.dropSong && inSong);
-  if (dropSong) cmds.push(['del', KEY.central]);
-  if (o.dropSong && inRecent) cmds.push(['set', KEY.recent, JSON.stringify(keep)]);
+  const gone = [];
+  if (dropSong) { cmds.push(['del', KEY.central]); gone.push(c.at); }
+  if (o.dropSong && inRecent) {
+    cmds.push(['set', KEY.recent, JSON.stringify(keep)]);
+    for (const r of recent) if (!keep.includes(r)) gone.push(r.at);
+  }
+  const tomb = droppedCommand(droppedRaw, gone);
+  if (tomb) cmds.push(tomb);
+  const at = Number.isFinite(o.now) ? o.now : Date.now();
+  const removedList = [{ han: target, at }, ...removedOf(removedRaw).filter((x) => x.han !== target)].slice(0, REMOVED_MAX);
+  cmds.push(['set', KEY.removed, JSON.stringify(removedList)]);
   cmds.push(['incr', KEY.rev]);
   const res = await store.batch(cmds, { atomic: true });
   const removed = res.slice(0, raws.length).reduce((a, n) => a + (Number(n) || 0), 0);
-  return { entries, removed, freq: Number(res[raws.length]) || 0, inSong, inRecent, songDropped: dropSong };
+  return Object.assign({ entries, removed, freq: Number(res[raws.length]) || 0, inSong, inRecent, songDropped: dropSong }, detail);
+}
+
+/**
+ * 後台「撤下這首」：
+ *   at 是目前這首 → DEL xb:central（投影端改輪流之前的歌，沒有中央歌就 due，半分鐘內再寫一首）
+ *   是輪流的之前幾首之一 → 從 recent 拿掉
+ *   是 archive 裡更早的一首（最近 200 首）→ 只記撤下（投影端 localStorage 的壺裡如果還有，會跟著拿掉）
+ * 三種都把 at 記進 xb:central:dropped（剛好有人在寫歌時，存檔前會再濾一次，撤下的歌不會跟著 recent 回來），
+ * 詞庫版本加一（投影端才會接受「這首不見了」）。history 與 archive 都留著。
+ * → { where: 'current' | 'recent' | 'archive' }；找不到或已經撤下過 → null
+ */
+async function dropSong(store, at) {
+  const [centralRaw, recentRaw, droppedRaw] = await store.mget(KEY.central, KEY.recent, KEY.dropped);
+  const c = parse(centralRaw);
+  const cmds = [];
+  let where;
+  if (c && c.at === at) {
+    cmds.push(['del', KEY.central]);
+    where = 'current';
+  } else {
+    const recent = recentOf(recentRaw);
+    const keep = recent.filter((r) => r.at !== at);
+    if (keep.length !== recent.length) {
+      cmds.push(['set', KEY.recent, JSON.stringify(keep)]);
+      where = 'recent';
+    } else {
+      if (droppedOf(droppedRaw).includes(at)) return null;
+      const archive = (await store.lrange(KEY.archive, 0, ARCHIVE_DROP_SCAN - 1)).map(parse);
+      if (!archive.some((x) => x && x.at === at)) return null;
+      where = 'archive';
+    }
+  }
+  const tomb = droppedCommand(droppedRaw, [at]);
+  if (tomb) cmds.push(tomb);
+  cmds.push(['incr', KEY.rev]);
+  await store.batch(cmds, { atomic: true });
+  return { where };
+}
+
+/* ---------- 投影幕版面（後台設定） ---------- */
+
+function clampRound(v, range) {
+  return Math.round(Math.min(range[1], Math.max(range[0], v)));
+}
+
+/** xb:stage:display 的原始字串 → { mode, black, pot, v }；壞掉、mode 不是 full／half 就當沒有（null） */
+function displayOf(raw) {
+  const d = parse(raw);
+  if (!d || typeof d !== 'object' || (d.mode !== 'full' && d.mode !== 'half')) return null;
+  const num = (v, k) => (typeof v === 'number' && Number.isFinite(v) ? clampRound(v, DISPLAY_RANGE[k]) : DISPLAY_DEFAULT[k]);
+  return { mode: d.mode, black: num(d.black, 'black'), pot: num(d.pot, 'pot'), v: Number.isFinite(d.v) ? d.v : 0 };
+}
+
+/**
+ * 後台送來的版面 → { display: { mode, black, pot } } | { error: 'mode' | 'black' | 'pot' }
+ * mode 一定要是 full 或 half；black／pot 沒給就用 prev（目前的設定）或預設；給了一定要是有限的數字（或數字字串），
+ * 超出範圍就夾到範圍裡（black 30–70、pot 0–120），取整數
+ */
+function displayInput(body, prev) {
+  const b = body || {};
+  if (b.mode !== 'full' && b.mode !== 'half') return { error: 'mode' };
+  const base = prev || DISPLAY_DEFAULT;
+  const out = { mode: b.mode };
+  for (const k of ['black', 'pot']) {
+    if (b[k] === undefined || b[k] === null) { out[k] = base[k]; continue; }
+    // 數字字串只收十進位（不收 0x30、1e1 這種）
+    const v = typeof b[k] === 'string' ? (/^\s*-?\d+(\.\d+)?\s*$/.test(b[k]) ? Number(b[k]) : NaN) : b[k];
+    if (typeof v !== 'number' || !Number.isFinite(v)) return { error: k };
+    out[k] = clampRound(v, DISPLAY_RANGE[k]);
+  }
+  return { display: out };
+}
+
+/** 存後台選的版面；v 一定比上一次大（投影端靠它分辨 CDN 的舊快取）→ 存進去的那一份。prev：已經讀過的目前設定（省一次 GET） */
+async function saveDisplay(store, display, now, prev) {
+  const p = prev === undefined ? displayOf(await store.get(KEY.display)) : prev;
+  const d = { mode: display.mode, black: display.black, pot: display.pot, v: Math.max(now, p ? p.v + 1 : 0) };
+  await store.batch([['set', KEY.display, JSON.stringify(d)], ...adminLogCommands({ act: 'display', mode: d.mode, black: d.black, pot: d.pot, at: now })], { atomic: true });
+  return d;
 }
 
 /* ---------- 狀態 ---------- */
@@ -370,9 +598,11 @@ function stageSong(c) {
   };
 }
 
-/** Redis 讀回來的原始值 → 狀態 { central, fail, total, rev, recent, locked, words, pending } */
+/** Redis 讀回來的原始值 → 狀態 { central, fail, total, rev, recent, locked, words, pending, display?（後台設定過才有） } */
 function stateFrom(v) {
-  return {
+  const display = displayOf(v.display);
+  const dropped = droppedOf(v.dropped);
+  return Object.assign({
     central: parse(v.central),
     fail: parse(v.fail),
     total: Number(v.total) || 0,
@@ -381,22 +611,22 @@ function stateFrom(v) {
     locked: v.lock != null,
     words: (v.words || []).map(parse).filter((w) => w && !wordProblem(w)),
     pending: pendingOf(v.pending),
-  };
+  }, display ? { display } : {}, dropped.length ? { dropped } : {});
 }
 
 /**
  * GET /api/central 要的全部狀態：一個 pipeline、3 個 Redis 指令（MGET xb:central xb:central:fail xb:words:total
- * xb:central:lock xb:central:recent xb:words:rev、LRANGE xb:words 0 23、LRANGE xb:words:pending 0 29）。
+ * xb:central:lock xb:central:recent xb:words:rev xb:stage:display xb:central:dropped、LRANGE xb:words 0 39、LRANGE xb:words:pending 0 29）。
  * 歌和詞庫版本在同一個 MGET 裡讀，投影端拿版本判斷整份回應新舊時，歌也跟著對得上。
  */
 async function readState(store) {
   const [values, words, pending] = await store.batch([
-    ['mget', KEY.central, KEY.fail, KEY.total, KEY.lock, KEY.recent, KEY.rev],
+    ['mget', KEY.central, KEY.fail, KEY.total, KEY.lock, KEY.recent, KEY.rev, KEY.display, KEY.dropped],
     ['lrange', KEY.words, 0, STAGE_WORDS - 1],
     ['lrange', KEY.pending, 0, PENDING_MAX - 1],
   ]);
-  const [central, fail, total, lock, recent, rev] = Array.isArray(values) ? values : [];
-  return stateFrom({ central, fail, total, lock, recent, rev, words, pending });
+  const [central, fail, total, lock, recent, rev, display, dropped] = Array.isArray(values) ? values : [];
+  return stateFrom({ central, fail, total, lock, recent, rev, display, dropped, words, pending });
 }
 
 /**
@@ -415,10 +645,13 @@ function isDue(state, now) {
   return waiting && now - started >= DUE.gapMs - DUE.slackMs;
 }
 
-/** readState → 投影端看到的形狀 */
+/**
+ * readState → 投影端看到的形狀；後台設定過版面才有 display { mode, black, pot, v }；
+ * 後台撤下過歌才有 dropped（撤下的歌的 at，投影端把自己壺裡的那幾首也拿掉）
+ */
 function publicState(state, now) {
   const c = state.central;
-  return {
+  return Object.assign({
     song: c ? c.song : null,
     wordsUsed: c && Array.isArray(c.wordsUsed) ? c.wordsUsed : [],
     reference: c ? c.reference : null,
@@ -430,7 +663,7 @@ function publicState(state, now) {
     pending: state.pending || [],
     generating: Boolean(state.locked),
     due: isDue(state, now),
-  };
+  }, state.display ? { display: state.display } : {}, state.dropped && state.dropped.length ? { dropped: state.dropped } : {});
 }
 
 /* ---------- 生成 ---------- */
@@ -558,7 +791,7 @@ async function writeCentral(ctx, opts) {
 
 /**
  * 存新歌（MULTI 一次寫進去）：SET xb:central、SET xb:central:recent（上一首排到最前面）、LPUSH／LTRIM history、
- * DEL xb:central:fail、用到的詞從待寫 LREM 掉（＋extra）→ 新的 recent
+ * LPUSH／LTRIM archive（後台的「以往的歌」，完整的一首）、DEL xb:central:fail、用到的詞從待寫 LREM 掉（＋extra）→ 新的 recent
  */
 async function saveCentral(store, central, ctx, extra) {
   const c = ctx || {};
@@ -569,6 +802,8 @@ async function saveCentral(store, central, ctx, extra) {
     ['set', KEY.recent, JSON.stringify(recent)],
     ['lpush', KEY.history, JSON.stringify({ lines: central.song.lines.map((l) => l.han), at: central.at })],
     ['ltrim', KEY.history, 0, HISTORY_MAX - 1],
+    ['lpush', KEY.archive, JSON.stringify(Object.assign(stageSong(central), { n: central.n, startedAt: central.startedAt }))],
+    ['ltrim', KEY.archive, 0, ARCHIVE_MAX - 1],
     ['del', KEY.fail],
     ...used.map((w) => ['lrem', KEY.pending, 0, w]),
     ...(extra || []),
@@ -589,6 +824,50 @@ async function generateCentral(store, opts) {
 }
 
 /**
+ * 寫好的歌用到 15 分鐘內拿掉的詞（xb:words:removed）嗎 → 那個詞｜null。
+ * wordsUsed 裡有就算；兩個字以上的詞原樣出現在歌詞裡也算（一個字的到處都有，只看 wordsUsed）
+ */
+function removedHit(central, removed, t) {
+  const used = central.wordsUsed || [];
+  const lines = ((central.song && central.song.lines) || []).map((l) => (l && typeof l.han === 'string' ? l.han : ''));
+  for (const r of removed) {
+    if (t - r.at > REMOVED_WINDOW_MS) continue;
+    if (used.includes(r.han) || (Array.from(r.han).length >= 2 && lines.some((l) => l.includes(r.han)))) return r.han;
+  }
+  return null;
+}
+
+/** 存檔前把撤下的歌（xb:central:dropped）從 ctx 的上一首與 recent 濾掉，撤下的歌才不會跟著新的 recent 回來 */
+function withoutDropped(ctx, dropped) {
+  if (!dropped.length) return ctx;
+  const gone = (c) => Boolean(c && dropped.includes(c.at));
+  return Object.assign({}, ctx, {
+    prev: gone(ctx.prev) ? null : ctx.prev,
+    state: Object.assign({}, ctx.state, { recent: (ctx.state.recent || []).filter((r) => !gone(r)) }),
+  });
+}
+
+/**
+ * 寫失敗的原因（給後台看，投影端的回應不帶）→ { kind, words? }
+ *   service：寫歌的服務本身有問題（金鑰、帳號、設定、程式出錯）——再按也沒用，要找技術人員
+ *   busy：服務太忙、連不上、時間不夠——等一下再按
+ *   word：某個詞連續兩次放不進歌裡，已經從待寫拿掉（words）
+ *   missing：這次一定要用的詞沒寫進去（words）；再一次還是不行就會拿掉
+ *   few：詞庫的詞太少（不到 8 個不同的詞），湊不出一首
+ *   retry：其他（押韻、格律…）——再按一次通常就好
+ */
+function failReason(err, described, ctx, dropped) {
+  const kind = described && described.kind;
+  if (kind === 'auth' || kind === 'internal' || (kind === 'api' && [400, 401, 403, 404].includes(described.status))) return { kind: 'service' };
+  if (kind === 'rate_limit' || kind === 'connection' || kind === 'timeout' || kind === 'api' || kind === 'out_of_time' || kind === 'aborted') return { kind: 'busy' };
+  if (dropped && dropped.length) return { kind: 'word', words: dropped };
+  const missing = ctx ? missingWords(err, ctx.required || []) : [];
+  if (missing.length) return { kind: 'missing', words: missing };
+  if (ctx && Array.isArray(ctx.material) && ctx.material.length < FEW_WORDS) return { kind: 'few' };
+  return { kind: 'retry' };
+}
+
+/**
  * POST /api/central 的流程 → { status, body }
  *   不 due（沒有待寫的詞、上一首開始寫還不到 25 秒、有人正在寫、寫失敗後的冷卻中）→ 200（目前狀態，generated: false）
  *   拿不到鎖 → 202 { generating: true }
@@ -599,17 +878,25 @@ async function generateCentral(store, opts) {
  *       記不起來（Redis 出錯）就不放鎖，鎖過期前也算冷卻。
  *     - Redis 在寫歌前後出錯：不放鎖，最多 150 秒後鎖自己過期（也算冷卻）。
  * 拿鎖之前（讀狀態、SET NX）Redis 就出錯的話直接丟出去，呼叫端回 503。
- * opts：同 generateCentral，另外 { log（記失敗的那一行）, describe（錯誤 → 可以記錄的摘要） }
+ * opts：同 generateCentral，另外 { log（記失敗的那一行）, describe（錯誤 → 可以記錄的摘要）,
+ *   force（後台「馬上寫一首」：不看 due——不管 30 秒、有沒有待寫的詞、寫失敗後的冷卻——但照樣要拿生成鎖；
+ *          詞庫和待寫都沒有詞 → 409，不拿鎖、不記失敗） }
+ * 失敗時回傳的物件另外帶 cooldownS（記得起來時）與 reason（failReason）；都不在 body 裡，投影端拿到的回應不變。
+ * 存檔前再讀 xb:central:dropped 與 xb:words:removed（寫歌時工作人員撤下的歌、拿掉的詞）：撤下的歌不會跟著 recent 回來；
+ * 寫好的歌用到剛拿掉的詞就不放上去（放掉鎖、不記失敗）→ force 時 409 { code: 'removed_word' }，否則 200 generated:false
  */
 async function runCentral(store, opts) {
   const o = opts || {};
   const now = o.now || Date.now;
   const log = o.log || ((line) => console.error(line));
+  const force = o.force === true;
+  const empty = { status: 409, body: { error: '詞庫裡還沒有詞，先給幾個詞' } };
   const state = await readState(store);
   // 生成鎖交給下面的 SET NX 判斷，有人正在寫時回 202（GET 的 due 才把鎖算進去）
-  if (!isDue(Object.assign({}, state, { locked: false }), now())) {
+  if (!force && !isDue(Object.assign({}, state, { locked: false }), now())) {
     return { status: 200, body: Object.assign(publicState(state, now()), { generated: false }) };
   }
+  if (force && !state.words.length && !state.pending.length) return empty;
   const startedAt = now();
   const got = await store.set(KEY.lock, String(startedAt), { nx: true, ex: LOCK_TTL_S });
   if (got !== 'OK') return { status: 202, body: { generating: true } };
@@ -617,17 +904,33 @@ async function runCentral(store, opts) {
   let ctx = null;
   let done;
   let recent;
+  let cooldownS;
+  let dropped = [];
   try {
     // 拿到鎖之後再看一次（和素材一起讀）：別台可能剛寫好、剛放掉鎖
     ctx = await prepareCentral(store);
-    if (!isDue(ctx.state, now())) {
+    if (!force && !isDue(ctx.state, now())) {
       await store.del(KEY.lock).catch(() => {});
       return { status: 200, body: Object.assign(publicState(ctx.state, now()), { generated: false }) };
+    }
+    // 素材是空的（詞都被拿掉了）：不要讓 writeCentral 丟 no_words、變成一次失敗與冷卻
+    if (force && !ctx.material.length) {
+      await store.del(KEY.lock).catch(() => {});
+      return empty;
     }
     phase = 'write';
     done = await writeCentral(ctx, Object.assign({}, o, { startedAt }));
     phase = 'save';
-    recent = await saveCentral(store, done.central, ctx, [['del', KEY.lock]]);
+    // 寫歌的這段時間裡工作人員可能撤下了歌、拿掉了詞：存檔前再讀一次（1 個指令）
+    const [droppedRaw, removedRaw] = await store.mget(KEY.dropped, KEY.removed);
+    const hit = removedHit(done.central, removedOf(removedRaw), now());
+    if (hit) {
+      await store.del(KEY.lock).catch(() => {});
+      log(JSON.stringify({ spirit: 'central', kind: 'discarded', reason: 'removed_word' }));
+      if (force) return { status: 409, body: { error: `寫好的歌用到剛拿掉的「${hit}」，沒有放上去；可以再按一次`, code: 'removed_word' } };
+      return { status: 200, body: Object.assign(publicState(ctx.state, now()), { generated: false }) };
+    }
+    recent = await saveCentral(store, done.central, withoutDropped(ctx, droppedOf(droppedRaw)), [['del', KEY.lock]]);
   } catch (err) {
     const line = { spirit: 'central', kind: 'failed', phase };
     if (phase === 'write') {
@@ -638,16 +941,20 @@ async function runCentral(store, opts) {
       try {
         await store.batch(cmds, { atomic: true });
         line.cooldownS = Math.round((fail.until - t) / 1000);
+        cooldownS = line.cooldownS;
         line.fails = fail.fails;
         if (drop.length) line.dropped = drop;
+        dropped = drop;
       } catch (e) {
         line.lock = 'kept';
       }
     } else {
       line.lock = 'kept';
     }
-    log(JSON.stringify(Object.assign(line, o.describe ? o.describe(err) : { error: err && err.message })));
-    return { status: 500, body: { error: '精靈這次沒唱好' } };
+    const described = o.describe ? o.describe(err) : { error: err && err.message };
+    log(JSON.stringify(Object.assign(line, described)));
+    return Object.assign({ status: 500, body: { error: '精靈這次沒唱好' } }, cooldownS === undefined ? {} : { cooldownS },
+      phase === 'write' ? { reason: failReason(err, described, ctx, dropped) } : { reason: { kind: 'store' } });
   }
   let fresh;
   try {
@@ -659,9 +966,104 @@ async function runCentral(store, opts) {
   return { status: 200, body: Object.assign(publicState(fresh, now()), { generated: true }) };
 }
 
+/* ---------- 後台的狀態與以往的歌 ---------- */
+
+const ADMIN_WORDS = 100;   // 後台詞庫最多列幾個不同的詞
+const ADMIN_TOP = 20;
+const ADMIN_LOG_SHOWN = 20;
+
+/**
+ * GET /api/admin 的狀態：一個 pipeline、5 個 Redis 指令（MGET 8 個 key、LRANGE xb:words 0 499、LRANGE pending 0 29、
+ * ZTOP wordfreq 20、LRANGE xb:admin:log 0 99）。
+ * words：詞庫照詞合起來（新的在前，最多 100 個）{ han, tailo, count, lastAt, onStage（在投影端那 40 個裡）, staff, staffCount }；
+ * staff 是從後台紀錄的 (han, at) 認出來的（詞庫本身不標記）。
+ */
+async function readAdmin(store, now) {
+  const [values, allRaw, pendingRaw, top, logRaw] = await store.batch([
+    ['mget', KEY.central, KEY.fail, KEY.total, KEY.lock, KEY.recent, KEY.rev, KEY.display, KEY.dropped],
+    ['lrange', KEY.words, 0, WORDS_MAX - 1],
+    ['lrange', KEY.pending, 0, PENDING_MAX - 1],
+    ['ztop', KEY.freq, ADMIN_TOP],
+    ['lrange', KEY.adminLog, 0, ADMIN_LOG_MAX - 1],
+  ]);
+  const [central, fail, total, lock, recent, rev, display, dropped] = Array.isArray(values) ? values : [];
+  const all = allRaw || [];
+  const state = stateFrom({ central, fail, total, lock, recent, rev, display, dropped, words: all.slice(0, STAGE_WORDS), pending: pendingRaw });
+  const log = (logRaw || []).map(parse).filter((x) => x && typeof x === 'object');
+  const staffKeys = new Set();
+  for (const l of log) if (l.act === 'add' && Array.isArray(l.words)) for (const w of l.words) staffKeys.add(w + '\u0000' + l.at);
+  const byHan = new Map();
+  all.forEach((raw, i) => {
+    const w = parse(raw);
+    if (!w || !str(w.han) || wordProblem(w)) return;
+    let row = byHan.get(w.han);
+    if (!row) {
+      if (byHan.size >= ADMIN_WORDS) return;
+      row = { han: w.han, tailo: str(w.tailo), count: 0, lastAt: Number(w.at) || 0, onStage: false, staff: false, staffCount: 0 };
+      byHan.set(w.han, row);
+    }
+    row.count++;
+    if (i < STAGE_WORDS) row.onStage = true;
+    if (staffKeys.has(w.han + '\u0000' + w.at)) { row.staff = true; row.staffCount++; }
+  });
+  const f = state.fail;
+  const t = now;
+  return {
+    now: t,
+    song: state.central,
+    recent: state.recent,
+    generating: state.locked,
+    due: isDue(state, t),
+    fail: f ? { fails: Number(f.fails) || 0, until: Number(f.until) || 0, solo: f.solo === true,
+      cooldownS: Math.max(0, Math.ceil(((Number(f.until) || 0) - t) / 1000)) } : null,
+    pending: state.pending,
+    next: state.pending.slice(0, f && f.solo === true ? 1 : REQUIRED_PER_SONG),
+    room: staffRoom((pendingRaw || []).length),
+    pendingMax: PENDING_MAX,
+    roomReserve: STAFF_ROOM_RESERVE,
+    wordMax: STAFF_WORD_MAX_CHARS,
+    fewWords: FEW_WORDS,
+    dropped: state.dropped || [],
+    words: [...byHan.values()],
+    top: (top || []).map((x) => ({ han: x.member, count: Number(x.score) || 0 })),
+    total: state.total,
+    rev: state.rev,
+    display: state.display || Object.assign({}, DISPLAY_DEFAULT, { v: 0 }),
+    log: log.slice(0, ADMIN_LOG_SHOWN),
+  };
+}
+
+/**
+ * 後台「以往的歌」：archive 的第 offset 首起 limit 首（完整，附台羅）＋總數；翻到最後一頁時另外給 history 裡
+ * 比 archive 最舊的那首還早的（只有四句漢字；archive 開始記之前的歌）。2 個 Redis 指令，最後一頁 3 個。
+ * → { archive, archiveTotal, history?: [{ lines, at }] }
+ */
+async function readSongs(store, offset, limit) {
+  const [raws, len] = await store.batch([
+    ['lrange', KEY.archive, offset, offset + limit - 1],
+    ['llen', KEY.archive],
+  ]);
+  const archive = (raws || []).map(parse).filter((x) => x && x.song && Array.isArray(x.song.lines));
+  const archiveTotal = Number(len) || 0;
+  const out = { archive, archiveTotal };
+  if (offset + limit >= archiveTotal) {
+    // 這一頁有東西就是最後幾首（最舊的在最後）；翻過頭了才另外讀
+    const oldest = archive.length ? archive[archive.length - 1]
+      : archiveTotal ? parse((await store.lrange(KEY.archive, archiveTotal - 1, archiveTotal - 1))[0]) : null;
+    const hist = (await store.lrange(KEY.history, 0, HISTORY_MAX - 1)).map(parse).filter((h) => h && Array.isArray(h.lines));
+    const before = oldest && Number.isFinite(oldest.at) ? oldest.at : Infinity;
+    out.history = hist.filter((h) => Number(h.at) < before).map((h) => ({ lines: h.lines, at: h.at }));
+  }
+  return out;
+}
+
 module.exports = {
   KEY, OFFER_TTL_S, WORDS_MAX, WORD_MAX_CHARS, PENDING_MAX, REQUIRED_PER_SONG, RECENT_MAX, HISTORY_MAX, LOCK_TTL_S,
   STAGE_WORDS, RECENT_MATERIAL, TOP_MATERIAL, DUE, FAIL,
+  ARCHIVE_MAX, ADMIN_LOG_MAX, STAFF_MAX_WORDS, STAFF_WORD_MAX_CHARS, STAFF_ROOM_RESERVE, DISPLAY_DEFAULT, DISPLAY_RANGE,
+  DROPPED_MAX, REMOVED_MAX, REMOVED_WINDOW_MS, FEW_WORDS,
+  addCommands, splitStaffWords, staffProblem, staffRoom, addStaffWords, adminLogCommands, dropSong, usesWord, droppedOf, removedOf, failReason,
+  displayOf, displayInput, saveDisplay, readAdmin, readSongs,
   CENTRAL_REFERENCES, CENTRAL_EXCLUDE, EXCLUDED_MOODS, referencePool, pickReferences, rhymingStanza, referenceFor,
   saveOffer, isOfferId, wordProblem, addWord, takeWord, removeWord, leafProblem, leafText, leafTailo, takeText, LEAF_MAX_CHARS,
   readState, isDue, publicState, pendingOf, stageSong, buildMaterial, failCooldownMs, nextFail,

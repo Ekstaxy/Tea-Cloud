@@ -1,0 +1,362 @@
+/*
+ * /api/admin：工作人員的後台（admin.html）。CENTRAL-SPEC.md「後台 /admin」。
+ *   GET   後台要看的全部狀態（目前的歌、之前幾首、待寫、詞庫、最常出現、版面、紀錄）；也用來確認密碼
+ *   POST  { action, … }（Content-Type: application/json，最多 4 KB）：
+ *           add            { words: "茶 霧" | ["茶","霧"] }  給詞（和觀眾的詞走同一條路，每個詞最多 4 個字、一次最多 10 個）
+ *           remove_preview { word }                        拿掉之前先看：詞庫幾筆、待寫有沒有、哪些歌用到
+ *           remove         { word, dropSong }              拿掉一個詞（所有的；dropSong：用到它的歌一起撤下）
+ *           drop_song      { at }                          撤下一首（目前這首、輪流的之前幾首，或 archive 裡更早的）
+ *           refresh        {}                              馬上寫一首新歌（不管 30 秒與冷卻，但照樣要拿生成鎖）
+ *           display        { mode: full|half, black?, pot? } 投影幕版面
+ *           songs          { offset?, limit? }             以往的歌（archive）
+ * 密碼：環境變數 SPIRIT_ADMIN_KEY（8 個字以上、只用英文字母數字和符號；沒設定、太短或有中文等字，後台一律 503，不會變成不用密碼）。
+ *   只收 X-Admin-Key 標頭（不收網址、不收 body），先各自 SHA-256 再 timingSafeEqual 比對。
+ *   擋猜密碼（同一個 IP；計數放在 Redis，key 是 IP 的 HMAC，另外這個執行個體的記憶體也算一份）：
+ *     - 每一個帶密碼的請求（對的錯的都算）先 INCR xb:admin:try（一分鐘），超過 60 次 → 429。
+ *       比對之前就算進去，所以一次同時送很多個也只有前 60 個會真的比對（其他的不管對錯都是 429，看不出對錯）。
+ *     - 打錯的再記 xb:admin:bad:m／h：一分鐘 10 次或一小時 30 次 → 429（猜對也一樣擋；一小時的那種 Retry-After 3600）。
+ *   沒帶標頭的 401 不算（爬蟲不會吃掉現場的額度）。
+ * 回應都是 JSON、Cache-Control: no-store；網址帶查詢字串一律 400（不讀密碼、不碰 Redis）。
+ * 不給 CORS 標頭：別的網站送不出 X-Admin-Key 或 application/json。
+ * log 只記動作名稱與數量，不記密碼、IP、詞。
+ */
+'use strict';
+
+const crypto = require('crypto');
+const { createModel, describeError } = require('../lib/spirit/claude.js');
+const { createLimiter, clientIp, ipBucket, hashId } = require('../lib/spirit/gate.js');
+const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
+const { createStore, defaultStore } = require('../lib/spirit/store.js');
+const central = require('../lib/spirit/central.js');
+
+const { KEY } = central;
+const MAX_BODY = 4096;
+const MAX_ADD_CHARS = 300;
+const MAX_WORD_CHARS = 20;
+const KEY_MIN_CHARS = 8;
+const TIME_BUDGET_MS = 110000;   // 同 api/central.js：vercel.json 給函式 120 秒，鎖是 150 秒
+const BAD = { perMinute: 10, perHour: 30 };
+const TRIES_PER_MINUTE = 60;      // 帶密碼的請求（對的錯的都算）：後台每 15 秒（寫歌時 5 秒）讀一次，加上按鈕；同一個網路兩三台也夠
+const REFRESH_GAP_S = 15;         // 「馬上寫一首」：全部工作人員共用，15 秒內只能按一次（Redis，不管哪一台執行個體）
+const LIMIT = { get: { perMinute: 40, perHour: Infinity }, post: { perMinute: 30, perHour: Infinity } };
+const SONGS_LIMIT = { def: 20, max: 50 };
+const ALLOW = 'GET, POST, OPTIONS';
+const MSG = {
+  disabled: '後台沒有開放',
+  nokey: '請先輸入後台密碼',
+  wrong: '密碼不對',
+  locked: '試太多次了，請一分鐘後再試',
+  lockedHour: '這個網路打錯太多次，請一小時後再試（或改用手機網路）',
+  refreshSoon: '剛剛才按過，等十幾秒再按',
+  tired: '太頻繁了，請稍等',
+  method: '只接受 GET 或 POST',
+  bad: '請求的格式不對',
+  large: '請求太大了',
+  action: '不認得的動作',
+  down: '茶山的詞庫暫時連不上，請稍後再試',
+  off: '精靈暫時休息中',
+  tooMuch: `一次給太多字了（最多 ${MAX_ADD_CHARS} 個字）`,
+  noneValid: '這些詞都不能用',
+  full: `待寫快滿了（留 ${central.STAFF_ROOM_RESERVE} 個空位給觀眾），等投影幕寫掉幾個再送`,
+  word: '請給一個要拿掉的詞',
+  notFound: '找不到這首歌（可能已經換掉了）',
+  failed: '這次沒寫成',
+  // 寫失敗的原因（central.failReason）→ 給工作人員看的話
+  reason: {
+    service: '寫歌的服務連不上（設定或帳號有問題），再按也一樣，請找技術人員',
+    busy: '寫歌的服務這次太忙或太慢，等一下再按',
+    word: (w) => `「${w.join('、')}」放不進歌裡，已經從待寫拿掉；可以再按一次`,
+    missing: (w) => `「${w.join('、')}」這次沒寫進去；可以再按一次（再寫不進去就會從待寫拿掉）`,
+    few: `詞庫的詞太少，先多給幾個短的詞（至少 ${central.FEW_WORDS} 個不同的）再試`,
+    retry: '這次沒寫好，可以再按一次',
+    store: '詞庫連不上，請稍後再試',
+  },
+  displayMode: '版面只能是全螢幕或右半邊',
+  displayNum: '黑色區塊和茶壺時間要是數字',
+};
+const PROBLEM = {
+  empty: '空的',
+  not_han: '只能寫漢字',
+  too_long: `最多 ${central.STAFF_WORD_MAX_CHARS} 個字（一句歌只有七個字）`,
+  blocked: '這個詞不能上投影幕',
+  too_many: `一次最多 ${central.STAFF_MAX_WORDS} 個`,
+  no_room: '待寫快滿了，晚點再送',
+};
+
+function sha(s) {
+  return crypto.createHash('sha256').update(String(s), 'utf8').digest();
+}
+
+/** 先各自 SHA-256（長度一樣，不洩漏密碼長度）再 timingSafeEqual */
+function sameKey(given, expected) {
+  return crypto.timingSafeEqual(sha(given), sha(expected));
+}
+
+/**
+ * opts（測試用）：{ env, now, store, model, log }
+ */
+function createHandler(opts) {
+  const o = opts || {};
+  const env = o.env || process.env;
+  const now = o.now || Date.now;
+  const store = o.store || (o.env ? createStore(o.env) : defaultStore());
+  const log = o.log || ((line) => console.error(line));
+  const model = o.model || createModel();
+  const hash = typeof store.hashId === 'function' ? store.hashId : (s) => hashId(s);
+  // 打錯的記憶體計數：一分鐘與一小時分開記，才知道擋住的是哪一個視窗（Retry-After 給對的秒數）
+  const badMin = createLimiter({ perMinute: BAD.perMinute, perHour: Infinity });
+  const badHour = createLimiter({ perMinute: 0, perHour: BAD.perHour });
+  const limits = { get: createLimiter(LIMIT.get), post: createLimiter(LIMIT.post) };
+  let warned = false;
+
+  /** 設定的密碼；沒設定或太短 → null（後台關閉） */
+  function adminKey() {
+    const k = typeof env.SPIRIT_ADMIN_KEY === 'string' ? env.SPIRIT_ADMIN_KEY.trim() : '';
+    // 瀏覽器的標頭只能放 Latin-1：有中文等字的密碼永遠打不進來，乾脆當成沒開
+    const reason = !k ? null : k.length < KEY_MIN_CHARS ? 'short_key' : !/^[\x20-\x7e]+$/.test(k) ? 'non_ascii' : '';
+    if (reason === '') return k;
+    if (reason && !warned) {
+      warned = true;
+      log(JSON.stringify({ spirit: 'admin', kind: 'disabled', reason }));
+    }
+    return null;
+  }
+
+  const badKeys = (h) => [`xb:admin:bad:m:${h}`, `xb:admin:bad:h:${h}`];
+  const tryKey = (h) => `xb:admin:try:${h}`;
+  const tryMem = createLimiter({ perMinute: TRIES_PER_MINUTE, perHour: Infinity });
+
+  /**
+   * 這次帶密碼的請求能不能比對 → null（可以）｜{ retry: 秒 }（擋下）。ok：密碼對不對（已經比對好，還沒告訴對方）。
+   * 記憶體的部分在第一個 await 之前同步做完（同一台執行個體上同時來的請求一個一個排好）；
+   * Redis 的部分在同一個 MULTI 裡 INCR 次數、讀打錯的計數，同時送來的請求也照 INCR 的順序算。
+   * 打錯的在決定之前就記進去。Redis 出錯就只看記憶體（照樣會擋，不會放行）。
+   */
+  async function gate(ip, t, ok) {
+    const mk = 'ip:' + ip;
+    if (!badHour.peek(mk, t)) return { retry: 3600, why: 'hour' };
+    if (!badMin.peek(mk, t)) return { retry: 60, why: 'bad' };
+    if (!tryMem(mk, t)) return { retry: 60, why: 'tries' };
+    if (!ok) { badMin.record(mk, t); badHour.record(mk, t); }
+    const h = hash(ip);
+    const [m, hr] = badKeys(h);
+    const tk = tryKey(h);
+    const cmds = [['set', tk, '0', { nx: true, ex: 60 }], ['incr', tk], ['mget', m, hr]];
+    if (!ok) cmds.push(['set', m, '0', { nx: true, ex: 60 }], ['incr', m], ['set', hr, '0', { nx: true, ex: 3600 }], ['incr', hr]);
+    let res;
+    try {
+      res = await store.batch(cmds, { atomic: true });
+    } catch (e) {
+      return null; // 記憶體計數已經說沒到上限
+    }
+    const tries = Number(res[1]) || 0;
+    const [bm, bh] = Array.isArray(res[2]) ? res[2].map((x) => Number(x) || 0) : [0, 0];
+    if (bh >= BAD.perHour) return { retry: 3600, why: 'hour' };
+    if (bm >= BAD.perMinute) return { retry: 60, why: 'bad' };
+    if (tries > TRIES_PER_MINUTE) return { retry: 60, why: 'tries' };
+    return null;
+  }
+
+  async function note(entry) {
+    await store.batch(central.adminLogCommands(entry), { atomic: true }).catch(() => {});
+  }
+
+  function act(action, extra) {
+    console.log(JSON.stringify(Object.assign({ spirit: 'admin', action }, extra || {})));
+  }
+
+  function down(res, op, err) {
+    console.error(JSON.stringify({ spirit: 'store', op: 'admin_' + op, kind: 'failed', error: err && (err.code || err.name) }));
+    return sendJson(res, 503, { error: MSG.down });
+  }
+
+  /* ---------- 動作 ---------- */
+
+  async function add(res, v) {
+    const w = v.words;
+    if (!(typeof w === 'string' || (Array.isArray(w) && w.every((x) => typeof x === 'string')))) return sendJson(res, 400, { error: MSG.bad });
+    const chars = Array.from(Array.isArray(w) ? w.join('') : w).length;
+    if (chars > MAX_ADD_CHARS) return sendJson(res, 413, { error: MSG.tooMuch });
+    let out;
+    try {
+      out = await central.addStaffWords(store, w, now());
+    } catch (err) {
+      return down(res, 'add', err);
+    }
+    const rejected = out.rejected.map((r) => Object.assign({}, r, { reason: PROBLEM[r.problem] || PROBLEM.blocked }));
+    if (out.full) return sendJson(res, 409, { error: MSG.full, room: out.room, rejected });
+    if (!out.added.length) return sendJson(res, 422, { error: MSG.noneValid, rejected });
+    act('add', { n: out.added.length, rejected: rejected.length });
+    return sendJson(res, 200, { ok: true, added: out.added, rejected, total: out.total, rev: out.rev, room: out.room });
+  }
+
+  /** 要拿掉的詞：和存進去時一樣正規化（NFKC、去掉空白），所以相容字形的寫法也找得到 */
+  function wordOf(v) {
+    const raw = typeof v.word === 'string' ? v.word.trim() : '';
+    const word = raw && (central.leafText(raw) || raw);
+    return word && Array.from(word).length <= MAX_WORD_CHARS ? word : null;
+  }
+
+  async function removePreview(res, v) {
+    const word = wordOf(v);
+    if (!word) return sendJson(res, 400, { error: MSG.word });
+    try {
+      const [r, pending] = await Promise.all([
+        central.removeWord(store, word, { dryRun: true, detail: true }),
+        store.lrange(KEY.pending, 0, central.PENDING_MAX - 1),
+      ]);
+      return sendJson(res, 200, { ok: true, word, entries: r.entries, inPending: (pending || []).some((p) => String(p).trim() === word),
+        inSong: r.inSong, inRecent: r.inRecent, songs: r.songs, songsLeft: r.songsLeft });
+    } catch (err) {
+      return down(res, 'remove_preview', err);
+    }
+  }
+
+  async function remove(res, v) {
+    const word = wordOf(v);
+    if (!word) return sendJson(res, 400, { error: MSG.word });
+    if (v.dropSong !== undefined && typeof v.dropSong !== 'boolean') return sendJson(res, 400, { error: MSG.bad });
+    let r;
+    try {
+      r = await central.removeWord(store, word, { dropSong: v.dropSong === true, detail: true, now: now() });
+    } catch (err) {
+      return down(res, 'remove', err);
+    }
+    await note({ act: 'remove', words: [word], dropSong: v.dropSong === true, songDropped: r.songDropped, at: now() });
+    act('remove', { n: r.removed, songDropped: r.songDropped });
+    return sendJson(res, 200, { ok: true, word, removed: r.removed, freq: r.freq, inSong: r.inSong, inRecent: r.inRecent, songDropped: r.songDropped, songsLeft: r.songsLeft });
+  }
+
+  async function dropSong(res, v) {
+    if (typeof v.at !== 'number' || !Number.isFinite(v.at) || v.at <= 0) return sendJson(res, 400, { error: MSG.bad });
+    let r;
+    try {
+      r = await central.dropSong(store, v.at);
+    } catch (err) {
+      return down(res, 'drop_song', err);
+    }
+    if (!r) return sendJson(res, 404, { error: MSG.notFound });
+    await note({ act: 'drop_song', where: r.where, songAt: v.at, at: now() });
+    act('drop_song', { where: r.where });
+    return sendJson(res, 200, { ok: true, where: r.where });
+  }
+
+  async function refresh(req, res, ip) {
+    if (env.SPIRIT_DISABLED === '1') return sendJson(res, 503, { error: MSG.off });
+    if (!o.model && !env.ANTHROPIC_API_KEY) return sendJson(res, 503, { error: MSG.off });
+    // 全部工作人員共用：15 秒內只能按一次（每台執行個體各自的記憶體計數擋不住好幾台一起來）
+    let gap;
+    try {
+      gap = await store.set(KEY.adminRefresh, String(now()), { nx: true, ex: REFRESH_GAP_S });
+    } catch (err) {
+      return down(res, 'refresh', err);
+    }
+    if (gap !== 'OK') return sendJson(res, 429, { error: MSG.refreshSoon });
+    let out;
+    try {
+      out = await central.runCentral(store, { model, now, env, deadline: Date.now() + TIME_BUDGET_MS, describe: describeError, force: true });
+    } catch (err) {
+      await store.del(KEY.adminRefresh).catch(() => {});
+      return down(res, 'refresh', err);
+    }
+    if (out.status === 202 || out.status === 409) {
+      // 沒寫（有人正在寫、沒有詞、寫好的用到剛拿掉的詞）：馬上可以再按
+      await store.del(KEY.adminRefresh).catch(() => {});
+      act('refresh', { status: out.status });
+      return sendJson(res, out.status, out.body);
+    }
+    const ok = out.status === 200;
+    await note({ act: 'refresh', ok, at: now() });
+    act('refresh', { status: out.status });
+    if (ok) return sendJson(res, 200, Object.assign({ ok: true }, out.body));
+    const reason = out.reason || { kind: 'retry' };
+    const say = MSG.reason[reason.kind] || MSG.reason.retry;
+    return sendJson(res, 500, Object.assign({ error: MSG.failed, reason: reason.kind, message: typeof say === 'function' ? say(reason.words || []) : say },
+      reason.words ? { words: reason.words } : {}, out.cooldownS === undefined ? {} : { cooldownS: out.cooldownS }));
+  }
+
+  async function display(res, v) {
+    let saved;
+    try {
+      const prev = central.displayOf(await store.get(KEY.display));
+      const input = central.displayInput(v, prev);
+      if (input.error) return sendJson(res, 400, { error: input.error === 'mode' ? MSG.displayMode : MSG.displayNum });
+      saved = await central.saveDisplay(store, input.display, now(), prev);
+    } catch (err) {
+      return down(res, 'display', err);
+    }
+    act('display', { mode: saved.mode });
+    return sendJson(res, 200, { ok: true, display: saved });
+  }
+
+  async function songs(res, v) {
+    const offset = v.offset === undefined ? 0 : v.offset;
+    const limit = v.limit === undefined ? SONGS_LIMIT.def : v.limit;
+    if (!Number.isInteger(offset) || offset < 0 || offset > 100000 || !Number.isInteger(limit) || limit < 1 || limit > SONGS_LIMIT.max) {
+      return sendJson(res, 400, { error: MSG.bad });
+    }
+    try {
+      return sendJson(res, 200, Object.assign({ ok: true }, await central.readSongs(store, offset, limit)));
+    } catch (err) {
+      return down(res, 'songs', err);
+    }
+  }
+
+  const ACTIONS = {
+    add: (req, res, v) => add(res, v),
+    remove_preview: (req, res, v) => removePreview(res, v),
+    remove: (req, res, v) => remove(res, v),
+    drop_song: (req, res, v) => dropSong(res, v),
+    refresh: (req, res, v, ip) => refresh(req, res, ip),
+    display: (req, res, v) => display(res, v),
+    songs: (req, res, v) => songs(res, v),
+  };
+
+  return async function admin(req, res) {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { Allow: ALLOW });
+      res.end();
+      return;
+    }
+    // 密碼只走標頭；網址上有東西一律不收（不進 CDN／存取紀錄、也不讀密碼）
+    if (String(req.url || '').includes('?')) return sendJson(res, 400, { error: MSG.bad });
+    if (req.method !== 'GET' && req.method !== 'POST') return sendJson(res, 405, { error: MSG.method }, { Allow: ALLOW });
+    const expected = adminKey();
+    if (!expected) return sendJson(res, 503, { error: MSG.disabled });
+    const given = req.headers['x-admin-key'];
+    if (typeof given !== 'string' || !given) return sendJson(res, 401, { error: MSG.nokey });
+    const ip = ipBucket(clientIp(req));
+    const t = now();
+    const ok = sameKey(given, expected);
+    const blocked = await gate(ip, t, ok);
+    if (!ok) log(JSON.stringify({ spirit: 'admin', kind: 'auth_failed' }));
+    if (blocked) {
+      const error = blocked.why === 'hour' ? MSG.lockedHour : blocked.why === 'bad' ? MSG.locked : MSG.tired;
+      return sendJson(res, 429, { error, retryAfter: blocked.retry }, { 'Retry-After': String(blocked.retry) });
+    }
+    if (!ok) return sendJson(res, 401, { error: MSG.wrong });
+
+    if (req.method === 'GET') {
+      if (!limits.get('ip:' + ip, t)) return sendJson(res, 429, { error: MSG.tired });
+      try {
+        return sendJson(res, 200, await central.readAdmin(store, now()));
+      } catch (err) {
+        return down(res, 'get', err);
+      }
+    }
+
+    if (!limits.post('ip:' + ip, t)) return sendJson(res, 429, { error: MSG.tired });
+    if (!isJson(req)) return sendJson(res, 415, { error: MSG.bad });
+    const body = await readJson(req, MAX_BODY).catch(() => ({ invalid: true }));
+    if (body.tooLarge) return sendJson(res, 413, { error: MSG.large });
+    const v = body.value;
+    if (body.invalid || !v || typeof v !== 'object' || Array.isArray(v)) return sendJson(res, 400, { error: MSG.bad });
+    const run = typeof v.action === 'string' && Object.prototype.hasOwnProperty.call(ACTIONS, v.action) ? ACTIONS[v.action] : null;
+    if (!run) return sendJson(res, 400, { error: MSG.action });
+    return run(req, res, v, ip);
+  };
+}
+
+module.exports = createHandler();
+module.exports.createHandler = createHandler;
+module.exports.LIMITS = { BAD, LIMIT, MAX_BODY, MAX_ADD_CHARS, KEY_MIN_CHARS, TRIES_PER_MINUTE, REFRESH_GAP_S };

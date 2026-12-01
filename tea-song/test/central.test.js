@@ -1410,7 +1410,8 @@ test('store：真的 @upstash/redis（攔下 fetch）送出去的指令：SET �
     assert.deepEqual(state, { central: null, fail: null, total: 0, rev: 0, recent: [], locked: false, words: [], pending: [] });
     assert.equal(sent.length, 0 + 1, 'GET /api/central 的狀態：一次往返');
     assert.deepEqual(sent.pop(), { path: '/pipeline', body: [
-      ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev'],
+      // 後台選的投影幕版面（xb:stage:display）與撤下的歌（xb:central:dropped）也在同一個 MGET 裡：還是 3 個指令
+      ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev', 'xb:stage:display', 'xb:central:dropped'],
       ['lrange', 'xb:words', 0, central.STAGE_WORDS - 1],
       ['lrange', 'xb:words:pending', 0, 29],
     ] });
@@ -1772,6 +1773,23 @@ test('投影端茶壺：歌照時間收進各自的那一壺；伺服器只留 1
   // CDN 的舊快取（rev 比較舊）不會把它帶回來
   s.take(state(2, songs.slice(3)));
   assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(21), at(25)]);
+});
+
+test('投影端茶壺：後台撤下的歌（dropped）不管在哪一壺都拿掉，伺服器只留 10 首也一樣；伺服器一首都沒有時不清掉這台的紀錄', () => {
+  const MIN = 60000;
+  const s = stagePots(20);
+  const at = (m) => T0 + m * MIN;
+  const songs = [at(5), at(15), at(21), at(25), at(30)].map((t, i) => stageSongAt(t, '句' + i));
+  const state = (rev, list, extra) => stageState(rev, list[list.length - 1], [], Object.assign({ recent: list.slice(0, -1).reverse() }, extra));
+  s.take(state(1, songs));
+  // 伺服器只剩最新兩首；後台撤下了上一壺的第一首（伺服器的範圍以外）
+  s.take(state(2, songs.slice(3), { dropped: [at(5)] }));
+  assert.deepEqual(s.potSongs(T0).map((c) => c.at), [at(15)]);
+  assert.equal(s.potSongs(at(20)).length, 3);
+  // 目前這首也撤下、伺服器一首都沒有：這台壺裡的其他歌留著
+  s.take(stageState(4, null, [], { recent: [], dropped: [at(30), at(5)] }));
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(21), at(25)]);
+  assert.deepEqual(s.potSongs(T0).map((c) => c.at), [at(15)]);
 });
 
 test('投影端茶壺：葉子數＝第一次看到這壺時記下基準，之後用累計上傳數相減；葉子越多茶越濃', () => {

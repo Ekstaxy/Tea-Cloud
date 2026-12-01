@@ -276,6 +276,7 @@ POST /api/spirit
 | `KV_REST_API_URL`、`KV_REST_API_TOKEN` | Upstash Redis（中央詞庫、offer、頻率限制）。兩個都有才用 Upstash，否則用記憶體版（本機、測試；重新啟動就清空、多個執行個體各存各的）。Vercel 三個環境都已設定（同一個資料庫）；本機沒有。三個環境共用資料庫，所以 key 依 `VERCEL_ENV` 分開：正式環境是 `xb:…`，預覽是 `preview:xb:…`，開發是 `development:xb:…`，沒有 `VERCEL_ENV`（例如本機接上資料庫）是 `local:xb:…`。 |
 | `SPIRIT_BLOCKED_WORDS` | 選填。不能送上投影幕的詞，逗號或空白分開，加在 `lib/spirit/blocklist.js` 的名單後面（活動現場臨時加詞用，改了要重新部署）。 |
 | `SPIRIT_ID_SECRET` | 選填，至少 16 字。頻率限制 id（IP／手機 id）的 HMAC 金鑰；沒設定時由 `KV_REST_API_TOKEN` 推出來。 |
+| `SPIRIT_ADMIN_KEY` | 後台 `/admin` 的密碼。沒設定、少於 8 個字，或用了英文字母、數字、符號以外的字（例如中文：瀏覽器送不出去）時，後台一律關閉（503）；建議 12 個字以上的隨機英數字串；只放在 Vercel 與本機 `.env.local`，不要寫進程式或前端。換掉之後，開著的後台會回到輸入密碼的畫面。同一個 IP 一分鐘打錯 10 次鎖一分鐘、一小時 30 次鎖一小時：現場 Wi-Fi 被人亂猜鎖住時，工作人員改用手機網路。 |
 
 ### 精靈怎麼寫歌
 
@@ -319,6 +320,8 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 | `lib/spirit/central.js` | offer、上傳、`due`、素材、參考歌輪替、生成鎖與存歌 |
 | `api/word.js` | `POST /api/word` |
 | `api/central.js` | `GET`／`POST /api/central` |
+| `api/admin.js` | `GET`／`POST /api/admin`：工作人員的後台（給字、拿掉字、撤歌、馬上寫一首、投影幕版面、以往的歌；密碼 `SPIRIT_ADMIN_KEY`）。規格見 `CENTRAL-SPEC.md`「後台 `/admin`」 |
+| `admin.html` | 後台頁面（網址 `/admin`，不從任何觀眾頁面連過去；和第 1 節舊的 `index.html#admin` 無關） |
 
 Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時間；不存表單答案、IP、年紀、性別。
 
@@ -327,6 +330,7 @@ Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時�
 - `POST /api/central`（投影端在 `due` 時呼叫，`Content-Type: application/json`）：不 due 回目前狀態（`generated: false`）；拿不到生成鎖（`SET NX EX 150`）回 202 `{ generating: true }`；寫好回新狀態（`generated: true`，存歌與放鎖同一個 MULTI）；寫不好回 500 `{ error: "精靈這次沒唱好" }`，原本的歌不變。每個 IP 每分鐘 2 次。沒有金鑰或 `SPIRIT_DISABLED=1` 時 503（GET 照常）。
 - 寫失敗的冷卻：精靈寫不好時記 `xb:central:fail`（`{ fails, n, at, until, blame, solo }`，留 1 小時），冷卻 30 秒，連續失敗每次加倍、最多 5 分鐘；冷卻中 `due` 是 false，投影端不會再請，別人打 POST 也不會呼叫精靈。重試換下一首參考歌。寫好就刪掉失敗記錄。如果是 Redis 在寫歌前後出錯，生成鎖不放，150 秒後自己過期。
 - 佇列不會卡住，也不連累別人的詞（`central.js` 的 `nextFail`）：只有精靈交了歌卻接受不了（修正用完或沒時間再修）、拒絕、回答被截斷或不是 JSON 才怪詞；連不上、API 出錯、呼叫到一半時間預算用完不算。最後一版漏了哪幾個一定要用的詞，就只怪那幾個（`blame` 加一）；沒有漏詞的失敗不怪任何一個詞，改成下一次只要求最舊的一個（`solo`，寫成功就恢復成 3 個），只要求一個詞時還是失敗才怪它。這次一定要用、但沒被怪的詞歸零；同一個詞連續被怪 2 次就從待寫拿掉。
+- 現場給字、拿掉一個詞、撤下一首歌、馬上寫一首、換投影幕版面：直接用後台 `/admin`（工作人員給的詞和觀眾的詞走同一條路，投影端看起來一樣，歌裡也一樣掛「來自觀眾」；一次最多 10 個詞、每個詞最多 4 個字；待寫留 5 個空位給觀眾，不會把排隊的觀眾的詞擠掉）。後台開著時每 15 秒讀一次狀態，約每小時 1,920 個 Redis 指令（看不到分頁時暫停）。`tools/remove-word.js` 照樣可用：
 - 拿掉一個詞（投影端與素材都會跟著消失；累計上傳數不變；詞庫版本加一，開著的投影端會照新的詞庫換掉畫面上的詞）：先 `vercel env pull .env.upstash --environment=production`，再 `node --env-file=.env.upstash tools/remove-word.js <詞> --env production`（`--dry-run` 只看筆數，也會說目前的歌、投影端輪流的舊歌有幾首用到這個詞；`--drop-song` 目前的中央歌用到就一起刪掉，輪流的舊歌用到的也一起拿掉）。要讓它以後也上不去，加進 `SPIRIT_BLOCKED_WORDS` 再重新部署。
 - 中央歌的寫法和個人的歌同一套（寫 → 檢查 → 接受得了就交出、不然修正最多 2 次，同一個模型與 effort），差別：最舊的 3 個待寫詞一定要寫進去（第一則訊息標【一定要用】，少一個就送回修正；寫好後歌裡用到的待寫詞都從待寫拿掉）；素材是最新 16 個詞＋最常被上傳的 8 個（去重、附次數），請精靈挑至少 10 個、最多 14 個（詞不夠或太長時少要幾個，見 `CENTRAL-SPEC.md`；`SPIRIT_CENTRAL_MIN_WORDS` 可以調）原樣織進歌裡（回在固定欄位 `used.u1–u14`）；參考歌是 `lib/spirit/central.js` 的 `CENTRAL_REFERENCES`（程式選的 8 首：坪林、`reference_ok`、有一段四句全押韻、情緒不是哀怨、不在 `CENTRAL_EXCLUDE`（詛咒、生病、險喪命這類不溫和的內容）、類型盡量不同；之後可以直接換成固定名單），依序輪流；精靈看得到最近 5 首。`check.js` 的 `checkCentral` 另外檢查：`used` 的詞都是觀眾送來的、真的出現在歌詞裡；第 1 句不得和最近 20 首的任何一句相同、任何一句不得和最近 20 首完全相同。
 - 範例：`node --env-file=.env.local tools/samples.js central --n 5`（用 `tools/samples-out/personal-low2.json` 給過的詞當詞庫，寫成 `central.md`／`central.json`）。

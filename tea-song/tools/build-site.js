@@ -9,6 +9,7 @@
  *   duet.html   → site/duet.html  ＋ dev-duet.html     對褒（/duet，版本 C、D）
  *   meet.html   → site/meet.html  ＋ dev-meet.html     茶園相褒（/meet，版本 E：先聽一首老歌，答三題，精靈替你褒回去）
  *   demo.html   → site/demo.html  ＋ dev-demo.html     給組員 demo 的入口，列出手機頁的各個版本（/demo）
+ *   admin.html  → site/admin.html ＋ dev-admin.html    工作人員的後台（/admin；要密碼、noindex，哪一頁都不連過去）
  *   site/        公開版：上面的頁面 ＋ site/js/，整個資料夾直接放上 Vercel、Netlify 或 GitHub Pages
  *   dev*.html    本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
  * 原始檔還不存在的頁面（例如還沒寫好的 stage.html）會跳過，不讓整個 build 失敗。
@@ -63,6 +64,12 @@ const PAGES = [
     out: 'demo.html',
     dev: 'dev-demo.html',
     description: '《聽！來自坪林的聲音》手機互動的幾個版本，給組員試玩比較。',
+  },
+  {
+    src: 'admin.html',
+    out: 'admin.html',
+    dev: 'dev-admin.html',
+    description: '工作人員用。',
   },
 ];
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E" +
