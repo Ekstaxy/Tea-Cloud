@@ -7,6 +7,8 @@
 <style>
 /* 茶山後台（/admin）：現場工作人員用的工具頁，不連到任何觀眾的頁面。
    給字／拿掉字、看投影幕上最新的歌與以往的歌、看詞庫、選投影幕版面、馬上寫一首新歌。API 是 /api/admin（CENTRAL-SPEC.md「後台 /admin」）。
+   「左邊的影片」：右半邊版面時投影幕左邊放的影片，只存在這台電腦的瀏覽器裡（js/stage-video.js，不上傳、不經過 API）；
+   同一個 Chrome 開著的投影幕用 BroadcastChannel 即時連動（音量、靜音、黑色寬度的即時預覽、投影幕的狀態）。
    美術照 ART-DIRECTION.md（茶褐底、米白的剪紙、茶菁綠的主要按鈕、赭金圖釘、藥丸標籤），但這是工具：清楚、好按優先，裝飾很少。 */
 :root {
   --ground: #695B3F;
@@ -120,7 +122,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ---------- 版面：手機一欄；寬螢幕兩欄（左：給字、字詞、紀錄；右：目前的歌、版面、以往的歌） ---------- */
 .main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
 .col { display: contents; }
-#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-log { order: 6; }
+#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-film { order: 6; } #sec-log { order: 7; }
 @media (min-width: 900px) {
   .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 24px; padding: 24px 24px 72px; }
   .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
@@ -136,6 +138,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .msg { font-size: 0.95rem; font-weight: 700; line-height: 1.5; }
 .msg:empty { display: none; }
+/* 黑色寬度下面的預覽說明一直佔著位置（拉滑桿時版面一動，Chrome 會把拉到一半的滑桿放掉） */
+#preview-msg, #preview-msg:empty { display: block; min-height: 3em; }
 .msg.ok { color: var(--green-deep); }
 .msg.err { color: var(--rose); }
 .msg.info { color: var(--ink-2); }
@@ -212,6 +216,10 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .words .tl { font-family: var(--font-latin); color: var(--ink-2); font-size: 0.85rem; }
 .words .meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 0.85rem; color: var(--ink-2); }
 .words .x { font-family: var(--font-latin); font-weight: 600; color: var(--ink); }
+/* 觀眾剛送來、還在等的詞：倒數＋取消（一鍵）＋拿掉 */
+.words .row-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.words .tag.held { font-variant-numeric: tabular-nums; }
+.pill-btn.cancel { background: var(--peach); border-color: var(--peach); color: var(--ink); }
 
 /* ---------- 版面 ---------- */
 .seg { display: inline-grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink-2); border-radius: 999px; overflow: hidden; width: min(100%, 360px); }
@@ -231,10 +239,22 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .preview .r { flex: 1; display: grid; place-items: center; padding: 6%; }
 .preview .r i { display: block; width: 100%; height: 70%; background: var(--paper); }
 .preview.full .b { display: none; }
-.pot-field { display: flex; align-items: center; gap: 10px; }
-.pot-field .field { width: 7em; min-height: 46px; }
 .now-display { background: var(--paper-2); padding: 10px 14px; line-height: 1.6; }
 .now-display b { color: var(--ink); }
+.card .tag.warn { background: var(--peach); color: var(--ink); }
+
+/* ---------- 左邊的影片 ---------- */
+.now-display.ok { box-shadow: inset 5px 0 0 var(--green-deep); }
+.now-display.warn { background: var(--ochre-light); box-shadow: inset 5px 0 0 var(--rose); font-weight: 700; }
+.now-display.err { color: var(--rose); font-weight: 700; box-shadow: inset 5px 0 0 var(--rose); }
+.film-time { display: block; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.film-time:empty { display: none; }
+.film-file { overflow-wrap: anywhere; }
+#film-progress-row { flex-wrap: nowrap; }
+#film-progress { flex: 1; min-width: 0; height: 14px; accent-color: var(--green-deep); }
+#film-pct { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.9rem; }
+.film-sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.film-sound-row .slider { flex: 1; min-width: 180px; }
 
 /* ---------- 紀錄 ---------- */
 .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; }
@@ -294,7 +314,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         </div>
         <label class="sr-only" for="give-text">要送進茶壺的詞</label>
         <textarea class="field" id="give-text" rows="3" placeholder="例：茶 霧 坪林" aria-describedby="give-help"></textarea>
-        <p class="hint" id="give-help">一行一個，或用空白、逗號分開；每個詞 1–4 個漢字（一句歌只有七個字），一次最多 10 個。和觀眾的詞一樣排進待寫、放進茶壺。</p>
+        <p class="hint" id="give-help">一行一個，或用空白、逗號分開；每個詞 1–4 個漢字（一句歌只有七個字），一次最多 10 個。和觀眾的詞一樣排進待寫，馬上上投影幕（觀眾的詞要等 15 秒）。</p>
         <div class="row">
           <button class="btn big" id="give-btn" type="button">送進茶壺</button>
           <span class="count-line" id="give-count"></span>
@@ -309,6 +329,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
           <h2 id="h-words">字詞</h2>
           <span class="sub">拿掉一個詞會拿掉它所有的筆數</span>
         </div>
+        <p class="hint" id="hold-note">觀眾剛送來的詞先等 15 秒才上投影幕，這段時間可以按「取消」（像沒送過一樣）。</p>
         <div class="tabs" role="tablist" aria-label="字詞">
           <button type="button" role="tab" id="tab-pending" aria-controls="words-list" aria-selected="true" data-tab="pending">待寫<span class="n" id="n-pending"></span></button>
           <button type="button" role="tab" id="tab-words" aria-controls="words-list" aria-selected="false" data-tab="words">詞庫<span class="n" id="n-words"></span></button>
@@ -353,21 +374,44 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
           <legend class="sr-only">右半邊的設定</legend>
           <label class="opt">
             <span>左邊黑色區塊</span>
-            <span class="slider"><input type="range" id="black" min="30" max="70" step="5" value="50"><output id="black-out" for="black">50%</output></span>
+            <span class="slider"><input type="range" id="black" min="30" max="70" step="1" value="50"><output id="black-out" for="black">50%</output></span>
           </label>
           <div class="preview" id="preview" aria-hidden="true"><span class="b" id="preview-b"></span><span class="r"><i></i></span></div>
-          <label class="opt">
-            <span>茶壺多久浮上來一次</span>
-            <span class="pot-field"><input class="field" type="number" id="pot" min="0" max="120" step="1" value="3" inputmode="numeric"> 分鐘</span>
-            <span class="hint">0 = 不定時（只有新葉子落進來、精靈寫歌時才浮上來）</span>
-          </label>
+          <p class="hint" id="film-size"></p>
+          <p class="msg info" id="preview-msg" role="status" aria-live="polite">拉滑桿時，同一個瀏覽器開著的投影幕馬上跟著變；按「套用到投影幕」才存。</p>
         </fieldset>
         <div class="row">
-          <button class="btn" id="display-btn" type="button">套用到投影幕</button>
+          <button class="btn" id="display-btn" type="button" aria-describedby="display-dirty">套用到投影幕</button>
+          <span class="tag warn" id="display-dirty" hidden>還沒套用</span>
           <button class="pill-btn small" id="display-reset" type="button">回到預設</button>
         </div>
         <p class="msg" id="display-msg" role="status" aria-live="polite"></p>
-        <p class="hint">半分鐘內換過去，不用重新整理投影幕；網址上有 half= 的投影幕照網址，不受這裡影響。</p>
+        <p class="hint">同一個瀏覽器開著的投影幕馬上換；別台電腦上的投影幕半分鐘內換過去，不用重新整理。網址上有 half= 的投影幕照網址，不受這裡影響。</p>
+      </section>
+
+      <section class="card cut-b" id="sec-film" aria-labelledby="h-film">
+        <div class="card-head"><h2 id="h-film">左邊的影片</h2></div>
+        <div class="now-display" id="film-now-box"><p id="film-now" role="status">讀取中…</p><span class="film-time" id="film-time"></span></div>
+        <p class="film-file" id="film-file">還沒選影片：右半邊版面時左邊是全黑的。</p>
+        <div class="row">
+          <button class="btn" id="film-choose" type="button">選影片…</button>
+          <button class="pill-btn small danger" id="film-remove" type="button" hidden>拿掉影片</button>
+          <input type="file" id="film-input" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
+        </div>
+        <div class="row" id="film-progress-row" hidden>
+          <progress id="film-progress" max="1" value="0" aria-label="存影片進度"></progress><span id="film-pct"></span>
+        </div>
+        <p class="msg" id="film-msg" role="status" aria-live="polite"></p>
+        <div class="opt" id="film-sound">
+          <span>聲音</span>
+          <div class="film-sound-row">
+            <span class="slider"><input type="range" id="film-vol" min="0" max="100" step="5" value="100" aria-label="音量"><output id="film-vol-out" for="film-vol">100%</output></span>
+            <button class="pill-btn small" id="film-mute" type="button">靜音</button>
+          </div>
+          <span class="hint" id="film-sound-hint" hidden>投影幕開著才調得到</span>
+        </div>
+        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放、整支縮進黑色區塊不裁切。</p>
+        <p class="hint" id="film-persist" hidden></p>
       </section>
 
       <section class="card cut-c" id="sec-past" aria-labelledby="h-past">
@@ -412,6 +456,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   </form>
 </dialog>
 
+<script src="js/stage-video.js"></script>
 <script>
 (function () {
   'use strict';
@@ -478,10 +523,30 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     if ((st.next || []).length) return '下一首一定會用到：' + st.next.join('、') + (st.due ? '（投影幕半分鐘內會寫）' : '');
     return '沒有待寫的詞時，按下去會用詞庫裡的詞寫一首。';
   }
-  /** 版面 → 「全螢幕」／「右半邊・黑 50%・茶壺每 3 分鐘浮上來」 */
+  /** 版面 → 「全螢幕」／「右半邊・黑 50%」（茶壺不再定時浮上來：只在寫新歌時出來，存著的 pot 不管） */
   function displayText(d) {
     if (!d || d.mode !== 'half') return '全螢幕';
-    return '右半邊・黑 ' + d.black + '%・' + (d.pot > 0 ? '茶壺每 ' + d.pot + ' 分鐘浮上來' : '茶壺不定時浮');
+    return '右半邊・黑 ' + d.black + '%';
+  }
+  /** 觀眾的詞還要等多久才上投影幕：until（伺服器時間）、now（換算成伺服器時間的現在）→「12 秒後上投影幕」｜「已上投影幕」 */
+  function heldText(until, now) {
+    const left = Math.ceil((Number(until) - Number(now)) / 1000);
+    return left > 0 ? left + ' 秒後上投影幕' : '已上投影幕';
+  }
+  /**
+   * 多久讀一次狀態（毫秒）：切到背景 15 秒；有觀眾的詞在等（可以取消的那 15 秒）、正在寫歌 2 秒；平常 5 秒
+   * （等的時間只有 15 秒：讀得太慢，工作人員看到時已經上去了）
+   */
+  function pollMs(st, hidden, busy) {
+    if (hidden) return 15000;
+    if (busy || (st && (st.generating || (Array.isArray(st.held) && st.held.length)))) return 2000;
+    return 5000;
+  }
+  /** 待寫的詞 → 還在等的話，最晚什麼時候上投影幕（伺服器時間；不在等是 0） */
+  function heldUntilOf(st, han) {
+    let t = 0;
+    for (const h of (st && st.held) || []) if (h && h.han === han && h.showAt > t) t = h.showAt;
+    return t;
   }
   function displayShort(d) {
     return d && d.mode === 'half' ? '右半邊・黑 ' + d.black + '%' : '全螢幕';
@@ -521,6 +586,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     switch (e.act) {
       case 'add': return '給字「' + words + '」';
       case 'remove': return '拿掉「' + words + '」' + (e.songDropped ? '，用到它的歌也撤下' : '');
+      case 'cancel': return '取消剛送來的「' + words + '」';
       case 'drop_song': return e.where === 'current' ? '撤下目前的歌' : e.where === 'archive' ? '撤下更早的一首歌' : '撤下之前的一首歌';
       case 'refresh': return '馬上寫一首新歌：' + (e.ok ? '寫好了' : '沒寫成');
       case 'display': return '換版面：' + displayText(e);
@@ -573,9 +639,15 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     return n;
   }
   const say = (node, text, kind) => { node.className = 'msg' + (kind ? ' ' + kind : ''); node.textContent = text || ''; };
+  /** 和 say 一樣，但字和樣子都沒變就不動（會唸出來的 role=status 不重唸；拉滑桿時版面不動） */
+  const sayIf = (node, text, kind) => {
+    const cls = 'msg' + (kind ? ' ' + kind : '');
+    if (node.className !== cls) node.className = cls;
+    if (node.textContent !== (text || '')) node.textContent = text || '';
+  };
 
-  const POLL_MS = 15000;
-  const FAST_MS = 5000;
+  const POLL_MS = 5000;     // 平常；有詞在等、寫歌時 2 秒（pollMs）
+  const FAST_MS = 2000;
   const GET_TIMEOUT_MS = 15000;
   const POST_TIMEOUT_MS = 20000;
   const REFRESH_TIMEOUT_MS = 130000;   // 函式最長 120 秒
@@ -618,6 +690,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   let lockTimer = 0;
   function showLogin(text) {
     stopPolling();
+    previewStop();
     $('#app').hidden = true;
     $('#login').hidden = false;
     say($('#login-msg'), text || '', 'err');
@@ -676,6 +749,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     $('#app').hidden = false;
     applyState(st);
     schedule();
+    filmStart();
   }
 
   // ---------- 狀態與輪詢 ----------
@@ -690,8 +764,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   function schedule(ms) {
     stopPolling();
     if (document.hidden || !getKey()) return;
-    const fast = refreshing || refreshWait || (state && state.generating);
-    pollTimer = setTimeout(poll, ms != null ? ms : fast ? FAST_MS : POLL_MS);
+    pollTimer = setTimeout(poll, ms != null ? ms : pollMs(state, document.hidden, refreshing || refreshWait));
   }
   async function poll() {
     stopPolling();
@@ -1085,19 +1158,65 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     b.addEventListener('click', () => openRemove(han));
     return b;
   }
-  function wordRow(idx, han, extra, tags) {
+  /** 還在等的觀眾詞：一鍵取消（還沒用在任何地方，不用先看） */
+  function cancelButton(han) {
+    const b = el('button', 'pill-btn small cancel', '取消');
+    b.type = 'button';
+    b.setAttribute('aria-label', '取消剛送來的「' + han + '」');
+    b.addEventListener('click', () => cancelHeld(han, b));
+    return b;
+  }
+  /** 伺服器時間的現在（照上一次讀到的狀態換算，電腦的時鐘不準也沒關係） */
+  const serverNow = () => (state ? Date.now() + (state.now - state.receivedAt) : Date.now());
+  /** 倒數的那個標籤（每秒更新，見 tickHeld） */
+  function heldTag(until) {
+    const t = el('span', 'tag warn held', heldText(until, serverNow()));
+    t.dataset.until = String(until);
+    return t;
+  }
+  function wordRow(idx, han, extra, tags, heldUntil) {
     const li = el('li');
     li.append(el('span', 'idx', idx));
     const w = el('div', 'w');
     w.append(el('span', 'han', han));
     if (extra) w.append(extra);
-    if (tags && tags.length) {
+    const all = (tags || []).slice();
+    if (heldUntil) all.unshift(heldTag(heldUntil));
+    if (all.length) {
       const m = el('span', 'meta');
-      for (const t of tags) m.append(t);
+      for (const t of all) m.append(t);
       w.append(m);
     }
-    li.append(w, removeButton(han));
+    if (heldUntil && heldUntil > serverNow()) {
+      const btns = el('span', 'row-btns');
+      btns.append(cancelButton(han), removeButton(han));
+      li.append(w, btns);
+    } else li.append(w, removeButton(han));
     return li;
+  }
+  // 倒數每秒更新；到了就換成「已上投影幕」、拿掉取消鍵（下一次讀狀態時整排重畫）
+  setInterval(() => {
+    for (const t of document.querySelectorAll('.tag.held')) {
+      const text = heldText(Number(t.dataset.until), serverNow());
+      if (t.textContent !== text) t.textContent = text;
+      if (text === '已上投影幕') {
+        const li = t.closest('li');
+        const c = li && li.querySelector('.cancel');
+        if (c) c.remove();
+      }
+    }
+  }, 1000);
+  async function cancelHeld(han, btn) {
+    btn.disabled = true;
+    const r = await post('cancel', { word: han });
+    if (r.status === 200) say($('#words-msg'), '取消了「' + han + '」：投影幕不會出現，也不會寫進歌裡。', 'ok');
+    else if (r.status === 409) say($('#words-msg'), '「' + han + '」已經上投影幕了，請用「拿掉」。', 'err');
+    else {
+      btn.disabled = false;
+      say($('#words-msg'), (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器' : '沒取消（' + r.status + '）'), 'err');
+      return;
+    }
+    poll();
   }
   function renderWords() {
     const st = state;
@@ -1113,16 +1232,16 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       pending.forEach((han, i) => {
         const tags = [];
         if (next.includes(han)) tags.push(el('span', 'tag green', '下一首'));
-        ul.append(wordRow(String(i + 1), han, null, tags));
+        ul.append(wordRow(String(i + 1), han, null, tags, heldUntilOf(st, han)));
       });
       if (!pending.length) return list.append(el('p', 'empty', '沒有等著寫的詞。觀眾送的詞、這裡給的詞都會先排在這裡。'));
     } else if (tab === 'words') {
-      hint.textContent = '詞庫裡的詞（新的在前），同一個詞合成一行；「投影幕上」是茶壺裡看得到的那幾片。';
+      hint.textContent = '詞庫裡的詞（新的在前），同一個詞合成一行；「投影幕上」是投影幕上看得到的那幾片。';
       (showAll ? words : words.slice(0, WORDS_SHOWN)).forEach((w, i) => {
         const tags = [el('span', 'x', '×' + w.count), el('span', null, fmtWhen(w.lastAt, Date.now()))];
         if (w.onStage) tags.push(el('span', 'tag green', '投影幕上'));
         if (w.staff) tags.push(el('span', 'tag line', w.staffCount && w.staffCount < w.count ? '工作人員 ' + w.staffCount + ' 筆' : '工作人員'));
-        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags));
+        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags, w.heldUntil || 0));
       });
       if (!words.length) return list.append(el('p', 'empty', '詞庫是空的。'));
       if (!showAll && words.length > WORDS_SHOWN) {
@@ -1205,6 +1324,13 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   let displayDirty = false;
   const modeInputs = Array.from(document.querySelectorAll('input[name="mode"]'));
   const formMode = () => (modeInputs.find((x) => x.checked) || {}).value || 'full';
+  const savedDisplay = () => (state && state.display) || { mode: 'full', black: 50, v: 0 };
+  /** 表單和存好的不一樣（「還沒套用」）：版面不同，或都是右半邊但黑色寬度不同 */
+  function formDiffers() {
+    const d = savedDisplay(), mode = formMode();
+    if (mode !== d.mode) return true;
+    return mode === 'half' && Number($('#black').value) !== d.black;
+  }
   function syncDisplayForm() {
     const half = formMode() === 'half';
     $('#half-opts').hidden = !half;
@@ -1212,22 +1338,35 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     $('#black-out').textContent = b + '%';
     $('#preview-b').style.width = b + '%';
     $('#preview').classList.toggle('full', !half);
+    $('#display-dirty').hidden = !state || !formDiffers();
+    renderFilmSize();
+    renderPreviewMsg();
   }
   function setDisplayForm(d) {
     for (const x of modeInputs) x.checked = x.value === (d.mode === 'half' ? 'half' : 'full');
     $('#black').value = String(d.black);
-    $('#pot').value = String(d.pot);
     syncDisplayForm();
   }
   function renderDisplayNow() {
-    const d = state.display || { mode: 'full', black: 50, pot: 3, v: 0 };
+    const d = state.display || { mode: 'full', black: 50, v: 0 };
     const now = $('#display-now');
     now.replaceChildren(document.createTextNode('投影幕現在照：'), el('b', null, displayText(d)),
       document.createTextNode(d.v ? '（' + fmtWhen(d.v, Date.now()) + ' 設定）' : '（還沒設定過，預設全螢幕）'));
     if (!displayDirty && changed('display', d)) setDisplayForm(d);
+    $('#display-dirty').hidden = !formDiffers();
   }
-  for (const x of [...modeInputs, $('#black'), $('#pot')]) {
-    x.addEventListener('input', () => { displayDirty = true; syncDisplayForm(); });
+  for (const x of [...modeInputs, $('#black')]) {
+    x.addEventListener('input', () => {
+      displayDirty = formDiffers();
+      if ($('#display-msg').classList.contains('ok')) say($('#display-msg'), '');   // 「好了：…」是上一次套用的，過時了
+      syncDisplayForm();
+      if (x.id === 'black') {
+        lastInputAt = Date.now();
+        if (!previewRaf) previewRaf = requestAnimationFrame(() => { previewRaf = 0; previewTick(true); });
+      } else {
+        previewTick(true);
+      }
+    });
   }
   async function saveDisplay(body) {
     const btn = $('#display-btn'), msg = $('#display-msg');
@@ -1242,23 +1381,329 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     displayDirty = false;
     state.display = r.body.display;
     sigs.display = null;
+    // 同一個瀏覽器開著的投影幕馬上照存好的換（預覽也跟著收掉）；別台電腦照 GET /api/central，半分鐘內換
+    tell({ type: 'display', display: r.body.display });
+    previewOn = false;
+    lastInputAt = 0;
     renderDisplayNow();
+    syncDisplayForm();
     renderBar();
-    say(msg, '好了：' + displayText(r.body.display) + '。投影幕會在半分鐘內換過去。', 'ok');
+    say(msg, '好了：' + displayText(r.body.display) + '。' +
+      (stageNow() ? '這個瀏覽器的投影幕已經換了；別台電腦上的投影幕半分鐘內換過去。' : '投影幕會在半分鐘內換過去。'), 'ok');
     poll();
   }
-  $('#display-btn').addEventListener('click', () => {
-    const pot = $('#pot').value.trim();
-    if (pot === '' || !isFinite(Number(pot))) {
-      say($('#display-msg'), '茶壺的時間要寫數字（0–120）', 'err');
+
+  // ---------- 黑色寬度的即時預覽（同一個瀏覽器的投影幕；還沒套用、不存） ----------
+  // 拉滑桿時投影幕馬上跟著變；按「套用到投影幕」才存進伺服器。預覽在這些時候收掉、投影幕回到存好的寬度：
+  // 滑桿拉回存好的值、改選全螢幕、回到預設、這一頁看不到（切走分頁、縮小、關掉）、登出、三分鐘沒動也沒套用（滑桿也拉回去）。
+  // 這一頁當掉或被關掉來不及說，投影幕 SV.PREVIEW_TTL_MS 沒收到就自己回去。
+  let lastInputAt = 0, previewOn = false, previewSentAt = 0, previewRaf = 0;
+  function wantPreview() {
+    return Boolean(SV && chan) && !$('#app').hidden && SV.previewWanted({
+      mode: formMode(), black: Number($('#black').value), saved: savedDisplay().black,
+      visible: !document.hidden, lastInputAt, now: Date.now(),
+    });
+  }
+  /** 每秒一次（拉滑桿時 now = true 馬上送）：該送就送、該收就收；三分鐘沒動就把滑桿拉回存好的值 */
+  function previewTick(now) {
+    if (!SV) return;
+    const d = savedDisplay(), b = Number($('#black').value);
+    if (formMode() === 'half' && b !== d.black && lastInputAt && Date.now() - lastInputAt >= SV.PREVIEW_IDLE_MS && !document.hidden) {
+      lastInputAt = 0;
+      previewStop();
+      $('#black').value = String(d.black);
+      displayDirty = formDiffers();
+      syncDisplayForm();
+      say($('#display-msg'), '三分鐘沒套用，投影幕回到原本的 ' + d.black + '%。', 'info');
       return;
     }
-    saveDisplay({ mode: formMode(), black: Number($('#black').value), pot: Number(pot) });
+    if (!wantPreview()) {
+      previewStop();
+      return;
+    }
+    if (now || !previewOn || Date.now() - previewSentAt >= SV.PREVIEW_KEEP_MS) {
+      tell({ type: 'preview', black: b });
+      previewSentAt = Date.now();
+      if (!previewOn) {
+        previewOn = true;
+        renderPreviewMsg();
+      }
+    }
+  }
+  function previewStop() {
+    if (previewOn) tell({ type: 'preview-end' });
+    previewOn = false;
+    renderPreviewMsg();
+  }
+  /**
+   * 黑色寬度下面那一行：投影幕現在看不看得到預覽。一直有字、字裡不放滑桿的值（拉的時候字不變；值看滑桿旁邊的 %），
+   * 只在真的變了才寫（sayIf）：拉滑桿時下面的版面一動，Chrome 會把拉到一半的滑桿放掉
+   */
+  function renderPreviewMsg() {
+    const node = $('#preview-msg');
+    const d = savedDisplay(), b = Number($('#black').value);
+    const s = SV && state ? stageNow() : null;
+    let text;
+    if (!SV || !state || formMode() !== 'half' || b === d.black) {
+      text = s && s.half && !s.lock ? '拉滑桿時，投影幕馬上跟著變（只是預覽）；按「套用到投影幕」才存。' : '拉好以後按「套用到投影幕」。';
+    } else if (!chan || !s) text = '同一個瀏覽器裡沒看到投影幕視窗，看不到即時預覽；套用以後半分鐘內換過去。';
+    else if (s.lock) text = '這個投影幕的網址指定了 black=' + s.black + '，不跟著這裡變。';
+    else if (!s.half) text = '投影幕現在是全螢幕版面，看不到即時預覽；套用右半邊以後才會換。';
+    else text = '投影幕正在預覽（還沒套用：按「套用到投影幕」才會存；關掉或切走這一頁、或三分鐘沒動，就回到 ' + d.black + '%）。';
+    sayIf(node, text, 'info');
+  }
+  /** 黑色寬度下面那一行：影片在左邊實際多大 */
+  function renderFilmSize() {
+    const node = $('#film-size');
+    let text = '';
+    if (SV && formMode() === 'half') {
+      const s = stageNow();
+      // 投影幕全螢幕時用它量到的大小（換成實際像素：Windows 縮放不是 100% 時 CSS px 比較少）；網址鎖住寬度的投影幕照它自己的寬度
+      const px = s && s.fs ? SV.viewPx(s.view) : null;
+      const screen = px ? { w: px.w, h: px.h, live: true } : { w: 1920, h: 1080 };
+      const v = filmMeta || (s && s.video && s.video.width ? s.video : null);
+      const black = s && s.lock && s.half && typeof s.black === 'number' ? s.black : Number($('#black').value);
+      text = SV.sizeLine(black, screen, v);
+    }
+    if (node.textContent !== text) node.textContent = text;
+  }
+  // 茶壺多久浮上來（pot）不再給：投影幕的茶壺只在寫新歌時出來。伺服器照樣收、照樣存之前的值
+  $('#display-btn').addEventListener('click', () => {
+    saveDisplay({ mode: formMode(), black: Number($('#black').value) });
   });
   $('#display-reset').addEventListener('click', () => {
-    setDisplayForm({ mode: 'full', black: 50, pot: 3 });
-    saveDisplay({ mode: 'full', black: 50, pot: 3 });
+    previewStop();
+    setDisplayForm({ mode: 'full', black: 50 });
+    saveDisplay({ mode: 'full', black: 50 });
   });
+
+  // ---------- 左邊的影片（js/stage-video.js；影片只存在這台電腦的瀏覽器裡，不上傳） ----------
+  // 選的檔案切成一塊一塊存進 IndexedDB（看得到存到幾 %），存好了用 BroadcastChannel 告訴同一個瀏覽器的投影幕換上去。
+  // 投影幕每 2 秒報一次狀態（在放、有沒有聲音、被 Chrome 擋住要有人按鍵…），這裡照著寫在「投影幕：」那一行；
+  // 音量、靜音也從這裡送過去（投影幕自己記著，重新整理也照舊）。
+  const SV = window.XB && window.XB.stageVideo;
+  let chan = null;
+  const stages = new Map();   // 投影幕的 id → 最近一次的狀態（at：收到的時間）
+  let filmMeta = null, filmBusy = false, filmArmed = false, filmArmTimer = 0;
+  let soundWish = null, soundTouchedAt = 0, soundSentAt = 0, soundTimer = 0;
+  function tell(msg) {
+    if (!chan) return;
+    try { chan.postMessage(msg); } catch (e) { /* 算了 */ }
+  }
+  /** 還在報狀態的投影幕（新的在前） */
+  function liveStages() {
+    const now = Date.now();
+    for (const [id, s] of stages) if (now - s.at > SV.LOST_MS) stages.delete(id);
+    return Array.from(stages.values()).sort((a, b) => b.at - a.at);
+  }
+  const stageNow = () => (SV && chan ? liveStages()[0] || null : null);
+  function chanStart() {
+    if (!SV || chan) return;
+    try {
+      chan = new BroadcastChannel(SV.CHANNEL);
+    } catch (e) {
+      chan = null;
+      return;
+    }
+    chan.onmessage = (e) => {
+      const m = SV.parseMsg(e.data);
+      if (!m) return;
+      if (m.type === 'status') {
+        m.at = Date.now();
+        stages.set(m.id, m);
+        renderFilmLive();
+      } else if (m.type === 'bye') {
+        stages.delete(m.id);
+        renderFilmLive();
+      } else if (m.type === 'video') {
+        renderFilmFile();   // 投影幕上按 V 換了影片
+      }
+    };
+    tell({ type: 'hello' });
+  }
+  /** 投影幕的狀態變了：那一行、聲音的控制、預覽的說明、影片大小 */
+  function renderFilmLive() {
+    renderFilmNow();
+    renderFilmSound();
+    renderPreviewMsg();
+    renderFilmSize();
+  }
+  /** 「投影幕：」那一行（role=status：字變了才寫，才不會一直唸）；播到哪裡每秒變，放在旁邊不唸的地方 */
+  function renderFilmNow() {
+    let kind = '', text, time = '';
+    if (!SV) {
+      kind = 'err';
+      text = '這一頁少了放影片的程式（js/stage-video.js），請重新整理。';
+    } else if (!chan) {
+      text = '投影幕：這個瀏覽器不支援即時連動，看不到投影幕的狀態；影片照樣存得進去，投影幕重新整理就會放。';
+    } else {
+      const list = liveStages();
+      const r = SV.statusText(list[0] || null, Date.now(), list.length);
+      kind = r.kind === 'idle' ? '' : r.kind;
+      text = '投影幕：' + r.text;
+      time = r.time;
+    }
+    const box = $('#film-now-box'), node = $('#film-now'), t = $('#film-time');
+    const cls = 'now-display' + (kind ? ' ' + kind : '');
+    if (box.className !== cls) box.className = cls;
+    if (node.textContent !== text) node.textContent = text;
+    if (t.textContent !== time) t.textContent = time;
+  }
+  /** 存好的影片（讀 IndexedDB 的 meta，不讀影片本身） */
+  async function renderFilmFile() {
+    if (!SV) {
+      for (const id of ['#film-choose', '#film-vol', '#film-mute']) $(id).disabled = true;
+      renderFilmNow();
+      return;
+    }
+    try {
+      filmMeta = await SV.info();
+    } catch (e) {
+      filmMeta = null;
+      if (!filmBusy) say($('#film-msg'), SV.errorText(e && e.code), 'err');
+    }
+    const m = filmMeta;
+    $('#film-file').textContent = m
+      ? '已存：' + m.name + '・' + SV.fmtBytes(m.size) + '・' + SV.fmtDur(m.duration) + (m.width ? '・' + m.width + '×' + m.height : '') +
+        '（' + fmtWhen(m.savedAt, Date.now()) + ' 存進這台電腦的瀏覽器）'
+      : '還沒選影片：右半邊版面時左邊是全黑的。';
+    if (!filmArmed) $('#film-remove').hidden = !m;
+    const p = $('#film-persist');
+    p.hidden = !m;
+    if (m) {
+      const kept = m.persisted || await SV.persisted();
+      // Chrome 多半不會答應（要常來、加書籤或安裝成 App 才比較會），沒答應也照樣存著：只有硬碟快滿時才可能被清掉
+      p.textContent = kept ? '瀏覽器答應長期保存這支影片。'
+        : '影片存著了。Chrome 沒有答應「長期保存」（多半不會答應，沒關係）：只有硬碟快滿時才可能被清掉。每天開展前看一下上面還寫著「已存」就好；把這個網站加到書籤，Chrome 比較會答應。';
+    }
+    renderFilmSize();
+  }
+  function filmButtons(busy) {
+    $('#film-choose').disabled = busy;
+    $('#film-remove').disabled = busy;
+  }
+  const leaveGuard = (e) => { e.preventDefault(); e.returnValue = ''; };
+  $('#film-choose').addEventListener('click', () => { if (!filmBusy) $('#film-input').click(); });
+  $('#film-input').addEventListener('change', async () => {
+    const input = $('#film-input');
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file || filmBusy || !SV) return;
+    if (!SV.isVideoFile(file)) {
+      say($('#film-msg'), '這不是影片檔（' + file.name + '）。請選 .MOV、.MP4 這類的影片。', 'err');
+      return;
+    }
+    filmBusy = true;
+    filmButtons(true);
+    const bar = $('#film-progress'), pct = $('#film-pct'), msg = $('#film-msg');
+    bar.value = 0;
+    pct.textContent = '';
+    $('#film-progress-row').hidden = false;
+    say(msg, '先看看這台的 Chrome 放不放得出來…', 'info');
+    window.addEventListener('beforeunload', leaveGuard);
+    try {
+      let told = false;
+      const meta = await SV.save(file, (p, done, total) => {
+        bar.value = p;
+        // 進度只寫在進度條旁邊（不會唸出來的地方）；上面那一行只說一次
+        pct.textContent = Math.floor(p * 100) + '%（' + Math.round(done / 1048576) + ' / ' + SV.fmtBytes(total) + '）';
+        if (!told) { told = true; say(msg, '存進這台電腦的瀏覽器…（存好以前別關這一頁）', 'info'); }
+      });
+      tell({ type: 'video', id: meta.id });
+      say(msg, '存好了：' + meta.name + '（' + SV.fmtBytes(meta.size) + '，' + SV.fmtDur(meta.duration) + '）。' +
+        (stageNow() ? '投影幕在右半邊版面時左邊會放。'
+          : '影片只存在這個瀏覽器裡：投影幕要用這個瀏覽器（同一個 Chrome）開 /stage 才放得出來，別台電腦、別的瀏覽器看不到。'), 'ok');
+    } catch (e) {
+      say(msg, SV.errorText(e && e.code, e && e.info), 'err');
+    } finally {
+      window.removeEventListener('beforeunload', leaveGuard);
+      filmBusy = false;
+      filmButtons(false);
+      $('#film-progress-row').hidden = true;
+      renderFilmFile();
+    }
+  });
+  // 拿掉要按兩次（第一次只換字，5 秒內再按才拿掉）
+  $('#film-remove').addEventListener('click', async () => {
+    const btn = $('#film-remove');
+    if (!filmArmed) {
+      filmArmed = true;
+      btn.textContent = '再按一次拿掉';
+      clearTimeout(filmArmTimer);
+      filmArmTimer = setTimeout(() => { filmArmed = false; btn.textContent = '拿掉影片'; }, 5000);
+      return;
+    }
+    clearTimeout(filmArmTimer);
+    filmArmed = false;
+    btn.textContent = '拿掉影片';
+    filmButtons(true);
+    try {
+      await SV.remove();
+      tell({ type: 'video', id: null });
+      say($('#film-msg'), '拿掉了。投影幕左邊回到全黑（原本的檔案還在你的電腦裡）。', 'ok');
+    } catch (e) {
+      say($('#film-msg'), SV.errorText(e && e.code), 'err');
+    }
+    filmButtons(false);
+    renderFilmFile();
+  });
+  /** 聲音的控制：照投影幕報的（剛拉過滑桿 1.5 秒內、滑桿正被拉著時不蓋掉）；沒有投影幕就不能調 */
+  function renderFilmSound() {
+    if (!SV) return;
+    const s = stageNow();
+    const vol = $('#film-vol'), mute = $('#film-mute');
+    vol.disabled = !s;
+    mute.disabled = !s;
+    $('#film-sound-hint').hidden = Boolean(s);
+    const recent = Date.now() - soundTouchedAt < 1500;
+    if (s && !recent) soundWish = { volume: s.volume, muted: s.muted };
+    const w = soundWish || { volume: 1, muted: false };
+    if (document.activeElement !== vol && !recent) vol.value = String(Math.round(w.volume * 100));
+    $('#film-vol-out').textContent = vol.value + '%';
+    mute.textContent = w.muted ? '開聲音' : '靜音';   // 字說按了會怎樣（所以不另外加 aria-pressed）
+  }
+  function sendSound() {
+    clearTimeout(soundTimer);
+    soundTimer = 0;
+    soundSentAt = Date.now();
+    tell({ type: 'sound', volume: soundWish.volume, muted: soundWish.muted });
+  }
+  $('#film-vol').addEventListener('input', () => {
+    const vol = $('#film-vol');
+    soundTouchedAt = Date.now();
+    soundWish = { volume: Number(vol.value) / 100, muted: soundWish ? soundWish.muted : false };
+    $('#film-vol-out').textContent = vol.value + '%';
+    // 一秒最多送 10 次
+    const wait = 100 - (Date.now() - soundSentAt);
+    if (wait <= 0) sendSound();
+    else if (!soundTimer) soundTimer = setTimeout(sendSound, wait);
+  });
+  $('#film-vol').addEventListener('change', () => {
+    soundTouchedAt = Date.now();
+    soundWish = { volume: Number($('#film-vol').value) / 100, muted: soundWish ? soundWish.muted : false };
+    sendSound();
+  });
+  $('#film-mute').addEventListener('click', () => {
+    soundTouchedAt = Date.now();
+    const w = soundWish || { volume: Number($('#film-vol').value) / 100, muted: false };
+    soundWish = { volume: w.volume, muted: !w.muted };
+    sendSound();
+    renderFilmSound();
+  });
+  // 這一頁看不到了（切走、縮小、關掉）：收掉預覽；看得到了再問一次投影幕
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) previewStop();
+    else if (!$('#app').hidden) {
+      tell({ type: 'hello' });
+      previewTick(true);
+    }
+  });
+  window.addEventListener('pagehide', () => previewStop());
+  function filmStart() {
+    chanStart();
+    renderFilmFile();
+    renderFilmLive();
+  }
 
   // ---------- 紀錄 ----------
   function renderLog() {
@@ -1280,6 +1725,8 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     if (!state || $('#app').hidden) return;
     renderBar();
     renderRefresh();
+    previewTick(false);
+    renderFilmNow();   // 投影幕多久沒報（SV.LOST_MS）就當作沒開；播到哪裡
   }, 1000);
 
   // ---------- 開始 ----------

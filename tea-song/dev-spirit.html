@@ -366,13 +366,18 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
   .chip[data-label="採茶阿哥"]:hover { --fill: var(--green); }
 }
 .free { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.free label { font-size: 0.94rem; font-weight: 500; color: var(--ink-2); }
+/* 答案框是這一題的主角：點選項只是填進來，可以再改字，按「下一題」才往下 */
+.free label { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
 .free-row { display: flex; gap: 8px; }
 .free-row input {
   flex: 1; width: 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 12px; border-radius: 0;
   font: inherit; font-size: 1rem; color: var(--ink);
-  background: transparent; border: 0; border-bottom: 2px solid var(--ink-2);
+  background: transparent; border: 0; border-bottom: 2px solid var(--ink);
 }
+/* 點了選項：答案框亮一下（只變底色，不動版面） */
+.free-row input.filled { animation: answer-filled 0.6s ease-out; }
+@keyframes answer-filled { from { background: var(--paper-2); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .free-row input.filled { animation: none; } }
 .free-row input::placeholder { color: var(--ink-2); opacity: 1; }
 .free-row input:focus-visible { outline-offset: 1px; }
 .free-row .btn { flex: none; padding-inline: 18px; }
@@ -1190,9 +1195,15 @@ function back() {
   if (prevIs('question', to)) goBack(1, inPage);
   else inPage();
 }
+/**
+ * 點一個選項：只把它填進答案框（可以再改字，或改成自己寫），不換題——按「下一題」（submitFree）才往下。
+ * 不把焦點移到答案框：手機上會跳出鍵盤；要改字自己點答案框
+ */
 function choose(label) {
   state.answers[QUESTIONS[state.index].id] = label;
-  next();
+  saveSession();
+  const pane = $('#q-stage .q-pane:not(.leaving)');
+  if (pane && pane.fillAnswer) pane.fillAnswer(label);
 }
 function hintHere(text) {
   state.hint = text;
@@ -1671,7 +1682,6 @@ function markChips(pane, q) {
 function buildPane(q, i) {
   const pane = el('div', 'q-pane');
   const current = String(state.answers[q.id] || '');
-  const isChip = q.chips.some((c) => c.label === current);
 
   const head = el('div', 'q-head');
   if (skippable(q)) head.append(el('span', 'tag', '可略過'));
@@ -1683,6 +1693,7 @@ function buildPane(q, i) {
   const chips = el('div', 'chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-labelledby', h.id);
+  const chipBtns = [];
   for (const c of q.chips) {
     const b = el('button', 'chip', c.label);
     b.type = 'button';
@@ -1690,12 +1701,13 @@ function buildPane(q, i) {
     b.setAttribute('aria-pressed', String(c.label === current));
     b.addEventListener('click', () => choose(c.label));
     chips.append(b);
+    chipBtns.push(b);
   }
 
   const form = el('form', 'free');
   form.noValidate = true;
   const inputId = 'free-' + i;
-  const label = el('label', null, `或自己寫（最多 ${FREE_MAX} 個字）：`);
+  const label = el('label', null, `你的答案（最多 ${FREE_MAX} 個字，點上面的詞也可以再改）：`);
   label.htmlFor = inputId;
   const row = el('div', 'free-row');
   const input = el('input');
@@ -1705,9 +1717,9 @@ function buildPane(q, i) {
   // 上限交給和伺服器同算法的計數與 submitFree
   input.autocomplete = 'off';
   input.enterKeyHint = i === LAST ? 'done' : 'next';
-  input.placeholder = '寫幾個字';
-  // 之前存下的答案可能比現在的上限長：照樣放進去讓他自己改，計數變紅
-  input.value = isChip ? '' : current;
+  input.placeholder = '點上面的詞，或自己寫';
+  // 之前存下的答案可能比現在的上限長：照樣放進去讓他自己改，計數變紅。點過的選項也在框裡（回到這一題看得到、可以改）
+  input.value = current;
   const hintId = 'hint-' + i;
   input.setAttribute('aria-describedby', hintId);
   const nextBtn = el('button', 'btn gold', i === LAST ? '請精靈唱歌' : '下一題');
@@ -1725,11 +1737,35 @@ function buildPane(q, i) {
     count.classList.toggle('over', n > FREE_MAX);
   };
   recount();
-  meta.append(hint, count);
+  // 點了選項之後念給螢幕報讀聽（.hint 留給錯誤）
+  const said = el('span', 'sr-only');
+  said.setAttribute('aria-live', 'polite');
+  meta.append(hint, count, said);
+  // 選項只在框裡的字和它一模一樣時算按下去
+  const markPressed = () => {
+    const v = input.value.trim();
+    for (const b of chipBtns) b.setAttribute('aria-pressed', String(b.dataset.label === v));
+  };
+  let saveTimer = 0;
   input.addEventListener('input', () => {
     recount();
+    state.answers[q.id] = input.value.trim();
+    markPressed();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveSession, 400);
     if (state.hint) { state.hint = ''; hint.textContent = ''; }
   });
+  /** 點了選項（choose）：填進框裡、亮一下、念出來；不換題 */
+  pane.fillAnswer = (text) => {
+    input.value = text;
+    recount();
+    markPressed();
+    if (state.hint) { state.hint = ''; hint.textContent = ''; }
+    input.classList.remove('filled');
+    void input.offsetWidth;   // 重新播一次亮一下的動畫
+    input.classList.add('filled');
+    said.textContent = `已填入「${text}」，可以直接改字，或按「${nextBtn.textContent}」`;
+  };
   input.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();

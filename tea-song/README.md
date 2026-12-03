@@ -315,22 +315,67 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 |---|---|
 | `lib/spirit/store.js` | 所有 Redis 存取。`KV_REST_API_URL`、`KV_REST_API_TOKEN` 都有就用 Upstash，否則用記憶體版；兩個同一個介面（get／set／getdel／lpush／lrange／ztop／batch…，值一律是字串）。每次呼叫最多等 2 秒 |
 | `lib/spirit/gate.js` | 頻率限制：有 Upstash 用 `@upstash/ratelimit`，否則或出錯時用記憶體計數；Redis 裡只放 IP／手機 id 的 HMAC-SHA256 前 16 碼（金鑰只在伺服器，看到 Redis 的人也沒辦法列舉 IPv4 回推） |
-| `lib/spirit/blocklist.js` | 不能送上投影幕的詞（粗話、詛咒、性、暴力、貶低族群）；上傳時擋、投影端與素材也再濾一次 |
+| `lib/spirit/blocklist.js` | 不雅詞名單（粗話、詛咒、性、罵人、暴力、貶低族群）。兩種模式：觀眾打的字（答案、想說的話、詞、茶葉）用「觀眾模式」，拆字、符號、注音、emoji、全形、簡體、重複字、leet、英文都擋；精靈寫的歌詞用「文字模式」，白話翻譯用 `blockedInProse`。上傳時擋、投影端與素材也再濾一次，存起來的歌讀的時候也再看一次 |
+| `lib/spirit/glyphs.js`、`glyph-ranges.json` | 手機與投影幕的字型（Noto Sans TC、Noto Serif TC、Noto Sans）畫得出哪些字。有畫不出來的字（例如「𬦰」）的老歌不給觀眾看；精靈寫出來的會修正。字型換了跑 `node tools/build-glyphs.js`（要網路）再跑測試 |
 | `tools/remove-word.js` | 工作人員把一個詞從詞庫拿掉（見下面） |
 | `lib/spirit/central.js` | offer、上傳、`due`、素材、參考歌輪替、生成鎖與存歌 |
 | `api/word.js` | `POST /api/word` |
 | `api/central.js` | `GET`／`POST /api/central` |
 | `api/admin.js` | `GET`／`POST /api/admin`：工作人員的後台（給字、拿掉字、撤歌、馬上寫一首、投影幕版面、以往的歌；密碼 `SPIRIT_ADMIN_KEY`）。規格見 `CENTRAL-SPEC.md`「後台 `/admin`」 |
 | `admin.html` | 後台頁面（網址 `/admin`，不從任何觀眾頁面連過去；和第 1 節舊的 `index.html#admin` 無關） |
+| `js/stage-leaves.js` | 投影幕左下的葉子（右半邊版面）：觀眾的詞一個一片茶葉，從底下吐出來、漂著、互相彈開，越多越擠（純計算的物理＋DOM） |
+| `js/stage-brush.js`、`js/hanzi-writer.min.js` | 投影幕左上的毛筆字（右半邊版面）：新的一首一句一句照 2・2・3 寫出來、寫完散掉。筆畫用 Hanzi Writer，筆畫資料從 jsDelivr 拿，拿不到的字用楷書字型刷出來（見下面「授權與網路」） |
+| `js/stage-video.js` | 投影幕左邊的影片（見下面「投影幕左邊放影片」）：存進這台瀏覽器的 IndexedDB、後台和投影幕之間的 BroadcastChannel 訊息、純計算的小工具。不碰網路，影片不會上傳 |
 
 Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時間；不存表單答案、IP、年紀、性別。
 
-- `POST /api/word`：`{ "offerId": "…", "index": 0 }` → `{ ok: true, word, total }`。410 這組詞已經上傳過或過期了（offer 一小時、上傳一次就刪掉）；400 `index` 不是 0–2 或格式不對（不會把 offer 用掉）；422 這個詞不能送上投影幕（`lib/spirit/blocklist.js`）或超過 10 個字（offer 都留著，可以改挑別的詞）；每個 IP 每分鐘 10 次。錯誤都是 `{ error: "…" }`，手機會直接顯示。寫進詞庫、同時排進待寫（`xb:words:pending`，最多 30 筆）、詞庫版本加一（`INCR xb:words:rev`）的 7 個指令用 MULTI（不會只寫一半）；寫失敗（503）時 offer 放回去（只用剩下的時間），重試不會變成 410。
-- `GET /api/central`：`{ song, wordsUsed, reference: { id, title }, at, recent（之前的 9 首，投影端輪流顯示）, words（最新 24 個）, total, rev（詞庫版本：送上或拿掉一個詞就加一，投影端靠它認出 CDN 的舊快取）, pending（等著寫進歌裡的詞，最舊的在前）, generating, due }`，3 個 Redis 指令（一個 pipeline：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev`、`LRANGE xb:words 0 23`、`LRANGE xb:words:pending 0 29`），`Cache-Control: public, s-maxage=5, stale-while-revalidate=10`。網址帶查詢字串（`?…`，每個都會繞過 CDN 快取）一律 400、不碰 Redis；另外每個執行個體每個 IP 每分鐘最多 30 次（記憶體計數）。`due`：有待寫的詞，而且距上一首開始寫至少 25 秒（30 秒減 5 秒誤差）；還沒有中央歌時有任何詞就算；有人正在寫、寫失敗後的冷卻中一律不 due。
+- `POST /api/word`：`{ "offerId": "…", "index": 0 }` → `{ ok: true, word, total, holdS }`。**觀眾的詞先等 15 秒才上投影幕**（詞庫那一筆多一個 `showAt`＝`at`＋15 秒；`SPIRIT_WORD_HOLD_S` 可以改成 0–120 秒）：後台馬上看得到、可以按「取消」；投影端的 `words`、`pending`、`total`、`due` 和寫歌的素材都等到 `showAt` 才算它。後台給的詞馬上上去。410 這組詞已經上傳過或過期了（offer 一小時、上傳一次就刪掉）；400 `index` 不是 0–2 或格式不對（不會把 offer 用掉）；422 這個詞不能送上投影幕（`lib/spirit/blocklist.js`）或超過 10 個字（offer 都留著，可以改挑別的詞）；每個 IP 每分鐘 10 次。錯誤都是 `{ error: "…" }`，手機會直接顯示。寫進詞庫、同時排進待寫（`xb:words:pending`，最多 30 筆）、詞庫版本加一（`INCR xb:words:rev`）的 7 個指令用 MULTI（不會只寫一半）；寫失敗（503）時 offer 放回去（只用剩下的時間），重試不會變成 410。
+- `GET /api/central`：`{ song, wordsUsed, reference: { id, title }, at, recent（之前的 9 首，投影端輪流顯示）, words（最新 40 個）, total, rev（詞庫版本：送上或拿掉一個詞就加一，投影端靠它認出 CDN 的舊快取）, pending（等著寫進歌裡的詞，最舊的在前）, generating, due }`，3 個 Redis 指令（一個 pipeline：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev`、`LRANGE xb:words 0 79`（濾掉還在等的觀眾詞以後取最新 40 個）、`LRANGE xb:words:pending 0 29`），`Cache-Control: public, s-maxage=5, stale-while-revalidate=10`。有觀眾的詞在等時多一個 `nextAt`（最早的那一個什麼時候上投影幕，毫秒），投影端在那之後 1 秒、7 秒各多問一次，所以觀眾的詞大約 16–25 秒出現在投影幕上；CDN 的快取只會讓詞晚一點出現，不會提早。網址帶查詢字串（`?…`，每個都會繞過 CDN 快取）一律 400、不碰 Redis；另外每個執行個體每個 IP 每分鐘最多 30 次（記憶體計數）。`due`：有待寫的詞，而且距上一首開始寫至少 25 秒（30 秒減 5 秒誤差）；還沒有中央歌時有任何詞就算；有人正在寫、寫失敗後的冷卻中一律不 due。
 - `POST /api/central`（投影端在 `due` 時呼叫，`Content-Type: application/json`）：不 due 回目前狀態（`generated: false`）；拿不到生成鎖（`SET NX EX 150`）回 202 `{ generating: true }`；寫好回新狀態（`generated: true`，存歌與放鎖同一個 MULTI）；寫不好回 500 `{ error: "精靈這次沒唱好" }`，原本的歌不變。每個 IP 每分鐘 2 次。沒有金鑰或 `SPIRIT_DISABLED=1` 時 503（GET 照常）。
 - 寫失敗的冷卻：精靈寫不好時記 `xb:central:fail`（`{ fails, n, at, until, blame, solo }`，留 1 小時），冷卻 30 秒，連續失敗每次加倍、最多 5 分鐘；冷卻中 `due` 是 false，投影端不會再請，別人打 POST 也不會呼叫精靈。重試換下一首參考歌。寫好就刪掉失敗記錄。如果是 Redis 在寫歌前後出錯，生成鎖不放，150 秒後自己過期。
 - 佇列不會卡住，也不連累別人的詞（`central.js` 的 `nextFail`）：只有精靈交了歌卻接受不了（修正用完或沒時間再修）、拒絕、回答被截斷或不是 JSON 才怪詞；連不上、API 出錯、呼叫到一半時間預算用完不算。最後一版漏了哪幾個一定要用的詞，就只怪那幾個（`blame` 加一）；沒有漏詞的失敗不怪任何一個詞，改成下一次只要求最舊的一個（`solo`，寫成功就恢復成 3 個），只要求一個詞時還是失敗才怪它。這次一定要用、但沒被怪的詞歸零；同一個詞連續被怪 2 次就從待寫拿掉。
-- 現場給字、拿掉一個詞、撤下一首歌、馬上寫一首、換投影幕版面：直接用後台 `/admin`（工作人員給的詞和觀眾的詞走同一條路，投影端看起來一樣，歌裡也一樣掛「來自觀眾」；一次最多 10 個詞、每個詞最多 4 個字；待寫留 5 個空位給觀眾，不會把排隊的觀眾的詞擠掉）。後台開著時每 15 秒讀一次狀態，約每小時 1,920 個 Redis 指令（看不到分頁時暫停）。`tools/remove-word.js` 照樣可用：
+- 現場給字、拿掉一個詞、撤下一首歌、馬上寫一首、換投影幕版面：直接用後台 `/admin`（工作人員給的詞和觀眾的詞走同一條路，投影端看起來一樣，歌裡也一樣掛「來自觀眾」；一次最多 10 個詞、每個詞最多 4 個字；待寫留 5 個空位給觀眾，不會把排隊的觀眾的詞擠掉）。後台開著時每 5 秒讀一次狀態（有觀眾的詞在等、正在寫歌時 2 秒；看不到分頁時暫停），一個分頁約每分鐘 96 個 Redis 指令（狀態 5＋擋猜密碼 3），一天 8 小時約 4.6 萬個，Upstash 照量計費可以接受。觀眾剛送來的詞在 15 秒內可以按「取消」（`POST /api/admin { action: 'cancel', word }`：只拿掉還在等的那幾筆，詞庫、待寫、次數、累計數都回到沒送過的樣子；已經上去了回 409，要用「拿掉」）。拿掉或取消的詞 2 小時內觀眾再送也不收（422）。後台的「投影幕版面」只剩全螢幕／右半邊與黑色寬度：茶壺不再定時浮上來（2026-12-03），原本的「茶壺多久浮上來一次」拿掉了（API 照樣收 `pot`，投影端不看；網址的 `?pot` 也沒有作用）。`tools/remove-word.js` 照樣可用：
 - 拿掉一個詞（投影端與素材都會跟著消失；累計上傳數不變；詞庫版本加一，開著的投影端會照新的詞庫換掉畫面上的詞）：先 `vercel env pull .env.upstash --environment=production`，再 `node --env-file=.env.upstash tools/remove-word.js <詞> --env production`（`--dry-run` 只看筆數，也會說目前的歌、投影端輪流的舊歌有幾首用到這個詞；`--drop-song` 目前的中央歌用到就一起刪掉，輪流的舊歌用到的也一起拿掉）。要讓它以後也上不去，加進 `SPIRIT_BLOCKED_WORDS` 再重新部署。
 - 中央歌的寫法和個人的歌同一套（寫 → 檢查 → 接受得了就交出、不然修正最多 2 次，同一個模型與 effort），差別：最舊的 3 個待寫詞一定要寫進去（第一則訊息標【一定要用】，少一個就送回修正；寫好後歌裡用到的待寫詞都從待寫拿掉）；素材是最新 16 個詞＋最常被上傳的 8 個（去重、附次數），請精靈挑至少 10 個、最多 14 個（詞不夠或太長時少要幾個，見 `CENTRAL-SPEC.md`；`SPIRIT_CENTRAL_MIN_WORDS` 可以調）原樣織進歌裡（回在固定欄位 `used.u1–u14`）；參考歌是 `lib/spirit/central.js` 的 `CENTRAL_REFERENCES`（程式選的 8 首：坪林、`reference_ok`、有一段四句全押韻、情緒不是哀怨、不在 `CENTRAL_EXCLUDE`（詛咒、生病、險喪命這類不溫和的內容）、類型盡量不同；之後可以直接換成固定名單），依序輪流；精靈看得到最近 5 首。`check.js` 的 `checkCentral` 另外檢查：`used` 的詞都是觀眾送來的、真的出現在歌詞裡；第 1 句不得和最近 20 首的任何一句相同、任何一句不得和最近 20 首完全相同。
 - 範例：`node --env-file=.env.local tools/samples.js central --n 5`（用 `tools/samples-out/personal-low2.json` 給過的詞當詞庫，寫成 `central.md`／`central.json`）。
+
+### 右半邊版面的左邊：影片在上、葉子在下、毛筆寫歌
+
+左邊上面是影片（靠頂、整個寬，高照影片的比例，最高 75vh）；影片底下是觀眾送的詞變成的茶葉（最新 40 個，越送越擠）；新的一首歌寫好、倒完茶時，影片的左上角用毛筆一句一句寫出來（2・2・3 樓梯狀，一筆一筆畫，寫完散掉再寫下一句，一首約 30 秒）。右邊歌紙上面是大字歌詞，下面是小字的翻譯與註；茶壺只在寫歌、倒茶時浮上來，倒完縮到右下角。細節見 `CENTRAL-SPEC.md`「右半邊版面的改版」。
+
+**授權與網路**：毛筆字的筆畫用 [Hanzi Writer](https://github.com/chanind/hanzi-writer) v3.7.3（MIT，Copyright (c) 2014 David Chanin；檔案原樣放在 `js/hanzi-writer.min.js`，開頭有完整授權）。每個字的筆畫資料是 `hanzi-writer-data@2.0.1`（來自 Make Me a Hanzi，字形是 AR PL UKai，Arphic Public License），投影端寫的時候才從 jsDelivr 一個字一個字拿，不放在專案裡、不轉散布。沒有筆畫資料的字（擴充區的台語字、jsDelivr 沒有的字）用 Google Fonts 的 LXGW WenKai TC（SIL OFL）刷出來。**投影幕要連得上網路才有筆畫**；連不上時全部改用字型，照樣寫、不會壞。
+
+### 投影幕左邊放影片（右半邊版面）
+
+投影幕用「右半邊」版面時，左邊黑色區塊可以循環播放一支工作人員自己的影片（例如坪林的投影片影片），有聲音；沒選影片就是原本的全黑（前面放一棵真的茶樹）。**影片只存在現場這台筆電的瀏覽器裡（IndexedDB），不上傳、不經過伺服器、不進 git**（git 根目錄的 `.gitignore` 和 `.vercelignore` 都擋 `*.mov`、`*.mp4`、`*.m4v`、`*.webm`）。程式在 `js/stage-video.js`，規格見 `CENTRAL-SPEC.md`「左邊的影片」。
+
+現場（一台筆電、Windows 延伸桌面）：
+
+1. 用 Chrome 開 `https://tea-song.vercel.app/admin`（筆電螢幕），登入。
+2. 「投影幕版面」選右半邊、按「套用到投影幕」。
+3. 「左邊的影片」按「選影片…」，選電腦裡的影片檔（345 MB 的 MOV 約 5 秒存好，看得到進度；存好以前別關後台）。存好以後關掉瀏覽器、重開機都還在；換一支就再選一次，「拿掉影片」回到全黑（原本的檔案不會被刪）。
+4. **同一個 Chrome** 再開一個視窗到 `https://tea-song.vercel.app/stage`，拖到投影機那個螢幕，按 F 全螢幕。後台和投影幕一定要是同一個網址（都用正式站，或都用 `localhost`）、同一個 Chrome 設定檔，才讀得到同一份影片、即時連動。投影幕視窗只開一個：同一個 Chrome 開著兩個投影幕，兩個都會出聲音（後台會警告）。
+5. 聲音：Chrome 不准還沒有人按過的頁面自己出聲。投影幕先靜音放，左邊下方有一張小紙條「按一下這裡或任一鍵開聲音」；**按 F 全螢幕那一下就算**，紙條消失、開始有聲音。重新整理投影幕以後要再按一次。後台「左邊的影片」那一行會說現在有沒有聲音、要不要到投影幕視窗按鍵。
+6. 音量、靜音在後台調（投影幕自己記著，重新整理也一樣）；在投影幕上按 M 也可以靜音／開聲音（紙條還在時按 M，那一下只算「開聲音」）。鍵盤的播放／暫停鍵、Windows 的媒體控制停不了投影幕上的影片；萬一停了，投影幕會自己接著放，後台會說「影片停住了」。
+7. 比例：拖「左邊黑色區塊」的滑桿（30–70 %，一格 1 %；也可以點一下滑桿再按左右鍵微調），同一個瀏覽器的投影幕馬上跟著變（影片不會重頭放），下面那一行說影片在投影機上大約多大（例如「影片約 1248×702（投影機 1920×1080 時）」；投影幕全螢幕時用它量到的實際像素）。這只是預覽，旁邊會標「還沒套用」；按「套用到投影幕」才存起來。沒套用的預覽在後台這一頁切走、縮小、關掉，或三分鐘沒動時收掉，投影幕回到存好的比例（後台當掉的話投影幕 12 秒後自己回去）。
+
+投影幕上的備用操作（不用碰後台）：按 V 選影片，或把影片檔拖進投影幕視窗；存不進瀏覽器（空間不夠、無痕視窗）時只放到這次關掉為止。按 V 跳出選檔視窗時，Chrome 可能會離開全螢幕：選好以後再按一次 F。
+
+不想每次重新整理都要按鍵（展場專用的筆電）：先關掉所有 Chrome 視窗，再用這個捷徑開 Chrome：
+
+```
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --autoplay-policy=no-user-gesture-required https://tea-song.vercel.app/stage
+```
+
+這個參數只在新開的 Chrome 有效，而且對這個 Chrome 裡的每個網站都有效，所以只用在展場的筆電上。後台也要在這個 Chrome 裡開（影片存在這個 Chrome 設定檔裡）。Chrome 設定裡的「關閉 Google Chrome 後繼續執行背景應用程式」要關掉，不然 Chrome 其實沒關、捷徑的參數不會生效；在網址列開 `chrome://version`，「指令列」裡看得到 `--autoplay-policy=no-user-gesture-required` 才算有效。用了這個參數，後台的「開聲音」也直接有效，不用到投影幕按鍵。
+
+疑難排解：
+
+- 沒有聲音：聲音走 Windows 的預設輸出裝置。投影機的 HDMI 或喇叭要在 Windows 的音效設定裡選成預設。後台說「沒有聲音……按任一鍵」時，到投影幕視窗按一下。
+- 放不出來（後台說格式不支援）：轉成 MP4（H.264 影像＋AAC 聲音）再選一次。
+- 後台說「沒看到開著的投影幕視窗」：投影幕不是用同一個 Chrome、同一個網址開的，或投影幕還沒開。
+- 後台說 Chrome「沒有答應長期保存」：Chrome 多半不會答應，影片照樣存著，只有硬碟快滿時才可能被清掉；開展前到後台看一下「已存」那一行還在。把網站加到書籤比較容易答應。不要開「關閉 Chrome 時清除 Cookie 和網站資料」。
+- 後台在別的瀏覽器（或別台電腦）選了影片：影片只存在那個瀏覽器，投影幕放不出來。要在開投影幕的同一個 Chrome 裡選。
+- 換一支影片時空間不夠：新的存好以前舊的還在，要放得下兩支；先按「拿掉影片」再選。
+- 影片一頓一頓：筆電插電、關掉 Chrome 的「節約能源」。
+- 無痕視窗存不了大檔、關掉也會清掉：用一般視窗。

@@ -25,3 +25,11 @@ lib/spirit/lab-rhyme-dict.json
 tools/build-lab-rhyme-dict.js
 docs
 tools/dump-prompts.js
+
+# 投影幕左邊的影片只存在現場筆電的瀏覽器裡，不部署
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.webm

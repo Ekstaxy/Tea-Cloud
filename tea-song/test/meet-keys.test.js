@@ -257,13 +257,17 @@ test('fallbackMeetKeys：每個答案取和歌詞共有的最長一段（最多 
 
 /* ---------- 給精靈的指示 ---------- */
 
-test('schema：只有 answer 的 mine 多 rhyme（排在 lines 前面）與 keys；spirit、chain 的 schema 和原來一樣', () => {
+test('schema：只有 answer 的 mine 多 rhyme（排在 lines 前面）與 keys；每種都在最前面多一欄 unsuitable（spirit、chain 是 boolean，answer 是第幾題）', () => {
   const obj = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
   const STR = { type: 'string' };
   const LINE = obj({ han: STR, tailo: STR, split: STR });
   const STANZA = obj({ lines: obj({ l1: LINE, l2: LINE, l3: LINE, l4: LINE }), translation: STR });
-  assert.deepEqual(duet.CHAIN_SCHEMA, transformJSONSchema(obj({ mine: STANZA })));
-  assert.deepEqual(duet.SPIRIT_SCHEMA, transformJSONSchema(obj({ mine: STANZA, reply: STANZA })));
+  const FLAG = { type: 'boolean' };
+  assert.deepEqual(duet.CHAIN_SCHEMA, transformJSONSchema(obj({ unsuitable: FLAG, mine: STANZA })));
+  assert.deepEqual(duet.SPIRIT_SCHEMA, transformJSONSchema(obj({ unsuitable: FLAG, mine: STANZA, reply: STANZA })));
+  assert.deepEqual(Object.keys(duet.ANSWER_SCHEMA.properties), ['unsuitable', 'mine']);
+  assert.deepEqual(duet.ANSWER_SCHEMA.properties.unsuitable.type, 'array');
+  assert.equal(duet.ANSWER_SCHEMA.properties.unsuitable.items.type, 'integer');
   const mine = duet.ANSWER_SCHEMA.properties.mine;
   assert.deepEqual(Object.keys(mine.properties), ['rhyme', 'lines', 'translation', 'keys']);
   assert.deepEqual(mine.required, ['rhyme', 'lines', 'translation', 'keys']);
@@ -759,4 +763,60 @@ test('/api/duet answer：前二後二、改成四句同韻的那一次出錯 →
     assert.equal(result.entryId, null);
   });
   assert.deepEqual(await store.lrange(duet.CHAIN_KEY, 0, -1), []);
+});
+
+/* ---------- 不適合的答案（2026-12 試玩：「情勒狗・AV男優・自慰」整組過關） ---------- */
+
+test('不雅詞名單先擋：試玩的三個答案各自回 blocked_answer，帶對的題號；說的話「幹 你 娘」回 blocked_say', () => {
+  const role = duet.otherRole(MALE.role);
+  const three = ['情勒狗', 'AV男優', '自慰'];
+  three.forEach((bad, i) => {
+    const answers = ANSWERS.map((a, k) => ({ id: a.id, answer: k === i ? bad : a.answer }));
+    assert.deepEqual(duet.cleanMeetAnswers(answers, role, {}), { problem: 'blocked_answer', question: i + 1 }, bad);
+  });
+  assert.equal(duet.sayProblem('幹 你 娘', {}), 'blocked_say');
+  assert.equal(duet.sayProblem('想 你', {}), null);
+});
+
+test('精靈判斷答案不適合（unsuitable）：只叫一次、回 blocked_answer 帶第幾題；選項的答案被標也不算（防誤判）', async () => {
+  const ok = fakeResponse({ unsuitable: [], mine: wire(MINE, GOOD) });
+  // 第 2 題（看雲霧，自己寫的）被標
+  let model = fakeModel([fakeResponse({ unsuitable: [2], mine: { rhyme: '', lines: { l1: L('', ''), l2: L('', ''), l3: L('', ''), l4: L('', '') }, translation: '', keys: [] } }), ok]);
+  await assert.rejects(duet.composeDuet(answerInput(), { model, data }), (err) => err.code === 'blocked_answer' && err.detail.question === 2);
+  assert.equal(model.calls.length, 1, '不修正、不重試');
+  // 第 3 題是選項「茶」：被標也照樣寫歌
+  model = fakeModel([fakeResponse({ unsuitable: [3], mine: wire(MINE, GOOD) })]);
+  const res = await duet.composeDuet(answerInput(), { model, data });
+  assert.equal(res.mine.lines.length, 4);
+  // 和精靈對褒、接觀眾的歌：unsuitable true → blocked_say
+  model = fakeModel([fakeResponse({ unsuitable: true, mine: wire(MINE), reply: wire(MINE) })]);
+  await assert.rejects(duet.composeDuet({ mode: 'spirit', role: '哥', say: '我想你', history: [] }, { model, data }), (err) => err.code === 'blocked_say');
+});
+
+test('/api/duet：精靈標了不適合的答案 → 串流的 error 行是 blocked_answer＋question（手機回去改那一題）；log 不記答案', async () => {
+  const store = createMemoryStore();
+  const model = fakeModel([fakeResponse({ unsuitable: [1], mine: wire(MINE, GOOD) })]);
+  const handler = duetApi.createHandler({ model, store, env: {} });
+  const logs = [];
+  const log = console.log;
+  await withServer({ '/api/duet': handler }, async (base) => {
+    console.log = (l) => logs.push(String(l));
+    let r;
+    try {
+      r = await post(base + '/api/duet', { mode: 'answer', openerId: MALE.id, answers: [{ id: 'mood', answer: '嘿嘿嘿嘿' }, { id: 'wish', answer: '看雲霧' }, { id: 'gift', answer: '茶' }] });
+      const lines = ndjson(await r.text());
+      const last = lines[lines.length - 1];
+      assert.equal(r.status, 200, '有不雅詞名單沒擋到的，要等精靈看過');
+      if (last.code === 'blocked_answer' && last.question === 1 && last.stage === 'error') {
+        assert.equal(last.message, duetApi.MESSAGES.blocked_answer);
+      } else {
+        assert.fail(JSON.stringify(last));
+      }
+    } finally {
+      console.log = log;
+    }
+  });
+  const screen = logs.map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).find((l) => l && l.spirit === 'screen');
+  assert.deepEqual(screen, { spirit: 'screen', code: 'blocked_answer', question: 1 });
+  assert.ok(!logs.join('\n').includes('嘿嘿'), 'log 不記答案');
 });

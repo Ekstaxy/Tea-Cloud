@@ -5,15 +5,17 @@
  *           add            { words: "茶 霧" | ["茶","霧"] }  給詞（和觀眾的詞走同一條路，每個詞最多 4 個字、一次最多 10 個）
  *           remove_preview { word }                        拿掉之前先看：詞庫幾筆、待寫有沒有、哪些歌用到
  *           remove         { word, dropSong }              拿掉一個詞（所有的；dropSong：用到它的歌一起撤下）
+ *           cancel         { word }                        取消觀眾剛送來、還在等（15 秒）的那幾筆：像沒送過一樣；
+ *                                                          已經上投影幕了 → 409（要拿掉請用 remove）
  *           drop_song      { at }                          撤下一首（目前這首、輪流的之前幾首，或 archive 裡更早的）
  *           refresh        {}                              馬上寫一首新歌（不管 30 秒與冷卻，但照樣要拿生成鎖）
- *           display        { mode: full|half, black?, pot? } 投影幕版面
+ *           display        { mode: full|half, black?, pot? } 投影幕版面（pot 照收照存，投影端從 2026-12-03 起不看）
  *           songs          { offset?, limit? }             以往的歌（archive）
  * 密碼：環境變數 SPIRIT_ADMIN_KEY（8 個字以上、只用英文字母數字和符號；沒設定、太短或有中文等字，後台一律 503，不會變成不用密碼）。
  *   只收 X-Admin-Key 標頭（不收網址、不收 body），先各自 SHA-256 再 timingSafeEqual 比對。
  *   擋猜密碼（同一個 IP；計數放在 Redis，key 是 IP 的 HMAC，另外這個執行個體的記憶體也算一份）：
- *     - 每一個帶密碼的請求（對的錯的都算）先 INCR xb:admin:try（一分鐘），超過 60 次 → 429。
- *       比對之前就算進去，所以一次同時送很多個也只有前 60 個會真的比對（其他的不管對錯都是 429，看不出對錯）。
+ *     - 每一個帶密碼的請求（對的錯的都算）先 INCR xb:admin:try（一分鐘），超過 120 次 → 429。
+ *       比對之前就算進去，所以一次同時送很多個也只有前 120 個會真的比對（其他的不管對錯都是 429，看不出對錯）。
  *     - 打錯的再記 xb:admin:bad:m／h：一分鐘 10 次或一小時 30 次 → 429（猜對也一樣擋；一小時的那種 Retry-After 3600）。
  *   沒帶標頭的 401 不算（爬蟲不會吃掉現場的額度）。
  * 回應都是 JSON、Cache-Control: no-store；網址帶查詢字串一律 400（不讀密碼、不碰 Redis）。
@@ -36,9 +38,10 @@ const MAX_WORD_CHARS = 20;
 const KEY_MIN_CHARS = 8;
 const TIME_BUDGET_MS = 110000;   // 同 api/central.js：vercel.json 給函式 120 秒，鎖是 150 秒
 const BAD = { perMinute: 10, perHour: 30 };
-const TRIES_PER_MINUTE = 60;      // 帶密碼的請求（對的錯的都算）：後台每 15 秒（寫歌時 5 秒）讀一次，加上按鈕；同一個網路兩三台也夠
+// 帶密碼的請求（對的錯的都算）：後台開著時每 5 秒讀一次（有觀眾的詞在等、寫歌時 2 秒；切到背景 15 秒），加上按鈕；同一個網路兩三台也夠
+const TRIES_PER_MINUTE = 120;
 const REFRESH_GAP_S = 15;         // 「馬上寫一首」：全部工作人員共用，15 秒內只能按一次（Redis，不管哪一台執行個體）
-const LIMIT = { get: { perMinute: 40, perHour: Infinity }, post: { perMinute: 30, perHour: Infinity } };
+const LIMIT = { get: { perMinute: 90, perHour: Infinity }, post: { perMinute: 30, perHour: Infinity } };
 const SONGS_LIMIT = { def: 20, max: 50 };
 const ALLOW = 'GET, POST, OPTIONS';
 const MSG = {
@@ -59,6 +62,7 @@ const MSG = {
   noneValid: '這些詞都不能用',
   full: `待寫快滿了（留 ${central.STAFF_ROOM_RESERVE} 個空位給觀眾），等投影幕寫掉幾個再送`,
   word: '請給一個要拿掉的詞',
+  cancelLate: '已經上投影幕了，要拿掉請按「拿掉」',
   notFound: '找不到這首歌（可能已經換掉了）',
   failed: '這次沒寫成',
   // 寫失敗的原因（central.failReason）→ 給工作人員看的話
@@ -79,6 +83,7 @@ const PROBLEM = {
   not_han: '只能寫漢字',
   too_long: `最多 ${central.STAFF_WORD_MAX_CHARS} 個字（一句歌只有七個字）`,
   blocked: '這個詞不能上投影幕',
+  glyph: '投影幕顯示不出來',
   too_many: `一次最多 ${central.STAFF_MAX_WORDS} 個`,
   no_room: '待寫快滿了，晚點再送',
 };
@@ -227,6 +232,20 @@ function createHandler(opts) {
     return sendJson(res, 200, { ok: true, word, removed: r.removed, freq: r.freq, inSong: r.inSong, inRecent: r.inRecent, songDropped: r.songDropped, songsLeft: r.songsLeft });
   }
 
+  async function cancel(res, v) {
+    const word = wordOf(v);
+    if (!word) return sendJson(res, 400, { error: MSG.word });
+    let r;
+    try {
+      r = await central.cancelWord(store, word, now());
+    } catch (err) {
+      return down(res, 'cancel', err);
+    }
+    if (!r.cancelled) return sendJson(res, 409, { error: MSG.cancelLate });
+    act('cancel', { n: r.cancelled });
+    return sendJson(res, 200, { ok: true, word, cancelled: r.cancelled, total: r.total });
+  }
+
   async function dropSong(res, v) {
     if (typeof v.at !== 'number' || !Number.isFinite(v.at) || v.at <= 0) return sendJson(res, 400, { error: MSG.bad });
     let r;
@@ -306,6 +325,7 @@ function createHandler(opts) {
     add: (req, res, v) => add(res, v),
     remove_preview: (req, res, v) => removePreview(res, v),
     remove: (req, res, v) => remove(res, v),
+    cancel: (req, res, v) => cancel(res, v),
     drop_song: (req, res, v) => dropSong(res, v),
     refresh: (req, res, v, ip) => refresh(req, res, ip),
     display: (req, res, v) => display(res, v),

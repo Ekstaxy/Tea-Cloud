@@ -208,7 +208,7 @@ test('觀眾的答案（answerProblem）：空白以外最多 10 個字；碰到
 test('不雅詞名單：簡體、異體字一樣擋，回報原文；正常的正體字詞不誤擋', () => {
   const { blockedTerm } = require(path.join(ROOT, 'lib', 'spirit', 'blocklist.js'));
   for (const [w, term] of [['杀', '杀'], ['贱人', '贱'], ['妈的', '妈的'], ['他妈的', '他妈'], ['傻逼', '傻逼'], ['鸡掰', '鸡掰'],
-    ['清国奴', '清国奴'], ['夭寿', '夭寿'], ['干', '干'], ['婬', '婬'], ['操 你 妈', '操你']]) {
+    ['清国奴', '清国奴'], ['夭寿', '夭寿'], ['干', '干'], ['婬', '婬'], ['操 你 妈', '操 你']]) {
     assert.equal(blockedTerm(w, {}), term, w);
   }
   for (const w of ['干焦', '若干', '奸巧', '國王', '機會', '烏雲', '壽桃', '樹幹', '能幹', '目屎']) assert.equal(blockedTerm(w, {}), null, w);
@@ -999,4 +999,52 @@ test('API：頻率限制：每支手機每小時 20 次，同一個 IP 每小時
   let rest = 0;
   for (let d = 0; d < 30; d++) for (let k = 0; k < 3; k++) if (shared(req('192.0.2.4', 'other-' + String(d).padStart(12, '0')), 0)) rest++;
   assert.equal(rest, 57, '60 − 手機 A 真的用掉的 3 次');
+});
+
+/* ---------- 不適合的答案、最後一道關（2026-12 試玩） ---------- */
+
+test('A/B：不雅詞名單用觀眾模式（試玩的「情勒狗」「AV男優」「自慰」、拆字、英文都擋，帶題目 id）', () => {
+  for (const [ans, q] of [['情勒狗', 'self'], ['AV男優', 'mood'], ['自 慰', 'wish'], ['f*ck', 'self']]) {
+    assert.deepEqual(filter.answerProblem({ [q]: ans }, {}), { code: 'blocked_answer', question: q }, ans);
+  }
+  assert.equal(filter.answerProblem({ self: '操心的人', mood: '想念' }, {}), null);
+});
+
+test('A/B：精靈標了不適合的答案（unsuitable：題目 id）→ blocked_answer 帶那一題；選項的答案被標不算；不修正', async () => {
+  const answers = { mood: '開心', share: '嘿嘿嘿嘿', identity: '茶農' };
+  let model = fakeModel([fakeResponse(Object.assign(goodSong(), { unsuitable: ['share'] })), fakeResponse(goodSong())]);
+  await assert.rejects(compose({ answers }, { model }), (err) => err.code === 'blocked_answer' && err.detail.question === 'share');
+  assert.equal(model.calls.length, 1);
+  model = fakeModel([fakeResponse(Object.assign(goodSong(), { unsuitable: ['mood'] }))]);
+  const r = await compose({ answers }, { model });
+  assert.equal(r.song.lines.length, 4, '「開心」是選項：照樣交出');
+  // 系統指示有「先看觀眾的話能不能唱」；使用者訊息帶題目代號
+  assert.match(systemPrompt(data), /# 先看觀眾的話能不能唱/);
+  assert.match(userMessage(answers, filter.conditionFrom(answers), CANDS.slice(0, 1)), /［share］/);
+  assert.deepEqual(claude.SCHEMA.required[0], 'unsuitable');
+});
+
+test('A/B 的檢查：白話翻譯、why、詞卡的 why 有不雅詞 → blocked（以前不看）；歌詞的「男優」也是 blocked', () => {
+  const t = goodSong();
+  t.song.translation = '兩個人在茶園自慰';
+  assert.ok(checkSong(t, CTX).issues.some((i) => i.code === 'blocked' && i.detail.field === '白話翻譯'));
+  const w = goodSong();
+  w.why = '你是 AV 男優';
+  assert.ok(checkSong(w, CTX).issues.some((i) => i.code === 'blocked' && i.detail.field === 'why'));
+  const l = withLine(2, '心肝想欲做男優', 'sim kuann siūnn beh tsò lâm iu');
+  assert.ok(checkSong(l, CTX).issues.some((i) => i.code === 'blocked' && i.line === 3 && i.level === 'fatal'));
+  // 想得要死這類華語說法照舊不擋
+  const ok = goodSong();
+  ok.song.translation = '想你想得要死；雲霧像白紗圍著山；心裡想說一說；把歌聲送到你家。';
+  assert.ok(!checkSong(ok, CTX).issues.some((i) => i.code === 'blocked'));
+});
+
+test('最後一道關：要給觀眾看的欄位有不雅詞或畫不出來的字 → 第一個有問題的欄位；/api/spirit 回 failed、不交歌', async () => {
+  const check = require(path.join(ROOT, 'lib', 'spirit', 'check.js'));
+  const result = { song: { title: '茶山', lines: [{ han: '早起上山來挽茶' }], translation: '一早' }, why: '你好', reference: { note: '學' }, words: [{ han: '茶', mandarin: '茶', why: '好' }] };
+  assert.equal(check.shownProblem(check.spiritShown(result), {}), null);
+  assert.equal(check.shownProblem(check.spiritShown(Object.assign({}, result, { why: '你是男優' })), {}), 'why');
+  assert.equal(check.shownProblem(check.spiritShown(Object.assign({}, result, { song: Object.assign({}, result.song, { title: '𬦰山' }) })), {}), 'title');
+  assert.equal(check.shownProblem(check.duetShown({ mine: { lines: [{ han: '茶' }], translation: '做愛' } }), {}), 'mine.translation');
+  assert.equal(check.shownProblem([['x', '想得要死', 'prose']], {}), null);
 });

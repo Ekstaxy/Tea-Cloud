@@ -91,7 +91,7 @@
 | `tailo` | fatal 格式 | 台羅音節數和漢字數不一樣（只數漢字：標點、空白不佔音節，由 `chars` 另外報），或有不合法的音節 |
 | `mandarin_title` | fatal 格式 | 歌名有兩字以上的華語詞 |
 | `copy` | fatal 格式 | 某句有連續 5 個漢字和資料庫任何一句相同 |
-| `blocked` | fatal 格式 | 歌詞、歌名，或個人模式的詞卡（漢字或華語意思）碰到不雅詞名單（`blocklist.js`，加上環境變數 `SPIRIT_BLOCKED_WORDS`；簡體、異體字先換成名單上的寫法再比，「杀」和「殺」一樣擋）。白話翻譯、why 不看 |
+| `blocked` | fatal 格式 | 歌詞、歌名，或個人模式的詞卡（漢字或華語意思）碰到不雅詞名單（`blocklist.js`，加上環境變數 `SPIRIT_BLOCKED_WORDS`；簡體、異體字先換成名單上的寫法再比，「杀」和「殺」一樣擋）。白話翻譯、why、說明也看（2026-12，`blockedInProse`：另外看英文與英數混寫，「死」「毒」單獨出現不擋） |
 | `words` | fatal 格式 | 個人模式的 3 個詞不合格（不是 3 個、不是 1–2 個漢字、重複、台羅不對、是華語字詞、缺華語意思或說明） |
 | `reference` | fatal 格式 | 參考歌 id 不在這次的候選裡 |
 | `missing` | fatal 格式 | 歌名、白話翻譯（個人模式另外 why、reference_note）是空的 |

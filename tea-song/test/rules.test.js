@@ -887,7 +887,7 @@ test('華語：帶「們」的詞（他們、人們、咱們）算華語詞（�
   assert.deepEqual(he.issues.filter((i) => /^mandarin/.test(i.code)).map((i) => [i.code, i.level, i.detail.word]), [['mandarin_word', 'quality', '他們']]);
   assert.equal(he.score.max, 3);
   assert.equal(lyrics([E1, E2, L('人們想欲講一下', 'lâng bûn siūnn beh kóng tsi̍t ē'), E4]).score.max, 3);
-  assert.deepEqual(check.mandarinWords('咱們他们我們'), [['咱們', '阮、咱、恁、𪜶'], ['他们', '阮、咱、恁、𪜶'], ['我們', '阮、咱']]);
+  assert.deepEqual(check.mandarinWords('咱們他们我們'), [['咱們', '阮、咱、恁、怹'], ['他们', '阮、咱、恁、怹'], ['我們', '阮、咱']]);
   assert.ok(!check.MANDARIN_CHARS.includes('們'), '們 不會單獨用');
   assert.ok(check.FORBIDDEN.includes('們'), '規格的清單不變');
   const t = check.checkSong({ song: { title: '他們的歌', lines: GOOD } }, { data, lyricsOnly: true });

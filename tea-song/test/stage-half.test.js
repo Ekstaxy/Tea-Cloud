@@ -14,13 +14,13 @@ const path = require('node:path');
 
 const STAGE = fs.readFileSync(path.join(__dirname, '..', 'stage.html'), 'utf8');
 
-/** stage.html「右半邊的參數」那一段 → { halfOptions, halfWant, halfPeriodicDue, leafPeekMs, HALF_PEEK_MS, HALF_POUR_HOLD_MS, HALF_READ_MS } */
+/** stage.html「右半邊的參數」那一段 → { halfOptions, halfWant, HALF_POUR_HOLD_MS, HALF_READ_MS } */
 function halfSection() {
   const a = STAGE.indexOf('// ---------- 右半邊的參數（');
   const b = STAGE.indexOf('// ---------- 右半邊的參數到這裡');
   assert.ok(a >= 0 && b > a, 'stage.html 要有「右半邊的參數」那一段');
   return new Function(`'use strict'; ${STAGE.slice(a, b)}
-    return { halfOptions, halfWant, halfPeriodicDue, leafPeekMs, HALF_PEEK_MS, HALF_POUR_HOLD_MS, HALF_READ_MS };`)();
+    return { halfOptions, halfWant, HALF_POUR_HOLD_MS, HALF_READ_MS };`)();
 }
 const opts = (q) => halfSection().halfOptions(new URLSearchParams(q));
 
@@ -70,10 +70,10 @@ test('只放右半邊：?half=right 才打開（大小寫、前後空白不拘�
   for (const v of ['left', '1', '', 'true', 'rightt']) assert.equal(opts('half=' + v).on, false, v);
   // 和其他參數一起用
   const o = opts('demo=fail&half=right&every=10&start=10:00&show=3&finale=2&pot=1&black=40');
-  assert.deepEqual(o, { on: true, black: 40, potMs: 60000 });
+  assert.deepEqual(o, { on: true, black: 40 }, '?pot 不再用（茶壺只在寫歌時浮上來）');
 });
 
-test('只放右半邊：?black 全黑的寬度 30–70 %（預設 50）；?pot 幾分鐘浮一次（預設 3；0 = 不定時浮）', () => {
+test('只放右半邊：?black 黑色區塊的寬度 30–70 %（預設 50）；?pot 不再用', () => {
   assert.equal(opts('half=right').black, 50);
   assert.equal(opts('half=right&black=35').black, 35);
   assert.equal(opts('half=right&black=10').black, 30);
@@ -81,12 +81,8 @@ test('只放右半邊：?black 全黑的寬度 30–70 %（預設 50）；?pot �
   assert.equal(opts('half=right&black=').black, 50);
   assert.equal(opts('half=right&black=abc').black, 50);
   assert.equal(opts('half=right&black=55.5').black, 55.5);
-  assert.equal(opts('half=right').potMs, 180000);
-  assert.equal(opts('half=right&pot=0').potMs, 0);
-  assert.equal(opts('half=right&pot=0.2').potMs, 12000);
-  assert.equal(opts('half=right&pot=-3').potMs, 0);
-  assert.equal(opts('half=right&pot=x').potMs, 180000);
-  assert.equal(opts('half=right&pot=1000').potMs, 120 * 60000);
+  for (const q of ['pot=0', 'pot=3', 'pot=x']) assert.deepEqual(opts('half=right&' + q), { on: true, black: 50 }, q);
+  assert.ok(!/potMs/.test(STAGE), '茶壺不再定時浮');
 });
 
 test('只放右半邊：版面在畫出任何東西以前就換好（樣式表後面、山和版面的標記前面），判斷和 halfOptions 一樣', () => {
@@ -107,64 +103,64 @@ test('只放右半邊：版面在畫出任何東西以前就換好（樣式表�
   assert.ok(start > 0);
 });
 
-test('只放右半邊：茶壺浮著＝寫歌、等著倒茶、倒茶、新葉子、「浮上來看一下」；放定稿時一律不浮；倒完先沉', () => {
+test('只放右半邊：茶壺只有寫歌、等著倒茶、倒茶時浮上來；放定稿時一律不浮；倒完先縮回角落', () => {
   const { halfWant } = halfSection();
-  const base = { finale: false, up: false, sink: false, gen: false, pour: false, pourWait: false, leaves: false, peekUntil: 0, now: 50000, readUntil: 0 };
-  assert.equal(halfWant(base), false);
-  for (const k of ['gen', 'pour', 'pourWait', 'leaves']) {
+  const base = { finale: false, up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 0 };
+  assert.equal(halfWant(base), false, '平常縮在角落');
+  for (const k of ['gen', 'pour', 'pourWait']) {
     assert.equal(halfWant({ ...base, [k]: true }), true, k);
     assert.equal(halfWant({ ...base, finale: true, [k]: true }), false, '定稿：' + k);
   }
-  assert.equal(halfWant({ ...base, peekUntil: 50001 }), true);
-  assert.equal(halfWant({ ...base, peekUntil: 50000 }), false, '時間到就沉');
-  assert.equal(halfWant({ ...base, finale: true, peekUntil: 90000 }), false);
-  // 倒完茶一定先沉下去，就算精靈又開始寫下一首（剛倒的那一首要先上歌紙）
-  assert.equal(halfWant({ ...base, up: true, sink: true, gen: true }), false);
-  assert.equal(halfWant({ ...base, up: true, sink: true, pourWait: true, leaves: true, peekUntil: 90000 }), false);
+  // 不再定時浮、新葉子也不讓它浮（舊的欄位傳進來也不理）
+  assert.equal(halfWant({ ...base, leaves: true, peekUntil: 90000 }), false);
+  assert.equal(halfWant({ ...base, up: true }), false, '沒事就縮回去');
+  // 倒完茶一定先縮回角落，就算精靈又開始寫下一首（剛倒的那一首要先上歌紙）
+  assert.equal(halfWant({ ...base, up: true, dock: true, gen: true }), false);
+  assert.equal(halfWant({ ...base, up: true, dock: true, pourWait: true }), false);
 });
 
 test('只放右半邊：歌紙一定放得夠久——放夠以前什麼都不讓茶壺浮上來（倒茶中除外），已經浮著的照樣浮著', () => {
   const { halfWant, HALF_READ_MS } = halfSection();
   assert.equal(HALF_READ_MS, 12000, '浮現完以後至少再放 12 秒');
-  const base = { finale: false, up: false, sink: false, gen: false, pour: false, pourWait: false, leaves: false, peekUntil: 0, now: 50000, readUntil: 60000 };
-  for (const k of ['gen', 'pourWait', 'leaves']) {
+  const base = { finale: false, up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 60000 };
+  for (const k of ['gen', 'pourWait']) {
     assert.equal(halfWant({ ...base, [k]: true }), false, '歌紙還沒放夠：' + k + ' 先等');
     assert.equal(halfWant({ ...base, [k]: true, now: 60000 }), true, '放夠了：' + k + ' 才浮');
     assert.equal(halfWant({ ...base, [k]: true, up: true }), true, '已經浮著：' + k + ' 繼續浮');
   }
-  assert.equal(halfWant({ ...base, peekUntil: 70000 }), false);
   assert.equal(halfWant({ ...base, pour: true }), true, '倒茶中一定浮著');
 });
 
-test('只放右半邊：一直有人送詞（每 30 秒請寫一首）時，每一首新歌都完整浮現、再放至少 12 秒才被茶壺蓋住', () => {
-  // 用 halfWant／halfPeriodicDue 和頁面上的節奏模擬：每 30 秒（從上一次請寫歌算）請寫一首，寫 G 秒；
-  // 浮上來 1.4 秒、倒茶 4.6 秒、沉下去以後歌一字一字浮現約 6.2 秒
-  const { halfWant, halfPeriodicDue, HALF_READ_MS, HALF_POUR_HOLD_MS } = halfSection();
+test('只放右半邊：一直有人送詞（每 30 秒請寫一首）時，每一首新歌都完整浮現、再放至少 12 秒才被茶壺蓋住；沒在寫歌時茶壺一直在角落', () => {
+  // 用 halfWant 和頁面上的節奏模擬：每 30 秒（從上一次請寫歌算）請寫一首，寫 G 秒；
+  // 浮上來 1.4 秒、倒茶 4.6 秒、縮回去以後歌一字一字浮現約 6.2 秒
+  const { halfWant, HALF_READ_MS, HALF_POUR_HOLD_MS } = halfSection();
   const RISE = 1400, REVEAL = 6200, TICK = 30000;
   for (const G of [8000, 15000, 24000, 34000, 60000]) {
-    const s = { up: false, upAt: 0, downAt: 0, sink: false, gen: false, pour: false, pourAt: 0, pourWait: false, peekUntil: 0, shownAt: 0 };
-    let nextPost = 5000, genEnd = Infinity, reveals = [];
+    const s = { up: false, upAt: 0, downAt: 0, dock: false, gen: false, pour: false, pourAt: 0, pourWait: false, shownAt: 0 };
+    let nextPost = 5000, genEnd = Infinity, reveals = [], idleUp = 0;
     for (let now = 0; now < 600000; now += 100) {
       if (now >= nextPost && !s.gen) { s.gen = true; genEnd = now + G; }
       if (s.gen && now >= genEnd) { s.gen = false; s.pourWait = true; nextPost = Math.max(genEnd - G + TICK, now + 1000); }
-      if (s.pour && now >= s.pourAt + HALF_POUR_HOLD_MS) { s.pour = false; s.sink = true; }
-      if (s.sink && !s.up) s.sink = false;
+      if (s.pour && now >= s.pourAt + HALF_POUR_HOLD_MS) { s.pour = false; s.dock = true; }
+      if (s.dock && !s.up) s.dock = false;
       const readUntil = Math.max(s.shownAt + REVEAL, s.downAt + RISE) + HALF_READ_MS;
-      if (halfPeriodicDue({ potMs: 180000, up: s.up, finale: false, downAt: s.downAt, now, readUntil })) s.peekUntil = now + 12000;
-      const want = halfWant({ finale: false, up: s.up, sink: s.sink, gen: s.gen, pour: s.pour, pourWait: s.pourWait, leaves: false, peekUntil: s.peekUntil, now, readUntil });
+      const want = halfWant({ finale: false, up: s.up, dock: s.dock, gen: s.gen, pour: s.pour, pourWait: s.pourWait, now, readUntil });
       if (want !== s.up) {
         s.up = want;
         if (want) {
           s.upAt = now;
           if (reveals.length) reveals[reveals.length - 1].coveredAt = now;
         } else {
-          s.downAt = now; s.sink = false; s.peekUntil = 0;
+          s.downAt = now; s.dock = false;
           if (!s.pourWait && !s.pour && s.lastPoured) { s.shownAt = now; reveals.push({ at: now }); s.lastPoured = false; }
         }
       }
+      if (s.up && !s.gen && !s.pourWait && !s.pour && !s.dock) idleUp++;
       if (s.up && now >= s.upAt + RISE && s.pourWait) { s.pourWait = false; s.pour = true; s.pourAt = now; s.lastPoured = true; }
     }
     assert.ok(reveals.length >= 3, `G=${G / 1000}s：新歌有上歌紙（${reveals.length} 首）`);
+    assert.equal(idleUp, 0, `G=${G / 1000}s：沒在寫歌、倒茶時茶壺不浮著`);
     for (const r of reveals) {
       if (r.coveredAt == null) continue;
       assert.ok(r.coveredAt - r.at >= REVEAL + HALF_READ_MS, `G=${G / 1000}s：歌紙只放了 ${(r.coveredAt - r.at) / 1000} 秒`);
@@ -172,27 +168,45 @@ test('只放右半邊：一直有人送詞（每 30 秒請寫一首）時，每�
   }
 });
 
-test('只放右半邊：定時浮從上一次沉下去算、也要等歌紙放夠；浮著、放定稿、?pot=0 都不算；新葉子浮 7–14 秒', () => {
-  const { halfPeriodicDue, leafPeekMs, HALF_PEEK_MS } = halfSection();
-  const s = { potMs: 180000, up: false, finale: false, downAt: 0, now: 180000, readUntil: 0 };
-  assert.equal(halfPeriodicDue(s), true);
-  assert.equal(halfPeriodicDue({ ...s, now: 179999 }), false);
-  assert.equal(halfPeriodicDue({ ...s, readUntil: 180001 }), false, '歌紙還沒放夠');
-  assert.equal(halfPeriodicDue({ ...s, up: true }), false);
-  assert.equal(halfPeriodicDue({ ...s, finale: true }), false);
-  assert.equal(halfPeriodicDue({ ...s, potMs: 0, now: 1e12 }), false);
-  assert.equal(HALF_PEEK_MS, 12000, '定時浮上來停約 12 秒');
-  assert.equal(leafPeekMs(1, 1400), 7000);
-  assert.equal(leafPeekMs(3, 1400), 1400 + 2200 + 1000 + 3000);
-  assert.equal(leafPeekMs(40, 1400), 14000);
-  // 浮上來的時間和 CSS 的轉場一樣長（歌紙先淡 0.3 秒，再浮 1.1 秒；減少動態 0.3 秒＋淡入 0.8 秒）
+test('只放右半邊：沒有定時浮、新葉子不讓茶壺浮（那些常數和函式都拿掉了）；浮上來的時間和 CSS 一樣長', () => {
+  for (const gone of ['HALF_PEEK_MS', 'halfPeriodicDue', 'leafPeekMs', 'leafDropMs', 'halfWaitLeaves', 'peekUntil', 'dropUntil', 'potMs']) {
+    assert.ok(!STAGE.includes(gone), '還有 ' + gone);
+  }
+  // 浮上來的時間和 CSS 的轉場一樣長（歌紙先淡 0.3 秒，再放大 1.1 秒；減少動態 0.3 秒＋歌紙淡入 0.8 秒）
   assert.match(STAGE, /const halfRiseMs = \(\) => \(reduced\(\) \? 1100 : 1400\);/);
   const { css } = halfCss();
-  assert.match(css, /html\.half \.stage\.pot-up \.pot-panel \{[^}]*transition: transform 1\.1s var\(--ease-out\) 0\.3s;/);
-  assert.match(css, /html\.half \.stage\.pot-up \.pot-panel \{ opacity: 1; transition: opacity 0\.8s ease 0\.3s !important; \}/);
+  assert.match(css, /html\.half \.stage\.pot-up \.pot-panel \{ transform: none; transition: transform 1\.1s var\(--ease-out\) 0\.3s; \}/);
 });
 
-test('只放右半邊：倒茶的計時和原本一樣，倒完（POUR_AT.done）茶壺才沉、歌紙才回來；茶流進杯子時才算多一泡', () => {
+test('只放右半邊：茶壺平常縮在頁尾右下角（computeDock 量的 --dock），浮上來時放大回歌紙的位置，不再沉到畫面下面', () => {
+  const { css, a, b } = halfCss();
+  assert.match(css, /html\.half \.pot-panel \{[^}]*transform-origin: var\(--dock-origin, 50% 50%\); transform: var\(--dock, scale\(0\.15\)\);/);
+  assert.match(css, /html\.half \.pot-panel \{[^}]*transition: transform 1s cubic-bezier\(0\.5, 0, 0\.3, 1\);/);
+  assert.ok(!css.includes('translateY(calc(100% + 30vh))'), '不再沉到畫面下面');
+  assert.ok(!/visibility: hidden/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), '縮在角落時看得到');
+  assert.match(css, /html\.half \.stage:not\(\.pot-up\) \.pot-head, html\.half \.stage:not\(\.pot-up\) \.drift \{ opacity: 0;/, '縮小時標題和飄的葉子收起來');
+  assert.match(css, /html\.half \.pot-panel\.measuring \{ transform: none !important; transition: none !important; \}/);
+  // 角落那一格在頁尾裡（最後一個），一般版面不顯示；頁尾右邊留位置給它，紙條和「按 F」都在它左邊
+  const foot = STAGE.slice(STAGE.indexOf('<footer class="foot">'), STAGE.indexOf('</footer>'));
+  assert.match(foot, /<span class="pot-dock" aria-hidden="true"><\/span>\s*$/);
+  const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(outside, /\.pot-dock \{ display: none; \}/);
+  assert.match(css, /html\.half \.pot-dock \{ display: block; position: absolute; right: 0; bottom: 0; width: var\(--dock-w\); aspect-ratio: 400 \/ 280;/);
+  assert.match(css, /html\.half \.foot \{[^}]*padding-right: calc\(var\(--dock-w\) \+ 1vw\);/);
+  assert.match(css, /html\.half \.hint \{[^}]*right: calc\(var\(--dock-w\) \+ 1vw\);/);
+  assert.match(css, /html\.half \.stage > \.conjure \{\s*position: absolute; inset: auto calc\(var\(--rw\) \* 0\.045 \+ var\(--dock-w\) \+ 1vw\)/);
+  // computeDock：用版面上的位置（offsetLeft／offsetTop）量，不受 transform 影響、不觸發轉場；設在 #stage
+  const body = STAGE.slice(STAGE.indexOf('function computeDock()'), STAGE.indexOf('\n  }\n', STAGE.indexOf('function computeDock()')));
+  assert.match(body, /offsetLeft/);
+  assert.ok(!/getBoundingClientRect/.test(body));
+  assert.match(body, /setProperty\('--dock-origin',/);
+  assert.match(body, /setProperty\('--dock', `translate\(/);
+  // 倒完茶縮回角落（dock），不是沉下去；縮在角落時壺裡的葉子安靜地換（不落下）
+  assert.match(STAGE, /function halfPoured\(\) \{\s*half\.pour = false;\s*half\.dock = true;/);
+  assert.match(STAGE, /if \(HALF\.on && !half\.up\) return;/);
+});
+
+test('只放右半邊：倒茶的計時和原本一樣，倒完（POUR_AT.done）茶壺才縮回角落、歌紙才回來；茶流進杯子時才算多一泡', () => {
   const { HALF_POUR_HOLD_MS } = halfSection();
   const done = Number((STAGE.match(/const POUR_AT = \{[^}]*done: (\d+) \}/) || [])[1]);
   assert.equal(HALF_POUR_HOLD_MS, done);
@@ -203,7 +217,7 @@ test('只放右半邊：倒茶的計時和原本一樣，倒完（POUR_AT.done�
   assert.match(STAGE, /const POUR_HOLD_MS = 3500;/, '一般版面的倒茶不變');
 });
 
-test('只放右半邊的 CSS 全部掛在 html.half 底下；左邊全黑：底色 #000，山、紙紋、版面都從 --black 開始', () => {
+test('只放右半邊的 CSS 全部掛在 html.half 底下；左邊黑色區塊：底色 #000，山、紙紋、版面都從 --black 開始', () => {
   const { css, a, b } = halfCss();
   const sels = selectors(css);
   assert.ok(sels.length > 20, '有抓到規則');
@@ -230,19 +244,18 @@ test('只放右半邊的 CSS 全部掛在 html.half 底下；左邊全黑：底�
 test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right 時一行都不跑）', () => {
   assert.match(STAGE, /const HALF = halfOptions\(params\);/);
   const guarded = [
-    /if \(HALF\.on\) renderPot\(\);/,
     /if \(HALF\.on\) renderHalf\(\);/,
     /\(HALF\.on \? halfPour : pour\)\(\);/,
     /if \(HALF\.on && halfHoldSong\(key\)\) return;/,
     /if \(HALF\.on && half\.held\) return;/,
-    /if \(HALF\.on && halfWaitLeaves\(leafKeys\(potWords\(cyc\.start\)\.slice\(0, LEAF_MAX\)\)\)\) return;/,
+    /if \(HALF\.on && !half\.up\) return;/,
     /potSongs\(cyc\.start\)\.length - \(HALF\.on && halfUnpoured\(\) \? 1 : 0\);/,
     /if \(HALF\.on\) fitSongWidth\(fit\);/,
     /if \(HALF\.on\) setupHalf\(\);/,
   ];
   for (const re of guarded) assert.match(STAGE, re);
   // 只放右半邊的函式：除了定義和上面那幾個入口（以及它們彼此之間），沒有別的地方叫
-  const a = STAGE.indexOf('// ---------- 只放右半邊（?half=right）：茶壺平常收在下面');
+  const a = STAGE.indexOf('// ---------- 只放右半邊（?half=right）：茶壺平常縮在角落');
   const b = STAGE.indexOf('function setupHalf()');
   assert.ok(a > 0 && b > a);
   const outside = STAGE.slice(0, a) + STAGE.slice(STAGE.indexOf('\n  }\n', b));
@@ -252,11 +265,14 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
   assert.equal(calls('halfPoured'), 1);
   assert.equal(calls('halfUnpoured'), 1);
   assert.equal(calls('halfHoldSong'), 1);
-  assert.equal(calls('halfWaitLeaves'), 1);
+  assert.equal(calls('computeDock'), 0, '只在 setupHalf 和它的 ResizeObserver 裡叫');
   assert.equal(calls('setupHalf'), 1);
   assert.equal(calls('fitSongWidth'), 2, '一個入口＋定義');
   // 寫歌中的紙條只有右半邊才搬到最外層
   assert.match(STAGE, /function setupHalf\(\) \{[\s\S]*?\$\('#stage'\)\.append\(\$\('#conjure'\)\);/);
+  // 茶壺的角落：開右半邊時量一次，大小變了再量（ResizeObserver 裡也先看 HALF.on）
+  const setup = STAGE.slice(b, STAGE.indexOf('\n  }\n', b));
+  assert.match(setup, /computeDock\(\);[\s\S]*new ResizeObserver\(\(\) => \{ if \(HALF\.on\) computeDock\(\); \}\)/);
   // 一般版面原本的判斷都還在
   assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
   assert.match(STAGE, /if \(Date\.now\(\) < pourHoldUntil\) return;/);
@@ -264,7 +280,7 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
 });
 
 test('只放右半邊：參數寫在註解裡；畫面上不提（沒有「右半邊」「half」之類的字給觀眾看）', () => {
-  for (const p of ['half=right', 'black=50', 'pot=3']) assert.ok(STAGE.includes('?' + p), '註解寫了 ?' + p);
+  for (const p of ['half=right', 'black=50']) assert.ok(STAGE.includes('?' + p), '註解寫了 ?' + p);
   const { end } = earlyScript();
   const html = STAGE.slice(end, STAGE.indexOf('<script>', end));
   assert.ok(html.includes('<div class="stage"'), '抓到版面的標記');
@@ -291,33 +307,32 @@ function runEarlyWith(q, saved, opts) {
   return { half: cls.has('half'), black: style['--black'] || null };
 }
 
-test('後台選的版面：網址優先、一個參數一個參數看（?half=right／?half=full 鎖版面，?black、?pot 各自鎖）', () => {
+test('後台選的版面：網址優先、一個參數一個參數看（?half=right／?half=full 鎖版面，?black 鎖寬度；pot 不再用）', () => {
   const { displayOptions } = displaySection();
   const o = (q, saved) => displayOptions(new URLSearchParams(q), saved);
   const half = { mode: 'half', black: 40, pot: 5, v: 10 };
   const full = { mode: 'full', black: 60, pot: 1, v: 10 };
   // 沒有後台的設定：和以前一樣
-  assert.deepEqual(o('', null), { on: false, black: 50, potMs: 180000, lock: { mode: false, black: false, pot: false } });
+  assert.deepEqual(o('', null), { on: false, black: 50, lock: { mode: false, black: false } });
   // 網址沒指定 → 照後台
-  assert.deepEqual(o('', half), { on: true, black: 40, potMs: 300000, lock: { mode: false, black: false, pot: false } });
+  assert.deepEqual(o('', half), { on: true, black: 40, lock: { mode: false, black: false } });
   assert.equal(o('', full).on, false);
   assert.equal(o('half=left', half).on, true, '別的值 = 照後台');
   // 網址鎖住版面
   assert.equal(o('half=right', full).on, true);
   assert.equal(o('half=full', half).on, false);
   assert.equal(o('half=FULL', half).lock.mode, true);
-  // ?black、?pot 各自鎖住
-  assert.deepEqual(o('half=right&black=35', half), { on: true, black: 35, potMs: 300000, lock: { mode: true, black: true, pot: false } });
-  assert.deepEqual(o('pot=0', half), { on: true, black: 40, potMs: 0, lock: { mode: false, black: false, pot: true } });
+  // ?black 鎖住寬度；?pot 不理
+  assert.deepEqual(o('half=right&black=35', half), { on: true, black: 35, lock: { mode: true, black: true } });
+  assert.deepEqual(o('pot=0', half), { on: true, black: 40, lock: { mode: false, black: false } });
   // 後台的數字也夾在範圍裡；壞掉的就用預設
   assert.deepEqual(o('', { mode: 'half', black: 99, pot: -4 }).black, 70);
-  assert.equal(o('', { mode: 'half', black: 99, pot: -4 }).potMs, 0);
   assert.equal(o('', { mode: 'half', black: '40', pot: null }).black, 50);
   assert.equal(o('', { mode: 'weird', black: 40 }).on, false);
   // halfOptions（只看網址）和以前一樣
   const { halfOptions } = displaySection();
-  assert.deepEqual(halfOptions(new URLSearchParams('half=right&black=40&pot=1')), { on: true, black: 40, potMs: 60000 });
-  assert.deepEqual(halfOptions(new URLSearchParams('half=full')), { on: false, black: 50, potMs: 180000 });
+  assert.deepEqual(halfOptions(new URLSearchParams('half=right&black=40&pot=1')), { on: true, black: 40 });
+  assert.deepEqual(halfOptions(new URLSearchParams('half=full')), { on: false, black: 50 });
 });
 
 test('後台選的版面：只收比手上新的一份（CDN 回舊的一份不會把版面換回去）', () => {
@@ -373,4 +388,240 @@ test('後台選的版面：開著的投影幕不重新整理就換（GET 帶回�
   assert.ok(!/location\.reload/.test(STAGE), '不重新整理（F 的全螢幕會掉）');
   // 右半邊的計時只開一次，全螢幕時不跑
   assert.match(STAGE, /if \(!halfTicker\) halfTicker = setInterval\(\(\) => \{ if \(HALF\.on\) renderHalf\(\); \}, 500\);/);
+});
+
+/* ---------- 左邊的影片（js/stage-video.js；工作人員選的、存在這台瀏覽器裡） ---------- */
+
+/** 一個函式的本體（到第一個縮排兩格的 }） */
+function fnBody(name) {
+  const a = STAGE.indexOf('function ' + name + '(');
+  assert.ok(a > 0, '要有 ' + name);
+  return STAGE.slice(a, STAGE.indexOf('\n  }\n', a));
+}
+
+test('左邊的影片：標記在樣式表後面那一小段 script 和山的中間；<video> 循環、不自己播、沒有控制列、沒有 src', () => {
+  const { end } = earlyScript();
+  const a = STAGE.indexOf('<div class="film" id="film"');
+  assert.ok(a > end && a < STAGE.indexOf('<div class="sky"'), '在樣式表後面那一小段 script 和山的中間');
+  const tag = STAGE.slice(STAGE.indexOf('<video', a), STAGE.indexOf('>', STAGE.indexOf('<video', a)) + 1);
+  assert.match(tag, /\bloop\b/);
+  assert.match(tag, /\bplaysinline\b/);
+  assert.ok(!/\bautoplay\b|\bcontrols\b|\bsrc=/.test(tag), tag);
+  assert.match(STAGE, /<input type="file" id="film-pick" accept="video\/\*,\.mov,\.mp4,\.m4v,\.webm" hidden>/);
+  // 給工作人員的紙條：說按一下就有聲音（觀眾看到也看得懂，不提版面）
+  assert.match(STAGE, /<p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音<\/p>/);
+});
+
+test('左邊的影片：CSS——平常不顯示；只放右半邊、有影片（.on）時在黑色區塊上面靠頂、一樣寬，整支縮進去（contain）不裁切', () => {
+  const { css, a, b } = halfCss();
+  assert.match(css, /html\.half \.film\.on \{[^}]*position: fixed; inset: 0 auto auto 0; width: var\(--black\); height: var\(--film-h\);[^}]*background: #000;/);
+  // 影片靠頂：高度 = min(黑色寬度 × 影片的高寬比, 75vh)（JS 照影片設 --film-ar，預設 16:9）；畫面靠上對齊
+  assert.match(css, /html\.half \{ --film-ar: 0\.5625; --film-h: min\(calc\(var\(--black\) \* var\(--film-ar\)\), 75vh\); \}/);
+  assert.match(css, /html\.half \.film video \{ object-position: 50% 0; \}/);
+  assert.match(fnBody('filmAspect'), /setProperty\('--film-ar', \(h \/ w\)\.toFixed\(4\)\)/);
+  assert.match(fnBody('filmAspect'), /removeProperty\('--film-ar'\)/);
+  assert.match(fnBody('filmUse'), /filmAspect\(v\.videoWidth, v\.videoHeight\);/);
+  assert.match(fnBody('filmClear'), /filmAspect\(0, 0\);/);
+  assert.match(fnBody('filmError'), /filmAspect\(0, 0\);/);
+  const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(outside, /\.film \{ display: none; \}/);
+  assert.match(outside, /\.film video \{[^}]*object-fit: contain;/);
+  assert.ok(!/object-fit: cover/.test(STAGE), '不裁切');
+});
+
+test('左邊的影片：js/stage-video.js 在版面標記後面、主程式前面載入（樣式表後面那一小段還是第一段 <script>）', () => {
+  const tag = '<script src="js/stage-video.js"></script>';
+  const s = STAGE.indexOf(tag);
+  assert.ok(s > STAGE.indexOf('<div class="stage"'), '在版面標記後面');
+  const main = STAGE.indexOf('<script>', s);
+  assert.ok(main > s && /^\s*<script>\s*\(function \(\) \{/.test(STAGE.slice(s + tag.length)), '緊接著主程式');
+  assert.ok(earlyScript().end < STAGE.indexOf('<div class="film"'));
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'js', 'stage-video.js')));
+});
+
+test('左邊的影片：示範模式不放、不開頻道；換版面時跟著停／放，但從不換 src、不重新載入（影片不會重頭放）', () => {
+  assert.match(fnBody('filmInit'), /^function filmInit\(\) \{\s*if \(DEMO \|\| !SV\) return;/);
+  assert.match(STAGE, /let film = null;/);
+  assert.match(fnBody('applyDisplay'), /root\.classList\.toggle\('half', d\.on\);\s*filmSync\(\);/);
+  assert.match(fnBody('applyDisplay'), /if \(widthChanged\) fitSong\(\);\s*filmPreviewDone\(\);\s*return;/);
+  const sync = fnBody('filmSync');
+  assert.match(sync, /^function filmSync\(\) \{\s*if \(!film\) return;/);
+  assert.ok(!/\.src\s*=[^=]|\.load\(/.test(sync), 'filmSync 不換 src、不 load()');
+  assert.ok(!/\.src\s*=[^=]|\.load\(/.test(fnBody('filmBlack')), '換黑色寬度不碰影片');
+  assert.match(fnBody('filmBlack'), /setProperty\('--black', b \+ 'vw'\);\s*refit\(\);/);
+  // 開始的時候：refit 定義好以後才 filmInit；影片出事（丟出錯誤）不能拖垮投影幕
+  const start = STAGE.indexOf('// ---------- 開始 ----------');
+  assert.ok(STAGE.indexOf('filmInit();', start) > STAGE.indexOf('const refit = ', start));
+  assert.match(STAGE.slice(start), /try \{\s*filmInit\(\);\s*\} catch \(e\) \{\s*film = null;/);
+  // applyDisplay 裡叫的兩個也自己接住錯誤（版面不會換到一半）
+  assert.match(sync, /if \(!film\) return;\s*try \{/);
+  assert.match(fnBody('filmPreviewDone'), /if \(!film\) return;\s*try \{/);
+  // 後台套用的版面（同一個瀏覽器）走原本的 takeDisplay（比手上新才收、記在這台、倒茶中先不換）
+  assert.match(fnBody('filmMsg'), /m\.type === 'display'\) \{[\s\S]*?takeDisplay\(m\.display\);/);
+});
+
+test('左邊的影片：按鍵——F 全螢幕原封不動；V 選影片、M 靜音，按著 Ctrl／Alt／⌘、輸入法組字、按住不放都不算；第一次按任一鍵開聲音、不擋事件', () => {
+  assert.match(STAGE, /if \(\(e\.key === 'f' \|\| e\.key === 'F'\) && !e\.ctrlKey && !e\.metaKey && !e\.altKey\) toggleFull\(\);/);
+  const key = fnBody('filmKey');
+  assert.match(key, /if \(!film \|\| e\.repeat \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey \|\| e\.isComposing\) return;/);
+  assert.match(key, /e\.key === 'v' \|\| e\.key === 'V'/);
+  // 紙條說「任一鍵開聲音」：用來開聲音的那一下 M 不再切回靜音（不然按 M 開聲音反而記成靜音）
+  assert.match(key, /\(e\.key === 'm' \|\| e\.key === 'M'\) && film\.unblockedBy !== e\)/);
+  assert.match(fnBody('filmGesture'), /film\.unblockedBy = e;/);
+  assert.match(STAGE, /window\.addEventListener\('keydown', filmGesture, true\);/);
+  assert.match(STAGE, /window\.addEventListener\('pointerdown', filmGesture, true\);/);
+  assert.ok(!/preventDefault/.test(fnBody('filmGesture')) && !/preventDefault/.test(key));
+  // 拖檔案進來一定擋掉預設（不然 Chrome 會離開投影幕）
+  assert.match(STAGE, /window\.addEventListener\('drop', \(e\) => \{\s*if \(!files\(e\)\) return;\s*e\.preventDefault\(\);/);
+});
+
+test('左邊的影片：音量只記在投影幕（SV.SOUND_KEY），預覽不改 HALF.black、不寫 localStorage；film 的程式不在「右半邊的參數」那一段', () => {
+  assert.ok(!STAGE.includes("'xb:stage:sound'"), '用 SV.SOUND_KEY，不另外寫一份');
+  assert.match(STAGE, /localStorage\.getItem\(SV\.SOUND_KEY\)/);
+  assert.match(STAGE, /localStorage\.setItem\(SV\.SOUND_KEY,/);
+  for (const name of ['filmBlack', 'filmMsg', 'filmPreviewDone']) {
+    const body = fnBody(name);
+    assert.ok(!/HALF\.black\s*=[^=]|localStorage|pendingDisplay\s*=[^=]/.test(body), name);
+  }
+  const a = STAGE.indexOf('// ---------- 右半邊的參數（');
+  const b = STAGE.indexOf('// ---------- 右半邊的參數到這裡');
+  assert.ok(!/\bfilm[A-Z]|\bSV\./.test(STAGE.slice(a, b)));
+  assert.ok(STAGE.indexOf('// ---------- 左邊的影片（') > STAGE.indexOf('function setupHalf()'));
+});
+
+test('左邊的影片：自己停下來時照 SV.pauseAction 決定（Chrome 不准出聲 → 靜音接著放；媒體鍵等外面停的 → 接著放，有次數上限）；關掉時說再見後不再報狀態', () => {
+  const paused = fnBody('filmPaused');
+  assert.match(paused, /SV\.pauseAction\(\{/);
+  assert.match(paused, /act === 'block'\) \{\s*v\.muted = true;\s*film\.blocked = !film\.snd\.muted;/);
+  assert.match(paused, /act === 'resume'\)/);
+  assert.match(paused, /film\.resumes\.length < 5/);
+  assert.match(STAGE, /v\.addEventListener\('pause', filmPaused\);/);
+  // 媒體鍵、Windows 的媒體控制不能停投影幕上的影片
+  assert.match(STAGE, /for \(const a of \['pause', 'stop'\]\) ms\.setActionHandler\(a, \(\) => \{\}\);/);
+  // 關掉時：先 bye，之後 filmPost 什麼都不送（關的時候影片停一下發的狀態不會讓後台以為還開著）
+  assert.match(STAGE, /filmPost\(\{ type: 'bye', id: film\.id \}\);\s*film\.gone = true;/);
+  assert.match(fnBody('filmPost'), /if \(!film \|\| !film\.chan \|\| film\.gone\) return;/);
+  // 後台開聲音：直接試，不准的話 Chrome 會停下影片、由 filmPaused 改回靜音（用 --autoplay-policy 開的 Chrome 也開得了）
+  const sound = fnBody('filmSound');
+  assert.match(sound, /\} else if \(v\.muted\) \{[\s\S]*?film\.blocked = false;\s*v\.muted = false;/);
+  // 換影片：設好新網址就放掉舊的（新的放不出來也不會一直佔著）
+  assert.match(fnBody('filmUse'), /v\.src = url;\s*if \(old\) URL\.revokeObjectURL\(old\);/);
+});
+
+/* ---------- 歌紙分上下（大字的歌、小字的註解）、左邊留給毛筆字和葉子的位置 ---------- */
+
+test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，不畫分隔線；註解和歌一樣寬、左邊對齊；一般版面不變', () => {
+  const { css, a, b } = halfCss();
+  // 一首歌（不是定稿、不是空的）才有 .poem；翻譯、參考、觀眾的詞包在 .notes 裡
+  const song = fnBody('renderSong');
+  assert.match(song, /box\.classList\.add\('poem'\);/);
+  assert.ok(song.indexOf("classList.add('poem')") > song.indexOf('if (!c) {'), '空的時候沒有 .poem');
+  assert.match(song, /const notes = el\('div', 'notes'\);/);
+  assert.match(song, /notes\.append\(el\('p', 'translation after', song\.translation\)\);/);
+  assert.match(song, /if \(meta\.childNodes\.length\) notes\.append\(meta\);/);
+  assert.ok(!/poem/.test(fnBody('renderFinale')), '定稿照樣置中');
+  // 一般版面：.notes 不另外排（display: contents），看起來和以前一樣
+  const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(outside, /\.notes \{ display: contents; \}/);
+  assert.ok(!/\.poem/.test(outside), '.poem 的排法只在右半邊');
+  // 右半邊：歌的區塊置中、和最長的那句一樣寬、裡面靠左；註解貼著紙的下緣、不撐寬、和歌左邊對齊
+  assert.match(css, /html\.half \.song-area \{[^}]*align-content: stretch;/);
+  assert.match(css, /html\.half \.song\.poem \{[^}]*flex-direction: column; align-items: flex-start;[^}]*width: fit-content; max-width: 100%; min-height: 100%; margin-inline: auto;/);
+  assert.match(css, /html\.half \.song\.poem \.notes \{[^}]*margin-top: auto;[^}]*align-self: stretch; contain: inline-size;/);
+  assert.match(css, /html\.half \.song\.poem \.translation \{[^}]*text-align: left;[^}]*font-size: max\(16px, calc\(var\(--han\) \* 0\.24\)\);/);
+  assert.match(css, /html\.half \.song\.poem \.meta \{[^}]*justify-content: flex-start; font-size: max\(15px, calc\(var\(--han\) \* 0\.22\)\);/);
+  assert.match(css, /html\.half \.song \{ --han: calc\(min\(8\.2vh, 9\.9cqi\) \* var\(--fit\)\); \}/, '歌的字比以前大一點');
+  // 不畫線：註解那一塊沒有邊框、底色
+  const notesRule = css.match(/html\.half \.song\.poem \.notes \{[^}]*\}/)[0];
+  assert.ok(!/border|background|box-shadow|outline/.test(notesRule), notesRule);
+});
+
+test('左邊：影片那一塊上面留給毛筆字（.brush）、影片底下到畫面底留給觀眾的葉子（.leafbed）；平常不顯示', () => {
+  const { css, a, b } = halfCss();
+  const { end } = earlyScript();
+  const brush = STAGE.indexOf('<div class="brush" id="brush" aria-hidden="true"></div>');
+  const bed = STAGE.indexOf('<div class="leafbed" id="leafbed" aria-hidden="true"></div>');
+  assert.ok(brush > STAGE.indexOf('<div class="film"') && bed > brush && bed < STAGE.indexOf('<div class="sky"'), '在影片後面、山前面');
+  assert.ok(brush > end);
+  const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(outside, /\.brush, \.leafbed \{ display: none; \}/);
+  assert.match(css, /html\.half \.brush \{ display: block; position: fixed; left: 0; top: 0; width: var\(--black\); height: var\(--film-h\); z-index: 3; pointer-events: none;/);
+  assert.match(css, /html\.half \.leafbed \{ display: block; position: fixed; left: 0; top: var\(--film-h\); width: var\(--black\); bottom: 0;/);
+});
+
+/* ---------- 左邊的葉子（js/stage-leaves.js）和毛筆字（js/stage-brush.js） ---------- */
+
+test('左邊的葉子、毛筆字：Hanzi Writer（async）→ stage-brush → stage-leaves → stage-video → 主程式；楷書字型跟著 Google Fonts 載', () => {
+  const order = ['<script src="js/hanzi-writer.min.js" async></script>', '<script src="js/stage-brush.js"></script>',
+    '<script src="js/stage-leaves.js"></script>', '<script src="js/stage-video.js"></script>'];
+  const at = order.map((t) => STAGE.indexOf(t));
+  assert.ok(at.every((x) => x > 0), '四支都有');
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] > at[i - 1], order[i] + ' 的順序');
+  assert.ok(at[0] > STAGE.indexOf('<div class="stage"'), '在版面標記後面');
+  for (const f of ['hanzi-writer.min.js', 'stage-brush.js', 'stage-leaves.js']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'js', f)), f);
+  assert.match(STAGE, /fonts\.googleapis\.com\/css2\?[^"]*family=LXGW\+WenKai\+TC:wght@700/);
+});
+
+test('左邊的葉子、毛筆字：每個入口都先看 HALF.on；兩個都包在 try 裡（出事不拖垮投影幕）；示範模式也有', () => {
+  assert.match(STAGE, /if \(HALF\.on\) leftSync\(\);[^\n]*\n\s*if \(HALF\.on\) renderHalf\(\);\s*applyDisplay\(\);/);
+  assert.match(STAGE, /if \(HALF\.on && latest\) brushSong\(c, lines\);/);
+  assert.match(fnBody('halfPour'), /brushPrefetch\(\);/, '倒茶前先拿筆畫資料');
+  // 換成全螢幕：葉子、毛筆字收掉
+  const apply = fnBody('applyDisplay');
+  assert.match(apply, /\} else \{[\s\S]*leftStop\(\);/);
+  // 分頁看不到時馬上收掉（只在右半邊）
+  assert.match(STAGE, /if \(document\.hidden && HALF\.on && brush\) brush\.stop\(\);/);
+  const init = fnBody('leftInit');
+  assert.match(init, /try \{\s*if \(SL\) leaves = SL\.create\(\$\('#leafbed'\), \{ reduced \}\);\s*\} catch \(e\) \{ leaves = null; \}/);
+  assert.match(init, /try \{\s*if \(SB\) brush = SB\.create\(\$\('#brush'\), \{ reduced, keep: brushKeep \}\);\s*\} catch \(e\) \{ brush = null; \}/);
+  assert.ok(!/DEMO/.test(init), '示範模式也有葉子和毛筆字');
+  assert.match(STAGE, /leftInit\(\);\s*operator\(\);/);
+  for (const name of ['leftSync', 'leftStop', 'brushSong', 'brushPrefetch']) assert.match(fnBody(name), /try \{/, name + ' 包在 try 裡');
+  // 葉子：第一次拿到伺服器的詞以前不排；這一壺的詞、最多 40 個；毛筆字：同一首只寫一次，開頁那首晚 1.5 秒
+  assert.match(fnBody('leftSync'), /if \(!leaves \|\| !synced\) return;/);
+  assert.match(fnBody('leftSync'), /potWords\(start\)/);
+  // 換壺、放定稿時葉子不清空（審查：每 20 分鐘左下整塊變黑）：最新的 40 個詞，不分壺
+  assert.match(STAGE, /const LEAF_SCOPE = 'all';/);
+  // 左上還在寫這一首時歌紙不輪換（寫的和歌紙上的對得上）
+  assert.ok(fnBody('rotate').includes('if (HALF.on && brush && brush.busy()) return;'));
+  assert.match(fnBody('brushSong'), /if \(!brush \|\| key === shown\.brushKey\) return;/);
+  assert.match(fnBody('brushSong'), /SB\.BRUSH\.firstDelay/);
+  assert.match(fnBody('brushKeep'), /!cycle\(\)\.finale/, '放定稿時寫完這一句就停');
+  assert.match(fnBody('brushKeep'), /rotation\(\)\.some/, '歌被撤下就停');
+  // 換版面重新浮現（shown.songKey = null）不重寫：brushKey 不跟著清
+  assert.ok(!/brushKey = null/.test(STAGE));
+});
+
+test('左邊的葉子、毛筆字：CSS 都在只放右半邊那一段（html.half）；葉子平的（沒有邊、沒有影子），毛筆字是米白＋零模糊的深色描邊', () => {
+  const { css } = halfCss();
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(plain, /html\.half \.brush-ink \{[^}]*color: var\(--paper\);[^}]*filter: drop-shadow\(0\.03em 0 0 var\(--ground-dark\)\)/);
+  assert.match(plain, /html\.half \.brush-font \{[^}]*mask-image: linear-gradient\(160deg/);
+  assert.match(plain, /html\.half \.leafbed \.leaf-body \{ fill: var\(--green\);/);
+  assert.match(plain, /html\.half \.leafbed \.leaf\.light \.leaf-body \{ fill: var\(--green-2\); \}/);
+  assert.match(plain, /html\.half \.leafbed \.leaf\.fresh \.leaf-body \{ fill: var\(--peach\); \}/);
+  assert.match(plain, /html\.half \.leafbed \.leaf\.fresh \.leaf-stem \{ stroke: var\(--rose\); \}/);
+  const leafRules = plain.match(/html\.half \.leafbed \.leaf[^{]*\{[^}]*\}/g) || [];
+  assert.ok(leafRules.length >= 6);
+  for (const r of leafRules) assert.ok(!/box-shadow|drop-shadow|gradient/.test(r), r);
+  // 一般版面：沒有左下葉子、毛筆字的規則
+  const styleEnd = STAGE.indexOf('</style>');
+  const { a, b } = halfCss();
+  const rest = (STAGE.slice(0, a) + STAGE.slice(b, styleEnd)).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/\.leafbed \.leaf|\.leaf-|\.brush-/.test(rest));
+  // 茶壺裡的葉子（.pleaf .leaf，SVG）是另一種：左下的葉子的規則都掛在 .leafbed 底下，不會套到茶壺裡
+  for (const sel of selectors(css)) if (/\.leaf\b/.test(sel)) assert.ok(sel.includes('.leafbed .leaf'), sel);
+});
+
+
+test('觀眾的詞（nextAt）：到時候只 GET 一次、隔 6 秒再一次（CDN），不請精靈寫歌，也不打亂 30 秒的節奏', () => {
+  assert.ok(STAGE.includes('const PEEK_AFTER_MS = [1000, 7000];'));
+  const tick = fnBody('tick');
+  assert.ok(tick.includes("if (data && typeof data.nextAt === 'number') peekAt(data.nextAt);"));
+  assert.ok(tick.includes('if (!peeking && data.due === true'), '多問的那一次不請寫歌');
+  assert.ok(tick.includes('if (!peeking) lastFetchAt = Date.now();'), '不算進 30 秒的那一次');
+  const pa = fnBody('peekAt');
+  assert.ok(pa.includes('nextAt === peekFor) return;'), '同一個 nextAt 只排一次');
+  assert.ok(pa.includes('Math.min(Math.max(nextAt - Date.now(), 0), 20000)'));
+  assert.ok(fnBody('peek').includes('if (document.hidden) return;'));
 });

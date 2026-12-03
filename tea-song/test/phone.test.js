@@ -147,7 +147,7 @@ test('自己寫的答案：輸入框不設 maxLength、旁邊看得到上限與�
   assert.equal(spirit.answerLength('𪜶𪜶 愛 茶 山 雲 霧'), 7);
   assert.match(SCRIPT, /count\.classList\.toggle\('over', n > FREE_MAX\)/);
   assert.match(SCRIPT, /if \(answerLength\(v\) > FREE_MAX\) \{\n\s*hintHere\(`最多 \$\{FREE_MAX\} 個字，請改短一點`\);/);
-  assert.match(SCRIPT, /或自己寫（最多 \$\{FREE_MAX\} 個字）：/);
+  assert.match(SCRIPT, /你的答案（最多 \$\{FREE_MAX\} 個字，點上面的詞也可以再改）：/);
   assert.match(SCRIPT, /count\.textContent = `\$\{n\}／\$\{FREE_MAX\}`/);
   assert.match(SCRIPT, /const FREE_MAX = \(XB\.spirit && XB\.spirit\.ANSWER_MAX\) \|\| 10;/);
   assert.ok(!/\.slice\(0, FREE_MAX\)/.test(SCRIPT), '答案不能偷偷截短（伺服器是整個退回）');
@@ -305,4 +305,68 @@ test('頁面：裡面的程式解析得了；題目從 js/spirit-questions.js �
   assert.doesNotThrow(() => new Function(SCRIPT));
   assert.match(HTML, /<script src="js\/spirit-questions\.js"><\/script>/);
   assert.match(SCRIPT, /XB\.spirit\.questionSet\(params\.get\('set'\)\)/);
+});
+
+/* ---------- 點選項只填進答案框，不換題（2026-12 試玩） ---------- */
+
+function spiritFn(name) {
+  const m = SCRIPT.match(new RegExp(`\\n(?:async )?function ${name}\\([^)]*\\) \\{\\n[\\s\\S]*?\\n\\}\\n`));
+  assert.ok(m, `頁面要有 function ${name}`);
+  return m[0];
+}
+
+test('spirit.html：點選項只填進答案框（可以再改字），不換題；按「下一題」才往下；空的可略過題照樣略過', () => {
+  assert.ok(!/next\(/.test(spiritFn('choose')), 'choose 裡不能叫 next()');
+  function node(tag) {
+    const on = {};
+    const attrs = {};
+    const set = new Set();
+    const n = {
+      tag, textContent: '', value: '', dataset: {}, children: [],
+      classList: { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c), toggle: (c, v) => (v ? set.add(c) : set.delete(c)) },
+      setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      append(...c) { n.children.push(...c); }, addEventListener(t, f) { (on[t] = on[t] || []).push(f); },
+      fire(t, e) { (on[t] || []).forEach((f) => f(Object.assign({ preventDefault() {} }, e || {}))); }, focus() { n.focused = true; },
+    };
+    return n;
+  }
+  const el = (tag, cls, text) => { const n = node(tag); n.className = cls || ''; if (text != null) n.textContent = text; return n; };
+  const all = (n) => [n, ...n.children.flatMap(all)];
+  const QUESTIONS = [{ id: 'mood', prompt: '心情？', chips: [{ label: '開心' }, { label: '想念' }] }, { id: 'wish', prompt: '願望？（可略過）', chips: [{ label: '去旅行' }] }];
+  const state = { index: 0, answers: {}, hint: '', revisit: false };
+  const calls = { next: 0, skip: 0, save: 0 };
+  let pane = null;
+  const env = { el, state, QUESTIONS, $: (sel) => (sel === '#q-stage .q-pane:not(.leaving)' ? pane : null), FREE_MAX: 10, LAST: 1, MSG: P.MSG,
+    answerLength: (t) => Array.from(String(t || '').replace(/\s/g, '')).length, skippable: (q) => q.prompt.includes('可略過'),
+    promptText: (q) => q.prompt, requiredDone: () => false, render: () => {}, summon: () => {},
+    next: () => { calls.next++; }, saveSession: () => { calls.save++; }, setTimeout: () => 0, clearTimeout: () => {} };
+  const api = new Function('env', `'use strict';
+    const { el, state, QUESTIONS, $, FREE_MAX, LAST, MSG, answerLength, skippable, promptText, requiredDone, render, summon, next, saveSession, setTimeout, clearTimeout } = env;
+    function skip() { delete state.answers[QUESTIONS[state.index].id]; env.skipped = (env.skipped || 0) + 1; next(); }
+    ${['choose', 'hintHere', 'submitFree', 'buildPane'].map(spiritFn).join('\n')}
+    return { buildPane };`)(env);
+  const open = (i) => {
+    state.index = i;
+    pane = api.buildPane(QUESTIONS[i], i);
+    const nodes = all(pane);
+    return { chip: (l) => nodes.find((x) => x.tag === 'button' && x.dataset.label === l), input: nodes.find((x) => x.tag === 'input'),
+      form: nodes.find((x) => x.tag === 'form'), label: nodes.find((x) => x.tag === 'label') };
+  };
+  let p = open(0);
+  assert.equal(p.label.textContent, '你的答案（最多 10 個字，點上面的詞也可以再改）：');
+  p.chip('想念').fire('click');
+  assert.equal(calls.next, 0, '點選項不換題');
+  assert.equal(p.input.value, '想念');
+  assert.equal(p.chip('想念').getAttribute('aria-pressed'), 'true');
+  assert.ok(calls.save >= 1, '點了就存起來（重新整理還在）');
+  p.input.value = '想念阿嬤';
+  p.input.fire('input');
+  assert.equal(p.chip('想念').getAttribute('aria-pressed'), 'false');
+  p.form.fire('submit');
+  assert.equal(calls.next, 1);
+  assert.equal(state.answers.mood, '想念阿嬤', '送出去的是改過的字');
+  p = open(1);
+  p.form.fire('submit');
+  assert.equal(env.skipped, 1, '空的可略過題照樣略過');
+  assert.equal(calls.next, 2);
 });

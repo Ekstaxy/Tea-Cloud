@@ -46,7 +46,9 @@ const STR = { type: 'string' };
 // split 是這一句 2+2+3 的切法（「透早／上山／踏茶路」），readReply 轉成陣列給 check.js 檢查
 const LINE = obj({ han: STR, tailo: STR, split: STR });
 const WORD = obj({ han: STR, tailo: STR, mandarin: STR, why: STR });
+// unsuitable 放第一欄：精靈先判斷觀眾的答案能不能唱（不適合的答案的題目 id；都適合是空陣列），判斷不能唱時其他欄位填空字串
 const SCHEMA = obj({
+  unsuitable: { type: 'array', items: STR },
   reference_id: STR,
   reference_note: STR,
   song: obj({

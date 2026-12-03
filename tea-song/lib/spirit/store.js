@@ -11,7 +11,7 @@
  *   del(key) → 刪掉的數量
  *   lpush(key, value) → 新長度；ltrim(key, start, stop)；lrange(key, start, stop) → string[]；llen(key)
  *   lrem(key, count, value) → 刪掉的數量（count 0：全部；正數從頭、負數從尾）
- *   incr(key) → 新值（數字）
+ *   incr(key) → 新值（數字）；decrby(key, n) → 新值（數字）
  *   zincrby(key, increment, member) → 新分數（數字）；zrem(key, member) → 刪掉的數量
  *   ztop(key, n) → [{ member, score }]，分數高的在前（ZRANGE key 0 n-1 REV WITHSCORES）
  *   batch([[指令, ...參數], …], { atomic }) → 每個指令的結果；一次往返，每個指令仍算一個 Redis 指令。
@@ -32,7 +32,7 @@ const crypto = require('crypto');
 
 // 一次 Redis 呼叫最多等這麼久；連不上時呼叫端要能退回（頻率限制改用記憶體計數、offer 存不了就不給上傳）
 const TIMEOUT_MS = 2000;
-const COMMANDS = ['get', 'mget', 'set', 'getdel', 'del', 'lpush', 'ltrim', 'lrange', 'llen', 'lrem', 'incr', 'zincrby', 'zrem', 'ztop'];
+const COMMANDS = ['get', 'mget', 'set', 'getdel', 'del', 'lpush', 'ltrim', 'lrange', 'llen', 'lrem', 'incr', 'decrby', 'zincrby', 'zrem', 'ztop'];
 const NAMESPACE_RE = /^[a-z0-9-]{1,32}$/;
 
 class StoreError extends Error {
@@ -134,6 +134,7 @@ function createUpstashStore(env, opts) {
     llen: (r, k) => r.llen(K(k)),
     lrem: (r, k, n, v) => r.lrem(K(k), n, v),
     incr: (r, k) => r.incr(K(k)),
+    decrby: (r, k, n) => r.decrby(K(k), n),
     zincrby: (r, k, n, m) => r.zincrby(K(k), n, m),
     zrem: (r, k, m) => r.zrem(K(k), m),
     ztop: (r, k, n) => r.zrange(K(k), 0, n - 1, { rev: true, withScores: true }),
@@ -141,6 +142,7 @@ function createUpstashStore(env, opts) {
   const str = (v) => (v == null ? null : String(v));
   const post = {
     incr: Number,
+    decrby: Number,
     zincrby: Number,
     ztop: pairs,
     set: (v) => (v === 'OK' ? 'OK' : null),
@@ -270,6 +272,12 @@ function createMemoryStore(opts) {
     incr(k) {
       const e = entry(k, 'string');
       const n = (e ? Number(e.value) : 0) + 1;
+      map.set(k, { type: 'string', value: String(n), expires: e ? e.expires : 0 });
+      return n;
+    },
+    decrby(k, d) {
+      const e = entry(k, 'string');
+      const n = (e ? Number(e.value) : 0) - Number(d);
       map.set(k, { type: 'string', value: String(n), expires: e ? e.expires : 0 });
       return n;
     },

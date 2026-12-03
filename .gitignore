@@ -8,3 +8,11 @@ database/sources/
 node_modules/
 .vercel/
 .claude/settings.local.json
+
+# Videos for the projector: stay on the laptop, never committed or deployed
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.webm

@@ -55,6 +55,7 @@ const ISSUE_CODES = {
   mandarin_title: { level: 'fatal', label: '歌名用了華語詞', format: true },
   copy: { level: 'fatal', label: '和傳統歌連續五字相同', format: true },
   blocked: { level: 'fatal', label: '不適合的字詞', format: true },
+  glyph: { level: 'fatal', label: '手機和投影幕顯示不出來的字', format: true },
   tone_2_4: { level: 'note', label: '句尾聲調和傳統不同（第 2、4 句）' },
   tone_3: { level: 'note', label: '句尾聲調和傳統不同（第 3 句）' },
   reading: { level: 'note', label: '讀音表裡沒有這個讀音' },

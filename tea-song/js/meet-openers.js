@@ -87,18 +87,6 @@
       old: { title: '桂花有芳免大蕊', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [134, 135, 136] } }
     },
     {
-      id: 'song:pinglin-004',
-      role: '妹',
-      lines: [
-        { han: '番薯削皮嘛專是肉', tailo: 'han tsîr siah phêr mā tsuan sī bah' },
-        { han: '煮湯予哥仔食喙焦', tailo: 'tsír thng hōo ko á tsia̍h tshuì ta' },
-        { han: '哥仔你著食伊飽', tailo: 'ko á lí tio̍h tsia̍h i pá' },
-        { han: '予你𬦰嶺嘛免停跤', tailo: 'hōo lír peh niá mā bián thîng kha' }
-      ],
-      translation: '番薯削了皮，整顆都是肉；煮成湯給哥哥解渴；哥哥你要吃到飽；讓你爬山越嶺也不必停下歇腳',
-      old: { title: '番薯削皮專是肉', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [20, 21, 22] } }
-    },
-    {
       id: 'song:pinglin-019',
       role: '妹',
       lines: [
@@ -135,18 +123,6 @@
       old: { title: '一遍種茶十外欉', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [56, 57, 58] } }
     },
     {
-      id: 'song:pinglin-061',
-      role: '妹',
-      lines: [
-        { han: '這爿看去彼爿崙', tailo: 'tsit pîng khuànn khìr hit pîng lūn' },
-        { han: '看著大路彎彎蜷', tailo: 'khuànn tio̍h tuā lōo uan uan khûn' },
-        { han: '𬦰甲半嶺歇一睏', tailo: 'peh kah puànn niá hioh tsi̍t khùn' },
-        { han: '欲等佇時通見君', tailo: 'berh tán tīr sî thang kìnn kun' }
-      ],
-      translation: '從這邊望向那邊的山丘；只見大路彎彎曲曲；爬到半山腰歇一會兒；要等到什麼時候才能見到郎君你',
-      old: { title: '這爿看去彼爿崙', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [136, 137, 138] } }
-    },
-    {
       id: 'song:pinglin-072',
       role: '妹',
       lines: [
@@ -156,19 +132,7 @@
         { han: '阮無緣份是配袂著', tailo: 'gún bô iân hūn sī phuè buē tio̍h' }
       ],
       translation: '新造的船，船頭翹得高高的；一邊划槳，船身兩邊跟著搖；郎君你長得俊，皮膚白又愛笑；我沒有緣分，配不上你',
-      old: { title: '新釘船仔頭峭峭', region: '坪林', place: '石𥕢', source: { book: '坪林相褒歌', pages: [159, 160, 161] } }
-    },
-    {
-      id: 'song:sanxia-002',
-      role: '妹',
-      lines: [
-        { han: '蟼蜍煞蠓喙開開', tailo: 'tsiong tsîr suah báng tshuì khui khui' },
-        { han: '無食五穀哪會肥', tailo: 'bô tsia̍h ngóo kok ná ē puî' },
-        { han: '阿哥生媠無頭對', tailo: 'a ko sinn suí bô thâu tuì' },
-        { han: '親像有厝無竹圍', tailo: 'tshin tshiūnn ū tshù bô tik uî' }
-      ],
-      translation: '蟾蜍張大嘴巴吃蚊子；不吃五穀哪裡會胖；阿哥你長得俊，卻還沒有對象；就像有了房子卻沒有竹圍',
-      old: { title: '蟼蜍煞蠓喙開開', region: '三峽', place: '三峽安坑', source: { book: '三峽相褒歌', pages: [4, 5, 6] } }
+      old: { title: '新釘船仔頭峭峭', region: '坪林', place: '坪林', source: { book: '坪林相褒歌', pages: [159, 160, 161] } }
     },
     {
       id: 'song:sanxia-010',

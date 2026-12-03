@@ -22,7 +22,7 @@ function helpers() {
   assert.ok(a >= 0 && b > a, 'admin.html 要有「後台的小工具」那一段');
   return new Function(`'use strict'; ${PAGE.slice(a, b)}
     return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
-      refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText };`)();
+      refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText, heldText, pollMs, heldUntilOf };`)();
 }
 
 test('後台頁面：Artifact 格式（沒有 doctype）、標題、noindex 在 <style> 前面（build-site 搬進 head）', () => {
@@ -104,14 +104,16 @@ test('後台小工具：版面的說明、紀錄的一行字、待寫的空位',
   const { displayText, displayShort, logText, roomText } = helpers();
   assert.equal(displayText({ mode: 'full', black: 40, pot: 5 }), '全螢幕');
   assert.equal(displayText(null), '全螢幕');
-  assert.equal(displayText({ mode: 'half', black: 50, pot: 3 }), '右半邊・黑 50%・茶壺每 3 分鐘浮上來');
-  assert.equal(displayText({ mode: 'half', black: 60, pot: 0 }), '右半邊・黑 60%・茶壺不定時浮');
+  // 茶壺不再定時浮上來（2026-12）：說明不提 pot（舊的設定照樣存著）
+  assert.equal(displayText({ mode: 'half', black: 50, pot: 3 }), '右半邊・黑 50%');
+  assert.equal(displayText({ mode: 'half', black: 60, pot: 0 }), '右半邊・黑 60%');
   assert.equal(displayShort({ mode: 'half', black: 55, pot: 3 }), '右半邊・黑 55%');
   assert.equal(logText({ act: 'add', words: ['茶', '霧'], at: 1 }), '給字「茶、霧」');
   assert.equal(logText({ act: 'remove', words: ['茶'], songDropped: true }), '拿掉「茶」，用到它的歌也撤下');
   assert.equal(logText({ act: 'drop_song', where: 'current' }), '撤下目前的歌');
   assert.equal(logText({ act: 'refresh', ok: false }), '馬上寫一首新歌：沒寫成');
-  assert.equal(logText({ act: 'display', mode: 'half', black: 40, pot: 5 }), '換版面：右半邊・黑 40%・茶壺每 5 分鐘浮上來');
+  assert.equal(logText({ act: 'display', mode: 'half', black: 40, pot: 5 }), '換版面：右半邊・黑 40%');
+  assert.equal(logText({ act: 'cancel', words: ['幹部'] }), '取消剛送來的「幹部」');
   assert.equal(roomText({ room: 22, pendingMax: 30, roomReserve: 5 }), '待寫還有 22 個空位（另外留 5 個給觀眾）');
   assert.equal(roomText({ room: 0, pendingMax: 30, roomReserve: 5 }), '待寫快滿了（另外留 5 個給觀眾），等投影幕寫掉幾個再送');
   assert.equal(logText({ act: 'drop_song', where: 'archive' }), '撤下更早的一首歌');
@@ -163,4 +165,107 @@ test('後台頁面：拿掉詞時「用到這個詞的歌也一起撤下」預�
   assert.ok(PAGE.includes('removePreview.songsLeft === 0 && !removeArmed'));
   assert.match(PAGE, /setKey\(key\);\s*\$\('#key'\)\.value = '';/);
   assert.ok(PAGE.includes("el('details', 'fold')"));
+});
+
+test('後台頁面：投影幕版面——黑色寬度一格 1%；「還沒套用」；滑桿下面有影片大小、預覽的說明；套用成功也告訴同一個瀏覽器的投影幕', () => {
+  assert.match(PAGE, /id="black" min="30" max="70" step="1"/);
+  assert.match(PAGE, /<span class="tag warn" id="display-dirty" hidden>還沒套用<\/span>/);
+  assert.match(PAGE, /<p class="hint" id="film-size"><\/p>/);
+  assert.match(PAGE, /id="preview-msg"/);
+  assert.match(PAGE, /tell\(\{ type: 'display', display: r\.body\.display \}\);/);
+  assert.match(PAGE, /tell\(\{ type: 'preview', black: b \}\);/);
+  assert.match(PAGE, /if \(previewOn\) tell\(\{ type: 'preview-end' \}\);/);
+  // 這一頁看不到、登出時收掉預覽
+  assert.match(PAGE, /if \(document\.hidden\) previewStop\(\);/);
+  assert.match(PAGE, /function showLogin\(text\) \{\s*stopPolling\(\);\s*previewStop\(\);/);
+  assert.match(PAGE, /三分鐘沒套用，投影幕回到原本的/);
+});
+
+test('後台頁面：拉黑色寬度的滑桿時下面的版面不動（Chrome 會放掉拉到一半的滑桿）——預覽說明一直佔著位置、字裡沒有滑桿的值、字沒變就不寫', () => {
+  assert.match(PAGE, /#preview-msg, #preview-msg:empty \{ display: block; min-height: 3em; \}/);
+  const fn = PAGE.slice(PAGE.indexOf('function renderPreviewMsg()'), PAGE.indexOf('function renderFilmSize()'));
+  assert.ok(fn.length > 100);
+  assert.ok(!/\$\('#black'\)\.value[\s\S]*' \+ b \+ '/.test(fn) && !/\+ b \+/.test(fn), '說明的字裡不放滑桿的值（每一格都會變）');
+  assert.match(fn, /sayIf\(node, text, 'info'\);/);
+  assert.ok(!/\bsay\(node/.test(fn));
+  assert.match(PAGE, /const sayIf = \(node, text, kind\) => \{/);
+  // 影片大小那一行也是變了才寫
+  assert.match(PAGE.slice(PAGE.indexOf('function renderFilmSize()')), /if \(node\.textContent !== text\) node\.textContent = text;/);
+});
+
+test('後台頁面：左邊的影片——不是影片檔先擋；別的瀏覽器存的提醒；「投影幕：」那一行變了才寫，播到哪裡另外放；無障礙標籤', () => {
+  assert.match(PAGE, /if \(!SV\.isVideoFile\(file\)\) \{/);
+  assert.match(PAGE, /投影幕要用這個瀏覽器（同一個 Chrome）開 \/stage 才放得出來/);
+  assert.match(PAGE, /<div class="now-display" id="film-now-box"><p id="film-now" role="status">讀取中…<\/p><span class="film-time" id="film-time"><\/span><\/div>/);
+  const now = PAGE.slice(PAGE.indexOf('function renderFilmNow()'), PAGE.indexOf('async function renderFilmFile()'));
+  assert.match(now, /if \(node\.textContent !== text\) node\.textContent = text;/);
+  assert.match(now, /if \(t\.textContent !== time\) t\.textContent = time;/);
+  assert.match(PAGE, /<progress id="film-progress" max="1" value="0" aria-label="存影片進度">/);
+  assert.match(PAGE, /id="display-btn" type="button" aria-describedby="display-dirty"/);
+  assert.ok(!/film-mute[\s\S]{0,200}aria-pressed/.test(PAGE.slice(PAGE.indexOf('function renderFilmSound()'))), '開聲音／靜音的字已經說了按了會怎樣');
+  // 存的進度只寫在進度條旁邊（不會一直唸）
+  assert.ok(!/say\(msg, '存進這台電腦的瀏覽器… ' \+ Math\.floor/.test(PAGE));
+});
+
+test('後台頁面：左邊的影片——js/stage-video.js 在主程式前面載入；選檔案（video/*、.mov）、拿掉、音量；影片不進任何請求', () => {
+  const tag = '<script src="js/stage-video.js"></script>';
+  const s = PAGE.indexOf(tag);
+  assert.ok(s > 0 && /^\s*<script>\s*\(function \(\) \{/.test(PAGE.slice(s + tag.length)), '緊接在主程式前面');
+  assert.match(PAGE, /<section class="card cut-b" id="sec-film" aria-labelledby="h-film">/);
+  const input = (PAGE.match(/<input type="file" id="film-input"[^>]*>/) || [''])[0];
+  assert.match(input, /accept="[^"]*video\/\*[^"]*"/);
+  assert.match(input, /accept="[^"]*\.mov[^"]*"/);
+  for (const id of ['film-now', 'film-file', 'film-choose', 'film-remove', 'film-progress', 'film-msg', 'film-vol', 'film-mute', 'film-persist']) {
+    assert.ok(PAGE.includes('id="' + id + '"'), id);
+  }
+  assert.match(PAGE, /#sec-display \{ order: 5; \} #sec-film \{ order: 6; \} #sec-log \{ order: 7; \}/);
+  assert.match(PAGE, /new BroadcastChannel\(SV\.CHANNEL\)/);
+  assert.ok(!/FormData|sendBeacon|XMLHttpRequest|WebSocket/.test(PAGE), '影片不經過網路');
+  assert.match(PAGE, /'再按一次拿掉'/);
+  assert.match(PAGE, /影片只存在這台電腦的瀏覽器裡，不會上傳。/);
+});
+
+test('後台頁面：build-site 把 js/stage-video.js 放進 site/js/（/admin 和 /stage 都從 js/ 載入）', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tea-video-build-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'tools'));
+    fs.copyFileSync(path.join(ROOT, 'tools', 'build-site.js'), path.join(tmp, 'tools', 'build-site.js'));
+    fs.cpSync(path.join(ROOT, 'js'), path.join(tmp, 'js'), { recursive: true });
+    for (const f of ['admin.html', 'stage.html']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+    execFileSync(process.execPath, [path.join(tmp, 'tools', 'build-site.js')], { stdio: 'ignore' });
+    assert.equal(fs.readFileSync(path.join(tmp, 'site', 'js', 'stage-video.js'), 'utf8'), fs.readFileSync(path.join(ROOT, 'js', 'stage-video.js'), 'utf8'));
+    for (const f of ['admin.html', 'stage.html']) assert.match(fs.readFileSync(path.join(tmp, 'site', f), 'utf8'), /<script src="js\/stage-video\.js"><\/script>/, f);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('影片檔不進 git、不部署：git 根目錄的 .gitignore 和 .vercelignore 都擋 .mov／.mp4 等', () => {
+  const gi = fs.readFileSync(path.join(ROOT, '..', '.gitignore'), 'utf8').split(/\r?\n/);
+  const vi = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8').split(/\r?\n/);
+  for (const p of ['*.mov', '*.MOV', '*.mp4', '*.MP4', '*.m4v', '*.webm']) {
+    assert.ok(gi.includes(p), '.gitignore 少了 ' + p);
+    assert.ok(vi.includes(p), '.vercelignore 少了 ' + p);
+  }
+});
+
+test('後台：觀眾剛送來的詞——倒數「N 秒後上投影幕」、一鍵取消；讀狀態的間隔（有詞在等、寫歌時 2 秒，平常 5 秒，背景 15 秒）；茶壺時間的欄位拿掉了', () => {
+  const { heldText, pollMs, heldUntilOf } = helpers();
+  assert.equal(heldText(20000, 5000), '15 秒後上投影幕');
+  assert.equal(heldText(20000, 19001), '1 秒後上投影幕');
+  assert.equal(heldText(20000, 20000), '已上投影幕');
+  assert.equal(pollMs({ held: [] }, false), 5000);
+  assert.equal(pollMs({ held: [{ han: '茶', showAt: 1 }] }, false), 2000);
+  assert.equal(pollMs({ held: [], generating: true }, false), 2000);
+  assert.equal(pollMs({ held: [] }, false, true), 2000, '剛按了馬上寫一首');
+  assert.equal(pollMs({ held: [{ han: '茶', showAt: 1 }] }, true), 15000);
+  assert.equal(pollMs(null, false), 5000);
+  assert.equal(heldUntilOf({ held: [{ han: '茶', showAt: 5 }, { han: '霧', showAt: 9 }, { han: '茶', showAt: 7 }] }, '茶'), 7);
+  assert.equal(heldUntilOf({ held: [] }, '茶'), 0);
+  assert.ok(!/id="pot"/.test(PAGE), '茶壺多久浮上來的欄位拿掉了');
+  assert.ok(!PAGE.includes("$('#pot')"));
+  assert.ok(!/茶壺多久浮上來一次/.test(PAGE));
+  assert.ok(PAGE.includes("post('cancel', { word: han })"));
+  assert.match(PAGE, /觀眾剛送來的詞先等 15 秒才上投影幕，這段時間可以按「取消」/);
+  assert.ok(PAGE.includes("saveDisplay({ mode: formMode(), black: Number($('#black').value) })"), '套用時不送 pot（伺服器留著之前的值）');
 });

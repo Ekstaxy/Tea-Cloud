@@ -1,7 +1,8 @@
 /*
  * /api/central：投影端（stage.html）用。
  *   GET   目前的中央歌、之前幾首（投影端輪流顯示）、最新 24 個詞、累計上傳數、待寫的詞、是不是有人正在寫、due（該不該寫新歌）。
- *         3 個 Redis 指令（一個 pipeline），CDN 快取 5 秒。
+ *         3 個 Redis 指令（一個 pipeline），CDN 快取 5 秒。觀眾剛送的詞等 15 秒才出現（words、pending、total 都不含它；
+ *         有在等的詞時多一個 nextAt：最早的那個什麼時候出現，投影端可以那時再問一次）。
  *         網址不能帶查詢字串（?…）：每個不同的查詢字串都會繞過 CDN 快取、直接花 Redis 指令，所以一律 400、不碰 Redis。
  *         另外每個執行個體裡每個 IP 每分鐘最多 30 次（記憶體計數，不花 Redis 指令；投影端每 30 秒一次）。
  *   POST  due 時請精靈把待寫的詞寫成一首新歌（生成鎖 150 秒；拿不到鎖回 202）。每個 IP 每分鐘 2 次（投影端最快 30 秒一次）。
@@ -46,7 +47,9 @@ function createHandler(opts) {
     if (!allowGet('ip:' + ipBucket(clientIp(req)), now())) return sendJson(res, 429, { error: MSG.tired });
     let state;
     try {
-      state = await readState(store);
+      // 觀眾剛送的詞要等 15 秒（showAt）才算數：照現在的時間濾。CDN 快取的回應只會讓詞晚一點出現，不會提早
+      const t = now();
+      state = await readState(store, t);
     } catch (err) {
       console.error(JSON.stringify({ spirit: 'store', op: 'central_get', kind: 'failed', error: err && (err.code || err.name) }));
       return sendJson(res, 503, { error: MSG.down });

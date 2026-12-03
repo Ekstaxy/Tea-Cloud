@@ -9,7 +9,8 @@
 
 const { MIN_ANSWERS, VISITOR_ANSWER_CHARS, cleanAnswers, answerProblem, cleanRecent } = require('../lib/spirit/filter.js');
 const { compose } = require('../lib/spirit/compose.js');
-const { createModel, describeError } = require('../lib/spirit/claude.js');
+const { createModel, describeError, SpiritError } = require('../lib/spirit/claude.js');
+const { shownProblem, spiritShown } = require('../lib/spirit/check.js');
 const { createLimiter, createAdmission, createGate } = require('../lib/spirit/gate.js');
 const { isJson, readJson } = require('../lib/spirit/http.js');
 const { createStore, defaultStore } = require('../lib/spirit/store.js');
@@ -107,6 +108,9 @@ function createHandler(opts) {
       const result = await compose({ answers, recent }, {
         model, onEvent: send, deadline: Date.now() + TIME_BUDGET_MS, signal: aborter.signal,
       });
+      // 最後一道關：要給觀眾看的欄位再看一次不雅詞與畫不出來的字（只記欄位名稱，不記內容）
+      const field = shownProblem(spiritShown(result), env);
+      if (field) throw new SpiritError('gate', { field });
       result.offerId = null;
       if (!aborter.signal.aborted) {
         try {
@@ -117,8 +121,15 @@ function createHandler(opts) {
       }
       send({ stage: 'done', result });
     } catch (err) {
-      console.error(JSON.stringify({ spirit: 'error', ...(aborter.signal.aborted ? { kind: 'client_closed' } : describeError(err)) }));
-      send({ stage: 'error', code: 'failed', message: MSG.failed });
+      // 精靈判斷答案不適合：照實告訴觀眾是哪一題（log 只記題目，不記答案）
+      if (err && err.code === 'blocked_answer' && !aborter.signal.aborted) {
+        const question = err.detail && err.detail.question;
+        console.log(JSON.stringify({ spirit: 'screen', code: err.code, question }));
+        send({ stage: 'error', code: 'blocked_answer', message: MSG.blocked_answer, question });
+      } else {
+        console.error(JSON.stringify({ spirit: 'error', ...(aborter.signal.aborted ? { kind: 'client_closed' } : describeError(err)) }));
+        send({ stage: 'error', code: 'failed', message: MSG.failed });
+      }
     }
     res.end();
   };

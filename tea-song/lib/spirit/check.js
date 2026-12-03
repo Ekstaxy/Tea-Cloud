@@ -11,7 +11,8 @@ const { syllableInfo, splitSyllables } = require('./tailo-ext.js');
 const rr = require('./rhyme-rules.js');
 const rindex = require('./rhyme-index.js');
 const { ISSUE_CODES, estimateScore } = require('./score.js');
-const { blockedTerm } = require('./blocklist.js');
+const { blockedTerm, blockedInProse } = require('./blocklist.js');
+const { unrenderable } = require('./glyphs.js');
 const {
   MANDARIN, FORBIDDEN, VARIANTS, TAIWANESE_OK, MANDARIN_WORDS, MANDARIN_CHARS, mandarinWords, isMandarinWord,
 } = require('./mandarin.js');
@@ -40,6 +41,82 @@ function text(v) {
 }
 function hanOnly(s) {
   return Array.from(text(s)).filter(isHan).join('');
+}
+
+// 字型畫不出來的字 → 建議的寫法（修正訊息用）
+const GLYPH_HINTS = { '𬦰': '爬', '𪜶': '怹」或「伊' };
+
+function glyphHint(chars) {
+  const tips = chars.filter((c) => GLYPH_HINTS[c]).map((c) => `「${c}」可以寫「${GLYPH_HINTS[c]}」`);
+  return tips.length ? `（${tips.join('，')}）` : '';
+}
+
+/** where（「第 2 句「…」」「歌名「…」」）的文字有沒有字型畫不出來的字 → glyph 問題｜null */
+function glyphIssue(where, value, line, field) {
+  const bad = unrenderable(value);
+  if (!bad.length) return null;
+  const shown = bad.map((c) => `「${c}」`).join('');
+  return issue('glyph', `${where}的${shown}在手機和投影幕上顯示不出來（字型沒有這個字），請換一個常用的字或換個說法${glyphHint(bad)}`,
+    line, Object.assign({ chars: bad }, field ? { field } : {}));
+}
+
+/**
+ * 給觀眾看的白話（翻譯、why、reference_note、詞卡的 why）：不雅詞（blockedInProse）與畫不出來的字
+ * fields：[[名稱, 文字]]
+ */
+function proseIssues(fields, env) {
+  const out = [];
+  for (const [label, value] of fields) {
+    const t = text(value);
+    if (!t) continue;
+    const bad = blockedInProse(t, env);
+    if (bad) out.push(issue('blocked', `${label}有不適合給觀眾看的「${bad}」，請換一個說法`, null, { term: bad, field: label }));
+    const g = glyphIssue(label, t, null, label);
+    if (g) out.push(g);
+  }
+  return out;
+}
+
+/**
+ * 最後一道關（api/spirit.js、api/duet.js 在 done 之前；投影端存歌之前）：要給人看的每個欄位再看一次
+ * 不雅詞與字型畫不出來的字 → 第一個有問題的欄位名稱｜null。
+ * fields：[[名稱, 文字, 種類]]；種類 'lyric'（歌詞、歌名：文字模式）｜'prose'（白話：blockedInProse）｜'word'（送上茶山的詞：觀眾模式）
+ */
+function shownProblem(fields, env) {
+  for (const [name, value, kind] of fields) {
+    const t = text(value);
+    if (!t) continue;
+    const bad = kind === 'prose' ? blockedInProse(t, env) : blockedTerm(t, env, kind === 'word' ? { mode: 'visitor' } : undefined);
+    if (bad || unrenderable(t).length) return name;
+  }
+  return null;
+}
+
+/** 個人的歌（/api/spirit 的 result）要給觀眾看的欄位（參考的老歌不算：篩歌時就挑過） */
+function spiritShown(result) {
+  const r = result || {};
+  const song = r.song || {};
+  return [
+    ['title', song.title, 'lyric'],
+    ...(song.lines || []).map((l, i) => [`line${i + 1}`, l && l.han, 'lyric']),
+    ['translation', song.translation, 'prose'],
+    ['why', r.why, 'prose'],
+    ['note', r.reference && r.reference.note, 'prose'],
+    ...(r.words || []).flatMap((w, i) => [[`word${i + 1}`, w && w.han, 'word'], [`word${i + 1}.mandarin`, w && w.mandarin, 'word'], [`word${i + 1}.why`, w && w.why, 'prose']]),
+  ];
+}
+
+/** 對褒（/api/duet 的 result）要給觀眾看的欄位：mine、reply 的歌詞與白話 */
+function duetShown(result) {
+  const r = result || {};
+  const out = [];
+  for (const p of ['mine', 'reply']) {
+    const st = r[p];
+    if (!st) continue;
+    (st.lines || []).forEach((l, i) => out.push([`${p}.line${i + 1}`, l && l.han, 'lyric']));
+    out.push([`${p}.translation`, st.translation, 'prose']);
+  }
+  return out;
 }
 
 /** 一個問題；level 沒給就用 score.js 的預設等級 */
@@ -203,6 +280,8 @@ function lineIssues(f, n, ctx) {
   }
   const bad = blockedTerm(f.plain, ctx.env);
   if (bad) out.push(issue('blocked', `第 ${n} 句「${han}」有不適合在活動現場唱的「${bad}」，請換一個說法`, n, { term: bad }));
+  const g = glyphIssue(`第 ${n} 句「${han}」`, han, n);
+  if (g) out.push(g);
 
   if (!f.split) {
     if (ctx.requireSplit) out.push(issue('split', `第 ${n} 句沒有寫 split：要寫出 2+2+3 的切法，用「／」分開，例如「${SPLIT_EXAMPLE}」`, n));
@@ -354,17 +433,21 @@ function titleIssues(title, env) {
     : issue('mandarin_char', `歌名「${t}」用了華語字「${m}」，台語寫「${tw}」比較道地（單字只提醒，不會退回）`, null, { word: m, tw })));
   const bad = blockedTerm(t, env);
   if (bad) out.push(issue('blocked', `歌名「${t}」有不適合在活動現場唱的「${bad}」，請換一個歌名`, null, { term: bad }));
+  const g = glyphIssue(`歌名「${t}」`, t);
+  if (g) out.push(g);
   return out;
 }
 
-/** 詞卡和送上茶山時一樣看漢字與華語意思（api/word.js 會擋的詞，手機上就送不出去） */
+/** 詞卡和送上茶山時一樣看漢字與華語意思（觀眾模式；api/word.js 會擋的詞，手機上就送不出去），也看畫不出來的字 */
 function blockedWordIssues(words, env) {
   const out = [];
   words.forEach((w, i) => {
     const han = text(w && w.han);
     const mandarin = text(w && w.mandarin);
-    const inHan = blockedTerm(han, env);
-    const bad = inHan || blockedTerm({ mandarin }, env);
+    const g = glyphIssue(`words 第 ${i + 1} 個「${han}」`, han + mandarin);
+    if (g) out.push(g);
+    const inHan = blockedTerm(han, env, { mode: 'visitor' });
+    const bad = inHan || blockedTerm({ mandarin }, env, { mode: 'visitor' });
     if (!bad) return;
     const where = inHan ? '' : `的華語意思「${mandarin}」`;
     out.push(issue('blocked', `words 第 ${i + 1} 個「${han}」${where}有不適合的「${bad}」，送不上茶山，請換一個`, null, { term: bad, word: i + 1 }));
@@ -406,7 +489,8 @@ function wordIssues(words) {
  *        paddingLoose（true：8、9 個字的句子只提醒「可能有襯字」；實驗室「襯字放寬」）,
  *        rhyme（'none'：不判押韻與聲調）,
  *        env（不雅詞名單另外加的詞 SPIRIT_BLOCKED_WORDS 從這裡讀；預設 process.env） }
- * 歌詞、歌名、詞卡碰到不雅詞名單是 blocked（格式錯）。翻譯、why 不看：華語說明常有「死」這類單字（想得要死），誤擋太多
+ * 歌詞、歌名、詞卡碰到不雅詞名單是 blocked（格式錯）。翻譯、why、reference_note、詞卡的 why 用白話的規則（blockedInProse：
+ * 「想得要死」這類單字不擋，詞照擋）。任何一處有字型畫不出來的字是 glyph（格式錯）
  */
 function checkSong(out, ctx) {
   const c = ctx || {};
@@ -419,6 +503,8 @@ function checkSong(out, ctx) {
   if (c.lyricsOnly) return buildReport(issues, extra);
   const words = Array.isArray(o.words) ? o.words : [];
   issues.push(...wordIssues(words), ...blockedWordIssues(words, c.env));
+  issues.push(...proseIssues([['白話翻譯', song.translation], ['why', o.why], ['reference_note', o.reference_note],
+    ...words.map((w, i) => [`words 第 ${i + 1} 個的 why`, w && w.why])], c.env));
 
   const ids = new Set(c.candidateIds || []);
   if (!ids.has(o.reference_id)) {
@@ -678,13 +764,15 @@ function checkCentral(out, ctx) {
 
   const missing = [['歌名', song.title], ['白話翻譯', song.translation]].filter(([, v]) => !text(v)).map(([k]) => k);
   if (missing.length) issues.push(issue('missing', `缺少${missing.join('、')}`, null, { fields: missing }));
+  // 投影幕也顯示翻譯
+  issues.push(...proseIssues([['白話翻譯', song.translation]], c.env));
   return buildReport(issues, rhymeFields(base));
 }
 
 module.exports = {
   FORBIDDEN, MANDARIN, VARIANTS, TAIWANESE_OK, MANDARIN_WORDS, MANDARIN_CHARS, MANDARIN_FATAL,
   COPY_LEN, LINE_CHARS, SPLIT_SIZES, SPLIT_EXAMPLE, PADDING_MAX,
-  checkSong, checkLyrics, checkLines, buildReport, issue, normalizeTailo, mandarinWords, splitParts, RHYME_FIELDS, rhymeFields,
+  checkSong, checkLyrics, checkLines, buildReport, issue, glyphIssue, proseIssues, shownProblem, spiritShown, duetShown, normalizeTailo, mandarinWords, splitParts, RHYME_FIELDS, rhymeFields,
   longestCopy, analyzeLine, analyzeSong,
   CENTRAL_REPEAT, CENTRAL_MIN_USED, CENTRAL_MAX_USED, CENTRAL_CHAR_BUDGET, centralMinOf, centralTarget, checkCentral,
 };

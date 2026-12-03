@@ -5,7 +5,9 @@
  *
  * meet-openers.json 是人挑過的清單：[{ id（data.json 的歌 id）, stanza（第幾葩，從 0 算）, translation（那四句的白話） }]。
  * 歌詞（漢字、台羅）、誰唱（tags.voice：男聲 → 哥、女聲 → 妹）、歌名與出處都從 data.json 取，不手抄；
- * 找不到歌、找不到那一葩、不是四句、口吻不是男聲／女聲、白話不是四句 → 直接丟錯，不產生檔案。
+ * 找不到歌、找不到那一葩、不是四句、口吻不是男聲／女聲、白話不是四句、
+ * 歌名、歌詞或白話有手機字型畫不出來的字（lib/spirit/glyphs.js，例如「𬦰」）→ 直接丟錯，不產生檔案。
+ * 地名畫不出來（石𥕢）就改用區域（坪林）。
  * 改了清單或 data.json 之後要重跑；test/meet.test.js 會檢查 js/meet-openers.js 是不是最新的。
  */
 'use strict';
@@ -18,6 +20,7 @@ const LIST_FILE = path.join(ROOT, 'lib', 'spirit', 'meet-openers.json');
 const DATA_FILE = path.join(ROOT, 'lib', 'spirit', 'data.json');
 const OUT_FILE = path.join(ROOT, 'js', 'meet-openers.js');
 const VOICE_ROLE = { 男聲: '哥', 女聲: '妹' };
+const { unrenderable, shownPlace } = require('../lib/spirit/glyphs.js');
 
 /** 清單的一筆 → XB.meetOpeners 的一筆（同 lib/spirit/duet.js 的 songEntry，多了白話、可以指定第幾葩） */
 function entry(item, data) {
@@ -33,12 +36,14 @@ function entry(item, data) {
   if (!Object.prototype.hasOwnProperty.call(VOICE_ROLE, voice)) throw new Error(`${where}：口吻要是男聲或女聲（現在是 ${JSON.stringify(voice)}）`);
   const translation = typeof item.translation === 'string' ? item.translation.trim() : '';
   if (translation.split('；').filter((c) => c.trim()).length !== 4) throw new Error(`${where}：白話要四句，用「；」隔開`);
+  const bad = unrenderable([song.title, ...stanza.map((l) => l.han), translation].join(''));
+  if (bad.length) throw new Error(`${where}：有手機字型畫不出來的字「${bad.join('」「')}」，換一首`);
   return {
     id: 'song:' + song.id,
     role: VOICE_ROLE[voice],
     lines: stanza.map((l) => ({ han: l.han, tailo: l.tailo })),
     translation,
-    old: { title: song.title, region: song.region, place: song.place, source: song.source },
+    old: { title: song.title, region: song.region, place: shownPlace(song), source: song.source },
   };
 }
 

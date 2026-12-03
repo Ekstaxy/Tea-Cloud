@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 /* 投影端：一張攤開的展覽海報（美術方向見 ART-DIRECTION.md）。左邊一大塊茶菁綠的剪紙上站著一把玻璃茶壺，
    右邊一大張米白的紙上是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
@@ -92,6 +92,19 @@ h1, h2, p { margin: 0; }
   90% { opacity: 0.9; }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r1)); }
 }
+
+/* ---------- 左邊的影片：只在只放右半邊、選了影片時出現（規則在「只放右半邊」那一段）；平常、示範模式都不顯示 ---------- */
+.film { display: none; }
+.film video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* 給工作人員的小紙條（「按一下……開聲音」、「存影片 37%」）：最深色的剪紙底、米白字，平的 */
+.film-tip, .film-note {
+  margin: 0; padding: 0.35em 1em; border-radius: 999px; background: var(--ground-dark); color: var(--paper);
+  font-size: clamp(12px, 1.7vh, 22px); letter-spacing: 0.08em; line-height: 1.5; white-space: nowrap;
+}
+.film-tip { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); opacity: 0.85; }
+.film-note { position: fixed; left: 16px; bottom: 16px; z-index: 10; }
+/* 左邊影片上面寫歌的毛筆字（.brush）、影片底下觀眾的葉子（.leafbed）：只在只放右半邊時出現（規則在那一段）；平常不顯示 */
+.brush, .leafbed { display: none; }
 
 /* ---------- 版面 ---------- */
 .stage {
@@ -245,6 +258,8 @@ h1, h2, p { margin: 0; }
   margin-top: calc(var(--han) * 0.22); display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
   gap: 0.3em 1.6em; font-size: max(18px, calc(var(--han) * 0.28)); line-height: 1.5; color: var(--ink-2);
 }
+/* 翻譯和參考包在 .notes 裡（只放右半邊時是歌紙下面的小字區）；一般版面不另外排，和以前一樣 */
+.notes { display: contents; }
 .meta .used { display: inline-flex; align-items: flex-start; gap: 0.45em; }
 .meta .swatch { flex: none; width: 1.2em; height: 0.8em; margin-top: 0.35em; background: var(--green); clip-path: polygon(0 12%, 8% 0, 100% 6%, 94% 100%, 4% 92%); }
 
@@ -482,6 +497,8 @@ h1, h2, p { margin: 0; }
 .conn.demo::before { background: var(--ochre); }
 .conn.error::before { background: var(--peach); }
 .hint { color: var(--ochre-light); transition: opacity 0.6s ease; }
+/* 縮小的茶壺停的位置（只放右半邊才用，規則在那一段）；一般版面不佔位置 */
+.pot-dock { display: none; }
 .calm .hint { opacity: 0; }
 
 /* ---------- 窄螢幕或直立：上下排、可以往下捲（字級改跟著寬度） ---------- */
@@ -527,15 +544,25 @@ h1, h2, p { margin: 0; }
   .fly { opacity: 0.5; }
 }
 
-/* ---------- 只放右半邊（?half=right，工作人員在投影機上設定，畫面上不提）：左邊一大塊全黑（投影機不打光，前面放一棵真的茶樹），
-   右邊是一張完整的小海報（約 960×1080）：頁首、歌紙、頁尾，山和飄的葉子也只在右邊。
-   茶壺平常收在下面，定時、新葉子落進來、精靈寫歌時從下面浮上來，蓋在歌紙的位置；歌紙同時往下沉、淡掉。
+/* ---------- 只放右半邊（?half=right，工作人員在投影機上設定，畫面上不提）：左邊一大塊黑色區塊（投影機前面放一棵真的茶樹），
+   上面靠頂放工作人員選的影片（--film-h 高；沒選影片就是黑的），右邊是一張完整的小海報（約 960×1080）：頁首、歌紙、頁尾，
+   山和飄的葉子也只在右邊。歌紙上面是大字的歌、下面是小字的翻譯和參考（不畫分隔線，靠字的大小分區）。
+   茶壺平常縮成頁尾右下角的一個小徽章；只有精靈寫歌時浮上來（蓋在歌紙的位置、加熱、倒茶），倒完又縮回角落。
    這一段的規則都掛在 html.half 底下（test/stage-half.test.js 檢查），一般版面完全不受影響 ---------- */
 html.half { --black: 50vw; --rw: calc(100vw - var(--black)); background: #000; overflow: hidden; }
+/* 影片的高寬比（JS 照影片設 --film-ar，沒有影片就當 16:9）→ 影片區的高度，最高 75vh；底下留給觀眾的葉子 */
+html.half { --film-ar: 0.5625; --film-h: min(calc(var(--black) * var(--film-ar)), 75vh); }
 html.half body { background: #000; overflow: hidden; }
 html.half body::before, html.half body::after { left: var(--black); }
 html.half:has(.stage.calm), html.half:has(.stage.calm) * { cursor: none; }
 html.half .sky { left: var(--black); background: var(--ground-deep); }
+/* 左邊放影片（後台或投影幕上按 V 選的，存在這台瀏覽器裡）：靠頂、和黑色區塊一樣寬，整支縮進去不裁切（投影片的字不會被切掉）；
+   直的影片最高 75vh、左右置中。沒選影片就是原本的黑色 */
+html.half .film.on { display: block; position: fixed; inset: 0 auto auto 0; width: var(--black); height: var(--film-h); z-index: 2; background: #000; overflow: hidden; }
+html.half .film video { object-position: 50% 0; }
+/* 影片那一塊上面一層：新歌一句一句寫出來的毛筆字（不管有沒有影片都在同一個位置）；影片底下到畫面底：觀眾送的葉子 */
+html.half .brush { display: block; position: fixed; left: 0; top: 0; width: var(--black); height: var(--film-h); z-index: 3; pointer-events: none; overflow: hidden; }
+html.half .leafbed { display: block; position: fixed; left: 0; top: var(--film-h); width: var(--black); bottom: 0; z-index: 2; overflow: hidden; background: #000; contain: strict; pointer-events: none; }
 html.half .stage {
   width: var(--rw); margin-left: var(--black); overflow: hidden;
   grid-template-columns: minmax(0, 1fr);
@@ -549,28 +576,63 @@ html.half .mark { width: min(6.2vh, calc(var(--rw) * 0.066)); height: min(6.2vh,
 html.half .head h1 { font-size: clamp(1.2rem, min(3.9vh, calc(var(--rw) * 0.042)), 5.6rem); letter-spacing: 0.1em; }
 html.half .head-art { width: min(9vh, calc(var(--rw) * 0.09)); height: min(5.2vh, calc(var(--rw) * 0.052)); }
 html.half .cycle { font-size: clamp(0.85rem, min(2.1vh, calc(var(--rw) * 0.023)), 3rem); padding: 0.35vh calc(var(--rw) * 0.022); }
-html.half .song-area { margin: 2.6vh calc(var(--rw) * 0.035); }
-/* 頁尾只有半個畫面寬：連線那行變長（還有幾片葉子等著、這次沒寫成）時，「按 F 全螢幕」不擠到第二行把歌紙推上去，改浮在頁尾右上 */
-html.half .hint { position: absolute; right: 0; bottom: calc(100% + 0.6vh); }
+html.half .song-area { margin: 2.6vh calc(var(--rw) * 0.035); align-content: stretch; }
+/* 歌紙分上下兩區，不畫線、不另外墊紙，只靠字的大小分：上面是大字的歌（字比全螢幕時大一點），下面貼著紙的下緣是小字的翻譯、參考、
+   觀眾的詞。整首歌的區塊在紙上置中、和最長的那句一樣寬，裡面全部靠左；小字區（contain: inline-size，不會把區塊撐寬）
+   和歌一樣寬，左邊對齊歌的左邊。定稿、還沒有歌的時候沒有 .poem，照樣置中 */
+html.half .song { --han: calc(min(8.2vh, 6.4vw) * var(--fit)); }
+@supports (width: 1cqi) { html.half .song { --han: calc(min(8.2vh, 9.9cqi) * var(--fit)); } }
+html.half .song.poem {
+  display: flex; flex-direction: column; align-items: flex-start;
+  width: fit-content; max-width: 100%; min-height: 100%; margin-inline: auto; box-sizing: border-box;
+  align-self: start;   /* 不被拉成歌區的高度：歌太長時量得到真的高度（fitSong 才會縮），放得下時 min-height 撐到紙的下緣 */
+}
+html.half .song.poem .lines { justify-items: start; }
+html.half .song.poem .cells { justify-content: flex-start; }
+html.half .song.poem .brews { justify-content: flex-start; }
+html.half .song.poem .notes {
+  display: grid; gap: calc(var(--han) * 0.12); margin-top: auto; padding-top: calc(var(--han) * 0.45);
+  align-self: stretch; contain: inline-size;
+}
+html.half .song.poem .translation {
+  margin-top: 0; text-align: left; max-width: none; text-wrap: pretty;
+  font-size: max(16px, calc(var(--han) * 0.24)); -webkit-line-clamp: 3; color: var(--ink-2);
+}
+html.half .song.poem .meta { margin-top: 0; justify-content: flex-start; font-size: max(15px, calc(var(--han) * 0.22)); gap: 0.2em 1.2em; }
+/* 右邊窄（黑色區塊 60% 以上）時，空的時候的大標題只在逗號後面換行，不會斷成「剛開／始泡」 */
+html.half .empty b { word-break: keep-all; text-wrap: balance; }
+/* 頁尾只有半個畫面寬：連線那行變長（還有幾片葉子等著、這次沒寫成）時，「按 F 全螢幕」不擠到第二行把歌紙推上去，改浮在頁尾右上（茶壺徽章的左邊）。
+   頁尾右邊留一格給縮小的茶壺（.pot-dock，--dock-w 寬、和茶壺一樣 400:280）；頁尾的字靠底 */
+html.half .stage { --dock-w: min(calc(var(--rw) * 0.12), 12vh); }
+html.half .foot { min-height: 9vh; padding-right: calc(var(--dock-w) + 1vw); align-items: flex-end; }
+html.half .hint { position: absolute; right: calc(var(--dock-w) + 1vw); bottom: calc(100% + 0.6vh); }
+html.half .pot-dock { display: block; position: absolute; right: 0; bottom: 0; width: var(--dock-w); aspect-ratio: 400 / 280; pointer-events: none; }
 html.half .sheet-back { inset: 1.6vh calc(var(--rw) * -0.012) -1.3vh calc(var(--rw) * 0.02); }
 /* 放定稿時頁首的藥丸比較長（對褒時間・一起唱上一壺的歌）：收起對話框線稿，藥丸才不會擠到第二行把歌紙往下推 */
 html.half .head:has(.cycle.live) .head-art { display: none; }
 /* 定稿的兩欄在半個畫面寬裡會縮小：台羅放大一點，從遠處也看得到（一行台羅還是比漢字那一行短，不會讓欄變寬） */
 html.half .stanza-line .t { font-size: max(11px, calc(var(--fh) * 0.44 * var(--fit))); }
-/* 歌紙：茶壺浮上來時往下沉、淡掉（比茶壺先淡掉，茶壺的字不會疊在半透明的歌上）；茶壺沉下去時回來 */
+/* 歌紙：茶壺浮上來時往下沉、淡掉（比茶壺先淡掉，茶壺的字不會疊在半透明的歌上）；茶壺縮回角落時回來 */
 html.half .sheet, html.half .song-area { transition: opacity 0.7s ease 0.35s, transform 0.9s var(--ease-out) 0.3s; }
 html.half .stage.pot-up .sheet, html.half .stage.pot-up .song-area {
   opacity: 0; transform: translateY(6vh); transition: opacity 0.35s ease, transform 0.6s ease-in;
 }
 /* 精靈寫歌時歌紙還在（還沒輪到茶壺浮上來）：歌不淡下去，照樣讀得到；寫歌中的紙條貼在右下角 */
 html.half .song.dim { opacity: 1; }
-/* 茶壺：和歌紙同一格，平常沉在畫面下面（看不見），浮上來時蓋在歌紙的位置（等歌紙淡掉 0.3 秒才開始浮） */
+/* 茶壺：和歌紙同一格。平常整塊縮小、移到頁尾右下角的 .pot-dock（--dock、--dock-origin 由主程式量好設在 #stage：
+   壺的中心對準格子的中心、壺寬等於格子寬），只看得到玻璃壺、茶色、蒸氣和綠色剪紙；精靈寫歌時放大回來蓋在歌紙的位置
+   （等歌紙淡掉 0.3 秒才開始放大），倒完茶 1 秒縮回角落 */
 html.half .pot-panel {
   grid-area: song; position: relative; z-index: 3; gap: 1vh;
-  transform: translateY(calc(100% + 30vh)); visibility: hidden;
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.75, 0.25), visibility 0s linear 1.1s;
+  transform-origin: var(--dock-origin, 50% 50%); transform: var(--dock, scale(0.15));
+  transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1);
 }
-html.half .stage.pot-up .pot-panel { transform: none; visibility: visible; transition: transform 1.1s var(--ease-out) 0.3s; }
+html.half .stage.pot-up .pot-panel { transform: none; transition: transform 1.1s var(--ease-out) 0.3s; }
+/* 量位置的那一下：不縮、不轉場 */
+html.half .pot-panel.measuring { transform: none !important; transition: none !important; }
+/* 縮在角落時：標題、說明和飄的葉子收起來（太小看不清楚），只留茶壺本身 */
+html.half .pot-head, html.half .drift { transition: opacity 0.4s ease 0.4s; }
+html.half .stage:not(.pot-up) .pot-head, html.half .stage:not(.pot-up) .drift { opacity: 0; transition: opacity 0.4s ease; }
 html.half .pot-head { padding-top: 1vh; gap: 1vh calc(var(--rw) * 0.02); }
 html.half .pot-head h2 { font-size: clamp(1rem, min(2.9vh, calc(var(--rw) * 0.031)), 4.2rem); margin-left: calc(var(--rw) * 0.02); }
 html.half .count { font-size: clamp(0.8rem, min(1.9vh, calc(var(--rw) * 0.02)), 2.8rem); }
@@ -580,18 +642,49 @@ html.half .pot-wrap { padding: 3.4vh calc(var(--rw) * 0.03) 3vh; }
    不會縮在綠色剪紙的一角、葉子上的字也大一點；茶芽線稿和網點不動 */
 html.half .pot.small .pot-move { transform: translate(245px, 273px) scale(1.3) translate(-245px, -273px) var(--small); }
 html.half .pot.small .cup-wrap, html.half .pot.small .stream { transform: translate(245px, 273px) scale(1.3) translate(-245px, -273px); }
-/* 倒茶時精靈又開始寫下一首：壺倒完、沉下去以前先不加熱、不攪葉子 */
+/* 倒茶時精靈又開始寫下一首：壺倒完、縮回角落以前先不加熱、不攪葉子 */
 html.half .pot.small.heating .heat { opacity: 0; animation: none; }
 html.half .pot.small.heating .surface, html.half .pot.small.heating .pleaf .swirl { animation: none; }
-/* 寫歌中的紙條：不跟著歌紙或茶壺，固定貼在右下角（頁尾那一列上面，壓著紙的下緣），兩種時候都在同一個地方 */
+/* 寫歌中的紙條：不跟著歌紙或茶壺，固定貼在右下角（頁尾那一列上面，壓著紙的下緣、茶壺徽章的左邊），兩種時候都在同一個地方 */
 html.half .stage > .conjure {
-  position: absolute; inset: auto calc(var(--rw) * 0.04) 0.6vh auto; z-index: 4; display: block; max-width: 70%;
+  position: absolute; inset: auto calc(var(--rw) * 0.045 + var(--dock-w) + 1vw) 1vh auto; z-index: 4; display: block; max-width: 70%;
 }
 html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 0.029)), 3.8rem); background: var(--paper); max-width: none; }
+/* 左上角的毛筆字（js/stage-brush.js；新的一首上歌紙時把四句一句一句寫出來）：一句拆成 2・2・3，像樓梯往右下排。
+   米白的字，邊上一圈零模糊的深色（不是陰影；全頁唯一的描邊，和茶流一樣的作法），影片亮的地方也看得到。
+   有筆畫資料的字一筆一筆畫（Hanzi Writer 的 SVG），沒有的用楷書字型、遮罩由左上往右下刷出來（不是淡入） */
+html.half .brush-line { position: absolute; inset: 0; }
+html.half .brush-ink {
+  position: absolute; inset: 0; font-size: var(--brush-s, 96px); color: var(--paper);
+  filter: drop-shadow(0.03em 0 0 var(--ground-dark)) drop-shadow(-0.03em 0 0 var(--ground-dark)) drop-shadow(0 0.03em 0 var(--ground-dark)) drop-shadow(0 -0.03em 0 var(--ground-dark));
+}
+html.half .brush-ch { position: absolute; }
+html.half .brush-ch svg { display: block; overflow: visible; }
+html.half .brush-font {
+  display: grid; place-items: center; width: 100%; height: 100%; line-height: 1;
+  font-family: "LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif; font-weight: 700; font-size: 0.9em;
+  -webkit-mask-image: linear-gradient(160deg, #000 40%, transparent 52%); mask-image: linear-gradient(160deg, #000 40%, transparent 52%);
+  -webkit-mask-size: 100% 320%; mask-size: 100% 320%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0; mask-position: 0 0;
+}
+/* 影片底下：觀眾的葉子（js/stage-leaves.js）。和手機「送進茶壺」那片一樣的葉子（葉身＋葉柄），平的色塊，沒有邊、沒有影子；
+   剛吐出來的是蜜桃粉、葉柄紅褐，20 秒後慢慢變回茶菁綠（三片裡一片淺綠）。字是宋體粗字、墨色、微微往左歪 */
+html.half .leafbed .leaf { position: absolute; left: 0; top: 0; display: grid; place-items: center; transform-origin: 50% 50%; will-change: transform; }
+html.half .leafbed .leaf svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+html.half .leafbed .leaf-body { fill: var(--green); transition: fill 2s ease; }
+html.half .leafbed .leaf.light .leaf-body { fill: var(--green-2); }
+html.half .leafbed .leaf-stem { fill: none; stroke: var(--green-deep); stroke-width: 6; stroke-linecap: round; transition: stroke 2s ease; }
+html.half .leafbed .leaf.fresh .leaf-body { fill: var(--peach); }
+html.half .leafbed .leaf.fresh .leaf-stem { stroke: var(--rose); }
+html.half .leafbed .leaf span {
+  position: relative; font-family: var(--font-song); font-weight: 900; color: var(--ink); line-height: 1;
+  white-space: nowrap; letter-spacing: 0.02em; transform: translateX(4%) rotate(-6deg);
+}
+/* 吐出來的噴口：一圈赭金色的環，散開、淡掉 */
+html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; border: 3px solid var(--ochre); border-radius: 50%; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  /* 減少動態：不上下移動，茶壺和歌紙淡入淡出（蓋過上面全部關掉轉場的那條）；茶壺晚 0.3 秒才淡入 */
-  html.half .pot-panel { transform: none; opacity: 0; transition: opacity 0.8s ease, visibility 0s linear 0.8s !important; }
-  html.half .stage.pot-up .pot-panel { opacity: 1; transition: opacity 0.8s ease 0.3s !important; }
+  /* 減少動態：茶壺直接在角落和歌紙的位置之間換（不縮放、不移動），歌紙淡入淡出（蓋過上面全部關掉轉場的那條） */
+  html.half .pot-panel, html.half .stage.pot-up .pot-panel { transition: none !important; }
   html.half .sheet, html.half .song-area { transition: opacity 0.8s ease !important; }
   html.half .stage.pot-up .sheet, html.half .stage.pot-up .song-area { transform: none; transition: opacity 0.5s ease !important; }
 }
@@ -619,6 +712,15 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     document.documentElement.style.setProperty('--black', black + 'vw');
   })();
 </script>
+
+<div class="film" id="film" aria-hidden="true">
+  <video id="film-video" loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音</p>
+</div>
+<div class="brush" id="brush" aria-hidden="true"></div>
+<div class="leafbed" id="leafbed" aria-hidden="true"></div>
+<p class="film-note" id="film-note" role="status" hidden></p>
+<input type="file" id="film-pick" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
 
 <div class="sky" aria-hidden="true">
   <svg class="hills" viewBox="0 0 1600 400" preserveAspectRatio="none">
@@ -726,10 +828,15 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   <footer class="foot">
     <span class="conn" id="conn">連線中…</span>
     <span class="hint">按 F 全螢幕</span>
+    <span class="pot-dock" aria-hidden="true"></span>
   </footer>
   <p class="sr-only" id="live" aria-live="polite"></p>
 </div>
 
+<script src="js/hanzi-writer.min.js" async></script>
+<script src="js/stage-brush.js"></script>
+<script src="js/stage-leaves.js"></script>
+<script src="js/stage-video.js"></script>
 <script>
 (function () {
   'use strict';
@@ -745,6 +852,9 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   const WAIT_POLL_MS = DEMO ? 3000 : 8000;    // 別台正在寫（POST 回 202 或狀態說 generating）時，等新歌的輪詢間隔
   const LOCK_MS = 150000;                     // 與伺服器的生成鎖同長
   const STALE_MS = 20000;                     // CDN 快取最多舊 15 秒：等別台寫歌時，這段時間內的「沒在寫」可能是舊的
+  // 觀眾的詞在伺服器等 15 秒（GET 的 nextAt：最早的那個什麼時候上投影幕）：到時候多問一次，再隔 6 秒問一次（CDN 快取最多 5 秒），
+  // 不用等下一個 30 秒；只 GET、不請精靈寫歌（請寫歌照樣隔 30 秒）
+  const PEEK_AFTER_MS = [1000, 7000];
   const ROTATE_MAX = 10;                      // 輪流目前這首＋之前 9 首
   const GET_TIMEOUT_MS = 15000;
   const POST_TIMEOUT_MS = 130000;             // 函式最長 120 秒
@@ -772,16 +882,17 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   })();
 
   // ---------- 右半邊的參數（只放右半邊時才用；test/stage-half.test.js 把這一段單獨拿出來跑） ----------
-  // 場地的關係，投影的左半邊可能要全黑（投影機不打光，前面放一棵真的茶樹），只有右半邊有畫面。網址參數（工作人員設定，畫面上不顯示，
+  // 場地的關係，投影的左半邊可能要留給別的東西（投影機前面放一棵真的茶樹），右半邊放海報。網址參數（工作人員設定，畫面上不顯示，
   // 可以和上面的參數、?demo 一起用）：
-  //   ?half=right  左邊全黑，整張海報縮進右邊；茶壺平常收著，時候到了才從下面浮上來，蓋住歌紙
-  //   ?black=50    全黑的那塊佔畫面寬的幾 %（30–70，預設 50）
-  //   ?pot=3       每隔幾分鐘讓茶壺浮上來一次、停 12 秒（預設 3；0 = 不定時浮，只有新葉子落進來、精靈寫歌時才浮）
+  //   ?half=right  左邊是黑色區塊，整張海報縮進右邊；茶壺平常縮在頁尾右下角，精靈寫歌時才浮上來蓋住歌紙、倒完茶縮回去
+  //   ?black=50    黑色區塊佔畫面寬的幾 %（30–70，預設 50）
   //   ?half=full   一定放全螢幕（不管後台怎麼選）
-  // 後台（/admin）也可以選版面：GET /api/central 的 display { mode: full|half, black, pot, v }，開著的投影幕不用重新整理就換過去
-  // （按 F 的全螢幕不會掉）。網址上有的參數照網址、一個一個看：?half=right／?half=full 鎖住版面，?black、?pot 各自鎖住自己；
-  // 網址沒有的照後台，後台沒設定過就是全螢幕、黑 50 %、3 分鐘。示範模式（?demo）不看後台。
-  /** 網址參數 p ＋ 後台的設定 saved（可以是 null）→ { on, black, potMs, lock: { mode, black, pot }（哪些是網址鎖住的） } */
+  // 後台（/admin）也可以選版面：GET /api/central 的 display { mode: full|half, black, v }，開著的投影幕不用重新整理就換過去
+  // （按 F 的全螢幕不會掉）。網址上有的參數照網址、一個一個看：?half=right／?half=full 鎖住版面，?black 鎖住黑色寬度；
+  // 網址沒有的照後台，後台沒設定過就是全螢幕、黑 50 %。示範模式（?demo）不看後台。
+  // 以前的 ?pot（茶壺多久浮一次）和 display.pot 已經不用了：伺服器還會帶著，這裡不看（2026-12-03 起茶壺只在寫歌時浮上來）。
+  // 黑色區塊上面靠頂放工作人員選的影片（存在這台瀏覽器裡；見下面「左邊的影片」），沒選就是黑的。
+  /** 網址參數 p ＋ 後台的設定 saved（可以是 null）→ { on, black, lock: { mode, black }（哪些是網址鎖住的） } */
   function displayOptions(p, saved) {
     const num = (raw, lo, hi) => {
       const v = Number(raw);
@@ -792,54 +903,39 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     const half = String(p.get('half') || '').trim().toLowerCase();
     const urlMode = half === 'right' ? 'half' : half === 'full' ? 'full' : null;
     const savedMode = s.mode === 'half' || s.mode === 'full' ? s.mode : null;
-    const urlBlack = num(p.get('black'), 30, 70), urlPot = num(p.get('pot'), 0, 120);
+    const urlBlack = num(p.get('black'), 30, 70);
     const black = urlBlack !== null ? urlBlack : fromSaved('black', 30, 70);
-    const pot = urlPot !== null ? urlPot : fromSaved('pot', 0, 120);
     return {
       on: (urlMode || savedMode || 'full') === 'half',
       black: black !== null ? black : 50,
-      potMs: Math.round((pot !== null ? pot : 3) * 60000),
-      lock: { mode: urlMode !== null, black: urlBlack !== null, pot: urlPot !== null },
+      lock: { mode: urlMode !== null, black: urlBlack !== null },
     };
   }
   /** 只看網址（沒有後台的設定時） */
   function halfOptions(p) {
     const o = displayOptions(p, null);
-    return { on: o.on, black: o.black, potMs: o.potMs };
+    return { on: o.on, black: o.black };
   }
   /** 後台的設定 d 比手上的版本 v 新嗎（CDN 可能回舊的一份；v 是後台存的時間，一定越來越大） */
   function newerDisplay(d, v) {
     return Boolean(d) && typeof d === 'object' && (d.mode === 'full' || d.mode === 'half') &&
       typeof d.v === 'number' && isFinite(d.v) && d.v > v;
   }
-  const HALF_PEEK_MS = 12000;   // 定時浮上來停多久（從開始浮算）
-  const HALF_POUR_HOLD_MS = 4600;   // 倒茶：壺擺正、放大回來（POUR_AT.done）之後才沉下去、歌紙才回來
+  const HALF_POUR_HOLD_MS = 4600;   // 倒茶：壺擺正、放大回來（POUR_AT.done）之後才縮回角落、歌紙才回來
   // 歌紙一定放得夠久：一首歌一字一字浮現完以後（歌紙只是回來、沒換歌就從回來算）至少再放這麼久，茶壺才可以再浮上來。
-  // 這段時間精靈開始寫下一首，就只在右下角貼「精靈正在……」的紙條（歌照樣讀得到），等時間到了茶壺才浮上來；
-  // 新的一首寫好了也先等著，時間到了才浮上來倒茶、沉下去、一字一字浮現
+  // 這段時間精靈開始寫下一首，就只在右下角貼「精靈正在……」的紙條、角落的茶壺加熱（歌照樣讀得到），等時間到了茶壺才浮上來；
+  // 新的一首寫好了也先等著，時間到了才浮上來倒茶、縮回角落、一字一字浮現
   const HALF_READ_MS = 12000;
   /**
-   * 茶壺要不要浮在上面。s = { finale, up, sink, gen, pour, pourWait, leaves, peekUntil, now, readUntil }
-   * 放定稿時不浮（歌手在看歌詞）；倒完茶一定先沉下去（剛倒的那一首要先上歌紙）；倒茶中一定浮著；
-   * 寫歌、等著倒茶、新葉子等著落下、「浮上來看一下」：已經浮著就繼續浮，還沒浮的要等歌紙放夠久（readUntil）才浮
+   * 茶壺要不要浮上來（放大蓋在歌紙上）。s = { finale, up, dock, gen, pour, pourWait, now, readUntil }
+   * 只有精靈寫歌（gen）、寫好了等著倒茶（pourWait）、倒茶中（pour）才浮；平常縮在角落（不再定時浮、新葉子也不讓它浮）。
+   * 放定稿時不浮（歌手在看歌詞）；倒完茶一定先縮回去（dock：剛倒的那一首要先上歌紙）；倒茶中一定浮著；
+   * 寫歌、等著倒茶：已經浮著就繼續浮，還沒浮的要等歌紙放夠久（readUntil）才浮
    */
   function halfWant(s) {
-    if (s.finale || s.sink) return false;
+    if (s.finale || s.dock) return false;
     if (s.pour) return true;
-    const reason = s.gen || s.pourWait || s.leaves || s.now < s.peekUntil;
-    return Boolean(reason) && (s.up || s.now >= s.readUntil);
-  }
-  /** 定時浮上來的時候到了沒：從上一次沉下去（或開頁）算 potMs，也要等歌紙放夠久；放定稿、正在浮著時不算 */
-  function halfPeriodicDue(s) {
-    return s.potMs > 0 && !s.up && !s.finale && s.now - s.downAt >= s.potMs && s.now >= s.readUntil;
-  }
-  /** 新葉子落進茶裡要多久：一片 2.2 秒、每多一片晚 0.5 秒（renderPot 的落下動畫） */
-  function leafDropMs(fresh) {
-    return 2200 + Math.max(0, fresh - 1) * 500;
-  }
-  /** 新葉子落進來時浮多久：浮上來＋最後一片落完＋停 3 秒，7–14 秒 */
-  function leafPeekMs(fresh, riseMs) {
-    return Math.min(14000, Math.max(7000, riseMs + leafDropMs(fresh) + 3000));
+    return Boolean(s.gen || s.pourWait) && (s.up || s.now >= s.readUntil);
   }
   // ---------- 右半邊的參數到這裡
   // 換版面（html.half、--black）在樣式表後面那一小段 script 就做了，不等這裡
@@ -860,14 +956,13 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     const o = displayOptions(params, saved);
     HALF.on = o.on;
     HALF.black = o.black;
-    HALF.potMs = o.potMs;
   })();
   // GET /api/central 的 display（後台設定過才有）：比手上的新才收，記在這台（重新整理、重開投影機也照它），等著換上去
   function takeDisplay(d) {
     if (DEMO || !newerDisplay(d, displayV)) return;
     displayV = d.v;
     try {
-      localStorage.setItem(DISPLAY_KEY, JSON.stringify({ mode: d.mode, black: d.black, pot: d.pot, v: d.v }));
+      localStorage.setItem(DISPLAY_KEY, JSON.stringify({ mode: d.mode, black: d.black, v: d.v }));
     } catch (e) { /* 存不了就只換這一次 */ }
     pendingDisplay = displayOptions(params, d);
     applyDisplay();
@@ -1120,6 +1215,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
 
   // ---------- 輪詢 ----------
   let timer = 0, busy = false, postBlockedUntil = 0, waitUntil = 0, waitSince = 0, lastFetchAt = 0, shownAt = 0, lastPostAt = 0;
+  let peekFor = 0, peekNow = false;
 
   function schedule(ms) {
     clearTimeout(timer);
@@ -1140,6 +1236,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   function rotate() {
     const n = potSongs(cycle().start).length;
     if (HALF.on && half.held) return;   // 只放右半邊：還有一首等著上歌紙（茶壺浮著、等著倒茶），先不往下換，不然剛泡好的那首會被跳過
+    if (HALF.on && brush && brush.busy()) return;   // 左上還在用毛筆寫這一首：寫完再換，左邊寫的和右邊歌紙上的才對得上
     if (n < 2 || Date.now() - shownAt < TICK_MS - 2000) return;
     view.showIdx = (view.showIdx + 1) % n;
   }
@@ -1150,11 +1247,14 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     busy = true;
     const began = Date.now();
     let arrived = false;
+    const peeking = peekNow;
+    peekNow = false;
     try {
-      if (waitUntil || Date.now() - lastFetchAt >= TICK_MS - 1000) {
-        lastFetchAt = Date.now();
+      if (peeking || waitUntil || Date.now() - lastFetchAt >= TICK_MS - 1000) {
+        if (!peeking) lastFetchAt = Date.now();
         const data = await api.get();
         const got = take(data);
+        if (data && typeof data.nextAt === 'number') peekAt(data.nextAt);
         arrived = got.arrived;
         setConn('ok');
         if (got.current && data.generating === true) {
@@ -1162,7 +1262,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
         } else if (waitUntil && (Date.now() > waitUntil || (got.current && data.generating === false && Date.now() - waitSince > STALE_MS))) {
           stopWaiting();    // 別台沒寫成（或鎖過期了）
         }
-        if (data.due === true && !view.generating && Date.now() >= postBlockedUntil) {
+        if (!peeking && data.due === true && !view.generating && Date.now() >= postBlockedUntil) {
           render();
           arrived = (await generate()) || arrived;
         }
@@ -1176,9 +1276,23 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
       render();
       // 下一次從這次開始（這次有請寫歌就從請的那一刻）算 30 秒：寫歌花的時間不會讓節奏拖慢，
       // 下一次也剛好過了 postBlockedUntil（兩次請寫歌至少隔 30 秒）
-      const anchor = Math.max(began, lastPostAt);
+      const anchor = peeking ? Math.max(lastFetchAt, lastPostAt) : Math.max(began, lastPostAt);
       schedule(waitUntil ? WAIT_POLL_MS : Math.max(1000, anchor + TICK_MS - Date.now()));
     }
+  }
+
+  // 觀眾的詞過了 15 秒（nextAt）就多問一次：同一個 nextAt 只排一次；分頁看不到時不問（切回來會馬上 tick）
+  function peekAt(nextAt) {
+    if (!isFinite(nextAt) || nextAt === peekFor) return;
+    peekFor = nextAt;
+    const wait = Math.min(Math.max(nextAt - Date.now(), 0), 20000);   // 伺服器與這台的時鐘差太多也最多等 20 秒
+    for (const d of PEEK_AFTER_MS) setTimeout(peek, wait + d);
+  }
+  function peek() {
+    if (document.hidden) return;
+    if (busy) { setTimeout(peek, 1500); return; }
+    peekNow = true;
+    tick();
   }
 
   // 請精靈寫一首（把等著的詞寫進去）→ 有沒有來一首新歌
@@ -1231,15 +1345,15 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   });
 
   // ---------- 畫面 ----------
-  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null };
+  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null, brushKey: null };
 
   function render() {
-    if (HALF.on) renderPot();   // 只放右半邊：先看有沒有新葉子要讓茶壺浮上來（茶壺浮著時歌先不換）
     renderCycle();
     renderSong();
     renderPot();
     renderConjure();
     renderFoot();
+    if (HALF.on) leftSync();   // 左下的葉子跟著這一壺的詞
     if (HALF.on) renderHalf();
     applyDisplay();   // 後台換了版面：倒完茶才換
   }
@@ -1319,10 +1433,13 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
       box.append(empty);
       return;
     }
+    // 一首歌（不是定稿、不是空的）：只放右半邊時排成上面大字的歌、下面小字的註解（.notes）；一般版面看起來和以前一樣
+    box.classList.add('poem');
     if (!reduced()) box.classList.add('reveal');
     box.append(brewsRow(list.length, idx));
     const song = c.song;
     const lines = song.lines.slice(0, 4);
+    if (HALF.on && latest) brushSong(c, lines);   // 只放右半邊：剛泡好的這一首，左上角同時一句一句寫出來（同一首只寫一次）
     // 押韻的句子（四句同韻或前二後二）；舊的紀錄沒有 rhymingLines 就照以前標第 1、2、4 句。
     // 前二後二的第 3、4 句是另一組韻，畫綠圈（同手機）
     const rhymeSet = Array.isArray(song.rhymingLines) ? new Set(song.rhymingLines) : null;
@@ -1392,7 +1509,9 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     box.append(ol);
     box.style.setProperty('--end', t.toFixed(2) + 's');
 
-    if (song.translation) box.append(el('p', 'translation after', song.translation));
+    // 翻譯、參考、觀眾的詞：小字的註解（一般版面 .notes 是 display: contents，和以前一樣排在歌下面）
+    const notes = el('div', 'notes');
+    if (song.translation) notes.append(el('p', 'translation after', song.translation));
     const meta = el('p', 'meta after');
     if (c.reference && c.reference.title) meta.append(el('span', 'ref', `參考：〈${c.reference.title}〉`));
     const used = usedWords(c.wordsUsed);
@@ -1401,7 +1520,8 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
       u.append(el('i', 'swatch'), document.createTextNode('來自觀眾的詞：' + used.join('、')));
       meta.append(u);
     }
-    if (meta.childNodes.length) box.append(meta);
+    if (meta.childNodes.length) notes.append(meta);
+    if (notes.childNodes.length) box.append(notes);
     fitSong();
 
     $('#live').textContent = `${latest ? '剛泡好的相褒歌' : `這壺的第 ${idx + 1} 泡`}${song.title ? '〈' + song.title + '〉' : ''}：` +
@@ -1713,8 +1833,6 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   }
   function renderPot() {
     const cyc = cycle();
-    // 只放右半邊：有新葉子、茶壺還沒浮好，就先讓茶壺浮上來，葉子數、茶色、葉子都等浮好了才換（大家看得到葉子落進去）
-    if (HALF.on && halfWaitLeaves(leafKeys(potWords(cyc.start).slice(0, LEAF_MAX)))) return;
     const n = leafCount(cyc.start);
     // 只放右半邊：剛泡好的那一泡還沒倒進杯子以前，「已經泡出 N 泡歌」先不算它
     const brews = potSongs(cyc.start).length - (HALF.on && halfUnpoured() ? 1 : 0);
@@ -1762,6 +1880,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     // 越舊的畫在越下面，最新的蓋在最上面
     host.replaceChildren(...nodes.slice().reverse());
     if (reduced() || typeof Element.prototype.animate !== 'function') return;
+    if (HALF.on && !half.up) return;   // 只放右半邊：茶壺縮在角落時葉子安靜地換上去（新葉子落在左邊的葉子區，不在這裡落）
     // 新葉子從壺口落下、沉進茶裡
     fresh.forEach((node, i) => {
       node.querySelector('.drop').animate([
@@ -1809,15 +1928,16 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     if (on) $('#live').textContent = '精靈正在把葉子泡成下一泡歌。';
   }
 
-  // ---------- 只放右半邊（?half=right）：茶壺平常收在下面，三種時候浮上來蓋住歌紙 ----------
-  //   定時（?pot 分鐘一次，停 12 秒）、新葉子落進來（浮上來了葉子才落）、精靈寫歌（加熱、攪葉子，寫好了倒茶）；
-  //   沉下去以後歌紙回來，等著的歌才換、才一字一字浮現。放定稿時一律不浮。減少動態：不上下移動，改成淡入淡出。
-  //   歌紙一定放得夠久（HALF_READ_MS）：這段時間裡不管哪一種都先等著，精靈寫歌只在右下角貼紙條
+  // ---------- 只放右半邊（?half=right）：茶壺平常縮在角落，只有精靈寫歌時浮上來蓋住歌紙 ----------
+  //   平常（DOCKED）：整塊茶壺縮成頁尾右下角的小徽章（computeDock 量好的 --dock），不蓋到歌；精靈開始寫歌時在角落加熱。
+  //   精靈寫歌、寫好了等著倒茶（而且歌紙放夠久了）：浮上來（UP，加熱、攪葉子）→ 寫好了倒茶（pour）→ 倒完縮回角落（dock）、
+  //   歌紙回來，剛倒的那一首一字一字浮現。不再定時浮、新葉子也不讓它浮。放定稿時一律在角落。減少動態：直接換，不縮放。
+  //   歌紙一定放得夠久（HALF_READ_MS）：這段時間精靈寫歌只在右下角貼紙條、角落的茶壺加熱
   const half = {
-    up: false, upAt: 0, downAt: Date.now(), gen: false, peekUntil: 0, leaves: 0, dropUntil: 0, ready: false, held: false, timer: 0,
-    pourWait: false, pour: false, pourAt: 0, sink: false,   // 等著倒茶、倒茶中（幾點開始倒）、倒完了要先沉下去
+    up: false, upAt: 0, downAt: Date.now(), gen: false, held: false, timer: 0,
+    pourWait: false, pour: false, pourAt: 0, dock: false,   // 等著倒茶、倒茶中（幾點開始倒）、倒完了要先縮回角落
   };
-  // 和 CSS 的 html.half .pot-panel 轉場一樣長：等歌紙淡掉 0.3 秒＋浮上來 1.1 秒（減少動態：0.3 秒＋淡入 0.8 秒）
+  // 和 CSS 的 html.half .pot-panel 轉場一樣長：等歌紙淡掉 0.3 秒＋放大 1.1 秒（減少動態：歌紙淡掉 0.3 秒＋淡入 0.8 秒）
   const halfRiseMs = () => (reduced() ? 1100 : 1400);
   // 歌紙至少放到什麼時候：這首歌一字一字浮現完（--end）以後再 HALF_READ_MS；歌紙只是回來、沒換歌，從回來（浮現完）算
   function halfReadUntil() {
@@ -1829,80 +1949,42 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     const now = Date.now();
     const finale = cycle().finale;
     // 跟著畫面上的「寫歌中」（renderConjure 設的），不直接看 view.generating：寫好以後還要再問一次伺服器，
-    // 那段時間 view.generating 已經是 false、新歌還沒放上去，直接看它的話茶壺會先沉下去、再浮上來倒茶
+    // 那段時間 view.generating 已經是 false、新歌還沒放上去，直接看它的話茶壺會先縮回去、再浮上來倒茶
     const gen = shown.generating;
-    if (gen && !half.gen) half.peekUntil = 0;   // 要寫歌了：本來「浮上來看一下」的併進寫歌，寫完（倒完茶）才沉
     half.gen = gen;
-    if (half.sink && !half.up) half.sink = false;
-    if (finale) {                               // 定稿放完才開始算下一次定時浮、歌紙放多久
-      half.downAt = now;
-      half.leaves = 0;
-    }
+    if (half.dock && !half.up) half.dock = false;
+    if (finale) half.downAt = now;              // 定稿放完才開始算歌紙放多久
     const readUntil = halfReadUntil();
-    if (halfPeriodicDue({ potMs: HALF.potMs, up: half.up, finale, downAt: half.downAt, now, readUntil })) half.peekUntil = now + HALF_PEEK_MS;
-    const want = halfWant({
-      finale, up: half.up, sink: half.sink, gen, pour: half.pour, pourWait: half.pourWait, leaves: half.leaves > 0,
-      peekUntil: half.peekUntil, now, readUntil,
-    });
+    const want = halfWant({ finale, up: half.up, dock: half.dock, gen, pour: half.pour, pourWait: half.pourWait, now, readUntil });
     if (want !== half.up) {
       half.up = want;
       $('#stage').classList.toggle('pot-up', want);
       clearTimeout(half.timer);
       if (!want) {
         half.downAt = now;
-        half.sink = false;
-        half.peekUntil = 0;
+        half.dock = false;
         renderSong();   // 歌紙回來：浮著的時候輪到的歌（或剛倒好的那一泡）現在才換上去、一字一字浮現
         return;
       }
       half.upAt = now;
-      if (half.leaves && !gen) half.peekUntil = Math.max(half.peekUntil, now + leafPeekMs(half.leaves, halfRiseMs()));
-      half.timer = setTimeout(renderHalf, halfRiseMs() + 30);   // 浮好了再來：等著的葉子落下、等著的倒茶開始
+      half.timer = setTimeout(renderHalf, halfRiseMs() + 30);   // 浮好了再來：等著的倒茶開始
     }
     if (!half.up || now < half.upAt + halfRiseMs()) return;
-    if (half.leaves) renderPot();               // 葉子現在落下（halfWaitLeaves 放行、記下落完的時間）
-    if (half.pourWait && now < half.dropUntil) {
-      clearTimeout(half.timer);                 // 葉子還在往下落：落完了才倒茶
-      half.timer = setTimeout(renderHalf, half.dropUntil - now + 30);
-    } else if (half.pourWait) {
+    if (half.pourWait) {
       half.pourWait = false;
       half.pour = true;
       half.pourAt = now;
-      pour();                                   // 倒完（pour 裡的計時）叫 halfPoured，茶壺沉下去
+      pour();                                   // 倒完（pour 裡的計時）叫 halfPoured，茶壺縮回角落
     }
-  }
-  // 新葉子（不是開頁第一次拿到的那些）：茶壺還沒浮好就先浮上來，浮好了再讓葉子落下 → true（這次先不放葉子）
-  function halfWaitLeaves(keys) {
-    if (!half.ready) {
-      if (synced) half.ready = true;
-      return false;
-    }
-    // 新的在前面：前面連續幾片是畫面上還沒有的（後面舊的排不下被捨掉的不算）
-    const have = new Set(Array.from(document.querySelectorAll('#pot-leaves .pleaf'), (n) => n.dataset.key));
-    let fresh = 0;
-    while (fresh < keys.length && !have.has(keys[fresh])) fresh++;
-    if (!fresh || cycle().finale) {
-      half.leaves = 0;
-      return false;
-    }
-    const now = Date.now();
-    if (half.up && now >= half.upAt + halfRiseMs()) {
-      if (!reduced()) half.dropUntil = now + leafDropMs(fresh);
-      if (!half.gen) half.peekUntil = Math.max(half.peekUntil, now + leafPeekMs(fresh, 0));
-      half.leaves = 0;
-      return false;
-    }
-    half.leaves = fresh;
-    renderHalf();
-    return true;
   }
   // 剛泡好一泡（renderSong 發現的）：等歌紙放夠久、茶壺浮好了才倒茶（renderHalf）；這之前歌紙照樣放上一首
   function halfPour() {
     half.pourWait = true;
+    brushPrefetch();   // 倒茶前先拿筆畫資料（離寫字還有好幾秒）
   }
   function halfPoured() {
     half.pour = false;
-    half.sink = true;
+    half.dock = true;
   }
   // 剛泡好的那一泡還沒流進杯子
   function halfUnpoured() {
@@ -1913,11 +1995,35 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     half.held = key !== shown.songKey && (half.up || half.pourWait || half.pour || Date.now() < pourHoldUntil);
     return half.held;
   }
+  // 茶壺縮在角落的樣子（FLIP）：量出沒縮放時壺（#pot）和頁尾右下角那一格（.pot-dock）的位置，
+  // 算出把壺的中心移到格子中心、壺寬縮成格子寬的 transform，設在 #stage 的 --dock、--dock-origin（CSS 用）。
+  // 用 offsetLeft／offsetTop 一層一層加（版面上的位置，不受 transform 影響），量的時候不用拿掉縮放，也不會觸發轉場。
+  // 版面變了（換黑色寬度、視窗大小、頁尾變高）由 setupHalf 的 ResizeObserver 再量一次
+  function computeDock() {
+    const stage = $('#stage'), panel = $('.pot-panel'), pot = $('#pot'), slot = $('.pot-dock');
+    if (!stage || !panel || !pot || !slot) return;
+    const at = (node) => {
+      let x = 0, y = 0;
+      for (let n = node; n && n !== stage; n = n.offsetParent) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      return { x, y };
+    };
+    const p = at(panel), q = at(pot), s = at(slot);
+    const pw = pot.offsetWidth, sw = slot.offsetWidth;
+    if (!pw || !sw || !panel.offsetWidth) return;
+    const k = sw / pw;
+    const ox = q.x - p.x + pw / 2, oy = q.y - p.y + pot.offsetHeight / 2;   // 壺的中心（在 panel 裡）
+    const dx = s.x + sw / 2 - (q.x + pw / 2), dy = s.y + slot.offsetHeight / 2 - (q.y + pot.offsetHeight / 2);
+    stage.style.setProperty('--dock-origin', `${ox.toFixed(1)}px ${oy.toFixed(1)}px`);
+    stage.style.setProperty('--dock', `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(4)})`);
+  }
   // 後台換了版面（takeDisplay）：倒茶中、等著倒茶時先不換（不把倒茶切掉），之後每次 render 再看一次。
-  //   只換黑色區塊的寬度、茶壺多久浮一次 → 直接換（歌照寬度重新縮放）；
-  //   全螢幕 ↔ 右半邊 → 茶壺收回去、右半邊的狀態從頭來、紙條搬到該在的地方，目前這首在新的版面上重新浮現一次。
+  //   只換黑色區塊的寬度 → 直接換（歌照寬度重新縮放，茶壺的角落由 ResizeObserver 重新量）；
+  //   全螢幕 ↔ 右半邊 → 茶壺回到角落、右半邊的狀態從頭來、紙條搬到該在的地方，目前這首在新的版面上重新浮現一次。
   //   不重新整理頁面：按 F 的全螢幕重新整理就掉了，要有人在投影機前按鍵才回得來
-  let halfTicker = 0;
+  let halfTicker = 0, dockWatch = null;
   function applyDisplay() {
     const d = pendingDisplay;
     if (!d) return;
@@ -1926,34 +2032,48 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
     const root = document.documentElement;
     const widthChanged = d.on && HALF.on && d.black !== HALF.black;
     HALF.black = d.black;
-    HALF.potMs = d.potMs;
     if (d.on) root.style.setProperty('--black', d.black + 'vw');
     if (d.on === HALF.on) {
       if (widthChanged) fitSong();
+      filmPreviewDone();
       return;
     }
     clearTimeout(half.timer);
     Object.assign(half, {
-      up: false, upAt: 0, downAt: Date.now(), gen: false, peekUntil: 0, leaves: 0, dropUntil: 0, ready: synced, held: false, timer: 0,
-      pourWait: false, pour: false, pourAt: 0, sink: false,
+      up: false, upAt: 0, downAt: Date.now(), gen: false, held: false, timer: 0,
+      pourWait: false, pour: false, pourAt: 0, dock: false,
     });
     $('#stage').classList.remove('pot-up');
     HALF.on = d.on;
     root.classList.toggle('half', d.on);
+    filmSync();
     if (d.on) {
       setupHalf();
     } else {
       root.style.removeProperty('--black');
       $('.song-area').append($('#conjure'));   // 紙條回到歌紙上（原本的位置）
+      leftStop();                               // 左邊的葉子、毛筆字收掉（換回右半邊時葉子重新排好，寫過的歌不再寫）
     }
     $('#song').style.removeProperty('--fit');
     shown.songKey = null;                       // 目前這首在新的版面上重新浮現一次
     render();
+    filmPreviewDone();
   }
   function setupHalf() {
     // 「精靈正在把葉子泡成下一泡歌……」不跟著歌紙（茶壺浮上來時歌紙會淡掉）：搬到最外層，貼在右下角
     $('#stage').append($('#conjure'));
     if (!halfTicker) halfTicker = setInterval(() => { if (HALF.on) renderHalf(); }, 500);
+    // 茶壺縮在角落的位置：現在量一次，茶壺那一格或頁尾的大小變了再量（換黑色寬度、視窗大小、頁尾的字變多）。
+    // 剛開頁、剛換成右半邊：直接放在角落，不從中間飛過去
+    const panel = $('.pot-panel');
+    panel.style.transition = 'none';
+    computeDock();
+    void getComputedStyle(panel).transform;
+    requestAnimationFrame(() => requestAnimationFrame(() => { panel.style.transition = ''; }));
+    if (!dockWatch && typeof ResizeObserver === 'function') {
+      dockWatch = new ResizeObserver(() => { if (HALF.on) computeDock(); });
+      for (const n of [$('.pot-panel'), $('.foot'), $('#pot')]) dockWatch.observe(n);
+    }
   }
 
   function renderFoot() {
@@ -2015,6 +2135,483 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
       if (!('wakeLock' in navigator) || document.hidden || (wakeLock && !wakeLock.released)) return;
       wakeLock = await navigator.wakeLock.request('screen');
     } catch (e) { /* 不支援或不允許就算了 */ }
+  }
+
+  // ---------- 左邊的影片（js/stage-video.js 管存取；示範模式不放） ----------
+  // 工作人員在後台（/admin）選的影片存在這台瀏覽器的 IndexedDB（不上傳）；投影幕上按 V、或把影片檔拖進來也可以選。
+  // 只有右半邊版面、選了影片時，在左邊黑色區塊的上面循環播放（靠頂、和黑色區塊一樣寬、整支縮進去不裁切，最高 75vh）；全螢幕版面時停著、藏起來，換回來接著放。
+  // 沒選影片就是原本的全黑。換黑色寬度只改區塊大小，影片不會重頭放（filmSync 從不換 src）。
+  // 聲音：Chrome 要有人在這個視窗上按過一下才給出聲。先試有聲音的；不給就靜音放，左邊下方貼一張小紙條給工作人員，
+  // 按一下或按任一鍵（按 F 全螢幕也算）就有聲音。按過一次，這一頁之後換影片、換版面都不用再按；重新整理才要再按。
+  // 同一個瀏覽器的後台用 BroadcastChannel（SV.CHANNEL）調音量、靜音、即時預覽黑色寬度、看這裡的狀態；
+  // 預覽只在記憶體裡，不改 HALF.black、不寫 localStorage，後台 SV.PREVIEW_TTL_MS 沒再送就回到存好的寬度。
+  //   V：選影片　M：靜音／開聲音　任一鍵或按一下：開聲音（沒被擋就沒事）
+  const SV = window.XB && window.XB.stageVideo;
+  const BLACK_LOCK = displayOptions(params, null).lock.black;   // 網址有 ?black：這台不跟著後台的預覽變
+  let film = null;   // 示範模式、沒有 js/stage-video.js 時一直是 null（下面每個函式都先看它）
+  function filmInit() {
+    if (DEMO || !SV) return;
+    let snd = { volume: 1, muted: false };
+    try {
+      snd = SV.soundOf(localStorage.getItem(SV.SOUND_KEY));
+    } catch (e) { /* 用預設 */ }
+    const f = {
+      box: $('#film'), video: $('#film-video'), tip: $('#film-tip'), note: $('#film-note'), pick: $('#film-pick'),
+      url: '', meta: null, stored: false, loading: false, saving: null, error: null,
+      blocked: false, soundOk: false, wantPause: false, retried: false, lastT: 0, loadSeq: 0, playSeq: 0,
+      preview: null, previewAt: 0, shown: HALF.on ? HALF.black : null, chan: null, snd,
+      id: 's-' + Math.random().toString(36).slice(2, 10), noteTimer: 0,
+      gone: false, unblockedBy: null, resumes: [],
+    };
+    const v = f.video;
+    v.volume = snd.volume;
+    v.muted = snd.muted;
+    film = f;
+    v.addEventListener('timeupdate', () => { film.lastT = v.currentTime; });
+    for (const t of ['play', 'playing', 'volumechange']) v.addEventListener(t, () => filmStatus());
+    v.addEventListener('pause', filmPaused);
+    v.addEventListener('error', filmError);
+    // 鍵盤的媒體鍵、Windows 的媒體控制：不准從外面停（投影幕上的影片一直放）；按「播放」就照版面放
+    try {
+      const ms = navigator.mediaSession;
+      if (ms && ms.setActionHandler) {
+        for (const a of ['pause', 'stop']) ms.setActionHandler(a, () => {});
+        ms.setActionHandler('play', () => filmSync());
+      }
+    } catch (e) { /* 不支援就算了：filmPaused 會接著放 */ }
+    // 這一頁看不到時 Chrome 可能停掉影片；看得到了再照版面放
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) filmSync(); });
+    try {
+      film.chan = new BroadcastChannel(SV.CHANNEL);
+      film.chan.onmessage = (e) => filmMsg(e.data);
+    } catch (e) { film.chan = null; }
+    // 第一次按（滑鼠、任一鍵）：開聲音。不擋事件，F 照樣全螢幕
+    window.addEventListener('pointerdown', filmGesture, true);
+    window.addEventListener('keydown', filmGesture, true);
+    document.addEventListener('keydown', filmKey);
+    film.pick.addEventListener('change', () => {
+      const f = film.pick.files && film.pick.files[0];
+      film.pick.value = '';
+      if (f) filmSave(f);
+    });
+    // 把檔案拖進投影幕：一定要擋掉預設（不然 Chrome 會離開投影幕、改開那個檔案）
+    const files = (e) => Boolean(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+    window.addEventListener('dragover', (e) => { if (files(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    window.addEventListener('drop', (e) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      const list = Array.from(e.dataTransfer.files || []);
+      const f = list.find(filmIsVideo);
+      if (f) filmSave(f);
+      else filmNote('這不是影片檔', 4000);
+    });
+    // 關掉、離開這一頁：先說再見，之後不再報狀態（關的時候影片會停一下，不要讓後台以為還開著）
+    window.addEventListener('pagehide', () => {
+      if (!film) return;
+      filmPost({ type: 'bye', id: film.id });
+      film.gone = true;
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted || !film) return;   // 從上一頁回來（bfcache）：又活過來了
+      film.gone = false;
+      filmSync();
+    });
+    setInterval(() => { filmBlack(); filmStatus(); }, SV.STATUS_MS);
+    filmLoad();
+  }
+  const filmIsVideo = (f) => SV.isVideoFile(f);
+  // 這一頁有人按過了（或 Chrome 本來就准有聲音地放，例如用 --autoplay-policy=no-user-gesture-required 開的）
+  const filmUnlocked = () => film.soundOk || Boolean(navigator.userActivation && navigator.userActivation.hasBeenActive);
+  function filmPost(msg) {
+    if (!film || !film.chan || film.gone) return;
+    try { film.chan.postMessage(msg); } catch (e) { /* 後台關了就算了 */ }
+  }
+  /**
+   * 影片自己停了（SV.pauseAction）：
+   *   Chrome 不准沒按過的頁面出聲 → 改回靜音接著放、貼紙條；
+   *   被外面停掉（媒體鍵、Windows 的媒體控制…）→ 照原本的樣子接著放（十秒內停了五次以上就不再試，後台會看到「停住了」）
+   */
+  function filmPaused() {
+    const v = film.video;
+    const act = SV.pauseAction({
+      half: HALF.on, wantPause: film.wantPause, hasSrc: Boolean(v.getAttribute('src')) && film.box.classList.contains('on'),
+      hidden: document.hidden, muted: v.muted, unlocked: filmUnlocked(),
+    });
+    if (act === 'block') {
+      v.muted = true;
+      film.blocked = !film.snd.muted;
+      filmTip();
+      v.play().catch(() => {});
+    } else if (act === 'resume') {
+      const now = Date.now();
+      film.resumes = film.resumes.filter((t) => now - t < 10000);
+      if (film.resumes.length < 5) {
+        film.resumes.push(now);
+        setTimeout(() => {
+          if (film.video.paused && HALF.on && !film.wantPause && !document.hidden) filmPlay();
+        }, 250);
+      }
+    }
+    filmStatus();
+  }
+  function filmNote(text, ms) {
+    const n = film.note;
+    clearTimeout(film.noteTimer);
+    n.textContent = text;
+    n.hidden = !text;
+    if (ms) film.noteTimer = setTimeout(() => { n.hidden = true; }, ms);
+  }
+  function filmTip() {
+    if (!film) return;
+    film.tip.hidden = !(film.blocked && HALF.on && film.box.classList.contains('on'));
+  }
+  /** 報給後台的狀態（後台照 SV.statusText 寫成一句話） */
+  function filmStatus() {
+    if (!film) return;
+    const v = film.video;
+    const has = Boolean(v.getAttribute('src')) && film.box.classList.contains('on');
+    const m = film.meta;
+    filmPost({
+      type: 'status', id: film.id,
+      state: SV.filmState({
+        hasVideo: has, loading: film.loading, saving: film.saving != null, error: film.error, half: HALF.on,
+        paused: v.paused, muted: v.muted, blocked: film.blocked, volume: v.volume,
+      }),
+      error: film.error,
+      video: m ? {
+        id: m.id || null, name: m.name || '', size: m.size || 0,
+        duration: m.duration || (isFinite(v.duration) ? v.duration : 0), width: m.width || v.videoWidth, height: m.height || v.videoHeight,
+      } : null,
+      stored: film.stored || !m,
+      volume: film.snd.volume, muted: film.snd.muted,
+      half: HALF.on, black: film.shown != null ? film.shown : HALF.black, saved: HALF.black, preview: film.preview != null,
+      lock: BLACK_LOCK, t: v.currentTime || 0, view: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 }, fs: Boolean(document.fullscreenElement),
+      saving: film.saving,
+    });
+  }
+  /** 試著有聲音地放；Chrome 不准就靜音放、貼紙條（filmGesture 第一次按的時候開聲音） */
+  function filmPlay() {
+    const v = film.video;
+    if (!v.getAttribute('src') || !HALF.on) return;
+    film.wantPause = false;
+    v.volume = film.snd.volume;
+    if (!film.blocked) v.muted = film.snd.muted;
+    const seq = ++film.playSeq;
+    const p = v.play();
+    if (!p || !p.then) return;
+    p.then(() => {
+      if (!v.muted) film.soundOk = true;
+      filmTip();
+      filmStatus();
+    }, (e) => {
+      if (seq !== film.playSeq || (e && e.name === 'AbortError')) return;   // 中途換了影片或停下來
+      if (e && e.name === 'NotAllowedError' && !v.muted) {
+        v.muted = true;
+        film.blocked = true;
+        filmTip();
+        v.play().then(() => filmStatus(), (e2) => {
+          if (e2 && e2.name === 'AbortError') return;
+          film.error = 'play';
+          filmStatus();
+        });
+        return;
+      }
+      film.error = 'play';
+      filmStatus();
+    });
+  }
+  /** 照版面放或停：右半邊 → 放；全螢幕 → 停（不換 src、不重新載入，換回右半邊從停的地方接著放） */
+  function filmSync() {
+    if (!film) return;
+    try {   // 在 applyDisplay 裡叫的：影片出事也不能讓版面換到一半
+      const v = film.video;
+      if (v.getAttribute('src')) {
+        if (!HALF.on) {
+          film.wantPause = true;
+          if (!v.paused) v.pause();
+        } else if (v.paused && film.box.classList.contains('on') && !document.hidden) {
+          filmPlay();
+        }
+      }
+      filmTip();
+      filmStatus();
+    } catch (e) { /* 左邊照舊（全黑或停著） */ }
+  }
+  function filmGesture(e) {
+    if (!film || !film.blocked) return;
+    const v = film.video;
+    film.blocked = false;
+    film.unblockedBy = e;   // 這一下是用來開聲音的：同一下按的 M 不再切回靜音（filmKey）
+    v.muted = film.snd.muted;
+    if (!v.muted) film.soundOk = true;
+    if (HALF.on && v.paused) filmPlay();
+    filmTip();
+    filmStatus();
+  }
+  function filmKey(e) {
+    if (!film || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.key === 'v' || e.key === 'V') film.pick.click();
+    else if ((e.key === 'm' || e.key === 'M') && film.unblockedBy !== e) filmSound({ volume: film.snd.volume, muted: !film.snd.muted });
+  }
+  /** 後台調的（或按 M）：記在這台，馬上照著做；沒人按過的頁面開不了聲音 → 先靜音、貼紙條 */
+  function filmSound(next) {
+    film.snd = { volume: next.volume, muted: next.muted };
+    try {
+      localStorage.setItem(SV.SOUND_KEY, JSON.stringify(film.snd));
+    } catch (e) { /* 只記在這一頁 */ }
+    const v = film.video;
+    v.volume = next.volume;
+    if (next.muted) {
+      v.muted = true;
+      film.blocked = false;
+    } else if (v.paused || !v.getAttribute('src')) {
+      v.muted = false;       // 還沒在放：放的時候（filmPlay）再看 Chrome 准不准
+      film.blocked = false;
+    } else if (v.muted) {
+      // 正在靜音放：直接開聲音試試。Chrome 准（有人按過、用 --autoplay-policy 開的、Chrome 自己記得這個網站常放影片）就有聲音；
+      // 不准的話 Chrome 會把影片停下來，filmPaused 改回靜音接著放、貼紙條（從別的視窗按不算有人在投影幕上按過）
+      film.blocked = false;
+      v.muted = false;
+      setTimeout(() => {
+        if (!v.paused && !v.muted) film.soundOk = true;
+        filmStatus();
+      }, 500);
+    }
+    filmTip();
+    filmStatus();
+  }
+  /** 讀出存好的影片換上去（開頁、後台換了影片） */
+  async function filmLoad() {
+    const seq = ++film.loadSeq;
+    film.loading = true;
+    film.error = null;
+    filmStatus();
+    let got = null;
+    try {
+      got = await SV.load();
+    } catch (e) {
+      if (seq !== film.loadSeq) return;
+      film.loading = false;
+      filmClear();
+      film.error = (e && e.code) || 'store';
+      filmStatus();
+      return;
+    }
+    if (seq !== film.loadSeq) return;
+    if (!got) {
+      film.loading = false;
+      filmClear();
+      filmStatus();
+      return;
+    }
+    filmUse(got.blob, got.meta, true);
+  }
+  function filmUse(blob, meta, stored) {
+    const v = film.video;
+    const old = film.url;
+    const url = URL.createObjectURL(blob);
+    Object.assign(film, { url, meta, stored, retried: false, error: null, loading: true, wantPause: true, lastT: 0 });
+    v.addEventListener('loadeddata', () => {
+      if (film.url !== url) return;
+      film.loading = false;
+      filmAspect(v.videoWidth, v.videoHeight);
+      film.box.classList.add('on');
+      filmSync();
+    }, { once: true });
+    v.src = url;
+    if (old) URL.revokeObjectURL(old);   // 已經換成新的網址：舊的那支（可能幾百 MB）馬上放掉，新的放不出來也一樣
+  }
+  /** 影片區的高度跟著影片的高寬比（CSS 的 --film-ar；沒有影片、大小不明就拿掉，照預設的 16:9） */
+  function filmAspect(w, h) {
+    const root = document.documentElement;
+    if (w > 0 && h > 0) root.style.setProperty('--film-ar', (h / w).toFixed(4));
+    else root.style.removeProperty('--film-ar');
+  }
+  /** 沒有影片：左邊回到全黑 */
+  function filmClear() {
+    const v = film.video;
+    film.loadSeq++;
+    film.wantPause = true;
+    film.box.classList.remove('on');
+    filmAspect(0, 0);
+    if (v.getAttribute('src')) {
+      v.removeAttribute('src');
+      v.load();
+    }
+    if (film.url) URL.revokeObjectURL(film.url);
+    Object.assign(film, { url: '', meta: null, stored: false, loading: false, error: null, blocked: false });
+    filmTip();
+  }
+  function filmError() {
+    const v = film.video;
+    if (!v.getAttribute('src') || !film.url) return;
+    if (!film.retried) {   // 重試一次：同一個網址重新載入，從壞掉的地方接著放
+      film.retried = true;
+      const url = film.url, t = film.lastT;
+      setTimeout(() => {
+        if (film.url !== url) return;
+        v.addEventListener('loadedmetadata', () => {
+          try { v.currentTime = t; } catch (e) { /* 算了 */ }
+          filmSync();
+        }, { once: true });
+        v.src = url;
+      }, 3000);
+      return;
+    }
+    film.error = v.error && v.error.code === 4 ? 'codec' : 'decode';
+    film.loading = false;
+    film.box.classList.remove('on');   // 回到全黑；觀眾看不到錯誤，後台看得到
+    filmAspect(0, 0);
+    filmTip();
+    filmStatus();
+  }
+  /** 投影幕上按 V、拖進來的檔案：存進這台瀏覽器；存不了就只放到這次關掉為止 */
+  async function filmSave(file) {
+    if (!film || film.saving != null) return;
+    if (!filmIsVideo(file)) return filmNote('這不是影片檔', 4000);
+    film.saving = 0;
+    filmNote('存影片 0%');
+    filmStatus();
+    let shownPct = 0;
+    try {
+      const meta = await SV.save(file, (p) => {
+        film.saving = p;
+        const pct = Math.floor(p * 100);
+        if (pct === shownPct) return;
+        shownPct = pct;
+        filmNote('存影片 ' + pct + '%');
+        filmStatus();
+      });
+      film.saving = null;
+      filmNote('影片存好了', 4000);
+      filmPost({ type: 'video', id: meta.id });
+      filmLoad();
+    } catch (e) {
+      film.saving = null;
+      const code = (e && e.code) || 'store';
+      if (code === 'store' || code === 'quota' || code === 'blocked') {
+        // .MOV 照 SV.save 的做法當 MP4 放（video/quicktime 有時候 Chrome 不認）
+        const blob = /\.mov$/i.test(file.name || '') ? file.slice(0, file.size, 'video/mp4') : file;
+        filmUse(blob, { id: null, name: file.name || '', size: file.size }, false);
+        filmNote('影片沒存進瀏覽器，只放到這次關掉為止', 8000);
+      } else {
+        filmNote(SV.errorText(code, e && e.info), 8000);
+      }
+      filmStatus();
+    }
+  }
+  /** 黑色寬度：預覽還有效就用預覽，不然用存好的（HALF.black）；變了才換，影片不重放 */
+  function filmBlack() {
+    if (!film) return;
+    if (!HALF.on) {
+      film.shown = null;
+      return;
+    }
+    if (pendingDisplay && film.preview != null) film.previewAt = Date.now();   // 套用的版面等倒完茶才換：預覽先撐著
+    const b = SV.shownBlack({ half: HALF.on, locked: BLACK_LOCK, saved: HALF.black, preview: film.preview, previewAt: film.previewAt, now: Date.now() });
+    if (b === film.shown) return;
+    if (b === HALF.black) film.preview = null;
+    film.shown = b;
+    document.documentElement.style.setProperty('--black', b + 'vw');
+    refit();
+    filmStatus();
+  }
+  /** 版面換好了（applyDisplay）：預覽收掉，現在照存好的 */
+  function filmPreviewDone() {
+    if (!film) return;
+    try {   // 在 applyDisplay 裡叫的
+      const moved = HALF.on && film.shown !== HALF.black;
+      film.preview = null;
+      film.shown = HALF.on ? HALF.black : null;
+      if (moved) refit();
+      filmStatus();
+    } catch (e) { /* 寬度照 applyDisplay 設好的 */ }
+  }
+  function filmMsg(data) {
+    const m = film && SV.parseMsg(data);
+    if (!m) return;
+    if (m.type === 'hello') {
+      filmStatus();
+    } else if (m.type === 'video') {
+      const cur = film.meta && film.stored ? film.meta.id : null;
+      if (m.id === null) {
+        filmClear();
+        filmStatus();
+      } else if (m.id !== cur) {
+        filmLoad();
+      }
+    } else if (m.type === 'sound') {
+      filmSound(m);
+    } else if (m.type === 'preview') {
+      if (!HALF.on || BLACK_LOCK) return filmStatus();
+      film.preview = m.black;
+      film.previewAt = Date.now();
+      filmBlack();
+      filmStatus();
+    } else if (m.type === 'preview-end') {
+      film.preview = null;
+      filmBlack();
+      filmStatus();
+    } else if (m.type === 'display') {
+      // 後台剛套用、存進伺服器的版面：同一個瀏覽器馬上換（不用等下一次 GET）
+      takeDisplay(m.display);
+      if (!pendingDisplay) filmPreviewDone();
+    }
+  }
+
+  // ---------- 左邊的葉子、毛筆字（js/stage-leaves.js、js/stage-brush.js；只放右半邊時才動，示範模式也有） ----------
+  // 影片底下到畫面底：觀眾送的詞（新 → 舊最多 40 個，GET /api/central 列出來的；伺服器那邊審過、晚 15 秒才列出來）
+  // 一個詞一片葉子，新來的從底下吐出來，漂著、互相彈開；工作人員拿掉的詞淡掉；超過 40 個時最舊的淡掉（LEAF_SCOPE 見下面）。
+  // 影片那一塊的左上角：剛泡好的那一首（倒完茶、歌紙回來時）一句一句用毛筆寫出來；開頁時目前這首寫一次（歌紙浮現 1.5 秒後）。
+  // 輪流放之前的歌、換版面重新浮現時不寫；放定稿、歌被撤下就寫完這一句停；換成全螢幕、分頁看不到時馬上收掉。
+  // 兩個都包在 try 裡：出任何事都不拖垮投影幕（最差是左下沒有葉子、左上不寫字）
+  // 'all'：最新的 40 個詞，不分壺（換壺、放定稿時葉子照樣留著，越送越擠）；'pot'：只放這一壺（一場 20 分鐘）的詞，換壺時一起淡掉、從頭來
+  const LEAF_SCOPE = 'all';
+  const SL = window.XB && window.XB.stageLeaves;
+  const SB = window.XB && window.XB.stageBrush;
+  let leaves = null, brush = null;
+  function leftInit() {
+    try {
+      if (SL) leaves = SL.create($('#leafbed'), { reduced });
+    } catch (e) { leaves = null; }
+    try {
+      if (SB) brush = SB.create($('#brush'), { reduced, keep: brushKeep });
+    } catch (e) { brush = null; }
+    document.addEventListener('visibilitychange', () => { if (document.hidden && HALF.on && brush) brush.stop(); });
+  }
+  function leftSync() {
+    if (!leaves || !synced) return;   // 第一次拿到伺服器的詞以前不排（不然第一批會被當成新來的一片一片吐出來）
+    try {
+      const start = cycle().start;
+      const words = (LEAF_SCOPE === 'pot' ? potWords(start) : view.words).slice(0, 40);
+      const keys = leafKeys(words);
+      leaves.sync(words.map((w, i) => ({ key: keys[i], text: w.han })), { pot: LEAF_SCOPE === 'pot' ? start : 0 });
+    } catch (e) { /* 左下照舊 */ }
+  }
+  function leftStop() {
+    try {
+      if (leaves) leaves.reset();
+      if (brush) brush.stop();
+    } catch (e) { /* 收不掉也不影響右邊 */ }
+  }
+  // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、不是放定稿、這首還在輪流清單裡（沒被撤下）
+  function brushKeep(key) {
+    return HALF.on && !document.hidden && !cycle().finale && rotation().some((c) => songKey(c) === key);
+  }
+  function brushSong(c, lines) {
+    const key = songKey(c);
+    if (!brush || key === shown.brushKey) return;
+    const first = shown.brushKey === null;
+    shown.brushKey = key;
+    try {
+      brush.write(key, lines, { delay: first ? SB.BRUSH.firstDelay : 0 });
+    } catch (e) { /* 不寫就算了 */ }
+  }
+  function brushPrefetch() {
+    try {
+      if (brush) brush.wind();   // 茶壺浮上來了：舊的那首寫完這一句就停，倒完茶從新的那首第一句寫
+      if (brush && view.central) brush.prefetch(view.central.song.lines);
+    } catch (e) { /* 寫的時候再拿 */ }
   }
 
   // ---------- 示範模式：假的 /api/central（同樣的回應格式，加上延遲） ----------
@@ -2161,6 +2758,7 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   decorate();
   setupPot();
   if (HALF.on) setupHalf();
+  leftInit();
   operator();
   keepAwake();
   render();
@@ -2168,6 +2766,11 @@ html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 
   const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitSong, 120); };
   window.addEventListener('resize', refit);
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
+  try {
+    filmInit();
+  } catch (e) {
+    film = null;   // 影片出事不能拖垮投影幕：左邊照原本的全黑
+  }
   // 等字型載好再放第一首（不然浮現到一半會換字型）
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsReady, wait(2500)]).then(tick);

@@ -5,6 +5,7 @@
 
 const { QUESTIONS, chipOf } = require('../../js/spirit-questions.js');
 const { blockedTerm } = require('./blocklist.js');
+const { songShown } = require('./glyphs.js');
 
 const MAX_ANSWER_CHARS = 40;
 // 觀眾（手機）的每個答案最多幾個字（空白不算）；選項最長 6 個字（照顧家人的人、16–24 歲…），碰不到
@@ -36,7 +37,7 @@ function cleanText(v) {
 /**
  * 觀眾的答案有沒有不能收的（手機用；實驗室不限）→ null，或 { code, question（題目 id）, max? }：
  *   answer_too_long  空白以外超過 10 個字（不截短，請觀眾自己改）
- *   blocked_answer   碰到不雅詞名單（blocklist.js）
+ *   blocked_answer   碰到不雅詞名單（blocklist.js 的觀眾模式：拆字、注音、符號、英文、簡體都看）
  * env：讀 SPIRIT_BLOCKED_WORDS，預設 process.env
  */
 function answerProblem(raw, env) {
@@ -46,7 +47,7 @@ function answerProblem(raw, env) {
     if (typeof v !== 'string') continue;
     const t = oneLine(v);
     if (Array.from(t.replace(/\s/g, '')).length > VISITOR_ANSWER_CHARS) return { code: 'answer_too_long', question: q.id, max: VISITOR_ANSWER_CHARS };
-    if (t && blockedTerm(t, env)) return { code: 'blocked_answer', question: q.id };
+    if (t && blockedTerm(t, env, { mode: 'visitor' })) return { code: 'blocked_answer', question: q.id };
   }
   return null;
 }
@@ -169,6 +170,7 @@ function topType(condition, top) {
  * 候選歌（opts.limit 首，預設 DEFAULT_LIMIT）：分數高的在前，同分以答案為種子打散；同一首歌收在兩本書時只留一首。
  * 留 opts.diverse 個位子（預設每 5 首留 1 個，至少 1 個）給「不是最主要類型」裡分數最高的歌（例如答案以愛情為主時的勞動歌），
  * 讓精靈也看得到不同的起興；這幾首照分數排在後面。
+ * 手機會顯示參考歌的歌名、第一段與整首的翻譯：裡面有字型畫不出來的字（glyphs.js）的歌不用。
  */
 function candidates(songs, condition, opts) {
   const o = opts || {};
@@ -177,7 +179,7 @@ function candidates(songs, condition, opts) {
   const recent = new Set(o.recent || []);
   const seed = condition.seed || '';
   const ranked = (songs || [])
-    .filter((s) => s.tags && s.tags.reference_ok === true)
+    .filter((s) => s.tags && s.tags.reference_ok === true && songShown(s, 0))
     .map((s) => ({ s, score: scoreSong(s, condition, recent), tie: fnv1a(seed + '|' + s.id) }))
     .sort((a, b) => b.score - a.score || a.tie - b.tie);
   // 去掉兩本書重複的歌，保留排名順序

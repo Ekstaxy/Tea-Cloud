@@ -15,6 +15,7 @@
 const { syllableInfo, splitSyllables } = require('./tailo-ext.js');
 const rr = require('./rhyme-rules.js');
 const { isBlockedWord } = require('./blocklist.js');
+const { renderable } = require('./glyphs.js');
 const { mandarinWords } = require('./mandarin.js');
 
 // 不收的字：粗話（潲）、借音字（鰱 tāi、臨 liam、限 ān、輪 lián、部 phō、橊 luî）、
@@ -39,11 +40,12 @@ function lyricOf(l) {
 }
 
 // 不收：BMP 以外的擴充字（𬦰、𨑨：手機可能顯示不出來，同 RHYME_SKIP 的 𠠝）；
-// 華語字詞（他、很、我們…）與「不」：系統指示叫精靈避開，押韻表與修正提示就不要列
+// 華語字詞（他、很、我們…）與「不」：系統指示叫精靈避開，押韻表與修正提示就不要列；
+// 手機與投影幕的字型畫不出來的字（glyphs.js；篰、箛）也不列
 function usable(han) {
   const chars = Array.from(han);
   return chars.length && chars.every((c) => isHan(c) && c.codePointAt(0) <= 0xffff) && !chars.some((c) => RHYME_SKIP.has(c))
-    && !isBlockedWord(han, NO_ENV) && !chars.includes('不') && !mandarinWords(han).length;
+    && !isBlockedWord(han, NO_ENV) && !chars.includes('不') && !mandarinWords(han).length && renderable(han);
 }
 
 function build(data) {

@@ -13,12 +13,14 @@
  *              answer 的 mine 另外帶 keys：三個答案各唱在哪個詞 [{ q, line, at, len, text } ×3] 或 null
  *              （手機挖空做「把字放回茶葉」的小遊戲；格式見 lib/spirit/duet.js 的 validMeetKeys）
  * 錯誤代碼見 MSG；手機照代碼換成自己的說法。
- *   answer 的 missing_answer、answer_too_long、blocked_answer 另外帶 question：第幾題（從 1 算，照 answers 的順序）。
+ *   answer 的 missing_answer、answer_too_long、blocked_answer 另外帶 question：第幾題（從 1 算，照 answers 的順序）；
+ *   blocked_answer 再帶 questions：有不適合的字的每一題（名單和精靈判斷的都是，一次列出來）。
  */
 'use strict';
 
 const duet = require('../lib/spirit/duet.js');
-const { createModel, describeError } = require('../lib/spirit/claude.js');
+const { createModel, describeError, SpiritError } = require('../lib/spirit/claude.js');
+const { shownProblem, duetShown } = require('../lib/spirit/check.js');
 const { createLimiter, createAdmission, createGate } = require('../lib/spirit/gate.js');
 const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
 const { createStore, defaultStore } = require('../lib/spirit/store.js');
@@ -103,7 +105,7 @@ function createHandler(opts) {
       if (!opener) return reply(res, 410, 'prev_gone');
       const role = duet.otherRole(opener.role);
       const got = duet.cleanMeetAnswers(v.answers, role, env);
-      if (got.problem) return reply(res, 400, got.problem, null, got.question ? { question: got.question } : null);
+      if (got.problem) return reply(res, 400, got.problem, null, got.question ? Object.assign({ question: got.question }, got.questions ? { questions: got.questions } : {}) : null);
       input = { mode: 'answer', role, prev: opener, answers: got.answers };
     } else {
       const problem = duet.sayProblem(v.say, env);
@@ -133,6 +135,9 @@ function createHandler(opts) {
       const result = await duet.composeDuet(input, {
         model, data: DATA, env, onEvent: send, deadline: Date.now() + TIME_BUDGET_MS, signal: aborter.signal,
       });
+      // 最後一道關：要給觀眾看的歌詞與白話再看一次不雅詞與畫不出來的字（只記欄位名稱，不記內容）
+      const field = shownProblem(duetShown(result), env);
+      if (field) throw new SpiritError('gate', { field });
       result.offerId = null;
       result.prev = input.prev ? duet.publicEntry(input.prev) : null;
       result.entryId = null;
@@ -149,8 +154,16 @@ function createHandler(opts) {
       }
       send({ stage: 'done', result });
     } catch (err) {
-      console.error(JSON.stringify({ spirit: 'duet_error', ...(aborter.signal.aborted ? { kind: 'client_closed' } : describeError(err)) }));
-      send({ stage: 'error', code: 'failed', message: MSG.failed });
+      // 精靈判斷觀眾的話不適合：照實告訴觀眾（answer 帶第幾題；log 只記題目，不記內容）
+      if (err && (err.code === 'blocked_answer' || err.code === 'blocked_say') && !aborter.signal.aborted) {
+        const question = err.detail && err.detail.question;
+        const questions = err.detail && err.detail.questions;
+        console.log(JSON.stringify(Object.assign({ spirit: 'screen', code: err.code, question: question || null }, questions ? { questions } : {})));
+        send(Object.assign({ stage: 'error', code: err.code, message: MSG[err.code] }, question ? { question } : {}, questions ? { questions } : {}));
+      } else {
+        console.error(JSON.stringify({ spirit: 'duet_error', ...(aborter.signal.aborted ? { kind: 'client_closed' } : describeError(err)) }));
+        send({ stage: 'error', code: 'failed', message: MSG.failed });
+      }
     }
     res.end();
   };

@@ -6,6 +6,10 @@
  */
 'use strict';
 
+// 第 i 個（0 起算）手機與投影幕字型畫得出來的 CJK 字（從 U+4E00 往後數；畫不出來的詞不收，見 lib/spirit/glyphs.js）
+const CJK_LIST = (() => { const g = require('../lib/spirit/glyphs.js'); const out = []; for (let c = 0x4e00; out.length < 200; c++) { const ch = String.fromCharCode(c); if (g.renderable(ch)) out.push(ch); } return out; })();
+const cjk = (i) => CJK_LIST[i];
+
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -412,7 +416,9 @@ test('offer → 上傳 → 再上傳同一個 offer 回 410；詞庫、累計數
   });
   assert.deepEqual(store.keys().sort(), [KEY.words, KEY.total, KEY.freq, KEY.pending, KEY.rev].sort(), 'offer 上傳後就刪掉');
   assert.equal(store.peek(KEY.rev), '1', '詞庫版本加一');
-  assert.deepEqual(store.peek(KEY.words).map((x) => Object.keys(JSON.parse(x)).sort()), [['at', 'han', 'mandarin', 'tailo']]);
+  // showAt：觀眾送的詞等 15 秒才上投影幕（at＋WORD_HOLD_MS）
+  assert.deepEqual(store.peek(KEY.words).map((x) => Object.keys(JSON.parse(x)).sort()), [['at', 'han', 'mandarin', 'showAt', 'tailo']]);
+  assert.equal(JSON.parse(store.peek(KEY.words)[0]).showAt - JSON.parse(store.peek(KEY.words)[0]).at, central.WORD_HOLD_MS);
   assert.deepEqual(store.peek(KEY.pending), ['雲霧'], '同時排進待寫（只存漢字）');
   assert.equal(store.peek(KEY.total), '1');
   assert.deepEqual([...store.peek(KEY.freq)], [['雲霧', 1]]);
@@ -504,7 +510,7 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
       song: null, wordsUsed: [], reference: null, at: null, recent: [], words: [], total: 0, rev: 0, pending: [], generating: false, due: false,
     });
 
-    for (let i = 0; i < 50; i++) await central.addWord(store, { han: '詞' + String.fromCharCode(0x4e00 + i), tailo: 'sû', mandarin: '詞' }, c.t + i);
+    for (let i = 0; i < 50; i++) await central.addWord(store, { han: '詞' + cjk(i), tailo: 'sû', mandarin: '詞' }, c.t + i);
     await pendingOnly(store, ['茶', '霧', '茶', '雲']); // 茶送了兩次：留最早的位置
     const record = { song: { title: '茶山', lines: clone(SONG_A.lines), translation: SONG_A.translation, rhyme: 'e' }, wordsUsed: ['透早', '雲'],
       reference: { id: CENTRAL_REFERENCES[0], title: '…' }, at: c.t, startedAt: c.t - 8000, n: 2 };
@@ -524,7 +530,7 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
     assert.equal(body.rev, 50, '送上 50 個詞，詞庫版本 50');
     assert.equal(central.STAGE_WORDS, 40, '茶壺最多放 40 片葉子');
     assert.equal(body.words.length, central.STAGE_WORDS, `最新 ${central.STAGE_WORDS} 個`);
-    assert.equal(body.words[0].han, '詞' + String.fromCharCode(0x4e00 + 49), '新的在前');
+    assert.equal(body.words[0].han, '詞' + cjk(49), '新的在前');
     assert.equal(body.total, 50);
     assert.deepEqual(body.song, record.song);
     assert.deepEqual(body.wordsUsed, ['透早', '雲']);
@@ -773,7 +779,7 @@ test('checkCentral：合格的歌通過；沒用到 wordsUsed 的詞、不是觀
   assert.ok(errs(['透早']).some((e) => e.includes('2–14 個')), '少於 2 個');
   assert.ok(errs([]).some((e) => e.includes('這次是 0 個')), 'wordsUsed 沒填');
   assert.ok(errs(['透早', '透早']).some((e) => e.includes('重複')));
-  const many = Array.from({ length: 15 }, (_, i) => '詞' + String.fromCharCode(0x4e00 + i));
+  const many = Array.from({ length: 15 }, (_, i) => '詞' + cjk(i));
   assert.ok(errs(many).some((e) => e.includes('這次是 15 個')), '多於 14 個');
   // 詞庫只有一個不同的詞時，用一個就夠
   assert.equal(checkCentral(centralOut(SONG_A, ['雲']), { data, offered: ['雲'], history: [], minUsed: 1 }).ok, true);
@@ -1407,12 +1413,13 @@ test('store：真的 @upstash/redis（攔下 fetch）送出去的指令：SET �
     assert.deepEqual(single(sent.pop()), ['zrange', 'xb:wordfreq', 0, 7, 'rev', 'withscores']);
 
     const state = await central.readState(s);
-    assert.deepEqual(state, { central: null, fail: null, total: 0, rev: 0, recent: [], locked: false, words: [], pending: [] });
+    assert.deepEqual(state, { central: null, fail: null, total: 0, rev: 0, recent: [], locked: false, words: [], pending: [], held: [] });
     assert.equal(sent.length, 0 + 1, 'GET /api/central 的狀態：一次往返');
     assert.deepEqual(sent.pop(), { path: '/pipeline', body: [
       // 後台選的投影幕版面（xb:stage:display）與撤下的歌（xb:central:dropped）也在同一個 MGET 裡：還是 3 個指令
       ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev', 'xb:stage:display', 'xb:central:dropped'],
-      ['lrange', 'xb:words', 0, central.STAGE_WORDS - 1],
+      // 多讀到 80 筆：還在等的觀眾詞很多時，已經上投影幕的詞照樣列得出來（再取最新的 40 個）
+      ['lrange', 'xb:words', 0, central.STAGE_WINDOW - 1],
       ['lrange', 'xb:words:pending', 0, 29],
     ] });
 
@@ -1579,12 +1586,12 @@ test('待寫的詞：送上來就排進去；讀的時候去重、留最早的�
   }
 
   const big = createMemoryStore();
-  for (let i = 0; i < 40; i++) await central.addWord(big, W('詞' + String.fromCharCode(0x4e00 + i)), i);
+  for (let i = 0; i < 40; i++) await central.addWord(big, W('詞' + cjk(i)), i);
   assert.equal(big.peek(KEY.pending).length, central.PENDING_MAX);
   const pending = (await central.readState(big)).pending;
   assert.equal(pending.length, 30);
-  assert.equal(pending[0], '詞' + String.fromCharCode(0x4e00 + 10), '太多時丟最舊的');
-  assert.equal(pending[29], '詞' + String.fromCharCode(0x4e00 + 39));
+  assert.equal(pending[0], '詞' + cjk(10), '太多時丟最舊的');
+  assert.equal(pending[29], '詞' + cjk(39));
   assert.equal(big.peek(KEY.words).length, 40, '詞庫照樣全收');
 });
 
@@ -1645,9 +1652,9 @@ test('generateCentral（tools/samples.js）：一首接一首，每首都帶最�
 });
 
 test('素材：一定要用的待寫詞不在最新 16 個或最常見的 8 個裡，就補在最後（附台羅與華語）', () => {
-  const all = Array.from({ length: 20 }, (_, i) => ({ han: '詞' + String.fromCharCode(0x4e00 + i), tailo: 'sû', mandarin: '詞' }));
+  const all = Array.from({ length: 20 }, (_, i) => ({ han: '詞' + cjk(i), tailo: 'sû', mandarin: '詞' }));
   all.push({ han: '茶芳', tailo: 'tê-phang', mandarin: '茶香' }); // 最舊的
-  const m = central.buildMaterial(all, [], ['茶芳', '詞' + String.fromCharCode(0x4e00)]);
+  const m = central.buildMaterial(all, [], ['茶芳', '詞' + cjk(0)]);
   assert.equal(m.length, 17);
   assert.deepEqual(m[16], { han: '茶芳', tailo: 'tê-phang', mandarin: '茶香', count: 1 });
   assert.deepEqual(central.buildMaterial(all, [], ['不在詞庫']).slice(-1), [{ han: '不在詞庫', tailo: '', mandarin: '', count: 1 }]);
@@ -1979,7 +1986,8 @@ test('投影端：「這次沒寫成」的提醒在新歌來了、或已經沒�
 
 test('投影端：計時從每一次開始時算（有請寫歌就從請的那一刻），不是寫完才算；閒置時也每 30 秒問一次', () => {
   assert.match(STAGE, /const began = Date\.now\(\);/);
-  assert.match(STAGE, /const anchor = Math\.max\(began, lastPostAt\);\s*schedule\(waitUntil \? WAIT_POLL_MS : Math\.max\(1000, anchor \+ TICK_MS - Date\.now\(\)\)\);/);
+  // 觀眾的詞到了（nextAt）多問的那一次（peeking）不算：照原本 30 秒的節奏
+  assert.match(STAGE, /const anchor = peeking \? Math\.max\(lastFetchAt, lastPostAt\) : Math\.max\(began, lastPostAt\);\s*schedule\(waitUntil \? WAIT_POLL_MS : Math\.max\(1000, anchor \+ TICK_MS - Date\.now\(\)\)\);/);
   assert.match(STAGE, /lastPostAt = Date\.now\(\);\s*postBlockedUntil = lastPostAt \+ TICK_MS;/, '下一次剛好過了兩次請寫歌的最短間隔');
   assert.ok(!/IDLE_FETCH_MS|每 60 秒/.test(STAGE), '沒有閒置時放慢');
 });
@@ -2027,9 +2035,9 @@ test('一首至少 10 個觀眾詞：centralTarget 照詞數與字數算；SPIRI
   assert.equal(centralTarget(['茶', '霧', '雲'], []), 3, '詞不到 10 個：全部用');
   assert.equal(centralTarget([], []), 0);
   // 都是兩個字的詞：10 個剛好 20 字；三個字的詞塞不下 10 個
-  const two = Array.from({ length: 12 }, (_, i) => '茶' + String.fromCharCode(0x4e00 + i));
+  const two = Array.from({ length: 12 }, (_, i) => '茶' + cjk(i));
   assert.equal(centralTarget(two, []), 10);
-  const three = Array.from({ length: 12 }, (_, i) => '茶山' + String.fromCharCode(0x4e00 + i));
+  const three = Array.from({ length: 12 }, (_, i) => '茶山' + cjk(i));
   assert.equal(centralTarget(three, []), Math.floor(CENTRAL_CHAR_BUDGET / 3), '觀眾詞最多占 20 個字');
   // 很長的一定要用的詞：一定算進去，不會因為字數變成 0
   assert.equal(centralTarget(['茶山的歌聲真好聽'], ['茶山的歌聲真好聽']), 1);
@@ -2082,3 +2090,97 @@ test('時間上限：只有手機的個人歌整個流程最多 20 秒、手機�
   // 剩不到 20 秒就不修：手機的預算是 20 秒，所以手機實際上不修正；中央、對褒照樣修
   for (const f of ['lib/spirit/compose.js', 'lib/spirit/duet.js']) assert.match(read(f), /\nconst REPAIR_MIN_MS = 20000;/, f);
 });
+
+/* ---------- 2026-12 試玩：存起來的歌也再濾一次；茶葉畫不出來的字 ---------- */
+
+test('存起來的中央歌（目前這首、輪流的之前幾首）翻譯或歌詞有不雅詞 → GET 看不到，due 變成 true（再寫一首）', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await seed(store, WORDS, c.t - 100000);
+  const bad = { song: Object.assign(clone(SONG_A), { translation: '一早上山採茶；兩個人做愛；心裡想說；送到你家。' }), wordsUsed: ['透早'], reference: null, at: c.t - 1000, startedAt: c.t - 2000, n: 3 };
+  const badOld = central.stageSong({ song: Object.assign(clone(SONG_B), { title: '男優的歌' }), wordsUsed: [], at: c.t - 90000 });
+  const good = central.stageSong({ song: clone(SONG_B), wordsUsed: [], at: c.t - 80000 });
+  await store.set(KEY.central, JSON.stringify(bad));
+  await store.set(KEY.recent, JSON.stringify([good, badOld]));
+  const s = central.publicState(await central.readState(store, c.t), c.t);
+  assert.equal(s.song, null);
+  assert.deepEqual(s.recent.map((r) => r.at), [good.at]);
+  assert.equal(s.due, true);
+});
+
+test('POST /api/word 的茶葉：投影幕的字型畫不出來的字 → 422，offer 留著可以改字再送', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  const offerId = await central.saveOffer(store, [], c.t);
+  await withServer({ '/api/word': wordApi.createHandler({ env: {}, store, now: c.now }) }, async (base) => {
+    const r = await postJson(base + '/api/word', { offerId, text: '𪜶' });
+    assert.equal(r.status, 422);
+    assert.deepEqual(await r.json(), { error: '這個字投影幕顯示不出來，請換一個字' });
+    const ok = await postJson(base + '/api/word', { offerId, text: '茶' });
+    assert.equal(ok.status, 200, 'offer 還在');
+    const bad = await postJson(base + '/api/word', { offerId: await central.saveOffer(store, [], c.t), text: '尻' });
+    assert.equal(bad.status, 422, '單獨的「尻」擋');
+  });
+  assert.equal(central.leafProblem('尻川'), null, '尻川是正常的台語');
+  assert.equal(central.leafProblem('依靠'), null);
+  assert.equal(central.leafProblem('自慰'), 'blocked');
+});
+
+/* ---------- 2026-12 修正（審查之後） ---------- */
+
+test('SPIRIT_WORD_HOLD_S：0–120 的整數秒才用（以前少一個反斜線，永遠是 15 秒）', async () => {
+  const c = clock();
+  for (const [v, want] of [['30', 30], ['0', 0], ['121', 15], ['abc', 15], [undefined, 15]]) {
+    const store = createMemoryStore({ now: c.now });
+    const offerId = await central.saveOffer(store, [], c.t);
+    const env = v === undefined ? {} : { SPIRIT_WORD_HOLD_S: v };
+    await withServer({ '/api/word': wordApi.createHandler({ env, store, now: c.now }) }, async (base) => {
+      const r = await postJson(base + '/api/word', { offerId, text: '茶' });
+      assert.equal(r.status, 200);
+      const body = await r.json();
+      assert.equal(body.holdS, want, `SPIRIT_WORD_HOLD_S=${v}`);
+      assert.equal(body.word.showAt === undefined ? 0 : body.word.showAt - body.word.at, want * 1000);
+    });
+  }
+});
+
+test('工作人員拿掉、取消的詞：2 小時內觀眾再送一樣的詞 → 422（offer 留著）；取消也記進 xb:words:removed', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, { han: '霧', tailo: 'bū', mandarin: '霧' }, c.t - 60000);
+  await central.removeWord(store, '霧', { now: c.t });
+  await withServer({ '/api/word': wordApi.createHandler({ env: {}, store, now: c.now }) }, async (base) => {
+    const offerId = await central.saveOffer(store, [{ han: '霧', tailo: 'bū', mandarin: '霧' }, { han: '茶', tailo: 'tê', mandarin: '茶' }], c.t);
+    const again = await postJson(base + '/api/word', { offerId, text: '霧' });
+    assert.equal(again.status, 422, '剛拿掉的字（茶葉）');
+    const pick = await postJson(base + '/api/word', { offerId, index: 0 });
+    assert.equal(pick.status, 422, '剛拿掉的詞（三選一）');
+    const held = await postJson(base + '/api/word', { offerId, text: '雲' });
+    assert.equal(held.status, 200, 'offer 一直留著');
+    // 取消還在等的「雲」：記進拿掉的詞，再送也不收
+    const r = await central.cancelWord(store, '雲', c.t + 2000);
+    assert.equal(r.cancelled, 1);
+    assert.ok(central.removedOf(await store.get(KEY.removed)).some((x) => x.han === '雲'));
+    const offer2 = await central.saveOffer(store, [], c.t + 3000);
+    assert.equal((await postJson(base + '/api/word', { offerId: offer2, text: '雲' })).status, 422);
+    c.add(central.REMOVED_BLOCK_MS + 5000);
+    const offer3 = await central.saveOffer(store, [], c.now());
+    assert.equal((await postJson(base + '/api/word', { offerId: offer3, text: '霧' })).status, 200, '過了 2 小時又可以送');
+  });
+});
+
+test('GET /api/central：等著的觀眾詞很多（超過 40 個）時，已經上投影幕的詞照樣列出來', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  for (let i = 0; i < 5; i++) await central.addWord(store, { han: cjk(i), tailo: '', mandarin: cjk(i) }, c.t - 100000 + i);
+  for (let i = 0; i < 45; i++) await central.addWord(store, { han: cjk(20 + i), tailo: '', mandarin: cjk(20 + i) }, c.t - 1000, { holdMs: 15000 });
+  const s = central.publicState(await central.readState(store, c.t), c.t);
+  assert.deepEqual(s.words.map((w) => w.han), [4, 3, 2, 1, 0].map(cjk));
+  assert.ok(s.nextAt > c.t);
+});
+
+test('茶葉：「干」不當「幹」（豆干、干焦、若干、相干收）；整片是不雅的一兩個字（屁股、老二、舔）不收', () => {
+  for (const t of ['豆干', '筍干', '干焦', '若干', '相干', '干貝', '依靠', '尻川', '茶']) assert.equal(central.leafProblem(t), null, t);
+  for (const t of ['干', '干你', '幹啦', '屁股', '老二', '內褲', '舔', '騷', '膦', '性感', '咪咪', '哭杯']) assert.equal(central.leafProblem(t), 'blocked', t);
+});
+

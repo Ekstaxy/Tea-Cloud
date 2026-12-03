@@ -15,6 +15,18 @@ const { checkSong, normalizeTailo } = require('./check.js');
 const { systemPrompt, userMessage, repairMessage } = require('./prompt.js');
 const { readReply, SpiritError, describeError } = require('./claude.js');
 const { nextStep, repairList, keepBest } = require('./score.js');
+const { shownPlace } = require('./glyphs.js');
+const { chipOf } = require('../../js/spirit-questions.js');
+
+/**
+ * 精靈判斷觀眾的答案不適合（schema 的 unsuitable：題目 id）→ 丟 SpiritError('blocked_answer', { question })；
+ * 只算觀眾真的有答、而且不是選項的答案（選項是固定的字，防精靈誤判）。不修正、不重試
+ */
+function screenAnswers(out, answers) {
+  const ids = out && Array.isArray(out.unsuitable) ? out.unsuitable : [];
+  const flagged = Object.keys(answers || {}).filter((id) => ids.includes(id) && !chipOf(id, answers[id]));
+  if (flagged.length) throw new SpiritError('blocked_answer', { question: flagged[0] });
+}
 
 const MAX_REPAIRS = 2;
 const CANDIDATES = DEFAULT_LIMIT;
@@ -100,7 +112,7 @@ function buildResult(pick, cands, attempts, step) {
       id: ref.id,
       title: ref.title,
       region: ref.region,
-      place: ref.place,
+      place: shownPlace(ref),
       singer: ref.singer,
       stanzas: ref.stanzas.slice(0, 1),
       translation: ref.translation,
@@ -189,6 +201,7 @@ async function compose(input, opts) {
       rescue(err, best, attempt, flow);
       return buildResult(best, cands, attempt, 'accept');
     }
+    screenAnswers(out, answers);
     const report = checkSong(out, ctx);
     if (trace) trace({ type: 'attempt', attempt, output: out, report });
     const { step, repairs, failCode } = decide(report, attempt, maxRepairs, o.deadline);

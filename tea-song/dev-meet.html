@@ -19,7 +19,7 @@
    開場 → 選採茶阿妹或阿哥 → 對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
    → 回答三個問題（題目卡下面「他唱了什麼？」可以再看一次對方的字卡）→ 等精靈 → 你的剪影從另一邊跳出來褒回去
    （一樣只留字卡；字卡正下面可以「把字卡存成圖片」，見 XB.meetCard）→ 寫一片茶葉送進茶壺（一定要送一片才往下走）
-   → 另一個畫面「玩完了！」：你寫的字、葉子落進茶壺了、請觀眾把這個畫面拿給現場的工作人員看；最下面再褒一首／從頭開始。
+   → 另一個畫面「玩完了！」：你寫的字、葉子送出去、等一下飄上大螢幕、請觀眾把這個畫面拿給現場的工作人員看；最下面再褒一首／從頭開始。
    同一頁，畫面全由 state → render() 決定。題目與開場的老歌都從 XB.meet 讀（js/meet.js、js/meet-openers.js），頁面裡不另外寫一份。
    ?demo=1（用 file: 開啟時自動）：回褒用內建的範例歌，不連伺服器；?demo=fast｜fail｜long｜nokeys；?role=妹｜哥；?nomotion=1；?opener=（指定第一首開場歌）。畫面上不出現「AI」。
    美術：見 ART-DIRECTION.md「摺過的展覽海報」。阿妹＝蜜桃粉、阿哥＝茶菁綠；唱歌的場景（.sc-*，前後有 scene 的記號）是平的單色剪影，
@@ -386,13 +386,17 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
   .chip[data-role="哥"]:hover { --fill: var(--green); }
 }
 .free { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.free label { font-size: 0.94rem; font-weight: 500; color: var(--ink-2); }
+/* 答案框是這一題的主角：點選項只是填進來，可以再改字，按「下一題」才往下 */
+.free label { font-size: 0.94rem; font-weight: 700; color: var(--ink); }
 .free-row { display: flex; gap: 8px; }
 .free-row input {
   flex: 1; width: 0; min-width: 0; min-height: 48px; box-sizing: border-box; padding: 10px 12px; border-radius: 0;
   font: inherit; font-size: 1rem; color: var(--ink);
-  background: transparent; border: 0; border-bottom: 2px solid var(--ink-2);
+  background: transparent; border: 0; border-bottom: 2px solid var(--ink);
 }
+/* 點了選項：答案框亮一下（只變底色，不動版面） */
+.free-row input.filled { animation: answer-filled 0.6s ease-out; }
+@keyframes answer-filled { from { background: var(--paper-2); } to { background: transparent; } }
 .free-row input::placeholder { color: var(--ink-2); opacity: 1; }
 .free-row input:focus-visible { outline-offset: 1px; }
 .free-row .btn { flex: none; padding-inline: 18px; }
@@ -803,7 +807,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 #leaf-status.is-error { color: var(--rose); font-weight: 700; border-left: 4px solid var(--rose); padding-left: 10px; }
 
 /* ---------- 玩完了（送出茶葉之後的另一個畫面）：標題是一張微歪的米白紙；你送出去的那片葉子（蜜桃粉的剪紙，上面是你寫的字）；
-   葉子落進茶壺了（茶褐底上的一行字，前面是茶壺的線稿）；給工作人員看的那一句（茶菁綠的剪紙、粗的墨色字，最顯眼）；最下面兩顆按鈕。
+   葉子送出去了（茶褐底上的一行字，前面是茶壺的線稿）；給工作人員看的那一句（茶菁綠的剪紙、粗的墨色字，最顯眼）；最下面兩顆按鈕。
    375×667 一個畫面放得下 ---------- */
 .done { align-items: center; text-align: center; gap: 16px; padding-top: max(24px, env(safe-area-inset-top, 0px)); }
 .done-h {
@@ -1045,7 +1049,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
     <p class="fine" id="leaf-status" aria-live="polite"></p>
   </section>
 
-  <!-- 玩完了：送出去的那片葉子（你寫的字）、葉子落進茶壺了、請觀眾把這個畫面拿給工作人員看；最下面再褒一首／從頭開始。
+  <!-- 玩完了：送出去的那片葉子（你寫的字）、葉子送出去、等一下飄上大螢幕、請觀眾把這個畫面拿給工作人員看；最下面再褒一首／從頭開始。
        標題與給工作人員看的那一句在頁面程式最上面的 STAFF_NOTE（要改字改那裡） -->
   <section class="screen done" id="done" aria-labelledby="done-h" hidden>
     <h2 class="done-h" id="done-h" tabindex="-1"></h2>
@@ -1456,8 +1460,8 @@ const CARD = XB.meetCard || null;   // 把字卡畫成圖（js/meet-card.js）�
 // 送出茶葉之後「玩完了」那個畫面：標題、給工作人員看的那一句（改成 '' 就不顯示那一樣）
 const STAFF_NOTE = { title: '玩完了！', body: '把這個畫面拿給現場的工作人員看領取茶葉。' };
 // 「玩完了」裡茶壺旁邊的那一句：送進去了；沒送進去（連兩次送不出去、這一葩的茶葉已經收不了：照樣到「玩完了」）
-const LEAF_IN = '你的葉子落進茶壺了，看看大螢幕上的茶壺';
-const LEAF_LOST = '這次葉子沒有送進茶壺。';
+const LEAF_IN = '你的葉子送出去了，等一下就會飄上大螢幕';
+const LEAF_LOST = '這次葉子沒有送上大螢幕。';
 // 存下來的字卡圖最下面那一行：展覽的名字（還在等策展確認）。改成 '' 就不畫這一行
 const CARD_FOOTER = '聽！來自坪林的聲音';
 // 填字（你褒回去的那一葩挖掉三個詞）：場景下面那一行、每片茶葉的按鈕名稱、螢幕報讀念的進度
@@ -1568,7 +1572,7 @@ const FIX_TEXT = {
 };
 /**
  * 錯誤行 → { message, fix, swap }。
- * fix＝要回去改的那一題 { index（第幾題，0 起算）, hint }；swap＝開場歌不見了，要換一首。
+ * fix＝要回去改的那一題 { index（第幾題，0 起算）, hint, more（blocked_answer 的 questions：之後幾題也要改，0 起算） }；swap＝開場歌不見了，要換一首。
  * count：這次問了幾題；max：答案最多幾個字
  */
 function errorOf(ev, count, max) {
@@ -1576,7 +1580,12 @@ function errorOf(ev, count, max) {
   if (Object.prototype.hasOwnProperty.call(FIX_TEXT, code)) {
     const t = FIX_TEXT[code];
     const n = Number(ev.question);
-    if (Number.isInteger(n) && n >= 1 && n <= count) return { message: t.message(n, max), fix: { index: n - 1, hint: t.hint(max) }, swap: false };
+    const all = Array.isArray(ev.questions) ? ev.questions.map(Number).filter((q) => Number.isInteger(q) && q >= 1 && q <= count) : [];
+    if (Number.isInteger(n) && n >= 1 && n <= count) {
+      const more = [...new Set(all)].filter((q) => q > n).sort((a, b) => a - b);
+      const message = more.length ? `第 ${[n].concat(more).join('、')} 題有不適合的字，請換個說法` : t.message(n, max);
+      return { message, fix: Object.assign({ index: n - 1, hint: t.hint(max) }, more.length ? { more: more.map((q) => q - 1) } : {}), swap: false };
+    }
     return { message: t.any(max), fix: null, swap: false };
   }
   const known = Object.prototype.hasOwnProperty.call(ERROR_TEXT, code);
@@ -2192,8 +2201,10 @@ function showQuestion(index, dir, hint) {
   render();
 }
 function next() {
-  if (state.index >= LAST) summon();
-  else showQuestion(state.index + 1, 'fwd');
+  if (state.index >= LAST) return summon();
+  const i = state.index + 1;
+  const f = (state.flags || []).find((x) => x.index === i && x.answer === answersList()[i]);
+  showQuestion(i, 'fwd', f ? f.hint : '');
 }
 function back() {
   if (state.phase !== 'q') return;
@@ -2202,10 +2213,15 @@ function back() {
   Object.assign(state, { phase: 'opener', step: 'card', fresh: false, hint: '' });
   render();
 }
+/**
+ * 點一個選項：只把它填進答案框（可以再改字，或改成自己寫），不換題——按「下一題」（submitFree）才往下。
+ * 不把焦點移到答案框：手機上會跳出鍵盤；要改字自己點答案框
+ */
 function choose(label) {
   if (state.phase !== 'q' || Date.now() < tapLock) return;
   state.answers[state.picked[state.index]] = label;
-  next();
+  const pane = $('#q-stage .q-pane:not(.leaving)');
+  if (pane && pane.fillAnswer) pane.fillAnswer(label);
 }
 function hintHere(text) {
   state.hint = text;
@@ -2243,7 +2259,7 @@ function summon() {
   const id = runId;
   const now = Date.now();
   Object.assign(state, {
-    phase: 'wait', hint: '',
+    phase: 'wait', hint: '', flags: [],
     wait: { stage: 'start', attempt: 0, startedAt: now, stageAt: now, from: 2, pct: 2, error: '', fix: null, swap: false },
   });
   drawn.phase = ''; // 「再試一次」也當成剛進來：捲回頂端、焦點移到訊息
@@ -2305,7 +2321,9 @@ function retry() {
 function editAnswers() {
   if (state.phase !== 'wait' || !state.wait || !state.wait.error) return;
   const fix = state.wait.fix;
-  if (fix) showQuestion(fix.index, 'back', fix.hint); // 伺服器退回的那一題，提示直接顯示在下面
+  // 伺服器退回的那一題，提示直接顯示在下面；同一次退回的後面幾題（more）記著，改到那一題時（答案還沒改）也顯示提示
+  if (fix) state.flags = (fix.more || []).map((i) => ({ index: i, hint: fix.hint, answer: answersList()[i] }));
+  if (fix) showQuestion(fix.index, 'back', fix.hint);
   else showQuestion(LAST, 'back');
 }
 /** 開場歌找不到了：換一首，重新聽、重新答 */
@@ -2546,7 +2564,7 @@ function renderIntro(entering) {
   window.scrollTo(0, 0);
   $('#intro-title').focus({ preventScroll: true });
 }
-/** 玩完了：你送出去的字、葉子落進茶壺了（或這次沒有送進去）、給工作人員看的那一句。一進來捲到最上面，焦點到標題 */
+/** 玩完了：你送出去的字、葉子送出去了（或這次沒有送進去）、給工作人員看的那一句。一進來捲到最上面，焦點到標題 */
 function renderDone(entering) {
   const L = state.leaf;
   const word = $('#done-word');
@@ -2813,7 +2831,6 @@ function markChips(pane, q) {
 function buildPane(q, i) {
   const pane = el('div', 'q-pane');
   const current = String(state.answers[q.id] || '');
-  const isChip = q.chips.some((c) => c.label === current);
 
   const head = el('div', 'q-head');
   const h = el('h2', 'q-text', q.prompt);
@@ -2824,6 +2841,7 @@ function buildPane(q, i) {
   const chips = el('div', 'chips');
   chips.setAttribute('role', 'group');
   chips.setAttribute('aria-labelledby', h.id);
+  const chipBtns = [];
   for (const c of q.chips) {
     const b = el('button', 'chip', c.label);
     b.type = 'button';
@@ -2831,12 +2849,13 @@ function buildPane(q, i) {
     b.setAttribute('aria-pressed', String(c.label === current));
     b.addEventListener('click', () => choose(c.label));
     chips.append(b);
+    chipBtns.push(b);
   }
 
   const form = el('form', 'free');
   form.noValidate = true;
   const inputId = 'free-' + i;
-  const label = el('label', null, `或自己寫（最多 ${FREE_MAX} 個字）：`);
+  const label = el('label', null, `你的答案（最多 ${FREE_MAX} 個字，點上面的詞也可以再改）：`);
   label.htmlFor = inputId;
   const row = el('div', 'free-row');
   const input = el('input');
@@ -2846,8 +2865,9 @@ function buildPane(q, i) {
   // 上限交給和伺服器同算法的計數與 submitFree
   input.autocomplete = 'off';
   input.enterKeyHint = i === LAST ? 'done' : 'next';
-  input.placeholder = '寫幾個字';
-  input.value = isChip ? '' : current;
+  input.placeholder = '點上面的詞，或自己寫';
+  // 點過的選項也在框裡：回到這一題時看得到、可以改
+  input.value = current;
   const hintId = 'hint-' + i;
   input.setAttribute('aria-describedby', hintId);
   const nextBtn = el('button', 'btn gold', i === LAST ? '請精靈回褒' : '下一題');
@@ -2865,11 +2885,32 @@ function buildPane(q, i) {
     count.classList.toggle('over', n > FREE_MAX);
   };
   recount();
-  meta.append(hint, count);
+  // 點了選項之後念給螢幕報讀聽（.hint 留給錯誤）
+  const said = el('span', 'sr-only');
+  said.setAttribute('aria-live', 'polite');
+  meta.append(hint, count, said);
+  // 選項只在框裡的字和它一模一樣時算按下去
+  const markPressed = () => {
+    const v = input.value.trim();
+    for (const b of chipBtns) b.setAttribute('aria-pressed', String(b.dataset.label === v));
+  };
   input.addEventListener('input', () => {
     recount();
+    state.answers[q.id] = input.value.trim();
+    markPressed();
     if (state.hint) { state.hint = ''; hint.textContent = ''; }
   });
+  /** 點了選項（choose）：填進框裡、亮一下、念出來；不換題 */
+  pane.fillAnswer = (text) => {
+    input.value = text;
+    recount();
+    markPressed();
+    if (state.hint) { state.hint = ''; hint.textContent = ''; }
+    input.classList.remove('filled');
+    void input.offsetWidth;   // 重新播一次亮一下的動畫
+    input.classList.add('filled');
+    said.textContent = `已填入「${text}」，可以直接改字，或按「${nextBtn.textContent}」`;
+  };
   input.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();

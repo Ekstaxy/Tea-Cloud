@@ -6,6 +6,10 @@
  */
 'use strict';
 
+// 第 i 個（0 起算）手機與投影幕字型畫得出來的 CJK 字（從 U+4E00 往後數；畫不出來的詞不收，見 lib/spirit/glyphs.js）
+const CJK_LIST = (() => { const g = require('../lib/spirit/glyphs.js'); const out = []; for (let c = 0x4e00; out.length < 200; c++) { const ch = String.fromCharCode(c); if (g.renderable(ch)) out.push(ch); } return out; })();
+const cjk = (i) => CJK_LIST[i];
+
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
@@ -312,7 +316,7 @@ test('密碼打錯的計數：Redis 讀不到時改用這個執行個體的記�
   });
 });
 
-test('POST 的格式：不是 application/json 415；超過 4 KB 413；壞 JSON、陣列、不認得的動作 400；GET 每分鐘 40 次、POST 30 次（記憶體計數）', async () => {
+test('POST 的格式：不是 application/json 415；超過 4 KB 413；壞 JSON、陣列、不認得的動作 400；GET 每分鐘 90 次、POST 30 次（記憶體計數）', async () => {
   const c = clock();
   const store = createMemoryStore({ now: c.now });
   await withServer(routes(store, c), async (base) => {
@@ -327,10 +331,11 @@ test('POST 的格式：不是 application/json 415；超過 4 KB 413；壞 JSON�
     assert.equal((await post(url, { action: '__proto__' })).status, 400);
     assert.equal((await post(url, { action: 'constructor' })).status, 400);
 
-    for (let i = 0; i < 40; i++) assert.equal((await get(url, { ip: '192.0.2.1' })).status, 200);
+    // 後台開著時每 5 秒（有詞在等、寫歌時 2 秒）讀一次：同一個網路兩三台也夠
+    for (let i = 0; i < adminApi.LIMITS.LIMIT.get.perMinute; i++) assert.equal((await get(url, { ip: '192.0.2.1' })).status, 200);
     assert.equal((await get(url, { ip: '192.0.2.1' })).status, 429);
-    for (let i = 0; i < 30; i++) assert.equal((await post(url, { action: 'songs' }, { ip: '192.0.2.2' })).status, 200);
-    const tired = await post(url, { action: 'songs' }, { ip: '192.0.2.2' });
+    for (let i = 0; i < 30; i++) assert.equal((await post(url, { action: 'songs' }, { ip: '198.51.100.2' })).status, 200);
+    const tired = await post(url, { action: 'songs' }, { ip: '198.51.100.2' });
     assert.equal(tired.status, 429);
     assert.deepEqual(await tired.json(), { error: '太頻繁了，請稍等' });
     c.add(61 * 1000);
@@ -426,7 +431,7 @@ test('add：待寫只給到 30 − 5 筆（留 5 個空位給觀眾，不把排�
   const c = clock();
   const store = createMemoryStore({ now: c.now });
   const room = 2;
-  for (let i = 0; i < central.PENDING_MAX - central.STAFF_ROOM_RESERVE - room; i++) await store.lpush(KEY.pending, '詞' + String.fromCharCode(0x4e00 + i));
+  for (let i = 0; i < central.PENDING_MAX - central.STAFF_ROOM_RESERVE - room; i++) await store.lpush(KEY.pending, '詞' + cjk(i));
   await withServer(routes(store, c), async (base) => {
     const url = base + '/api/admin';
     assert.equal((await (await get(url)).json()).room, room);
@@ -856,7 +861,7 @@ test('saveCentral：archive 最多 500 首（LPUSH＋LTRIM 0 499，和存歌同�
 test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來（次數、投影端那 40 個、工作人員給的）；8 個 Redis 指令', async () => {
   const c = clock();
   const store = createMemoryStore({ now: c.now });
-  for (let i = 0; i < 45; i++) await central.addWord(store, { han: '詞' + String.fromCharCode(0x4e00 + i), tailo: 'sû', mandarin: '詞' }, c.t - 100000 + i);
+  for (let i = 0; i < 45; i++) await central.addWord(store, { han: '詞' + cjk(i), tailo: 'sû', mandarin: '詞' }, c.t - 100000 + i);
   await central.addWord(store, WORDS[0], c.t - 50);
   await central.addWord(store, WORDS[0], c.t - 40);
   await pendingOnly(store, ['數念', '半暝', '雲']);
@@ -869,7 +874,7 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal(store.stats.commands - before, 8, '擋猜密碼 3（SET NX、INCR、MGET）＋狀態 5');
     assert.equal(r.headers.get('cache-control'), 'no-store');
     const s = await r.json();
-    assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'fail', 'fewWords', 'generating', 'log', 'next', 'now', 'pending', 'pendingMax',
+    assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'fail', 'fewWords', 'generating', 'held', 'log', 'next', 'now', 'pending', 'pendingMax',
       'recent', 'rev', 'room', 'roomReserve', 'song', 'top', 'total', 'wordMax', 'words'].sort());
     assert.equal(s.now, c.t);
     assert.equal(s.song, null);
@@ -886,15 +891,133 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal(s.total, 49);
     const by = Object.fromEntries(s.words.map((w) => [w.han, w]));
     assert.deepEqual(s.words.slice(0, 2).map((w) => w.han), ['平安', '茶'], '新的在前（同一次給的，後加的在前）');
-    assert.deepEqual(by['平安'], { han: '平安', tailo: by['平安'].tailo, count: 3, lastAt: c.t, onStage: true, staff: true, staffCount: 1 });
+    assert.deepEqual(by['平安'], { han: '平安', tailo: by['平安'].tailo, count: 3, lastAt: c.t, onStage: true, staff: true, staffCount: 1, heldUntil: 0 });
+    assert.deepEqual(s.held, [], '後台給的詞、以前的詞不用等');
     assert.equal(by['茶'].staff, true);
-    assert.equal(by['詞' + String.fromCharCode(0x4e00 + 44)].staff, false);
-    assert.equal(by['詞' + String.fromCharCode(0x4e00 + 44)].onStage, true);
-    assert.equal(by['詞' + String.fromCharCode(0x4e00)].onStage, false, '投影端只放最新 40 個');
+    assert.equal(by['詞' + cjk(44)].staff, false);
+    assert.equal(by['詞' + cjk(44)].onStage, true);
+    assert.equal(by['詞' + cjk(0)].onStage, false, '投影端只放最新 40 個');
     assert.equal(s.words.length, 47);
     assert.deepEqual(s.top[0], { han: '平安', count: 3 });
     assert.equal(s.top.length, 20);
     assert.equal(s.log.length, 1);
     assert.deepEqual(s.log[0], { act: 'add', words: ['茶', '平安'], at: c.t });
   });
+});
+
+/* ------------------------------------------------------------------ */
+/* 觀眾的詞先等 15 秒才上投影幕（2026-12 試玩：工作人員要來得及拿掉）      */
+/* ------------------------------------------------------------------ */
+
+const wordApiHold = require(path.join(ROOT, 'api', 'word.js'));
+
+test('觀眾的詞：/api/word 送上來 → 後台馬上看得到（倒數、可以取消）；投影端 15 秒後才看得到（words、pending、total、due），GET 一樣 3 個指令', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  const offerId = await central.saveOffer(store, WORDS.slice(0, 3), c.t);
+  const r = routes(store, c);
+  r['/api/word'] = wordApiHold.createHandler({ env: {}, store, now: c.now });
+  await withServer(r, async (base) => {
+    const sent = await fetch(base + '/api/word', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ offerId, index: 0 }) });
+    assert.equal(sent.status, 200);
+    const sb = await sent.json();
+    assert.equal(sb.holdS, 15);
+    const at = c.t;
+
+    let before = store.stats.commands;
+    let g = await (await fetch(base + '/api/central')).json();
+    assert.equal(store.stats.commands - before, 3);
+    assert.deepEqual(g.words, [], '還在等：投影端看不到');
+    assert.deepEqual(g.pending, []);
+    assert.equal(g.total, 0);
+    assert.equal(g.due, false, '只有在等的詞不寫歌');
+    assert.equal(g.nextAt, at + central.WORD_HOLD_MS, 'nextAt：什麼時候上投影幕（不帶是哪個詞）');
+
+    const a = await (await get(base + '/api/admin')).json();
+    assert.deepEqual(a.held, [{ han: '平安', at, showAt: at + 15000 }]);
+    assert.equal(a.words[0].heldUntil, at + 15000);
+    assert.equal(a.words[0].onStage, false);
+    assert.deepEqual(a.pending, ['平安'], '後台的待寫列出全部（含在等的）');
+    assert.deepEqual(a.next, [], '寫歌的順序只算看得到的');
+    assert.equal(a.total, 0);
+
+    c.add(14999);
+    assert.deepEqual((await (await fetch(base + '/api/central')).json()).words, []);
+    c.add(1);
+    before = store.stats.commands;
+    g = await (await fetch(base + '/api/central')).json();
+    assert.equal(store.stats.commands - before, 3);
+    assert.deepEqual(g.words.map((w) => w.han), ['平安']);
+    assert.deepEqual(g.pending, ['平安']);
+    assert.equal(g.total, 1);
+    assert.equal(g.due, true);
+    assert.ok(!('nextAt' in g));
+    const a2 = await (await get(base + '/api/admin')).json();
+    assert.deepEqual(a2.held, []);
+    assert.equal(a2.words[0].heldUntil, 0);
+    assert.equal(a2.words[0].onStage, true);
+  });
+});
+
+test('後台給的詞、以前沒有 showAt 的詞馬上看得到；寫歌的素材與一定要用的詞不含還在等的', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, WORDS[0], c.t - 60000);                     // 以前的詞（沒有 showAt）
+  await central.addStaffWords(store, '雲', c.t);                            // 後台給的
+  await central.addWord(store, WORDS[1], c.t, { holdMs: central.WORD_HOLD_MS });  // 觀眾剛送的：數念
+  const s = await central.readState(store, c.t);
+  assert.deepEqual(s.words.map((w) => w.han), ['雲', '平安']);
+  assert.deepEqual(s.pending, ['平安', '雲']);
+  assert.equal(s.total, 2);
+  const ctx = await central.prepareCentral(store, c.t + 5000);
+  assert.deepEqual(ctx.required, ['平安', '雲']);
+  assert.ok(!ctx.material.some((m) => m.han === '數念'), '素材不含還在等的詞');
+  const later = await central.prepareCentral(store, c.t + 15000);
+  assert.deepEqual(later.required, ['平安', '雲', '數念']);
+  assert.ok(later.material.some((m) => m.han === '數念'));
+});
+
+test('取消（cancel）：只拿掉還在等的那幾筆——詞庫、待寫、次數、累計數都回到沒送過的樣子，詞庫版本加一；已經上去的 409；更早送過的同一個詞留著', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, { han: '茶', tailo: 'tê', mandarin: '茶' }, c.t - 60000, { holdMs: 15000 });   // 一分鐘前送的：已經上去了
+  await central.addWord(store, { han: '霧', tailo: 'bū', mandarin: '霧' }, c.t - 30000, { holdMs: 15000 });
+  const before = { words: store.peek(KEY.words).slice(), pending: store.peek(KEY.pending).slice(), total: store.peek(KEY.total), freq: [...store.peek(KEY.freq)] };
+  await central.addWord(store, { han: '茶', tailo: 'tê', mandarin: '茶' }, c.t, { holdMs: 15000 });            // 又送一次茶：還在等
+  await central.addWord(store, { han: '幹部', tailo: 'kàn-pōo', mandarin: '幹部' }, c.t, { holdMs: 15000 });
+  const rev = Number(store.peek(KEY.rev));
+  await withServer(routes(store, c), async (base) => {
+    c.add(5000);
+    let r = await post(base + '/api/admin', { action: 'cancel', word: '幹部' });
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true, word: '幹部', cancelled: 1, total: 3 });
+    r = await post(base + '/api/admin', { action: 'cancel', word: '茶' });
+    assert.equal((await r.json()).cancelled, 1);
+    assert.deepEqual(store.peek(KEY.words), before.words, '詞庫回到沒送過的樣子');
+    assert.deepEqual(store.peek(KEY.pending), before.pending, '待寫只拿掉最新的那一筆茶（更早的那一筆留著）');
+    assert.equal(store.peek(KEY.total), before.total);
+    assert.deepEqual([...store.peek(KEY.freq)], before.freq);
+    assert.equal(Number(store.peek(KEY.rev)), rev + 2);
+    c.add(20000);
+    const g = await (await fetch(base + '/api/central')).json();
+    assert.ok(!g.words.some((w) => w.han === '幹部'));
+    assert.equal(g.words.filter((w) => w.han === '茶').length, 1);
+    const late = await post(base + '/api/admin', { action: 'cancel', word: '霧' });
+    assert.equal(late.status, 409);
+    assert.deepEqual(await late.json(), { error: '已經上投影幕了，要拿掉請按「拿掉」' });
+    const log = (await (await get(base + '/api/admin')).json()).log;
+    assert.ok(log.some((l) => l.act === 'cancel' && l.words[0] === '幹部'));
+  });
+});
+
+test('拿掉（remove）還在等的詞：累計數也扣掉（DECRBY）；記憶體 store 的 decrby', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, WORDS[0], c.t - 60000, { holdMs: 15000 });
+  await central.addWord(store, WORDS[0], c.t, { holdMs: 15000 });
+  assert.equal(store.peek(KEY.total), '2');
+  const r = await central.removeWord(store, '平安', { now: c.t + 1000 });
+  assert.equal(r.held, 1);
+  assert.equal(store.peek(KEY.total), '1', '還在等的那一筆像沒送過；已經上去的照舊算');
+  assert.equal(await store.decrby('x', 3), -3);
 });

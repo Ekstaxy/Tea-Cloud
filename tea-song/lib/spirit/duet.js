@@ -24,7 +24,7 @@
 const crypto = require('crypto');
 const { transformJSONSchema } = require('@anthropic-ai/sdk/lib/transform-json-schema');
 const DATA = require('./data.json');
-const { checkSong, issue, buildReport, normalizeTailo, splitParts, SPLIT_EXAMPLE, rhymeFields } = require('./check.js');
+const { checkSong, issue, buildReport, normalizeTailo, splitParts, SPLIT_EXAMPLE, rhymeFields, glyphIssue } = require('./check.js');
 const { shared, repairMessage } = require('./prompt.js');
 const { readReply, SpiritError } = require('./claude.js');
 const { acceptable, repairList, better, REPAIR_LEVELS } = require('./score.js');
@@ -34,6 +34,8 @@ const rindex = require('./rhyme-index.js');
 const { syllableInfo, splitSyllables } = require('./tailo-ext.js');
 const { blockedTerm, blockedInProse } = require('./blocklist.js');
 const { fnv1a, cleanAnswers, answerProblem } = require('./filter.js');
+const { chipOf } = require('../../js/spirit-questions.js');
+const { renderable, shownPlace, unrenderable } = require('./glyphs.js');
 const meet = require('../../js/meet.js');
 
 const ROLES = {
@@ -71,7 +73,7 @@ function sayProblem(raw, env) {
   if (typeof raw !== 'string' || !oneLine(raw)) return 'missing_say';
   const t = oneLine(raw);
   if (sayLength(t) > SAY_MAX) return 'say_too_long';
-  if (blockedTerm(t, env)) return 'blocked_say';
+  if (blockedTerm(t, env, { mode: 'visitor' })) return 'blocked_say';
   return null;
 }
 
@@ -83,7 +85,7 @@ function cleanHistory(raw, env) {
     if (!h || typeof h !== 'object' || !isRole(h.role) || !Array.isArray(h.lines) || h.lines.length !== 4) continue;
     const lines = h.lines.map((l) => oneLine(typeof l === 'string' ? l : l && l.han));
     if (lines.some((l) => !l || Array.from(l).length > LINE_MAX || !/^\p{Script=Han}+$/u.test(l))) continue;
-    if (lines.some((l) => blockedTerm(l, env))) continue;
+    if (lines.some((l) => blockedTerm(l, env, { mode: 'visitor' }))) continue;
     out.push({ role: h.role, lines });
   }
   return out;
@@ -96,7 +98,7 @@ function cleanHistory(raw, env) {
  *     bad_request      不是剛好 PICK 筆、有一筆不是物件、題目不在 XB.meet.POOL 裡、題目重複
  *     missing_answer   答案不是字串，或清掉空白、引號、控制字元之後是空的
  *     answer_too_long  空白以外超過 10 個字（filter.js 的 VISITOR_ANSWER_CHARS；不截短，請觀眾自己改）
- *     blocked_answer   碰到不雅詞名單
+ *     blocked_answer   碰到不雅詞名單（不只一題時另外帶 questions：碰到的每一題，從 1 算）
  * 清理與長度、不雅詞的判斷用 filter.js 的 cleanAnswers／answerProblem（和個人的歌的答案一樣）。
  */
 function cleanMeetAnswers(raw, role, env) {
@@ -107,6 +109,7 @@ function cleanMeetAnswers(raw, role, env) {
     seen.add(a.id);
   }
   const answers = [];
+  const blocked = [];
   for (let i = 0; i < raw.length; i++) {
     const { id } = raw[i];
     // 落單的代理字元（emoji 被切掉一半）先拿掉：留著的話，送給模型的 JSON 會被退回
@@ -115,9 +118,12 @@ function cleanMeetAnswers(raw, role, env) {
     const text = cleanAnswers(one)[id] || '';
     if (!text) return { problem: 'missing_answer', question: i + 1 };
     const bad = answerProblem(one, env);
-    if (bad) return { problem: bad.code, question: i + 1 };
+    // 不雅詞：三題都看完，一次告訴觀眾是哪幾題（questions）
+    if (bad && bad.code === 'blocked_answer') blocked.push(i + 1);
+    else if (bad) return { problem: bad.code, question: i + 1 };
     answers.push({ id, prompt: meet.prompt(id, role), answer: text });
   }
+  if (blocked.length) return Object.assign({ problem: 'blocked_answer', question: blocked[0] }, blocked.length > 1 ? { questions: blocked } : {});
   return { answers };
 }
 
@@ -128,10 +134,12 @@ function findOpener(id) {
 
 /* ---------- 參考歌、接歌鏈 ---------- */
 
+// 字型畫不出來的字（glyphs.js）在歌名或第一段裡的老歌不用：老歌第一段會顯示在手機上，參考歌的歌名也會
 function loveSongs(data, voice) {
   return (data.songs || []).filter((s) => {
     const t = s.tags || {};
-    return (t.types || []).includes('愛情') && (!voice || t.voice === voice) && Array.isArray(s.stanzas) && s.stanzas[0] && s.stanzas[0].length === 4;
+    return (t.types || []).includes('愛情') && (!voice || t.voice === voice) && Array.isArray(s.stanzas) && s.stanzas[0] && s.stanzas[0].length === 4
+      && renderable(s.title + s.stanzas[0].map((l) => l.han).join(''));
   });
 }
 
@@ -151,7 +159,7 @@ function songEntry(s) {
     role,
     lines: s.stanzas[0].map((l) => ({ han: l.han, tailo: l.tailo })),
     translation: '',
-    old: { title: s.title, region: s.region, place: s.place, source: s.source },
+    old: { title: s.title, region: s.region, place: shownPlace(s), source: s.source },
   };
 }
 function seedEntries(data) {
@@ -218,8 +226,10 @@ function obj(properties) {
 const STR = { type: 'string' };
 const LINE = obj({ han: STR, tailo: STR, split: STR });
 const STANZA = obj({ lines: obj({ l1: LINE, l2: LINE, l3: LINE, l4: LINE }), translation: STR });
-const SPIRIT_SCHEMA = transformJSONSchema(obj({ mine: STANZA, reply: STANZA }));
-const CHAIN_SCHEMA = transformJSONSchema(obj({ mine: STANZA }));
+// unsuitable 放第一欄：精靈先判斷觀眾的話能不能唱，再寫歌（判斷不能唱時其他欄位填空字串，回得比較快）
+const SAY_UNSUITABLE = { type: 'boolean' };
+const SPIRIT_SCHEMA = transformJSONSchema(obj({ unsuitable: SAY_UNSUITABLE, mine: STANZA, reply: STANZA }));
+const CHAIN_SCHEMA = transformJSONSchema(obj({ unsuitable: SAY_UNSUITABLE, mine: STANZA }));
 // 版本 E：mine 多兩欄。rhyme（寫歌詞之前先說好四句都押哪個韻，讀法見 declaredRhyme；不交給手機）；
 // keys（每個答案唱在哪一句的哪個詞），給手機的「把字放回茶葉」小遊戲用；讀法見 readMeetKeys
 const KEY_ITEM = obj({ answer: { type: 'integer', enum: [1, 2, 3] }, line: { type: 'integer', enum: [1, 2, 3, 4] }, text: STR });
@@ -229,7 +239,9 @@ const ANSWER_STANZA = obj({
   translation: STR,
   keys: { type: 'array', items: KEY_ITEM, minItems: 3, maxItems: 3 },
 });
-const ANSWER_SCHEMA = transformJSONSchema(obj({ mine: ANSWER_STANZA }));
+// 版本 E：unsuitable 是不適合的答案是第幾個（1–3）；都適合是空陣列
+const ANSWER_UNSUITABLE = { type: 'array', items: { type: 'integer', enum: [1, 2, 3] } };
+const ANSWER_SCHEMA = transformJSONSchema(obj({ unsuitable: ANSWER_UNSUITABLE, mine: ANSWER_STANZA }));
 
 function buildSystem(data) {
   const s = shared;
@@ -272,6 +284,8 @@ function buildSystem(data) {
     '- 使用者訊息會給一首同口吻的傳統情歌。學它的起興手法、語氣、意象與用字，但不要照抄句子（硬規則 6）。',
     '',
     ...s.goodSongRules('mine 扣住觀眾想說的話並回應對方；reply 扣住觀眾那一葩'),
+    '',
+    ...s.screenRules('觀眾的答案（或想說的話）', 'unsuitable（版本 E 填不適合的答案是第幾個，例如 [2]；想說的話不適合填 true）', '都適合時 unsuitable 是空陣列或 false'),
     '',
     '# 欄位',
     `- lines 每一句：han（七個漢字）、tailo（台羅）、split（2+2+3 的切法，例如「${SPLIT_EXAMPLE}」）。`,
@@ -538,6 +552,8 @@ function checkStanza(st, ctx) {
   else {
     const bad = blockedInProse(st.translation, ctx.env);
     if (bad) extra.push(issue('blocked', `白話翻譯有不適合的字詞「${bad}」，請換個說法`, null, { fields: ['translation'] }));
+    const g = glyphIssue('白話翻譯', st.translation, null, 'translation');
+    if (g) extra.push(g);
   }
   if (!extra.length) return base;
   return buildReport(base.issues.concat(extra), rhymeFields(base));
@@ -545,8 +561,25 @@ function checkStanza(st, ctx) {
 
 /** 這一葩（歌詞或白話）碰到不雅詞名單 → true：不存進接歌鏈、也不拿給下一位觀眾 */
 function entryBlocked(e, env) {
-  return !e || (Array.isArray(e.lines) && e.lines.some((l) => blockedTerm(l && l.han, env)))
-    || Boolean(blockedInProse(e.translation, env));
+  return !e || (Array.isArray(e.lines) && e.lines.some((l) => blockedTerm(l && l.han, env) || unrenderable(l && l.han).length))
+    || Boolean(blockedInProse(e.translation, env)) || unrenderable(e.translation).length > 0;
+}
+
+/**
+ * 精靈判斷觀眾的話不適合（schema 的 unsuitable）→ 丟 SpiritError（blocked_answer 帶 question，或 blocked_say）；適合 → 不做事
+ * answer：只算不是選項的答案（選項是固定的字，不會不適合：防精靈誤判）。不修正、不重試
+ */
+function screenReply(out, mode, answers) {
+  if (!out || typeof out !== 'object') return;
+  if (mode === 'answer') {
+    const flagged = (Array.isArray(out.unsuitable) ? out.unsuitable : [])
+      .map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= (answers || []).length)
+      .filter((n) => !chipOf(answers[n - 1].id, answers[n - 1].answer));
+    const list = [...new Set(flagged)].sort((a, b) => a - b);
+    if (list.length) throw new SpiritError('blocked_answer', Object.assign({ question: list[0] }, list.length > 1 ? { questions: list } : {}));
+    return;
+  }
+  if (out.unsuitable === true) throw new SpiritError('blocked_say');
 }
 
 /* ---------- 版本 E：三個答案唱在哪裡（mine.keys） ---------- */
@@ -733,7 +766,10 @@ async function composeDuet(input, opts) {
       res = await o.model({ system, messages: messages.slice(), deadline: o.deadline || null, signal, schema });
       if (signal && signal.aborted) throw new SpiritError('aborted');
       out = readReply(res);
+      screenReply(out, mode, input.answers);
     } catch (err) {
+      // 觀眾的話不適合：照實告訴觀眾，不交出留著的歌
+      if (err && (err.code === 'blocked_answer' || err.code === 'blocked_say')) throw err;
       // 改成四句同韻的那一次出錯、被拒絕、逾時：交出留著的那一首（觀眾離開了就照舊丟錯）
       if (fallback && !(signal && signal.aborted)) return fallback.result;
       throw err;
@@ -821,7 +857,7 @@ async function composeDuet(input, opts) {
 module.exports = {
   ROLES, MODES, SAY_MAX, HISTORY_MAX, CHAIN_KEY, CHAIN_MAX, MAX_REPAIRS,
   otherRole, isRole, sayLength, sayProblem, cleanHistory, cleanMeetAnswers, findOpener,
-  pickReference, seedEntries, pickPrev, findPrev, saveChain, readChain, publicEntry, entryBlocked,
+  pickReference, loveSongs, seedEntries, screenReply, pickPrev, findPrev, saveChain, readChain, publicEntry, entryBlocked,
   duetSystemPrompt, duetUserMessage, readStanza, checkStanza, composeDuet,
   SPIRIT_SCHEMA, CHAIN_SCHEMA, ANSWER_SCHEMA,
   validMeetKeys, readMeetKeys, fallbackMeetKeys,

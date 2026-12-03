@@ -1,0 +1,288 @@
+/*
+ * 投影幕左邊的影片 js/stage-video.js（XB.stageVideo）的純計算：影片在左邊多大、後台和投影幕之間的訊息、音量、
+ * 預覽什麼時候算數、狀態與給工作人員看的字、檔案切塊、空間夠不夠；另外檢查這支檔案不碰網路（影片不離開這台電腦）。
+ * IndexedDB 的存取（save／load／remove）要在瀏覽器裡跑，不在這裡測。
+ * 執行：node --test test/stage-video.test.js
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const SV = require('../js/stage-video.js');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'stage-video.js'), 'utf8');
+const MIB = 1024 * 1024;
+
+test('filmBox：整支影片縮進左邊黑色區塊、靠上（不裁切），最高畫面高的 75 %', () => {
+  assert.equal(SV.FILM_MAX_H, 0.75);
+  assert.deepEqual(SV.filmBox(65, 1920, 1080, 1920, 1080), { w: 1248, h: 702, x: 0, y: 0 });
+  assert.deepEqual(SV.filmBox(70, 1920, 1080, 1920, 1080), { w: 1344, h: 756, x: 0, y: 0 }, '70 %：剛好 75vh');
+  assert.deepEqual(SV.filmBox(50, 1920, 1080, 1920, 1080), { w: 960, h: 540, x: 0, y: 0 });
+  const b30 = SV.filmBox(30, 1920, 1080, 1920, 1080);
+  assert.equal(b30.w, 576);
+  assert.equal(b30.h, 324);
+  assert.deepEqual(SV.filmBox(50, 1920, 1080, 1080, 1920), { w: 456, h: 810, x: 252, y: 0 }, '直的影片：最高 75vh、左右置中、靠上');
+  assert.deepEqual(SV.filmBox(65, 1920, 1080, 0, 0), SV.filmBox(65, 1920, 1080, 1920, 1080), '不知道大小就當 16:9');
+  assert.deepEqual(SV.filmBox(65, 1920, 1080), SV.filmBox(65, 1920, 1080, 16, 9));
+  assert.equal(SV.filmBox(65, 0, 1080, 1920, 1080), null);
+  assert.equal(SV.filmBox(65, NaN, 1080), null);
+  assert.equal(SV.filmBox('x', 1920, 1080), null);
+});
+
+test('sizeLine：後台黑色寬度下面那一行（投影機的大小或投影幕視窗量到的）', () => {
+  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080 }, { width: 1920, height: 1080 }), '影片約 1248×702（投影機 1920×1080 時）');
+  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080, live: true }, { width: 1920, height: 1080 }), '影片約 1248×702（投影幕視窗現在 1920×1080）');
+  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080 }, null), '左邊約 1248×1080（投影機 1920×1080 時）');
+  assert.equal(SV.sizeLine(50, null, null), '左邊約 960×1080（投影機 1920×1080 時）', '沒給就當 1920×1080');
+});
+
+test('parseMsg：每一種訊息都整理好；數字夾在範圍裡；不認得、壞掉的一律 null', () => {
+  assert.deepEqual(SV.parseMsg({ type: 'hello', x: 1 }), { type: 'hello' });
+  assert.deepEqual(SV.parseMsg({ type: 'preview-end' }), { type: 'preview-end' });
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: 'v123' }), { type: 'video', id: 'v123' });
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: null }), { type: 'video', id: null });
+  assert.equal(SV.parseMsg({ type: 'video', id: 'v'.repeat(41) }), null);
+  assert.equal(SV.parseMsg({ type: 'video' }), null);
+  assert.equal(SV.parseMsg({ type: 'video', id: 5 }), null);
+  // 預覽的黑色寬度：30–70 的整數
+  assert.deepEqual(SV.parseMsg({ type: 'preview', black: 65 }), { type: 'preview', black: 65 });
+  assert.equal(SV.parseMsg({ type: 'preview', black: 29 }).black, 30);
+  assert.equal(SV.parseMsg({ type: 'preview', black: 70.4 }).black, 70);
+  assert.equal(SV.parseMsg({ type: 'preview', black: 'x' }), null);
+  assert.equal(SV.parseMsg({ type: 'preview', black: Infinity }), null);
+  // 音量：0–1、0.05 一格；靜音一定要是 true／false
+  assert.deepEqual(SV.parseMsg({ type: 'sound', volume: 0.4, muted: false }), { type: 'sound', volume: 0.4, muted: false });
+  assert.equal(SV.parseMsg({ type: 'sound', volume: -1, muted: true }).volume, 0);
+  assert.equal(SV.parseMsg({ type: 'sound', volume: 0.33, muted: true }).volume, 0.35);
+  assert.equal(SV.parseMsg({ type: 'sound', volume: 3, muted: true }).volume, 1);
+  assert.equal(SV.parseMsg({ type: 'sound', volume: 0.5, muted: 'yes' }), null);
+  assert.equal(SV.parseMsg({ type: 'sound', muted: true }), null);
+  // 版面：原樣交給投影幕的 takeDisplay
+  const d = { mode: 'half', black: 65, pot: 3, v: 99 };
+  assert.deepEqual(SV.parseMsg({ type: 'display', display: { ...d, junk: 1 } }), { type: 'display', display: d }, '只留四個欄位');
+  assert.equal(SV.parseMsg({ type: 'display', display: 'half' }), null);
+  assert.equal(SV.parseMsg({ type: 'display', display: { ...d, v: 1e15 } }), null, '時間在一天以後：不收（不然投影幕之後不理伺服器的版面）');
+  // 投影幕的狀態
+  const st = SV.parseMsg({ type: 'status', id: 's-1', state: 'sound', volume: 0.8, muted: false, half: true, black: 65, saved: 50, preview: true,
+    video: { id: 'v1', name: 'a.mov', size: 10, duration: 284, width: 1920, height: 1080, junk: 1 }, t: 12, view: { w: 1920, h: 1080 }, fs: true, saving: null, error: 'nope' });
+  assert.equal(st.type, 'status');
+  assert.equal(st.state, 'sound');
+  assert.equal(st.volume, 0.8);
+  assert.equal(st.error, null, '不認得的錯誤代碼不收');
+  assert.deepEqual(st.video, { id: 'v1', name: 'a.mov', size: 10, duration: 284, width: 1920, height: 1080 });
+  assert.deepEqual(st.view, { w: 1920, h: 1080, dpr: 1 });
+  assert.equal(st.stored, true);
+  assert.equal(SV.parseMsg({ type: 'status', state: 'sound' }), null, '沒有 id');
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'dancing' }), null);
+  assert.deepEqual(SV.parseMsg({ type: 'bye', id: 's-1' }), { type: 'bye', id: 's-1' });
+  assert.equal(SV.parseMsg({ type: 'bye' }), null);
+  for (const bad of [null, undefined, 'hello', 5, {}, { type: 'nope' }, { type: 7 }]) assert.equal(SV.parseMsg(bad), null, String(bad));
+});
+
+test('soundOf：投影幕記的音量（沒有、壞掉 → 100%、有聲音；照樣夾在範圍裡）', () => {
+  assert.deepEqual(SV.soundOf(null), { volume: 1, muted: false });
+  assert.deepEqual(SV.soundOf('{broken'), { volume: 1, muted: false });
+  assert.deepEqual(SV.soundOf('"x"'), { volume: 1, muted: false });
+  assert.deepEqual(SV.soundOf('{"volume":0.4,"muted":true}'), { volume: 0.4, muted: true });
+  assert.deepEqual(SV.soundOf('{"volume":7,"muted":"no"}'), { volume: 1, muted: false });
+  assert.deepEqual(SV.soundOf('{"volume":0.33}'), { volume: 0.35, muted: false });
+});
+
+test('shownBlack：只有右半邊、網址沒鎖、預覽還沒過期時用預覽', () => {
+  const base = { half: true, locked: false, saved: 50, preview: 65, previewAt: 1000, now: 1000 };
+  assert.equal(SV.shownBlack(base), 65);
+  assert.equal(SV.shownBlack({ ...base, half: false }), 50);
+  assert.equal(SV.shownBlack({ ...base, locked: true }), 50);
+  assert.equal(SV.shownBlack({ ...base, preview: null }), 50);
+  assert.equal(SV.shownBlack({ ...base, now: 1000 + SV.PREVIEW_TTL_MS - 1 }), 65);
+  assert.equal(SV.shownBlack({ ...base, now: 1000 + SV.PREVIEW_TTL_MS }), 50, '到了就回去');
+  assert.equal(SV.PREVIEW_TTL_MS, 12000);
+  assert.ok(SV.PREVIEW_KEEP_MS * 2 < SV.PREVIEW_TTL_MS, '後台送得比過期快（掉一次也不會閃回去）');
+});
+
+test('previewWanted：後台什麼時候送即時預覽', () => {
+  const base = { mode: 'half', black: 65, saved: 50, visible: true, lastInputAt: 1000, now: 2000 };
+  assert.equal(SV.previewWanted(base), true);
+  assert.equal(SV.previewWanted({ ...base, mode: 'full' }), false);
+  assert.equal(SV.previewWanted({ ...base, visible: false }), false, '這一頁看不到');
+  assert.equal(SV.previewWanted({ ...base, black: 50 }), false, '和存好的一樣');
+  assert.equal(SV.previewWanted({ ...base, now: 1000 + SV.PREVIEW_IDLE_MS }), false, '三分鐘沒動');
+  assert.equal(SV.previewWanted({ ...base, now: 1000 + SV.PREVIEW_IDLE_MS - 1 }), true);
+  assert.equal(SV.PREVIEW_IDLE_MS, 180000);
+});
+
+test('filmState：先後順序（存 > 錯 > 讀 > 沒影片 > 全螢幕 > 被擋 > 靜音 > 有聲音）', () => {
+  const base = { hasVideo: true, loading: false, saving: false, error: null, half: true, paused: false, muted: false, blocked: false, volume: 1 };
+  assert.equal(SV.filmState(base), 'sound');
+  assert.equal(SV.filmState({ ...base, saving: true, error: 'codec', loading: true }), 'saving');
+  assert.equal(SV.filmState({ ...base, error: 'codec', loading: true }), 'error');
+  assert.equal(SV.filmState({ ...base, loading: true, hasVideo: false }), 'loading');
+  assert.equal(SV.filmState({ ...base, hasVideo: false, half: false }), 'off');
+  assert.equal(SV.filmState({ ...base, half: false, blocked: true }), 'full');
+  assert.equal(SV.filmState({ ...base, blocked: true, muted: true }), 'blocked');
+  assert.equal(SV.filmState({ ...base, muted: true }), 'muted');
+  assert.equal(SV.filmState({ ...base, volume: 0 }), 'muted', '音量 0 也算靜音');
+  assert.equal(SV.filmState({ ...base, paused: true }), 'paused', '右半邊卻停著（例如被媒體鍵停了）：照實說');
+  assert.equal(SV.filmState({ ...base, paused: true, loading: true }), 'loading');
+  for (const s of ['off', 'loading', 'saving', 'full', 'sound', 'muted', 'blocked', 'paused', 'error']) assert.ok(SV.STATES.includes(s));
+});
+
+test('statusText：後台「投影幕：」那一行（沒看到投影幕、被擋住要按鍵、有聲音放到哪裡）', () => {
+  const none = SV.statusText(null, 0, 0);
+  assert.equal(none.kind, 'idle');
+  assert.match(none.text, /沒看到/);
+  const st = (o) => Object.assign({ state: 'sound', volume: 0.8, muted: false, t: 83, at: 1000, video: { duration: 284 }, stored: true }, o);
+  const blocked = SV.statusText(st({ state: 'blocked' }), 1000, 1);
+  assert.equal(blocked.kind, 'warn');
+  assert.match(blocked.text, /按任一鍵/);
+  assert.match(blocked.text, /F/);
+  const sound = SV.statusText(st(), 1000, 1);
+  assert.equal(sound.kind, 'ok');
+  assert.equal(sound.text, '正在放，有聲音（音量 80%）。');
+  assert.equal(sound.time, '播到 1:23 / 4:44', '播到哪裡另外放（每秒都變，不放進會唸出來的那一行）');
+  assert.equal(SV.statusText(st(), 3000, 1).time, '播到 1:25 / 4:44', '收到以後過了 2 秒');
+  assert.equal(SV.statusText(st(), 3000, 1).text, sound.text, '那一行本身不跟著時間變');
+  assert.equal(SV.statusText(st({ state: 'muted' }), 1000, 1).time, '');
+  const paused = SV.statusText(st({ state: 'paused' }), 1000, 1);
+  assert.equal(paused.kind, 'warn');
+  assert.match(paused.text, /停住了/);
+  // 這個瀏覽器存不了（無痕視窗）、也沒有影片：不是「放不出影片」，左邊本來就是全黑
+  const nostore = SV.statusText(st({ state: 'error', error: 'store', video: null }), 1000, 1);
+  assert.equal(nostore.kind, 'warn');
+  assert.ok(!/放不出/.test(nostore.text) && /全黑/.test(nostore.text), nostore.text);
+  assert.equal(SV.statusText(st({ state: 'error', error: 'store' }), 1000, 1).kind, 'err', '有影片卻存不了：照樣是錯');
+  // 兩個投影幕視窗：說都會出聲音、要關掉多的
+  const two = SV.statusText(st(), 1000, 2);
+  assert.equal(two.kind, 'warn');
+  assert.match(two.text, /都會出聲音/);
+  assert.match(two.text, /關掉多的/);
+  assert.equal(SV.statusText(st({ state: 'muted' }), 1000, 1).kind, 'ok');
+  assert.equal(SV.statusText(st({ state: 'off' }), 1000, 1).kind, 'idle');
+  assert.equal(SV.statusText(st({ state: 'full' }), 1000, 1).kind, 'idle');
+  assert.equal(SV.statusText(st({ state: 'loading' }), 1000, 1).kind, 'idle');
+  assert.match(SV.statusText(st({ state: 'saving', saving: 0.37 }), 1000, 1).text, /37%/);
+  const err = SV.statusText(st({ state: 'error', error: 'codec' }), 1000, 1);
+  assert.equal(err.kind, 'err');
+  assert.match(err.text, /MP4/);
+  assert.match(SV.statusText(st({ stored: false }), 1000, 1).text, /沒存進瀏覽器/);
+  assert.match(SV.statusText(st(), 1000, 2).text, /2 個投影幕視窗/);
+  for (const s of SV.STATES) {
+    const t = SV.statusText(st({ state: s, error: 'codec' }), 1000, 3).text;
+    assert.ok(t.length > 0, s);
+    assert.ok(!/\bAI\b|阿山/.test(t), s);
+  }
+  assert.ok(!/\bAI\b|阿山/.test(none.text));
+});
+
+test('fmtBytes／fmtDur', () => {
+  assert.equal(SV.fmtBytes(361811662), '345 MB');
+  assert.equal(SV.fmtBytes(5 * MIB + MIB / 2), '5.5 MB');
+  assert.equal(SV.fmtBytes(0), '0 MB');
+  assert.equal(SV.fmtDur(284.2), '4:44');
+  assert.equal(SV.fmtDur(3723), '1:02:03');
+  assert.equal(SV.fmtDur(5), '0:05');
+  assert.equal(SV.fmtDur(NaN), '0:00');
+});
+
+test('chunkRanges：345 MB 切成 44 塊 8 MiB，連續、最後一塊到檔尾', () => {
+  const size = 361811662;
+  const r = SV.chunkRanges(size, 8 * MIB);
+  assert.equal(r.length, 44);
+  assert.equal(r[0][0], 0);
+  for (let i = 1; i < r.length; i++) assert.equal(r[i][0], r[i - 1][1]);
+  assert.equal(r[r.length - 1][1], size);
+  assert.ok(r.every(([a, b]) => b - a <= 8 * MIB && b > a));
+  assert.deepEqual(SV.chunkRanges(0, 8 * MIB), []);
+  assert.deepEqual(SV.chunkRanges(10, 4), [[0, 4], [4, 8], [8, 10]]);
+  assert.equal(SV.CHUNK_BYTES, 8 * MIB);
+});
+
+test('spaceCheck：空間不夠先說；換影片時舊的存好新的才刪，所以不算空出來；量不到就交給寫入時的錯誤', () => {
+  const size = 361811662;
+  const est = { quota: 400 * MIB, usage: 200 * MIB };
+  assert.deepEqual(SV.spaceCheck(est, size), { ok: false, free: 200 * MIB });
+  assert.deepEqual(SV.spaceCheck(est, size, size), { ok: false, free: 200 * MIB }, '舊的那支一樣大也不算（存的時候兩支都在）');
+  assert.equal(SV.spaceCheck({ quota: size + 16 * MIB, usage: 0 }, size).ok, true);
+  assert.equal(SV.spaceCheck({ quota: size + 16 * MIB - 1, usage: 0 }, size).ok, false, '至少多留 16 MB');
+  assert.deepEqual(SV.spaceCheck(null, size), { ok: true, free: null });
+  assert.deepEqual(SV.spaceCheck({}, size), { ok: true, free: null });
+  // 換影片時空間不夠：說要放得下兩支、可以先拿掉
+  assert.match(SV.errorText('quota', { size, free: 120 * MIB, old: true }), /放得下兩支/);
+  assert.ok(!/放得下兩支/.test(SV.errorText('quota', { size, free: 120 * MIB, old: false })));
+});
+
+test('displayOf：後台剛套用的版面要和伺服器存的同一個格式、數字在範圍裡、時間不能在一天以後', () => {
+  const now = 1.7e12;
+  const d = { mode: 'half', black: 65, pot: 3, v: now - 5 };
+  assert.deepEqual(SV.displayOf(d, now), d);
+  assert.deepEqual(SV.displayOf({ ...d, mode: 'full' }, now), { ...d, mode: 'full' });
+  assert.equal(SV.displayOf({ ...d, mode: 'left' }, now), null);
+  assert.equal(SV.displayOf({ ...d, black: 29 }, now), null);
+  assert.equal(SV.displayOf({ ...d, black: 71 }, now), null);
+  assert.equal(SV.displayOf({ ...d, black: '65' }, now), null);
+  assert.equal(SV.displayOf({ ...d, pot: -1 }, now), null);
+  assert.equal(SV.displayOf({ ...d, pot: 121 }, now), null);
+  // 投影幕不再用 pot（茶壺只在寫歌時浮上來）：後台不送 pot 也收；有送就照樣傳下去
+  const { pot, ...noPot } = d;
+  assert.equal(pot, 3);
+  assert.deepEqual(SV.displayOf(noPot, now), noPot);
+  assert.equal(SV.displayOf({ ...d, pot: 'x' }, now), null);
+  assert.equal(SV.displayOf({ ...d, v: 0 }, now), null);
+  assert.equal(SV.displayOf({ ...d, v: now + 86400000 }, now)?.v, now + 86400000, '一天以內的時鐘誤差可以');
+  assert.equal(SV.displayOf({ ...d, v: now + 86400001 }, now), null);
+  assert.equal(SV.displayOf({ ...d, v: Infinity }, now), null);
+  for (const bad of [null, 'half', 5, []]) assert.equal(SV.displayOf(bad, now), null);
+});
+
+test('viewPx／isVideoFile', () => {
+  assert.deepEqual(SV.viewPx({ w: 1536, h: 864, dpr: 1.25 }), { w: 1920, h: 1080 }, 'Windows 縮放 125%');
+  assert.deepEqual(SV.viewPx({ w: 1920, h: 1080 }), { w: 1920, h: 1080 });
+  assert.equal(SV.viewPx(null), null);
+  assert.equal(SV.viewPx({ w: 'x', h: 1 }), null);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's', state: 'off', view: { w: 1536, h: 864, dpr: 1.25 } }).view.dpr, 1.25);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's', state: 'off', view: { w: 1536, h: 864, dpr: -2 } }).view.dpr, 1);
+  for (const f of [{ name: '坪林投影片.MOV', type: '' }, { name: 'a.mp4', type: 'video/mp4' }, { name: 'x', type: 'video/quicktime' }, { name: 'b.webm' }, { name: 'c.M4V' }]) {
+    assert.equal(SV.isVideoFile(f), true, f.name);
+  }
+  for (const f of [null, { name: 'a.txt', type: 'text/plain' }, { name: 'a.png', type: 'image/png' }, { name: 'mov', type: '' }, {}]) {
+    assert.equal(SV.isVideoFile(f), false, JSON.stringify(f));
+  }
+});
+
+test('pauseAction：影片自己停了——本來就要停、看不到時不管；有聲音又沒人按過＝Chrome 不准出聲（改靜音）；其他（媒體鍵、靜音時被停）接著放', () => {
+  const base = { half: true, wantPause: false, hasSrc: true, hidden: false, muted: false, unlocked: true };
+  assert.equal(SV.pauseAction(base), 'resume', '有人按過、有聲音：外面停的（媒體鍵）→ 照樣有聲音接著放');
+  assert.equal(SV.pauseAction({ ...base, unlocked: false }), 'block', '沒人按過、有聲音：Chrome 不准');
+  assert.equal(SV.pauseAction({ ...base, unlocked: false, muted: true }), 'resume', '靜音時被停：接著放（以前會一直停在同一格）');
+  assert.equal(SV.pauseAction({ ...base, muted: true }), 'resume');
+  assert.equal(SV.pauseAction({ ...base, half: false }), 'ignore', '全螢幕版面本來就停');
+  assert.equal(SV.pauseAction({ ...base, wantPause: true }), 'ignore', '換影片、換版面中');
+  assert.equal(SV.pauseAction({ ...base, hasSrc: false }), 'ignore');
+  assert.equal(SV.pauseAction({ ...base, hidden: true, unlocked: false }), 'ignore', '這一頁看不到（回來再放）');
+});
+
+test('errorText：每一種錯誤都有一句話；空間不夠時說差多少', () => {
+  for (const code of ['empty', 'codec', 'decode', 'read', 'quota', 'store', 'blocked', 'broken', 'play']) {
+    const t = SV.errorText(code);
+    assert.ok(t.length > 4, code);
+    assert.ok(!/\bAI\b|阿山/.test(t), code);
+  }
+  assert.equal(SV.errorText('quota', { size: 361811662, free: 120 * MIB }),
+    '空間不夠：這支影片 345 MB，這台瀏覽器只能再存約 120 MB。請清出硬碟空間；如果是無痕視窗，請改用一般視窗（無痕視窗存不了大檔，關掉也會清掉）。');
+  assert.match(SV.errorText('codec'), /H\.264/);
+  assert.ok(SV.errorText('whatever').length > 0);
+});
+
+test('影片不離開這台電腦：js/stage-video.js 不碰網路、不碰 localStorage；瀏覽器、Node 都載得進來', () => {
+  assert.ok(!/fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|FormData|localStorage/.test(SRC));
+  assert.equal(SV.CHANNEL, 'xb-stage');
+  assert.equal(SV.DB_NAME, 'xb-stage-video');
+  assert.equal(SV.SOUND_KEY, 'xb:stage:sound');
+  assert.match(SRC, /root\.XB\.stageVideo = api;/);
+  const root = {};
+  new Function('module', SRC.replace(/\}\)\(typeof globalThis[^\n]*\n?$/, '})(this);')).call(root, undefined);
+  assert.equal(typeof root.XB.stageVideo.filmBox, 'function');
+  for (const f of ['open', 'info', 'probe', 'save', 'load', 'remove', 'persisted']) assert.equal(typeof SV[f], 'function', f);
+});
