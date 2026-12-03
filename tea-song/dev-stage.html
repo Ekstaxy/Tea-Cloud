@@ -116,6 +116,7 @@ h1, h2, p { margin: 0; }
 .film-note { position: fixed; left: 16px; bottom: 16px; z-index: 10; }
 /* 左邊影片上面寫歌的毛筆字（.brush）、影片底下觀眾的葉子（.leafbed）：只在只放右半邊時出現（規則在那一段）；平常不顯示 */
 .brush, .leafbed { display: none; }
+.leafhill { display: none; }
 
 /* ---------- 版面 ---------- */
 .stage {
@@ -571,9 +572,27 @@ html.half .sky { left: var(--black); background: var(--ground-deep); }
    直的影片最高 75vh、左右置中。沒選影片就是原本的黑色 */
 html.half .film.on { display: block; position: fixed; inset: 0 auto auto 0; width: var(--black); height: var(--film-h); z-index: 2; background: #000; overflow: hidden; }
 html.half .film video { object-position: 50% 0; }
-/* 影片那一塊上面一層：新歌一句一句寫出來的毛筆字（不管有沒有影片都在同一個位置）；影片底下到畫面底：觀眾送的葉子 */
+/* 影片那一塊上面一層：歌紙上那一首一句一句寫出來的毛筆字（不管有沒有影片都在同一個位置）；影片底下到畫面底：觀眾送的葉子（後面墊一層很淡的茶山） */
 html.half .brush { display: block; position: fixed; left: 0; top: 0; width: var(--black); height: var(--film-h); z-index: 3; pointer-events: none; overflow: hidden; }
-html.half .leafbed { display: block; position: fixed; left: 0; top: var(--film-h); width: var(--black); bottom: 0; z-index: 2; overflow: hidden; background: #000; contain: strict; pointer-events: none; }
+html.half .leafbed { display: block; position: fixed; left: 0; top: var(--film-h); width: var(--black); bottom: 0; z-index: 2; overflow: hidden; background: transparent; contain: strict; pointer-events: none; }
+/* 葉子底下的背景：很淡的茶山（同一塊，在葉子後面）。顏色是茶菁綠的深色（--green-deep 混進黑色，越近越亮一點），一排一排的茶樹是
+   一段一段的粗線（圓頭），霧是米白、中間 6 % 往外淡到 0 的橢圓（放射漸層，沒有邊）。都很暗、對比很低：淺綠的葉子和上面的墨色字照樣清楚。
+   SVG 照比例蓋滿這一塊、靠底（xMidYMax slice）：黑色區塊 30–70 %、影片多高都填滿，不會被拉扁；窄高的時候上面是遠山，
+   再上面是很暗的綠色天（這一塊的底色，不是純黑）。不動，不花效能 */
+html.half .leafhill { display: block; position: fixed; left: 0; top: var(--film-h); width: var(--black); bottom: 0; z-index: 2; overflow: hidden; background: linear-gradient(color-mix(in srgb, var(--green-deep) 10%, #000), color-mix(in srgb, var(--green-deep) 16%, #000) 60%); contain: strict; pointer-events: none; }
+html.half .leafhill svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+html.half .leafhill .lh-far3 { fill: color-mix(in srgb, var(--green-deep) 19%, #000); }
+html.half .leafhill .lh-far2 { fill: color-mix(in srgb, var(--green-deep) 23%, #000); }
+html.half .leafhill .lh-far { fill: color-mix(in srgb, var(--green-deep) 28%, #000); }
+html.half .leafhill .lh-mid { fill: color-mix(in srgb, var(--green-deep) 35%, #000); }
+html.half .leafhill .lh-near { fill: color-mix(in srgb, var(--green-deep) 42%, #000); }
+html.half .leafhill .lh-front { fill: color-mix(in srgb, var(--green-deep) 50%, #000); }
+html.half .leafhill .lh-rows { fill: none; stroke: color-mix(in srgb, var(--green-deep) 42%, #000); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 22 6 34 7 16 6 28 8; }
+html.half .leafhill .lh-rows.near { stroke: color-mix(in srgb, var(--green-deep) 49%, #000); stroke-width: 11; stroke-dasharray: 26 7 40 8 20 7 32 9; }
+html.half .leafhill .lh-rows.front { stroke: color-mix(in srgb, var(--green-deep) 57%, #000); stroke-width: 13; stroke-dasharray: 30 8 46 9 24 8 38 10; }
+html.half .leafhill .lh-mist { fill: url(#lh-fog); }
+html.half .leafhill .lh-fog0 { stop-color: var(--paper); stop-opacity: 0.06; }
+html.half .leafhill .lh-fog1 { stop-color: var(--paper); stop-opacity: 0; }
 html.half .stage {
   width: var(--rw); margin-left: var(--black); overflow: hidden;
   grid-template-columns: minmax(0, 1fr);
@@ -644,6 +663,9 @@ html.half .pot-panel.measuring { transform: none !important; transition: none !i
 /* 縮在角落時：標題、說明和飄的葉子收起來（太小看不清楚），只留茶壺本身 */
 html.half .pot-head, html.half .drift { transition: opacity 0.4s ease 0.4s; }
 html.half .stage:not(.pot-up) .pot-head, html.half .stage:not(.pot-up) .drift { opacity: 0; transition: opacity 0.4s ease; }
+/* 壺裡的葉子和上面的字也一樣：縮在角落時字太小看不清楚，跟著縮小淡掉（只留玻璃壺、茶色、蒸氣）；浮上來放大到快好了才放進去 */
+html.half #pot-leaves { transition: opacity 0.5s ease 0.9s; }
+html.half .stage:not(.pot-up) #pot-leaves { opacity: 0; transition: opacity 0.35s ease; }
 html.half .pot-head { padding-top: 1vh; gap: 1vh calc(var(--rw) * 0.02); }
 html.half .pot-head h2 { font-size: clamp(1rem, min(2.9vh, calc(var(--rw) * 0.031)), 4.2rem); margin-left: calc(var(--rw) * 0.02); }
 html.half .count { font-size: clamp(0.8rem, min(1.9vh, calc(var(--rw) * 0.02)), 2.8rem); }
@@ -661,7 +683,7 @@ html.half .stage > .conjure {
   position: absolute; inset: auto calc(var(--rw) * 0.045 + var(--dock-w) + 1vw) 1vh auto; z-index: 4; display: block; max-width: 70%;
 }
 html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 0.029)), 3.8rem); background: var(--paper); max-width: none; }
-/* 左上角的毛筆字（js/stage-brush.js；新的一首上歌紙時把四句一句一句寫出來）：一句拆成 2・2・3，像樓梯往右下排。
+/* 左上角的毛筆字（js/stage-brush.js；歌紙上放哪一首就把那一首一句一句寫出來）：一句拆成 2・2・3，像樓梯往右下排。
    米白的字，邊上一圈零模糊的深色（不是陰影；全頁唯一的描邊，和茶流一樣的作法），影片亮的地方也看得到。
    有筆畫資料的字一筆一筆畫（Hanzi Writer 的 SVG），沒有的用楷書字型、遮罩由左上往右下刷出來（不是淡入） */
 html.half .brush-line { position: absolute; inset: 0; }
@@ -729,6 +751,23 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   <p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音</p>
 </div>
 <div class="brush" id="brush" aria-hidden="true"></div>
+<!-- 左下葉子區的背景：很淡的茶山（遠的兩層山、幾層茶山、茶樹一排一排、薄霧）；平的色塊，不動。
+     viewBox 往上多留 400：葉子區窄高的時候（黑 30–50 %）看得到遠山，寬扁的時候（黑 70 %）上面裁掉、只看到近的茶山 -->
+<div class="leafhill" aria-hidden="true">
+  <svg viewBox="0 -400 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs><radialGradient id="lh-fog"><stop offset="0" class="lh-fog0"/><stop offset="1" class="lh-fog1"/></radialGradient><path id="lh-mid" d="M-100 350S-33 354 0 355S67 358 100 357S167 353 200 348S267 337 300 330S367 314 400 307S467 293 500 288S567 281 600 281S667 284 700 288S767 297 800 302S867 312 900 316S967 323 1000 325S1067 328 1100 329S1167 330 1200 331S1267 335 1300 338S1367 345 1400 349S1467 358 1500 362S1567 368 1600 368S1667 367 1700 363V800H-100Z"/><path id="lh-near" d="M-100 404S-33 404 0 404S67 404 100 403S167 401 200 399S267 396 300 394S367 391 400 391S467 390 500 392S567 396 600 400S667 408 700 413S767 424 800 430S867 441 900 445S967 452 1000 453S1067 455 1100 454S1167 450 1200 447S1267 441 1300 437S1367 430 1400 427S1467 421 1500 419S1567 417 1600 416S1667 415 1700 414V800H-100Z"/><path id="lh-front" d="M-100 533S-33 536 0 536S67 536 100 535S167 532 200 530S267 527 300 525S367 522 400 520S467 518 500 518S567 517 600 517S667 517 700 517S767 516 800 515S867 512 900 510S967 506 1000 503S1067 498 1100 495S1167 490 1200 488S1267 485 1300 485S1367 485 1400 486S1467 490 1500 492S1567 498 1600 502S1667 509 1700 512V800H-100Z"/></defs>
+  <path class="lh-far3" d="M-100 -150S-33 -166 0 -175S67 -194 100 -205S167 -230 200 -240S267 -260 300 -262S367 -247 400 -250S467 -267 500 -280S567 -322 600 -325S667 -312 700 -300S767 -264 800 -250S867 -225 900 -215S967 -197 1000 -190S1067 -171 1100 -170S1167 -176 1200 -185S1267 -215 1300 -225S1367 -246 1400 -245S1467 -229 1500 -220S1567 -197 1600 -190S1683 -177 1700 -175V800H-100Z"/>
+  <ellipse class="lh-mist" cx="560" cy="-110" rx="700" ry="70"/>
+  <path class="lh-far2" d="M-100 30S-33 21 0 15S67 3 100 -5S167 -24 200 -30S267 -42 300 -40S367 -28 400 -20S467 1 500 10S567 32 600 35S667 35 700 30S767 16 800 5S867 -22 900 -35S967 -62 1000 -70S1067 -82 1100 -80S1167 -69 1200 -60S1267 -36 1300 -25S1367 -2 1400 5S1467 16 1500 15S1567 5 1600 0S1683 -12 1700 -15V800H-100Z"/>
+  <ellipse class="lh-mist" cx="330" cy="200" rx="520" ry="56"/><ellipse class="lh-mist" cx="1200" cy="180" rx="560" ry="60"/>
+  <path class="lh-far" d="M-100 241S-33 260 0 266S67 274 100 272S167 267 200 262S267 252 300 249S367 244 400 244S467 246 500 246S567 247 600 245S667 237 700 229S767 214 800 206S867 193 900 191S967 192 1000 197S1067 212 1100 222S1167 241 1200 248S1267 260 1300 261S1367 261 1400 259S1467 253 1500 251S1567 250 1600 251S1667 255 1700 258V800H-100Z"/>
+  <ellipse class="lh-mist" cx="780" cy="302" rx="700" ry="52"/>
+  <use href="#lh-mid" class="lh-mid"/><g class="lh-rows"><use href="#lh-mid" y="14" style="stroke-dashoffset:0"/><use href="#lh-mid" y="30" style="stroke-dashoffset:23"/><use href="#lh-mid" y="46" style="stroke-dashoffset:46"/><use href="#lh-mid" y="62" style="stroke-dashoffset:8"/><use href="#lh-mid" y="78" style="stroke-dashoffset:31"/></g>
+  <ellipse class="lh-mist" cx="1060" cy="404" rx="680" ry="46"/>
+  <use href="#lh-near" class="lh-near"/><g class="lh-rows near"><use href="#lh-near" y="16" style="stroke-dashoffset:0"/><use href="#lh-near" y="34" style="stroke-dashoffset:23"/><use href="#lh-near" y="52" style="stroke-dashoffset:46"/><use href="#lh-near" y="70" style="stroke-dashoffset:8"/><use href="#lh-near" y="88" style="stroke-dashoffset:31"/></g>
+  <use href="#lh-front" class="lh-front"/><g class="lh-rows front"><use href="#lh-front" y="18" style="stroke-dashoffset:0"/><use href="#lh-front" y="40" style="stroke-dashoffset:23"/><use href="#lh-front" y="62" style="stroke-dashoffset:46"/><use href="#lh-front" y="84" style="stroke-dashoffset:8"/></g>
+  </svg>
+</div>
 <div class="leafbed" id="leafbed" aria-hidden="true"></div>
 <p class="film-note" id="film-note" role="status" hidden></p>
 <input type="file" id="film-pick" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
@@ -1243,12 +1282,14 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     view.generating = false;
   }
   // 沒有新歌時換這一壺的前一泡（只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算。
-  // showIdx 是從最新的一泡往回數第幾泡（0 = 最新）
-  function rotate() {
+  // showIdx 是從最新的一泡往回數第幾泡（0 = 最新）。
+  // force：左上的毛筆已經把這一首寫完了（brushFollow 叫的），不用再等歌紙放滿 28 秒
+  // （換版面後歌紙重新浮現會重設 shownAt，不 force 的話左上會空著等二十幾秒）
+  function rotate(force) {
     const n = potSongs(cycle().start).length;
     if (HALF.on && half.held) return;   // 只放右半邊：還有一首等著上歌紙（茶壺浮著、等著倒茶），先不往下換，不然剛泡好的那首會被跳過
     if (HALF.on && brush && brush.busy()) return;   // 左上還在用毛筆寫這一首：寫完再換，左邊寫的和右邊歌紙上的才對得上
-    if (n < 2 || Date.now() - shownAt < TICK_MS - 2000) return;
+    if (n < 2 || (!force && Date.now() - shownAt < TICK_MS - 2000)) return;
     view.showIdx = (view.showIdx + 1) % n;
   }
   async function tick() {
@@ -1356,7 +1397,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   });
 
   // ---------- 畫面 ----------
-  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null, brushKey: null };
+  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null };
 
   function render() {
     renderCycle();
@@ -1367,6 +1408,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     if (HALF.on) leftSync();   // 左下的葉子跟著這一壺的詞
     if (HALF.on) renderHalf();
     applyDisplay();   // 後台換了版面：倒完茶才換
+    if (HALF.on) brushFollow();   // 左上的毛筆字跟著歌紙
   }
 
   function syllablesOf(tailo) {
@@ -1434,6 +1476,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     box.replaceChildren();
     box.className = view.generating ? 'song dim' : 'song';
     if (!c) {
+      brushCard(null, null);
       const empty = el('div', 'empty');
       empty.append(
         el('b', null, '新的一壺茶，剛開始泡'),
@@ -1450,7 +1493,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     box.append(brewsRow(list.length, idx));
     const song = c.song;
     const lines = song.lines.slice(0, 4);
-    if (HALF.on && latest) brushSong(c, lines);   // 只放右半邊：剛泡好的這一首，左上角同時一句一句寫出來（同一首只寫一次）
+    brushCard(songKey(c), lines);   // 只放右半邊：歌紙上這一首，左上角跟著一句一句寫出來（brushFollow）
     // 押韻的句子（四句同韻或前二後二）；舊的紀錄沒有 rhymingLines 就照以前標第 1、2、4 句。
     // 前二後二的第 3、4 句是另一組韻，畫綠圈（同手機）
     const rhymeSet = Array.isArray(song.rhymingLines) ? new Set(song.rhymingLines) : null;
@@ -1584,6 +1627,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     if (key === shown.songKey) return;
     shown.songKey = key;
     shownAt = Date.now();
+    brushCard(key, songs.flatMap((c) => c.song.lines.slice(0, 4)));   // 左上：定稿的幾首一首接一首寫
     const box = $('#song');
     box.replaceChildren();
     box.className = 'song';
@@ -1978,6 +2022,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
         return;
       }
       half.upAt = now;
+      if (half.pourWait || half.pour) brushWind();   // 要倒新的一首了：左上這一句寫完就停
       half.timer = setTimeout(renderHalf, halfRiseMs() + 30);   // 浮好了再來：等著的倒茶開始
     }
     if (!half.up || now < half.upAt + halfRiseMs()) return;
@@ -1985,6 +2030,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       half.pourWait = false;
       half.pour = true;
       half.pourAt = now;
+      brushWind();                              // 開始倒新的一首：左上這一句寫完就停（浮上來時已經說過就沒事）
       pour();                                   // 倒完（pour 裡的計時）叫 halfPoured，茶壺縮回角落
     }
   }
@@ -2063,7 +2109,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     } else {
       root.style.removeProperty('--black');
       $('.song-area').append($('#conjure'));   // 紙條回到歌紙上（原本的位置）
-      leftStop();                               // 左邊的葉子、毛筆字收掉（換回右半邊時葉子重新排好，寫過的歌不再寫）
+      leftStop();                               // 左邊的葉子、毛筆字收掉（換回右半邊時葉子重新排好；毛筆字記住寫到哪一句，換回右半邊時接著寫）
     }
     $('#song').style.removeProperty('--fit');
     shown.songKey = null;                       // 目前這首在新的版面上重新浮現一次
@@ -2073,7 +2119,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function setupHalf() {
     // 「精靈正在把葉子泡成下一泡歌……」不跟著歌紙（茶壺浮上來時歌紙會淡掉）：搬到最外層，貼在右下角
     $('#stage').append($('#conjure'));
-    if (!halfTicker) halfTicker = setInterval(() => { if (HALF.on) renderHalf(); }, 500);
+    if (!halfTicker) halfTicker = setInterval(() => { if (HALF.on) { renderHalf(); brushFollow(); } }, 500);
     // 茶壺縮在角落的位置：現在量一次，茶壺那一格或頁尾的大小變了再量（換黑色寬度、視窗大小、頁尾的字變多）。
     // 剛開頁、剛換成右半邊：直接放在角落，不從中間飛過去
     const panel = $('.pot-panel');
@@ -2156,7 +2202,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 按一下或按任一鍵（按 F 全螢幕也算）就有聲音。按過一次，這一頁之後換影片、換版面都不用再按；重新整理才要再按。
   // 同一個瀏覽器的後台用 BroadcastChannel（SV.CHANNEL）調音量、靜音、即時預覽黑色寬度、看這裡的狀態；
   // 預覽只在記憶體裡，不改 HALF.black、不寫 localStorage，後台 SV.PREVIEW_TTL_MS 沒再送就回到存好的寬度。
-  //   V：選影片　M：靜音／開聲音　任一鍵或按一下：開聲音（沒被擋就沒事）
+  //   V：選影片　M：靜音／開聲音　任一鍵或按一下：開聲音（沒被擋就沒事）　[ ]（- =）：左上毛筆字小一點／大一點（在下面「左邊的葉子、毛筆字」）
   const SV = window.XB && window.XB.stageVideo;
   const BLACK_LOCK = displayOptions(params, null).lock.black;   // 網址有 ?black：這台不跟著後台的預覽變
   let film = null;   // 示範模式、沒有 js/stage-video.js 時一直是 null（下面每個函式都先看它）
@@ -2298,6 +2344,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       half: HALF.on, black: film.shown != null ? film.shown : HALF.black, saved: HALF.black, preview: film.preview != null,
       lock: BLACK_LOCK, t: v.currentTime || 0, view: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 }, fs: Boolean(document.fullscreenElement),
       saving: film.saving,
+      brush: brushSize,   // 左上毛筆字的大小（後台的滑桿照這個）
     });
   }
   /** 試著有聲音地放；Chrome 不准就靜音放、貼紙條（filmGesture 第一次按的時候開聲音） */
@@ -2553,6 +2600,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       }
     } else if (m.type === 'sound') {
       filmSound(m);
+    } else if (m.type === 'brush') {
+      brushResize(m.size);   // 後台的「左上毛筆字大小」
     } else if (m.type === 'preview') {
       if (!HALF.on || BLACK_LOCK) return filmStatus();
       film.preview = m.black;
@@ -2573,22 +2622,37 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // ---------- 左邊的葉子、毛筆字（js/stage-leaves.js、js/stage-brush.js；只放右半邊時才動，示範模式也有） ----------
   // 影片底下到畫面底：觀眾送的詞（新 → 舊最多 40 個，GET /api/central 列出來的；伺服器那邊審過、晚 15 秒才列出來）
   // 一個詞一片葉子，新來的從底下吐出來，漂著、互相彈開；工作人員拿掉的詞淡掉；超過 40 個時最舊的淡掉（LEAF_SCOPE 見下面）。
-  // 影片那一塊的左上角：剛泡好的那一首（倒完茶、歌紙回來時）一句一句用毛筆寫出來；開頁時目前這首寫一次（歌紙浮現 1.5 秒後）。
-  // 輪流放之前的歌、換版面重新浮現時不寫；放定稿、歌被撤下就寫完這一句停；換成全螢幕、分頁看不到時馬上收掉。
+  // 影片那一塊的左上角：歌紙上放的是哪一首，就一句一句用毛筆寫那一首（bcard；剛泡好的、輪流放之前的、換版面重新浮現的、定稿的幾首）。
+  // 寫的時候歌紙不輪換（rotate 等它）；寫完了這一壺有兩首以上就換下一首，只有一首就休息 10 秒再寫（SB.plan，brushFollow 每 0.5 秒問）。
+  // 換成全螢幕、分頁看不到時馬上收掉，回來 1 秒後從斷掉的那一句接著寫；影片那一塊變大變小時正在寫的那一句跟著縮放（stage-brush 自己看）。
+  // 字的大小：後台「左上毛筆字大小」（BroadcastChannel 的 brush）或投影幕上按 [ ]（- =），記在這台的 localStorage（SB.SIZE_KEY）。
   // 兩個都包在 try 裡：出任何事都不拖垮投影幕（最差是左下沒有葉子、左上不寫字）
   // 'all'：最新的 40 個詞，不分壺（換壺、放定稿時葉子照樣留著，越送越擠）；'pot'：只放這一壺（一場 20 分鐘）的詞，換壺時一起淡掉、從頭來
   const LEAF_SCOPE = 'all';
   const SL = window.XB && window.XB.stageLeaves;
   const SB = window.XB && window.XB.stageBrush;
-  let leaves = null, brush = null;
+  let leaves = null, brush = null, brushSize = 1, following = false;
+  const bcard = { key: null, lines: null };   // 歌紙上現在放的那一首（定稿時是那幾首）：毛筆字跟著它
   function leftInit() {
     try {
       if (SL) leaves = SL.create($('#leafbed'), { reduced });
     } catch (e) { leaves = null; }
     try {
-      if (SB) brush = SB.create($('#brush'), { reduced, keep: brushKeep });
+      brushSize = SB ? SB.sizeOf(localStorage.getItem(SB.SIZE_KEY)) : 1;
+    } catch (e) { brushSize = 1; }
+    try {
+      if (SB) brush = SB.create($('#brush'), { reduced, keep: brushKeep, size: brushSize });
     } catch (e) { brush = null; }
-    document.addEventListener('visibilitychange', () => { if (document.hidden && HALF.on && brush) brush.stop(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && HALF.on && brush) brush.stop();   // 記住寫到哪一句
+      else if (!document.hidden && HALF.on) brushFollow();      // 回來了：1 秒後接著寫
+    });
+    // 投影幕上調毛筆字的大小（後台調不到時的備用）：[ 或 - 小一點，] 或 = 大一點（一次 5 %）
+    document.addEventListener('keydown', (e) => {
+      if (!SB || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      const step = e.key === '[' || e.key === '-' ? -1 : e.key === ']' || e.key === '=' ? 1 : 0;
+      if (step) brushResize(brushSize + step * SB.BRUSH.sizeStep);
+    });
   }
   function leftSync() {
     if (!leaves || !synced) return;   // 第一次拿到伺服器的詞以前不排（不然第一批會被當成新來的一片一片吐出來）
@@ -2602,27 +2666,81 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function leftStop() {
     try {
       if (leaves) leaves.reset();
-      if (brush) brush.stop();
+      if (brush) brush.stop();   // 換回右半邊時從斷掉的那一句接著寫
     } catch (e) { /* 收不掉也不影響右邊 */ }
   }
-  // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、不是放定稿、這首還在輪流清單裡（沒被撤下）
+  // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、歌紙上還是這一首（放定稿、撤下、換下一首時就停）
   function brushKeep(key) {
-    return HALF.on && !document.hidden && !cycle().finale && rotation().some((c) => songKey(c) === key);
+    return HALF.on && !document.hidden && key === bcard.key;
   }
-  function brushSong(c, lines) {
-    const key = songKey(c);
-    if (!brush || key === shown.brushKey) return;
-    const first = shown.brushKey === null;
-    shown.brushKey = key;
+  // 歌紙換了（renderSong、renderFinale）：記下來，brushFollow 照它寫
+  function brushCard(key, lines) {
+    bcard.key = key;
+    bcard.lines = key && Array.isArray(lines) ? lines : null;
+  }
+  // 歌紙上這一壺還能不能換下一首（和 rotate 的條件一樣：不是放定稿、精靈沒在寫、沒有等著倒茶的、有兩首以上）
+  function brushCanRotate() {
+    const cyc = cycle();
+    return !cyc.finale && !view.generating && !half.held && potSongs(cyc.start).length >= 2;
+  }
+  // 左上該做什麼（SB.plan）：寫歌紙上那一首、休息、或讓歌紙換下一首。render 和右半邊的 500 ms 計時都會叫
+  function brushFollow() {
+    if (!brush || following) return;
+    following = true;
+    let rotated = false;
     try {
-      brush.write(key, lines, { delay: first ? SB.BRUSH.firstDelay : 0 });
-    } catch (e) { /* 不寫就算了 */ }
+      const st = brush.state();
+      const p = SB.plan({
+        live: HALF.on && !document.hidden, hold: half.up || half.pour, card: bcard.key,
+        busy: st.busy, key: st.key, pendingKey: st.pendingKey, done: st.done, cut: st.cut,
+        canRotate: brushCanRotate(), now: Date.now(),
+      });
+      if (p.act === 'write' && bcard.lines) {
+        brush.write(bcard.key, bcard.lines, { from: p.from, delay: p.delay, max: bcard.lines.length });
+      } else if (p.act === 'rotate') {
+        const before = view.showIdx;
+        rotate(true);   // 寫完了：歌紙馬上換下一首（不等 30 秒）
+        rotated = view.showIdx !== before;
+      } else if (st.busy && bcard.key && st.key === bcard.key) {
+        brushNext();    // 正在寫歌紙上這一首：先拿下一首的筆畫資料，換歌時不用等
+      }
+      // 茶壺浮著、倒茶中：還在等著開始寫（delay）的那一首先不寫，茶壺沉下去以後 plan 再照歌紙排
+      if (st.busy && !st.started && (half.up || half.pour)) brush.wind();
+    } catch (e) { /* 不寫就算了 */ } finally {
+      following = false;
+    }
+    if (rotated) render();   // 歌紙換好了：render 裡再叫一次 brushFollow，寫新的那首
+  }
+  // 歌紙下一首會換到哪一首（和 rotate 一樣往回數一泡）：先拿它的筆畫資料
+  let nextFetched = null;
+  function brushNext() {
+    try {
+      if (!brushCanRotate()) return;
+      const list = potSongs(cycle().start);
+      const c = list[list.length - 1 - ((view.showIdx + 1) % list.length)];
+      if (!c || songKey(c) === nextFetched) return;
+      nextFetched = songKey(c);
+      brush.prefetch(c.song.lines.slice(0, 4));
+    } catch (e) { /* 寫的時候再拿 */ }
   }
   function brushPrefetch() {
     try {
-      if (brush) brush.wind();   // 茶壺浮上來了：舊的那首寫完這一句就停，倒完茶從新的那首第一句寫
-      if (brush && view.central) brush.prefetch(view.central.song.lines);
+      if (brush && view.central) brush.prefetch(view.central.song.lines);   // 倒茶前先拿筆畫資料
     } catch (e) { /* 寫的時候再拿 */ }
+  }
+  function brushWind() {
+    try {
+      if (brush) brush.wind();   // 要倒新的一首了：舊的那首寫完這一句就停，倒完茶從新的那首第一句寫
+    } catch (e) { /* 算了 */ }
+  }
+  /** 字的大小（後台的滑桿、投影幕上按 [ ]）：記在這台，正在寫的那一句馬上跟著變，告訴後台 */
+  function brushResize(k) {
+    try {
+      brushSize = SB.sizeOf(k);
+      if (brush) brush.setSize(brushSize);
+      localStorage.setItem(SB.SIZE_KEY, String(brushSize));
+    } catch (e) { /* 只記在這一頁 */ }
+    if (film) filmStatus();
   }
 
   // ---------- 示範模式：假的 /api/central（同樣的回應格式，加上延遲） ----------

@@ -276,7 +276,10 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
   // 一般版面原本的判斷都還在
   assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
   assert.match(STAGE, /if \(Date\.now\(\) < pourHoldUntil\) return;/);
-  assert.match(STAGE, /if \(n < 2 \|\| Date\.now\(\) - shownAt < TICK_MS - 2000\) return;/);
+  // 平常的輪換照舊等歌紙放滿 28 秒；只有左上的毛筆寫完了才 force（brushFollow）
+  assert.match(STAGE, /if \(n < 2 \|\| \(!force && Date\.now\(\) - shownAt < TICK_MS - 2000\)\) return;/);
+  assert.equal((STAGE.match(/rotate\(true\)/g) || []).length, 1, '只有 brushFollow 叫 rotate(true)');
+  assert.match(fnBody('brushFollow'), /rotate\(true\);/);
 });
 
 test('只放右半邊：參數寫在註解裡；畫面上不提（沒有「右半邊」「half」之類的字給觀眾看）', () => {
@@ -387,7 +390,7 @@ test('後台選的版面：開著的投影幕不重新整理就換（GET 帶回�
   assert.match(body, /shown\.songKey = null;/);
   assert.ok(!/location\.reload/.test(STAGE), '不重新整理（F 的全螢幕會掉）');
   // 右半邊的計時只開一次，全螢幕時不跑
-  assert.match(STAGE, /if \(!halfTicker\) halfTicker = setInterval\(\(\) => \{ if \(HALF\.on\) renderHalf\(\); \}, 500\);/);
+  assert.match(STAGE, /if \(!halfTicker\) halfTicker = setInterval\(\(\) => \{ if \(HALF\.on\) \{ renderHalf\(\); brushFollow\(\); \} \}, 500\);/);
 });
 
 /* ---------- 左邊的影片（js/stage-video.js；工作人員選的、存在這台瀏覽器裡） ---------- */
@@ -563,33 +566,206 @@ test('左邊的葉子、毛筆字：Hanzi Writer（async）→ stage-brush → s
 });
 
 test('左邊的葉子、毛筆字：每個入口都先看 HALF.on；兩個都包在 try 裡（出事不拖垮投影幕）；示範模式也有', () => {
-  assert.match(STAGE, /if \(HALF\.on\) leftSync\(\);[^\n]*\n\s*if \(HALF\.on\) renderHalf\(\);\s*applyDisplay\(\);/);
-  assert.match(STAGE, /if \(HALF\.on && latest\) brushSong\(c, lines\);/);
+  assert.match(STAGE, /if \(HALF\.on\) leftSync\(\);[^\n]*\n\s*if \(HALF\.on\) renderHalf\(\);\s*applyDisplay\(\);[^\n]*\n\s*if \(HALF\.on\) brushFollow\(\);/);
   assert.match(fnBody('halfPour'), /brushPrefetch\(\);/, '倒茶前先拿筆畫資料');
   // 換成全螢幕：葉子、毛筆字收掉
   const apply = fnBody('applyDisplay');
   assert.match(apply, /\} else \{[\s\S]*leftStop\(\);/);
-  // 分頁看不到時馬上收掉（只在右半邊）
-  assert.match(STAGE, /if \(document\.hidden && HALF\.on && brush\) brush\.stop\(\);/);
   const init = fnBody('leftInit');
+  // 分頁看不到時馬上收掉（只在右半邊，記住寫到哪一句）；看得到了接著寫
+  assert.match(init, /if \(document\.hidden && HALF\.on && brush\) brush\.stop\(\);/);
+  assert.match(init, /else if \(!document\.hidden && HALF\.on\) brushFollow\(\);/);
   assert.match(init, /try \{\s*if \(SL\) leaves = SL\.create\(\$\('#leafbed'\), \{ reduced \}\);\s*\} catch \(e\) \{ leaves = null; \}/);
-  assert.match(init, /try \{\s*if \(SB\) brush = SB\.create\(\$\('#brush'\), \{ reduced, keep: brushKeep \}\);\s*\} catch \(e\) \{ brush = null; \}/);
+  assert.match(init, /try \{\s*if \(SB\) brush = SB\.create\(\$\('#brush'\), \{ reduced, keep: brushKeep, size: brushSize \}\);\s*\} catch \(e\) \{ brush = null; \}/);
+  assert.match(init, /brushSize = SB \? SB\.sizeOf\(localStorage\.getItem\(SB\.SIZE_KEY\)\) : 1;/, '字的大小記在這台');
   assert.ok(!/DEMO/.test(init), '示範模式也有葉子和毛筆字');
   assert.match(STAGE, /leftInit\(\);\s*operator\(\);/);
-  for (const name of ['leftSync', 'leftStop', 'brushSong', 'brushPrefetch']) assert.match(fnBody(name), /try \{/, name + ' 包在 try 裡');
-  // 葉子：第一次拿到伺服器的詞以前不排；這一壺的詞、最多 40 個；毛筆字：同一首只寫一次，開頁那首晚 1.5 秒
+  for (const name of ['leftSync', 'leftStop', 'brushFollow', 'brushPrefetch', 'brushWind', 'brushResize']) assert.match(fnBody(name), /try \{/, name + ' 包在 try 裡');
+  // 葉子：第一次拿到伺服器的詞以前不排；這一壺的詞、最多 40 個
   assert.match(fnBody('leftSync'), /if \(!leaves \|\| !synced\) return;/);
   assert.match(fnBody('leftSync'), /potWords\(start\)/);
   // 換壺、放定稿時葉子不清空（審查：每 20 分鐘左下整塊變黑）：最新的 40 個詞，不分壺
   assert.match(STAGE, /const LEAF_SCOPE = 'all';/);
   // 左上還在寫這一首時歌紙不輪換（寫的和歌紙上的對得上）
   assert.ok(fnBody('rotate').includes('if (HALF.on && brush && brush.busy()) return;'));
-  assert.match(fnBody('brushSong'), /if \(!brush \|\| key === shown\.brushKey\) return;/);
-  assert.match(fnBody('brushSong'), /SB\.BRUSH\.firstDelay/);
-  assert.match(fnBody('brushKeep'), /!cycle\(\)\.finale/, '放定稿時寫完這一句就停');
-  assert.match(fnBody('brushKeep'), /rotation\(\)\.some/, '歌被撤下就停');
-  // 換版面重新浮現（shown.songKey = null）不重寫：brushKey 不跟著清
-  assert.ok(!/brushKey = null/.test(STAGE));
+  // 毛筆字跟著歌紙：歌紙上放什麼（剛泡好的、輪流的、重新浮現的、定稿）就寫什麼；歌紙換了這一首就不往下寫
+  assert.match(fnBody('brushKeep'), /return HALF\.on && !document\.hidden && key === bcard\.key;/);
+  assert.match(fnBody('renderSong'), /brushCard\(songKey\(c\), lines\);/);
+  assert.ok(!/latest\) brushCard/.test(STAGE), '不只剛泡好的那一首');
+  assert.match(fnBody('renderSong'), /if \(!c\) \{\s*brushCard\(null, null\);/);
+  assert.match(fnBody('renderFinale'), /brushCard\(key, songs\.flatMap\(\(c\) => c\.song\.lines\.slice\(0, 4\)\)\);/, '定稿的幾首一首接一首寫');
+  assert.ok(!/brushSong|brushKey/.test(STAGE), '舊的「同一首只寫一次」拿掉了');
+  // 要倒新的一首了（茶壺為了倒茶浮上來、開始倒）：這一句寫完就停；倒茶前先拿筆畫資料
+  const rh = fnBody('renderHalf');
+  assert.match(rh, /if \(half\.pourWait \|\| half\.pour\) brushWind\(\);/);
+  assert.match(rh, /brushWind\(\);\s*\/\/[^\n]*\n\s*pour\(\);/);
+  assert.match(fnBody('brushWind'), /brush\.wind\(\)/);
+  assert.ok(!/wind/.test(fnBody('brushPrefetch')), '拿筆畫資料時還不停（茶壺可能還要等一陣子才浮上來）');
+});
+
+/** stage.html 的 brushFollow 拿出來跑：假的毛筆（記下 write）、假的歌紙 */
+function runFollow(o) {
+  const calls = [];
+  const SBmod = require('../js/stage-brush.js');
+  const st = Object.assign({ busy: false, key: null, pendingKey: null, line: null, done: null, cut: null }, o.state);
+  const brush = { state: () => st, write: (...a) => { calls.push(['write', ...a]); return true; }, wind: () => calls.push(['wind']) };
+  const view = { showIdx: 0 };
+  const env = {
+    brush, SB: SBmod, HALF: { on: o.half !== false }, half: Object.assign({ up: false, pour: false, held: false }, o.halfState),
+    bcard: o.card === undefined ? { key: 'A', lines: [{ han: '透早起來去挽茶' }] } : o.card,
+    view, document: { hidden: Boolean(o.hidden) },
+    brushCanRotate: () => Boolean(o.canRotate),
+    rotate: (force) => { calls.push(['rotate', force]); if (o.rotates !== false) view.showIdx = 1; },
+    render: () => calls.push(['render']),
+    brushNext: () => calls.push(['next']),
+  };
+  const src = fnBody('brushFollow') + '\n  }';
+  const names = Object.keys(env);
+  const fn = new Function(...names, `let following = false; ${src}; return brushFollow;`)(...names.map((k) => env[k]));
+  fn();
+  return calls;
+}
+
+test('brushFollow（stage.html）：照 SB.plan 寫歌紙上那一首、讓歌紙換下一首；看不到、全螢幕、茶壺浮著不動', () => {
+  const lines = [{ han: '透早起來去挽茶' }];
+  // 歌紙上一首、毛筆沒在寫：寫（整首，從第一句，1.5 秒後）
+  let c = runFollow({});
+  assert.deepEqual(c, [['write', 'A', lines, { from: 0, delay: 1500, max: 1 }]]);
+  // 被打斷過：從那一句接著寫、1 秒後
+  c = runFollow({ state: { cut: { key: 'A', line: 3 } }, card: { key: 'A', lines: [1, 2, 3, 4].map(() => lines[0]) } });
+  assert.deepEqual(c[0].slice(0, 2), ['write', 'A']);
+  assert.deepEqual(c[0][3], { from: 3, delay: 1000, max: 4 });
+  // 正在寫這一首：不動（先拿下一首的筆畫資料）
+  assert.deepEqual(runFollow({ state: { busy: true, key: 'A', started: true } }), [['next']]);
+  // 正在寫別首（歌紙換了，排著）：不拿
+  assert.deepEqual(runFollow({ state: { busy: true, key: 'B', pendingKey: 'A', started: true } }), []);
+  // 寫完了、這一壺有兩首以上：歌紙馬上換下一首（force：不管歌紙放了多久）、重畫（重畫時會再叫一次 brushFollow，寫新的那首）
+  assert.deepEqual(runFollow({ state: { done: { key: 'A', at: Date.now() } }, canRotate: true }), [['rotate', true], ['render']]);
+  assert.deepEqual(runFollow({ state: { done: { key: 'A', at: Date.now() } }, canRotate: true, rotates: false }), [['rotate', true]], '還換不了（茶壺等著倒茶、毛筆還在寫）就不重畫');
+  // 寫完了、只有一首：休息，10 秒後再寫
+  assert.deepEqual(runFollow({ state: { done: { key: 'A', at: Date.now() } } }), []);
+  assert.equal(runFollow({ state: { done: { key: 'A', at: Date.now() - 10000 } } })[0][0], 'write');
+  // 看不到、全螢幕、茶壺浮著、正在倒茶、歌紙上沒有歌：不動
+  assert.deepEqual(runFollow({ hidden: true }), []);
+  assert.deepEqual(runFollow({ half: false }), []);
+  assert.deepEqual(runFollow({ halfState: { up: true } }), []);
+  assert.deepEqual(runFollow({ halfState: { pour: true } }), []);
+  // 茶壺浮著、倒茶中，還在等著開始寫（delay）的那一首：先不寫（wind 會記著從哪一句寫）；已經在寫的那一句寫完（不 wind）
+  assert.deepEqual(runFollow({ halfState: { up: true }, state: { busy: true, key: 'A', started: false } }), [['next'], ['wind']]);
+  assert.deepEqual(runFollow({ halfState: { pour: true }, state: { busy: true, key: 'B', started: false } }), [['wind']]);
+  assert.deepEqual(runFollow({ halfState: { up: true }, state: { busy: true, key: 'A', started: true } }), [['next']]);
+  assert.deepEqual(runFollow({ card: { key: null, lines: null } }), []);
+  // 能不能換下一首：和 rotate 的條件一樣
+  const can = fnBody('brushCanRotate');
+  assert.match(can, /!cyc\.finale && !view\.generating && !half\.held && potSongs\(cyc\.start\)\.length >= 2/);
+});
+
+/** stage.html 的 rotate 拿出來跑（歌紙放了多久 age 毫秒） */
+function runRotate(o) {
+  const view = { showIdx: 0 };
+  const env = {
+    view, HALF: { on: true }, half: { held: Boolean(o.held) }, TICK_MS: 30000, shownAt: Date.now() - o.age,
+    brush: { busy: () => Boolean(o.busy) }, cycle: () => ({ start: 0 }), potSongs: () => new Array(o.n == null ? 3 : o.n),
+  };
+  const src = fnBody('rotate') + '\n  }';
+  const names = Object.keys(env);
+  new Function(...names, `${src}; return rotate;`)(...names.map((k) => env[k]))(o.force);
+  return view.showIdx;
+}
+
+test('rotate（審查：換版面以後歌紙重新浮現、shownAt 重設，左上寫完了卻要空等二十幾秒）：毛筆寫完了（force）就換，不管歌紙放了多久', () => {
+  // 換成全螢幕又換回來：歌紙 2 秒前重新浮現、毛筆從第 4 句接著寫完了
+  assert.equal(runRotate({ age: 2000 }), 0, '平常的 30 秒輪換：放不夠久不換');
+  assert.equal(runRotate({ age: 2000, force: true }), 1, '毛筆寫完了：馬上換');
+  assert.equal(runRotate({ age: 29000 }), 1);
+  // force 也照樣等：茶壺等著倒茶、毛筆還在寫、只有一首
+  assert.equal(runRotate({ age: 2000, force: true, held: true }), 0);
+  assert.equal(runRotate({ age: 2000, force: true, busy: true }), 0);
+  assert.equal(runRotate({ age: 2000, force: true, n: 1 }), 0);
+});
+
+test('brushNext（stage.html）：正在寫的時候先拿歌紙下一首（往回數一泡）的筆畫資料，同一首只拿一次；不能換就不拿', () => {
+  const got = [];
+  const song = (k) => ({ key: k, song: { lines: [{ han: k + '1' }, { han: k + '2' }, { han: k + '3' }, { han: k + '4' }, { han: k + '5' }] } });
+  const list = [song('a'), song('b'), song('c')];   // 舊 → 新；showIdx 0 = c，下一首是 b
+  let can = true;
+  const view = { showIdx: 0 };
+  const env = {
+    view, brush: { prefetch: (l) => got.push(l.map((x) => x.han).join()) }, brushCanRotate: () => can,
+    cycle: () => ({ start: 0 }), potSongs: () => list, songKey: (c) => c.key,
+  };
+  const src = fnBody('brushNext') + '\n  }';
+  const names = Object.keys(env);
+  const fn = new Function(...names, `let nextFetched = null; ${src}; return brushNext;`)(...names.map((k) => env[k]));
+  fn();
+  fn();
+  assert.deepEqual(got, ['b1,b2,b3,b4'], '只拿前四句、只拿一次');
+  view.showIdx = 2;   // 現在是 a，下一首轉回 c
+  fn();
+  assert.deepEqual(got.at(-1), 'c1,c2,c3,c4');
+  can = false;
+  view.showIdx = 0;
+  fn();
+  assert.equal(got.length, 2, '不能換（放定稿、精靈在寫、只有一首）就不拿');
+  assert.match(fnBody('brushNext'), /try \{/);
+});
+
+test('左上毛筆字的大小：投影幕上按 [ ]（- =）調、後台送 brush 訊息調；記在這台的 localStorage、報給後台', () => {
+  const init = fnBody('leftInit');
+  assert.match(init, /e\.key === '\[' \|\| e\.key === '-' \? -1 : e\.key === '\]' \|\| e\.key === '=' \? 1 : 0/);
+  assert.match(init, /if \(!SB \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey \|\| e\.isComposing\) return;/, 'Ctrl + - 是瀏覽器的縮放，不搶');
+  assert.match(init, /brushResize\(brushSize \+ step \* SB\.BRUSH\.sizeStep\)/);
+  const rs = fnBody('brushResize');
+  assert.match(rs, /brushSize = SB\.sizeOf\(k\);/);
+  assert.match(rs, /brush\.setSize\(brushSize\)/);
+  assert.match(rs, /localStorage\.setItem\(SB\.SIZE_KEY, String\(brushSize\)\);/);
+  assert.match(rs, /if \(film\) filmStatus\(\);/);
+  assert.match(fnBody('filmMsg'), /\} else if \(m\.type === 'brush'\) \{\s*brushResize\(m\.size\);/);
+  assert.match(fnBody('filmStatus'), /brush: brushSize,/);
+  // 鍵列在影片那一段的說明裡
+  assert.match(STAGE, /V：選影片　M：靜音／開聲音[^\n]*\[ \]（- =）：左上毛筆字小一點／大一點/);
+});
+
+test('茶壺縮在角落時，壺裡的葉子和字收起來（太小看不清楚）；浮上來才放進去。全螢幕版面不變', () => {
+  const { css } = halfCss();
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(plain, /html\.half \.stage:not\(\.pot-up\) #pot-leaves \{ opacity: 0;/);
+  assert.match(plain, /html\.half #pot-leaves \{ transition: opacity 0\.5s ease 0\.9s; \}/, '放大到快好了才放進去');
+  // 一般版面沒有收葉子的規則
+  const { a, b } = halfCss();
+  const rest = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/#pot-leaves/.test(rest));
+});
+
+test('左下葉子區的背景：很淡的茶山（inline SVG，不用圖片、不連網），照比例蓋滿、靠底，在葉子後面；平常不顯示', () => {
+  const { css, a, b } = halfCss();
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const at = STAGE.indexOf('<div class="leafhill" aria-hidden="true">');
+  const bed = STAGE.indexOf('<div class="leafbed" id="leafbed"');
+  assert.ok(at > STAGE.indexOf('<div class="brush"') && at < bed, '在毛筆字和葉子中間（葉子蓋在上面）');
+  const block = STAGE.slice(at, bed);
+  // 往上多留 400：葉子區窄高的時候（黑 30–50 %）看得到遠山，影片底下不再是一條黑的（第三次審查）
+  assert.match(block, /<svg viewBox="0 -400 1600 1000" preserveAspectRatio="xMidYMax slice">/);
+  assert.ok(!/<image|href="http|url\(|<script|<animate/.test(block), '不用圖片、不連網、不動');
+  assert.ok(block.length < 8000, '小小一段：' + block.length);
+  for (const cls of ['lh-far3', 'lh-far2', 'lh-far', 'lh-mid', 'lh-near', 'lh-front', 'lh-mist', 'lh-rows']) assert.ok(block.includes(cls), cls);
+  // 霧是放射漸層（看不到邊），不是一片一片有邊的灰
+  assert.match(block, /<radialGradient id="lh-fog"><stop offset="0" class="lh-fog0"\/><stop offset="1" class="lh-fog1"\/><\/radialGradient>/);
+  assert.ok((block.match(/class="lh-mist"/g) || []).length >= 4);
+  // 和葉子同一塊、同一層，在 DOM 裡比葉子前面；葉子那一塊變透明。底色是很暗的綠色天，不是純黑
+  assert.match(plain, /html\.half \.leafhill \{ display: block; position: fixed; left: 0; top: var\(--film-h\); width: var\(--black\); bottom: 0; z-index: 2;[^}]*background: linear-gradient\(color-mix\(in srgb, var\(--green-deep\) 10%, #000\), color-mix\(in srgb, var\(--green-deep\) 16%, #000\) 60%\); contain: strict; pointer-events: none; \}/);
+  assert.match(plain, /html\.half \.leafbed \{[^}]*background: transparent;/);
+  assert.match(plain, /html\.half \.leafhill svg \{ position: absolute; inset: 0; width: 100%; height: 100%;/);
+  // 很暗：茶菁綠的深色混進黑色，最亮的那一層也不到六成
+  const mixes = [...plain.matchAll(/\.leafhill [^{]*\{[^}]*color-mix\(in srgb, var\(--green-deep\) (\d+)%, #000\)/g)].map((m) => Number(m[1]));
+  assert.ok(mixes.length >= 8, String(mixes));
+  for (const p of mixes) assert.ok(p <= 60, String(p));
+  assert.match(plain, /html\.half \.leafhill \.lh-mist \{ fill: url\(#lh-fog\); \}/);
+  assert.match(plain, /html\.half \.leafhill \.lh-fog0 \{ stop-color: var\(--paper\); stop-opacity: 0\.06; \}/);
+  assert.match(plain, /html\.half \.leafhill \.lh-fog1 \{ stop-color: var\(--paper\); stop-opacity: 0; \}/);
+  // 平常不顯示
+  const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(outside, /\.leafhill \{ display: none; \}/);
 });
 
 test('左邊的葉子、毛筆字：CSS 都在只放右半邊那一段（html.half）；葉子平的（沒有邊、沒有影子），毛筆字是米白＋零模糊的深色描邊', () => {

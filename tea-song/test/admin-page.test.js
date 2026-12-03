@@ -269,3 +269,28 @@ test('後台：觀眾剛送來的詞——倒數「N 秒後上投影幕」、一
   assert.match(PAGE, /觀眾剛送來的詞先等 15 秒才上投影幕，這段時間可以按「取消」/);
   assert.ok(PAGE.includes("saveDisplay({ mode: formMode(), black: Number($('#black').value) })"), '套用時不送 pot（伺服器留著之前的值）');
 });
+
+test('後台頁面：左上毛筆字大小——50–150 %、一格 5 %，拉了馬上送給同一個瀏覽器的投影幕（brush 訊息），照投影幕報的大小顯示；沒有投影幕就不能調', () => {
+  const box = PAGE.slice(PAGE.indexOf('<div class="opt" id="brush-size-box">'), PAGE.indexOf('</section>', PAGE.indexOf('id="brush-size-box"')));
+  assert.ok(PAGE.indexOf('id="brush-size-box"') > PAGE.indexOf('id="film-sound"'), '在「左邊的影片」卡、聲音下面');
+  assert.ok(PAGE.indexOf('id="brush-size-box"') < PAGE.indexOf('id="sec-past"'));
+  assert.match(box, /<span>左上毛筆字大小<\/span>/);
+  assert.match(box, /<input type="range" id="brush-size" min="50" max="150" step="5" value="100" aria-label="左上毛筆字大小"/);
+  assert.match(box, /<output id="brush-size-out" for="brush-size">100%<\/output>/);
+  assert.match(box, /id="brush-size-reset" type="button">回到 100%<\/button>/);
+  assert.match(box, /投影幕上按 \[ 或 \] 也可以調/);
+  const fn = PAGE.slice(PAGE.indexOf('function renderBrushSize()'), PAGE.indexOf('function sendBrush()'));
+  assert.match(fn, /r\.disabled = !s;/);
+  assert.match(fn, /if \(s && s\.brush != null && !recent\) brushWish = s\.brush;/, '照投影幕報的');
+  assert.match(fn, /if \(document\.activeElement !== r && !recent\)/, '拉著的時候不蓋掉');
+  assert.match(PAGE, /tell\(\{ type: 'brush', size: brushWish \}\);/);
+  assert.match(PAGE, /function renderFilmLive\(\) \{\s*renderFilmNow\(\);\s*renderFilmSound\(\);\s*renderBrushSize\(\);/);
+  assert.ok(!/\bAI\b|阿山/.test(box));
+  // 沒有投影幕時只說一次（第三次審查：兩行一樣的字、第二行看起來像是在說影片），放在兩個控制的上面
+  assert.equal((PAGE.match(/投影幕開著才調得到/g) || []).length, 1);
+  assert.ok(!PAGE.includes('brush-size-off'));
+  const note = PAGE.indexOf('id="film-sound-hint"');
+  assert.ok(note > 0 && note < PAGE.indexOf('id="film-sound"') && note > PAGE.indexOf('影片只存在這台電腦的瀏覽器裡'), '影片的說明在上面、兩個控制在下面');
+  // 兩排的按鈕一樣寬：滑桿和 % 對齊
+  assert.match(PAGE, /\.film-sound-row \.pill-btn \{ min-width: 7\.5em;/);
+});

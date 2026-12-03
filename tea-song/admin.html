@@ -8,7 +8,7 @@
 /* 茶山後台（/admin）：現場工作人員用的工具頁，不連到任何觀眾的頁面。
    給字／拿掉字、看投影幕上最新的歌與以往的歌、看詞庫、選投影幕版面、馬上寫一首新歌。API 是 /api/admin（CENTRAL-SPEC.md「後台 /admin」）。
    「左邊的影片」：右半邊版面時投影幕左邊放的影片，只存在這台電腦的瀏覽器裡（js/stage-video.js，不上傳、不經過 API）；
-   同一個 Chrome 開著的投影幕用 BroadcastChannel 即時連動（音量、靜音、黑色寬度的即時預覽、投影幕的狀態）。
+   同一個 Chrome 開著的投影幕用 BroadcastChannel 即時連動（音量、靜音、左上毛筆字的大小、黑色寬度的即時預覽、投影幕的狀態）。
    美術照 ART-DIRECTION.md（茶褐底、米白的剪紙、茶菁綠的主要按鈕、赭金圖釘、藥丸標籤），但這是工具：清楚、好按優先，裝飾很少。 */
 :root {
   --ground: #695B3F;
@@ -255,6 +255,9 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 #film-pct { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.9rem; }
 .film-sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .film-sound-row .slider { flex: 1; min-width: 180px; }
+/* 聲音、毛筆字大小兩排的按鈕一樣寬：兩條滑桿和右邊的 % 對齊 */
+.film-sound-row .pill-btn { min-width: 7.5em; justify-content: center; text-align: center; }
+.off-note { font-weight: 700; }
 
 /* ---------- 紀錄 ---------- */
 .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; }
@@ -402,16 +405,25 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
           <progress id="film-progress" max="1" value="0" aria-label="存影片進度"></progress><span id="film-pct"></span>
         </div>
         <p class="msg" id="film-msg" role="status" aria-live="polite"></p>
+        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放、整支縮進黑色區塊不裁切。</p>
+        <p class="hint" id="film-persist" hidden></p>
+        <!-- 聲音、毛筆字大小都要有投影幕才能調：沒有投影幕時只說一次，放在兩個控制的上面 -->
+        <p class="hint off-note" id="film-sound-hint" hidden>投影幕開著才調得到下面的聲音和毛筆字大小</p>
         <div class="opt" id="film-sound">
           <span>聲音</span>
           <div class="film-sound-row">
             <span class="slider"><input type="range" id="film-vol" min="0" max="100" step="5" value="100" aria-label="音量"><output id="film-vol-out" for="film-vol">100%</output></span>
             <button class="pill-btn small" id="film-mute" type="button">靜音</button>
           </div>
-          <span class="hint" id="film-sound-hint" hidden>投影幕開著才調得到</span>
         </div>
-        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放、整支縮進黑色區塊不裁切。</p>
-        <p class="hint" id="film-persist" hidden></p>
+        <div class="opt" id="brush-size-box">
+          <span>左上毛筆字大小</span>
+          <div class="film-sound-row">
+            <span class="slider"><input type="range" id="brush-size" min="50" max="150" step="5" value="100" aria-label="左上毛筆字大小" aria-describedby="brush-size-hint"><output id="brush-size-out" for="brush-size">100%</output></span>
+            <button class="pill-btn small" id="brush-size-reset" type="button">回到 100%</button>
+          </div>
+          <p class="hint" id="brush-size-hint">右半邊版面時，影片左上角一句一句寫歌的毛筆字。拉滑桿投影幕馬上跟著變（正在寫的那一句也跟著變），投影幕自己記著；投影幕上按 [ 或 ] 也可以調。影片那一塊小的時候（黑色區塊窄），字最大只到放得進影片的大小。</p>
+        </div>
       </section>
 
       <section class="card cut-c" id="sec-past" aria-labelledby="h-past">
@@ -1486,6 +1498,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   const stages = new Map();   // 投影幕的 id → 最近一次的狀態（at：收到的時間）
   let filmMeta = null, filmBusy = false, filmArmed = false, filmArmTimer = 0;
   let soundWish = null, soundTouchedAt = 0, soundSentAt = 0, soundTimer = 0;
+  let brushWish = null, brushTouchedAt = 0, brushSentAt = 0, brushTimer = 0;   // 左上毛筆字的大小（0.5–1.5）
   function tell(msg) {
     if (!chan) return;
     try { chan.postMessage(msg); } catch (e) { /* 算了 */ }
@@ -1525,6 +1538,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   function renderFilmLive() {
     renderFilmNow();
     renderFilmSound();
+    renderBrushSize();
     renderPreviewMsg();
     renderFilmSize();
   }
@@ -1552,7 +1566,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   /** 存好的影片（讀 IndexedDB 的 meta，不讀影片本身） */
   async function renderFilmFile() {
     if (!SV) {
-      for (const id of ['#film-choose', '#film-vol', '#film-mute']) $(id).disabled = true;
+      for (const id of ['#film-choose', '#film-vol', '#film-mute', '#brush-size', '#brush-size-reset']) $(id).disabled = true;
       renderFilmNow();
       return;
     }
@@ -1689,6 +1703,46 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     soundWish = { volume: w.volume, muted: !w.muted };
     sendSound();
     renderFilmSound();
+  });
+  /** 左上毛筆字的大小：照投影幕報的（剛拉過 1.5 秒內、滑桿正被拉著時不蓋掉）；沒有投影幕就不能調 */
+  function renderBrushSize() {
+    if (!SV) return;
+    const s = stageNow();
+    const r = $('#brush-size');
+    r.disabled = !s;
+    $('#brush-size-reset').disabled = !s;   // 沒有投影幕的那一行（#film-sound-hint）renderFilmSound 管
+    const recent = Date.now() - brushTouchedAt < 1500;
+    if (s && s.brush != null && !recent) brushWish = s.brush;
+    if (document.activeElement !== r && !recent) r.value = String(Math.round((brushWish == null ? 1 : brushWish) * 100));
+    $('#brush-size-out').textContent = r.value + '%';
+  }
+  function sendBrush() {
+    clearTimeout(brushTimer);
+    brushTimer = 0;
+    brushSentAt = Date.now();
+    tell({ type: 'brush', size: brushWish });
+  }
+  $('#brush-size').addEventListener('input', () => {
+    const r = $('#brush-size');
+    brushTouchedAt = Date.now();
+    brushWish = Number(r.value) / 100;
+    $('#brush-size-out').textContent = r.value + '%';
+    // 一秒最多送 10 次（投影幕上正在寫的那一句跟著縮放）
+    const wait = 100 - (Date.now() - brushSentAt);
+    if (wait <= 0) sendBrush();
+    else if (!brushTimer) brushTimer = setTimeout(sendBrush, wait);
+  });
+  $('#brush-size').addEventListener('change', () => {
+    brushTouchedAt = Date.now();
+    brushWish = Number($('#brush-size').value) / 100;
+    sendBrush();
+  });
+  $('#brush-size-reset').addEventListener('click', () => {
+    brushTouchedAt = Date.now();
+    brushWish = 1;
+    $('#brush-size').value = '100';
+    sendBrush();
+    renderBrushSize();
   });
   // 這一頁看不到了（切走、縮小、關掉）：收掉預覽；看得到了再問一次投影幕
   document.addEventListener('visibilitychange', () => {

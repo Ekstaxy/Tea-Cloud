@@ -59,6 +59,15 @@ test('parseMsg：每一種訊息都整理好；數字夾在範圍裡；不認得
   assert.equal(SV.parseMsg({ type: 'sound', volume: 3, muted: true }).volume, 1);
   assert.equal(SV.parseMsg({ type: 'sound', volume: 0.5, muted: 'yes' }), null);
   assert.equal(SV.parseMsg({ type: 'sound', muted: true }), null);
+  // 左上毛筆字的大小（後台的滑桿 50–150 %）：0.5–1.5、0.05 一格
+  assert.deepEqual(SV.parseMsg({ type: 'brush', size: 0.75 }), { type: 'brush', size: 0.75 });
+  assert.equal(SV.parseMsg({ type: 'brush', size: 0.73 }).size, 0.75);
+  assert.equal(SV.parseMsg({ type: 'brush', size: 0.1 }).size, 0.5);
+  assert.equal(SV.parseMsg({ type: 'brush', size: 9 }).size, 1.5);
+  assert.equal(SV.parseMsg({ type: 'brush', size: '1' }), null);
+  assert.equal(SV.parseMsg({ type: 'brush' }), null);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', brush: 1.18 }).brush, 1.2, '投影幕報的大小');
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off' }).brush, null, '舊的投影幕沒報');
   // 版面：原樣交給投影幕的 takeDisplay
   const d = { mode: 'half', black: 65, pot: 3, v: 99 };
   assert.deepEqual(SV.parseMsg({ type: 'display', display: { ...d, junk: 1 } }), { type: 'display', display: d }, '只留四個欄位');
