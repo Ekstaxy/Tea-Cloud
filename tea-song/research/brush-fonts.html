@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>毛筆字比較（只在本機看）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Yuji+Syuku&family=Yuji+Boku&family=Yuji+Mai&display=swap">
+<style>
+  body { margin: 0; background: #1d1f1c; color: #eee; font: 14px "Noto Sans TC", system-ui, sans-serif; }
+  header { padding: 12px 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header input { font: inherit; padding: 4px 8px; width: 16em; }
+  header button { font: inherit; padding: 4px 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; padding: 0 18px 18px; }
+  .card { position: relative; height: 270px; border-radius: 6px; overflow: hidden;
+    background: radial-gradient(ellipse at 80% 70%, #6f8c3c 0, #4b6526 22%, transparent 48%),
+                radial-gradient(ellipse at 70% 40%, #8b4a35 0, transparent 30%),
+                linear-gradient(90deg, #8d9092 0, #a3a6a8 45%, #707a5a 100%); }
+  .card h3 { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 13px; background: #000a; padding: 2px 8px; border-radius: 4px; }
+  .card .miss { position: absolute; right: 10px; top: 6px; font-size: 12px; background: #600c; padding: 2px 8px; border-radius: 4px; }
+  .ink { position: absolute; inset: 0; }
+  .ch { position: absolute; }
+  .ch svg { display: block; overflow: visible; }
+  /* 描邊樣式 */
+  .s-halo .ink { filter: drop-shadow(0.03em 0 0 #3a2e1f) drop-shadow(-0.03em 0 0 #3a2e1f) drop-shadow(0 0.03em 0 #3a2e1f) drop-shadow(0 -0.03em 0 #3a2e1f); }
+  .s-soft .ink { filter: drop-shadow(0 0 0.06em rgba(20,16,10,.75)) drop-shadow(0 0.02em 0.02em rgba(20,16,10,.6)); }
+  .s-dark .ink { --ink: #1b1712; filter: drop-shadow(0 0 0.08em rgba(255,250,235,.55)); }
+</style>
+</head>
+<body>
+<header>
+  <b>同一句，用不同字型一筆一筆刷出來</b>
+  <input id="txt" value="開心唱歌予君看">
+  <button id="go">再寫一次</button>
+  <label>邊：<select id="style"><option value="s-soft">柔和陰影</option><option value="s-halo">現在的深色描邊</option><option value="s-dark">墨色字＋淡光</option></select></label>
+  <span style="opacity:.7">試台語字：阮佇厝內數念你、𪜶來𨑨迌</span>
+</header>
+<div class="grid" id="grid"></div>
+<script src="../js/hanzi-writer.min.js"></script>
+<script>
+'use strict';
+const DATA = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/';
+const FONTS = [
+  { id: 'now', name: '現在：Hanzi Writer（AR PL UKai 楷書）' },
+  { id: 'wenkai', name: '霞鶩文楷 TC（OFL，Google Fonts）', family: '"LXGW WenKai TC"', weight: 700, w: 110 },
+  { id: 'syuku', name: 'Yuji Syuku 毛筆楷書（OFL，日文字型）', family: '"Yuji Syuku"', w: 120 },
+  { id: 'boku', name: 'Yuji Boku 粗毛筆（OFL，日文字型）', family: '"Yuji Boku"', w: 150 },
+  { id: 'mai', name: 'Yuji Mai 毛筆（OFL，日文字型）', family: '"Yuji Mai"', w: 120 },
+  { id: 'kaiu', name: '標楷體（Windows 內建，投影電腦才有）', family: '"DFKai-SB", "標楷體", "BiauKai"', w: 110 },
+];
+const cache = new Map();
+function load(ch) {
+  if (!cache.has(ch)) cache.set(ch, fetch(DATA + encodeURIComponent(ch) + '.json').then((r) => r.ok ? r.json() : null).catch(() => null));
+  return cache.get(ch);
+}
+const groups = (n) => n <= 2 ? [n] : n <= 4 ? [2, n - 2] : n === 5 ? [2, 3] : [2, 2, n - 4];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+// 字型有沒有這個字：同一個字型，後備分別用細明體／正黑體，畫出來一樣就是字型自己有（擴充字 B 的字兩個後備都沒有，看不出來）
+const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+const cx = cv.getContext('2d', { willReadFrequently: true });
+function px(font, ch) { cx.clearRect(0, 0, 64, 64); cx.font = font; cx.fillText(ch, 4, 52); return cx.getImageData(0, 0, 64, 64).data.join(''); }
+function has(f, ch) { const w = f.weight || 400; return px(`${w} 48px ${f.family}, "MingLiU"`, ch) === px(`${w} 48px ${f.family}, "Microsoft JhengHei"`, ch); }
+
+// 字形實際的墨跡範圍（1024 的格子裡，y 往下）
+function inkBox(f, ch) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.font = `${f.weight || 400} 1024px ${f.family}, serif`;
+  const m = g.measureText(ch);
+  return { left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, top: -m.actualBoundingBoxAscent, bottom: m.actualBoundingBoxDescent, adv: m.width };
+}
+// Make Me a Hanzi 的筆畫（UKai）範圍，換成 y 往下
+function dataBox(d) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const m of d.medians) for (const [x, y] of m) { const Y = 900 - y; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+  return { x0, y0, x1, y1 };
+}
+const polyLen = (p) => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+
+let uid = 0;
+/** 字型的字＋照 Make Me a Hanzi 的中線一筆一筆把遮罩刷開 */
+async function fontChar(cell, ch, d, f, S, run) {
+  const svg = el('svg', { width: S, height: S, viewBox: '0 0 1024 1024' });
+  cell.append(svg);
+  const id = 'm' + (++uid);
+  // 字放在格子中間，墨跡約 86% 大
+  const b = inkBox(f, ch);
+  const bw = b.right - b.left, bh = b.bottom - b.top;
+  const k = 880 / Math.max(bw, bh, 1);
+  const tx = 512 - k * (b.left + bw / 2), ty = 512 - k * (b.top + bh / 2);
+  const gx = { x0: k * b.left + tx, x1: k * b.right + tx, y0: k * b.top + ty, y1: k * b.bottom + ty };
+  const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -200, y: -200, width: 1424, height: 1424 });
+  mask.append(el('rect', { x: -200, y: -200, width: 1424, height: 1424, fill: '#000' }));
+  const all = el('rect', { x: -200, y: -200, width: 1424, height: 1424, fill: '#fff', opacity: 0 });
+  const defs = el('defs', {}); defs.append(mask); svg.append(defs);
+  const text = el('text', { x: 0, y: 0, transform: `translate(${tx} ${ty}) scale(${k})`, fill: 'var(--ink, #F4F1EA)',
+    style: `font: ${f.weight || 400} 1024px ${f.family}, serif` });
+  text.textContent = ch;
+  const g = el('g', { mask: `url(#${id})` }); g.append(text); svg.append(g);
+  if (!d) {   // 沒有筆順：由左上往右下刷
+    const r = el('rect', { x: -200, y: -200, width: 0, height: 1424, fill: '#fff' }); mask.append(r);
+    r.animate([{ width: 0 }, { width: 1424 }], { duration: 700, fill: 'forwards' });
+    r.setAttribute('width', 1424); await sleep(700); return;
+  }
+  // 筆畫中線對到這個字型的墨跡範圍
+  const db = dataBox(d);
+  const sx = (gx.x1 - gx.x0) / Math.max(1, db.x1 - db.x0), sy = (gx.y1 - gx.y0) / Math.max(1, db.y1 - db.y0);
+  const map = ([x, y]) => [gx.x0 + (x - db.x0) * sx, gx.y0 + (900 - y - db.y0) * sy];
+  // 和現在一樣快：整個字 charMs(n)，照每一畫的長短分
+  const n = d.medians.length;
+  const lens = d.medians.map((m) => polyLen(m.map(map)) + 300);
+  const budget = Math.min(950, Math.max(400, 180 + 42 * n)) - 20 * (n - 1);
+  const tot = lens.reduce((a, b) => a + b, 0);
+  for (const m of d.medians) {
+    if (run.dead) return;
+    const pts = m.map(map);
+    const len = Math.max(1, polyLen(pts));
+    const ms = Math.max(40, budget * (len + 300) / tot);
+    const p = el('path', { d: 'M' + pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join(' L'), fill: 'none', stroke: '#fff',
+      'stroke-width': f.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': `${len} ${len}`, 'stroke-dashoffset': len });
+    mask.append(p);
+    p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: ms, easing: 'cubic-bezier(.3,.05,.4,1)', fill: 'forwards' });
+    await sleep(ms + 20);
+    p.setAttribute('stroke-dashoffset', 0);
+  }
+  mask.append(all);   // 對不太準、漏掉的邊邊角角：最後補滿
+  all.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'forwards' });
+}
+
+function hwChar(cell, ch, d, S, run) {
+  return new Promise((res) => {
+    if (!d) return res();
+    const w = HanziWriter.create(cell, ch, { width: S, height: S, padding: Math.round(S * 0.04), renderer: 'svg', showOutline: false, showCharacter: false,
+      strokeColor: '#F4F1EA', strokeFadeDuration: 0, delayBetweenStrokes: 20, strokeAnimationSpeed: 2.2, charDataLoader: () => d });
+    w.animateCharacter({ onComplete: res });
+  });
+}
+
+let runs = [];
+async function play() {
+  runs.forEach((r) => (r.dead = true));
+  const chars = Array.from(document.getElementById('txt').value).filter((c) => /\p{Script=Han}/u.test(c));
+  const datas = await Promise.all(chars.map(load));
+  await document.fonts.ready;
+  await Promise.all(FONTS.filter((f) => f.family).map((f) => document.fonts.load(`${f.weight || 400} 64px ${f.family}`, chars.join('')).catch(() => 0)));
+  const grid = document.getElementById('grid');
+  grid.replaceChildren();
+  runs = FONTS.map((f) => {
+    const card = document.createElement('div'); card.className = 'card ' + document.getElementById('style').value;
+    const ink = document.createElement('div'); ink.className = 'ink'; card.append(ink);
+    const h = document.createElement('h3'); h.textContent = f.name; card.append(h);
+    if (f.family) {
+      const miss = chars.filter((c) => !has(f, c));
+      if (miss.length) { const m = document.createElement('div'); m.className = 'miss'; m.textContent = '沒有：' + miss.join(''); card.append(m); }
+    }
+    grid.append(card);
+    const run = { dead: false };
+    (async () => {
+      const S = 64; ink.style.fontSize = S + 'px';
+      const gs = groups(chars.length); let k = 0;
+      for (let g = 0; g < gs.length; g++) {
+        if (g) await sleep(200);
+        for (let i = 0; i < gs[g]; i++, k++) {
+          if (run.dead) return;
+          const cell = document.createElement('div'); cell.className = 'ch';
+          cell.style.cssText = `left:${24 + (g + i) * S}px;top:${20 + g * 1.22 * S}px;width:${S}px;height:${S}px`;
+          ink.append(cell);
+          if (f.family) await fontChar(cell, chars[k], datas[k], f, S, run);
+          else await hwChar(cell, chars[k], datas[k], S, run);
+        }
+      }
+    })();
+    return run;
+  });
+}
+document.getElementById('go').onclick = play;
+document.getElementById('style').onchange = play;
+document.getElementById('txt').onkeydown = (e) => { if (e.key === 'Enter') play(); };
+play();
+</script>
+</body>
+</html>

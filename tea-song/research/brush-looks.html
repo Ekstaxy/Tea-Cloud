@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>左上毛筆字：畫面選項（只在本機看）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+  body { margin: 0; background: #171815; color: #eee; font: 14px "Noto Sans TC", system-ui, sans-serif; }
+  header { padding: 12px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; background: #171815; z-index: 5; }
+  header input[type=text] { font: inherit; padding: 4px 8px; width: 12em; }
+  header button { font: inherit; padding: 4px 12px; }
+  h2 { margin: 14px 18px 6px; font-size: 15px; font-weight: 700; color: #d9cfa8; }
+  h2 small { font-weight: 500; color: #999; margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 14px; padding: 0 18px 10px; }
+  .card { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; cursor: pointer; outline: 3px solid transparent; }
+  .card.on { outline-color: #d9b45a; }
+  /* 假的場景：灰牆、紅磚拱門、綠樹（像試投影那段影片） */
+  .scene { position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 34% 40% at 74% 78%, #c9c25a 0, #8f9a32 45%, transparent 75%),
+      radial-gradient(ellipse 30% 55% at 82% 40%, #4f6b2c 0, #3c5422 50%, transparent 80%),
+      radial-gradient(circle at 92% 92%, transparent 0 36%, #9b4a37 36.5% 41%, transparent 41.5%),
+      linear-gradient(90deg, #8e9194 0, #a8abad 30%, #9ea1a3 46%, #8a8d90 56%, #77806a 100%); }
+  .scene::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 2px, transparent 2px 9px); }
+  .card label { position: absolute; right: 8px; bottom: 6px; font-size: 12px; background: #000b; padding: 2px 8px; border-radius: 4px; }
+  .layer { position: absolute; inset: 0; }
+  .ch { position: absolute; }
+  .ch svg { display: block; overflow: visible; width: 100%; height: 100%; }
+  .back { position: absolute; pointer-events: none; }
+
+  /* ---- 融合方式 ---- */
+  .b-halo .ink { --ink: #F4F1EA; filter: drop-shadow(0.03em 0 0 #3a2e1f) drop-shadow(-0.03em 0 0 #3a2e1f) drop-shadow(0 0.03em 0 #3a2e1f) drop-shadow(0 -0.03em 0 #3a2e1f); }
+  .b-mist .ink { --ink: #F6F1E4; filter: drop-shadow(0 0 0.05em rgba(30,24,16,.55)) drop-shadow(0 0.02em 0.03em rgba(30,24,16,.45)); }
+  .b-mist .back { background: radial-gradient(closest-side, rgba(24,22,18,.42), rgba(24,22,18,.22) 55%, transparent); filter: blur(6px); }
+  .b-paper .ink { --ink: #1f1a14; }
+  .b-paper .back { background: linear-gradient(180deg, rgba(245,238,220,.86), rgba(238,229,206,.80)); box-shadow: 0 4px 18px rgba(0,0,0,.25);
+    -webkit-mask: radial-gradient(circle at 50% 50%, #000 70%, transparent 100%) ; border-radius: 3px; }
+  .b-paper .back::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(120,100,60,.05) 0 1px, transparent 1px 5px); }
+  .b-ink .ink { --ink: #191612; filter: drop-shadow(0 0 0.06em rgba(255,252,240,.7)) drop-shadow(0 0 0.14em rgba(255,252,240,.35)); }
+  .b-light .ink { --ink: #fff6d8; mix-blend-mode: screen; filter: drop-shadow(0 0 0.08em rgba(255,226,150,.65)) drop-shadow(0 0 0.25em rgba(255,214,120,.35)); }
+  .b-light .back { background: radial-gradient(closest-side, rgba(0,0,0,.22), transparent); filter: blur(8px); }
+  .seal { position: absolute; display: grid; place-items: center; background: #b3352a; color: #f6ead2; border-radius: 3px; font: 700 1em "LXGW WenKai TC", serif;
+    line-height: 1; writing-mode: vertical-rl; letter-spacing: -.05em; box-shadow: inset 0 0 0 0.08em #f6ead2, inset 0 0 0 0.12em #b3352a; opacity: 0; transition: opacity .5s; }
+  .seal.on { opacity: .92; }
+</style>
+</head>
+<body>
+<header>
+  <b>左上毛筆字：怎麼放在影片上</b>
+  <input type="text" id="txt" value="開心唱歌予君看">
+  <button id="go">再寫一次</button>
+  <label><input type="checkbox" id="rough"> 筆觸毛邊</label>
+  <label><input type="checkbox" id="seal"> 寫完蓋印章</label>
+  <span style="opacity:.65">點一張卡片就選它；上下兩排會跟著換</span>
+</header>
+<h2>排法 <small>（用下面選的融合方式）</small></h2>
+<div class="grid" id="layouts"></div>
+<h2>融合方式 <small>（用上面選的排法）</small></h2>
+<div class="grid" id="blends"></div>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="44" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.35" result="dry"/>
+    <feComposite in="d" in2="dry" operator="in"/>
+  </filter>
+</svg>
+<script src="../js/stage-brush.js"></script>
+<script>
+'use strict';
+const SB = XB.stageBrush;
+const LAYOUTS = [
+  { id: 'stair', name: '樓梯 2・2・3（現在）' },
+  { id: 'col', name: '直書一行（像題字，由上往下）' },
+  { id: 'cols', name: '直書兩行，右起（像條幅）' },
+  { id: 'loose', name: '錯落（大小、位置、角度有一點變化）' },
+];
+const BLENDS = [
+  { id: 'halo', name: '現在：米白＋深色描邊' },
+  { id: 'mist', name: '淡淡的暗霧襯在後面，字只帶柔和陰影' },
+  { id: 'paper', name: '半透明宣紙條＋墨黑字' },
+  { id: 'ink', name: '墨黑字＋淡淡的白光（寫在牆上）' },
+  { id: 'light', name: '光的字（暖白、微光、跟影片混在一起）' },
+];
+let pickL = 'stair', pickB = 'mist';
+
+const cache = new Map();
+function load(ch) {
+  if (!SB.wantsFetch(ch)) return Promise.resolve(null);
+  if (!cache.has(ch)) cache.set(ch, fetch(SB.dataUrl(ch)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+  return cache.get(ch);
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const NS = 'http://www.w3.org/2000/svg';
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const meter = document.createElement('canvas').getContext('2d');
+let uid = 0;
+
+/** 一個字：和 stage-brush.js 一樣的寫法（文楷＋遮罩照中線刷開） */
+async function writeChar(cell, ch, data, run) {
+  meter.font = '700 1024px ' + SB.FONT;
+  const fit = SB.glyphFit(meter.measureText(ch));
+  const paths = SB.maskStrokes(data, fit.ink);
+  const id = 'm' + (++uid);
+  const svg = el('svg', { viewBox: '0 0 1024 1024' });
+  const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -256, y: -256, width: 1536, height: 1536 });
+  mask.append(el('rect', { x: -256, y: -256, width: 1536, height: 1536, fill: '#000' }));
+  const defs = el('defs', {}); defs.append(mask);
+  const g = el('g', { mask: `url(#${id})` });
+  const text = el('text', { x: fit.x, y: fit.y, 'font-size': SB.EM, 'font-weight': 700, 'font-family': SB.FONT.replace(/"/g, "'"), fill: 'var(--ink)' });
+  if (document.getElementById('rough').checked) text.setAttribute('filter', 'url(#rough)');
+  text.textContent = ch;
+  g.append(text); svg.append(defs, g); cell.append(svg);
+  if (!paths.length) {
+    const r = el('rect', { x: -256, y: -256, width: 1536, height: 1536, fill: '#fff' }); mask.append(r);
+    r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500 }); await sleep(500); return;
+  }
+  const times = SB.strokeTimes(paths.map((p) => p.len));
+  for (let i = 0; i < paths.length; i++) {
+    if (run.dead) return;
+    if (i) await sleep(SB.BRUSH.strokeGap);
+    const { d, len } = paths[i];
+    const p = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': SB.MASK_W, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': `${len} ${len}`, 'stroke-dashoffset': len });
+    mask.append(p);
+    p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: times[i], easing: 'cubic-bezier(.3,.05,.4,1)', fill: 'forwards' });
+    await sleep(times[i]);
+  }
+  const all = el('rect', { x: -256, y: -256, width: 1536, height: 1536, fill: '#fff' }); mask.append(all);
+  all.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SB.BRUSH.fill }); await sleep(SB.BRUSH.fill);
+}
+
+/** 每種排法：字的位置（單位是字的大小 s）＋後面襯的那一塊的範圍、印章放哪 */
+function place(kind, n, W, H) {
+  const out = [];
+  if (kind === 'stair') {
+    const lay = SB.layout(Array(n).fill('字'), W, H);
+    lay.cells.forEach((c) => out.push({ x: c.x, y: c.y, s: lay.s, g: c.g }));
+  } else if (kind === 'col') {
+    const s = Math.min(Math.round(H * 0.82 / n), Math.round(W * 0.09));
+    const x0 = Math.round(W * 0.07), y0 = Math.round(H * 0.08);
+    for (let i = 0; i < n; i++) out.push({ x: x0, y: y0 + i * s * 0.98, s, g: 0 });
+  } else if (kind === 'cols') {
+    const a = Math.ceil(n / 2);
+    const s = Math.min(Math.round(H * 0.7 / a), Math.round(W * 0.085));
+    const xr = Math.round(W * 0.07 + s * 1.25), y0 = Math.round(H * 0.08);
+    for (let i = 0; i < n; i++) {
+      const col = i < a ? 0 : 1, row = col ? i - a : i;
+      out.push({ x: xr - col * s * 1.25, y: y0 + row * s * 1.0 + col * s * 0.5, s, g: col });
+    }
+  } else {   // 錯落：樓梯的位置加一點點變化（固定的亂數，每次一樣）
+    const lay = SB.layout(Array(n).fill('字'), W, H);
+    const rnd = (i, k) => { const v = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v) - 0.5; };
+    lay.cells.forEach((c, i) => {
+      const k = 1 + rnd(i, 1) * 0.28 + (c.i === 0 && c.g === 0 ? 0.25 : 0);
+      out.push({ x: c.x + rnd(i, 2) * lay.s * 0.22, y: c.y + rnd(i, 3) * lay.s * 0.28 + (1 - k) * lay.s / 2, s: Math.round(lay.s * k), g: c.g, rot: rnd(i, 4) * 7 });
+    });
+  }
+  return out;
+}
+
+let runs = [];
+async function playCard(card, layout, blend, chars, datas) {
+  const run = { dead: false };
+  runs.push(run);
+  card.className = 'card b-' + blend + (layout === pickL && blend === pickB ? ' on' : '');
+  const layer = card.querySelector('.layer');
+  layer.replaceChildren();
+  const W = card.clientWidth, H = card.clientHeight;
+  const cells = place(layout, chars.length, W, H);
+  const x0 = Math.min(...cells.map((c) => c.x)), y0 = Math.min(...cells.map((c) => c.y));
+  const x1 = Math.max(...cells.map((c) => c.x + c.s)), y1 = Math.max(...cells.map((c) => c.y + c.s));
+  const pad = cells[0].s * (blend === 'paper' ? 0.35 : 0.7);
+  const back = document.createElement('div');
+  back.className = 'back';
+  back.style.cssText = `left:${x0 - pad}px;top:${y0 - pad}px;width:${x1 - x0 + 2 * pad}px;height:${y1 - y0 + 2 * pad}px`;
+  if (blend === 'paper' && layout === 'stair') back.style.cssText += ';-webkit-mask:none';
+  layer.append(back);
+  const ink = document.createElement('div');
+  ink.className = 'ink'; ink.style.cssText = `position:absolute;inset:0;font-size:${cells[0].s}px`;
+  layer.append(ink);
+  for (let i = 0; i < chars.length; i++) {
+    if (run.dead) return;
+    if (i && cells[i].g !== cells[i - 1].g) await sleep(SB.BRUSH.groupGap);
+    const c = cells[i];
+    const cell = document.createElement('div');
+    cell.className = 'ch';
+    cell.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.s}px;height:${c.s}px;${c.rot ? `transform:rotate(${c.rot.toFixed(1)}deg)` : ''}`;
+    ink.append(cell);
+    await writeChar(cell, chars[i], datas[i], run);
+  }
+  if (run.dead || !document.getElementById('seal').checked) return;
+  const last = cells[cells.length - 1];
+  const s = Math.round(last.s * 0.42);
+  const seal = document.createElement('div');
+  seal.className = 'seal';
+  seal.textContent = '相褒';
+  const vertical = layout === 'col' || layout === 'cols';
+  seal.style.cssText = `font-size:${s * 0.42}px;width:${s}px;height:${s}px;` +
+    (vertical ? `left:${last.x + (last.s - s) / 2}px;top:${last.y + last.s * 1.08}px` : `left:${last.x + last.s * 1.08}px;top:${last.y + last.s - s}px`);
+  layer.append(seal);
+  await sleep(250);
+  seal.classList.add('on');
+}
+
+function card(host, onPick) {
+  const c = document.createElement('div');
+  c.innerHTML = '<div class="scene"></div><div class="layer"></div><label></label>';
+  c.onclick = onPick;
+  host.append(c);
+  return c;
+}
+
+async function play() {
+  runs.forEach((r) => (r.dead = true)); runs = [];
+  const chars = SB.charsOf(document.getElementById('txt').value);
+  const datas = await Promise.all(chars.map(load));
+  await document.fonts.load('700 64px "LXGW WenKai TC"', chars.join('')).catch(() => 0);
+  const L = document.getElementById('layouts'), B = document.getElementById('blends');
+  L.replaceChildren(); B.replaceChildren();
+  for (const l of LAYOUTS) {
+    const c = card(L, () => { pickL = l.id; play(); });
+    c.querySelector('label').textContent = l.name;
+    playCard(c, l.id, pickB, chars, datas);
+  }
+  for (const b of BLENDS) {
+    const c = card(B, () => { pickB = b.id; play(); });
+    c.querySelector('label').textContent = b.name;
+    playCard(c, pickL, b.id, chars, datas);
+  }
+}
+document.getElementById('go').onclick = play;
+document.getElementById('rough').onchange = play;
+document.getElementById('seal').onchange = play;
+document.getElementById('txt').onkeydown = (e) => { if (e.key === 'Enter') play(); };
+play();
+</script>
+</body>
+</html>

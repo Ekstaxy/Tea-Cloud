@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["--env-file=tea-song/.env.local", "tea-song/tools/dev-server.js", "5183"],
       "port": 5183
+    },
+    {
+      "name": "tea-static",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "http-server", "tea-song", "-p", "5181", "-c-1", "-s"],
+      "port": 5181
     }
   ]
 }
