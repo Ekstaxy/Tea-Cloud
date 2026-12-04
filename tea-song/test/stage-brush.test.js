@@ -1,7 +1,7 @@
 /*
  * 投影幕左上角的毛筆字 js/stage-brush.js（XB.stageBrush）的純計算：一句怎麼拆成 2・2・3、字放在哪裡、多大、
- * 一個字寫多久、筆畫資料的網址（鎖版本）、哪些字不去拿；另外檢查放在專案裡的 Hanzi Writer 帶著 MIT 授權。
- * 寫字本身（Hanzi Writer、遮罩刷字、散掉）要在瀏覽器裡看，不在這裡測。
+ * 一個字寫多久、每一畫刷多久、文楷的字放在哪裡、中線怎麼對到字上、筆畫資料的網址（鎖版本）、哪些字不去拿。
+ * 寫字本身（遮罩刷字、散掉）要在瀏覽器裡看，不在這裡測。
  * 執行：node --test test/stage-brush.test.js
  */
 'use strict';
@@ -13,7 +13,6 @@ const path = require('node:path');
 
 const SB = require('../js/stage-brush.js');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'stage-brush.js'), 'utf8');
-const HW = fs.readFileSync(path.join(__dirname, '..', 'js', 'hanzi-writer.min.js'), 'utf8');
 
 // 影片那一塊（16:9，靠上）：黑色區塊 30 / 50 / 70 %，投影機 1920×1080
 const BOXES = { 30: [576, 324], 50: [960, 540], 70: [1344, 756] };
@@ -148,6 +147,22 @@ test('fitTransform：正在寫的那一句換大小——整句等比例縮放�
   }
 });
 
+test('mistBox：暗霧蓋住整句、四邊多 0.7 個字；排不出來就是 0', () => {
+  for (const [W, H, k] of [[960, 540, 1], [1344, 756, 1.5], [576, 324, 0.5]]) {
+    const lay = SB.layout(SB.charsOf('透早起來去挽茶'), W, H, k);
+    const m = SB.mistBox(lay);
+    const pad = Math.round(lay.s * 0.7);
+    assert.equal(m.x, lay.x0 - pad);
+    assert.equal(m.y, lay.y0 - pad);
+    for (const c of lay.cells) {
+      assert.ok(c.x - m.x >= pad - 1 && m.x + m.w - (c.x + lay.s) >= pad - 1, `${W}: ${c.ch} 左右`);
+      assert.ok(c.y - m.y >= pad - 1 && m.y + m.h - (c.y + lay.s) >= pad - 1, `${W}: ${c.ch} 上下`);
+    }
+  }
+  assert.deepEqual(SB.mistBox(SB.layout([], 960, 540)), { x: 0, y: 0, w: 0, h: 0 });
+  assert.deepEqual(SB.mistBox(null), { x: 0, y: 0, w: 0, h: 0 });
+});
+
 test('plan：毛筆字跟著歌紙——沒寫過的寫、寫完了換下一首或休息 10 秒再寫、被打斷的接著寫、茶壺浮著不開始、看不到不動', () => {
   const P = SB.plan;
   const base = { live: true, hold: false, card: 'A', busy: false, key: null, pendingKey: null, done: null, cut: null, canRotate: false, now: 100000 };
@@ -177,21 +192,72 @@ test('plan：毛筆字跟著歌紙——沒寫過的寫、寫完了換下一首�
   assert.ok(SB.BRUSH.resumeDelay <= 2000, '幾秒內就接著寫');
 });
 
-test('charMs／speedFor：一個字寫 0.4–0.95 秒（筆畫越多越久），給 Hanzi Writer 的速度在 1–12 之間', () => {
+test('charMs／strokeTimes：一個字寫 0.4–0.95 秒（筆畫越多越久），照每一畫的長短分，加上筆畫之間、補滿剛好是 charMs', () => {
   assert.equal(SB.charMs(1), 400);
   assert.equal(SB.charMs(10), 600);
   assert.equal(SB.charMs(30), 950);
   for (let n = 1; n < 30; n++) assert.ok(SB.charMs(n + 1) >= SB.charMs(n));
-  // 一個 3 畫的字，每畫中線長 400：(400+600)×3 / (3 × (charMs(3) − 2×20))
-  const med = [[0, 0], [400, 0]];
-  const sp = SB.speedFor({ strokes: ['a', 'b', 'c'], medians: [med, med, med] });
-  assert.ok(Math.abs(sp - 3000 / (3 * (SB.charMs(3) - 40))) < 1e-9, String(sp));
-  // Hanzi Writer 一畫寫 (長 + 600) / (3·speed) 毫秒：整個字差不多 charMs
-  const total = 3 * (1000 / (3 * sp)) + 2 * SB.BRUSH.strokeGap;
-  assert.ok(Math.abs(total - SB.charMs(3)) < 1);
-  assert.equal(SB.speedFor({ medians: [[[0, 0], [1e7, 0]]] }), 12, '最快 12');
-  assert.equal(SB.speedFor({ medians: [[[0, 0], [1, 0]]] }), 1, '最慢 1');
-  assert.equal(SB.speedFor(null), 3);
+  for (const lens of [[400, 400, 400], [100, 900, 300, 600, 50, 700, 800, 200, 400, 500], [600]]) {
+    const t = SB.strokeTimes(lens);
+    assert.equal(t.length, lens.length);
+    const total = t.reduce((a, b) => a + b, 0) + (lens.length - 1) * SB.BRUSH.strokeGap + SB.BRUSH.fill;
+    assert.ok(Math.abs(total - SB.charMs(lens.length)) <= lens.length, `${lens.length} 畫：${total} vs ${SB.charMs(lens.length)}`);
+    for (const ms of t) assert.ok(ms >= 30);
+  }
+  const t = SB.strokeTimes([100, 900]);
+  assert.ok(t[1] > t[0], '長的一畫刷比較久');
+  assert.deepEqual(SB.strokeTimes([]), []);
+  assert.deepEqual(SB.strokeTimes(null), []);
+  // 很多畫的字也不會每一畫短到看不見
+  assert.ok(SB.strokeTimes(new Array(30).fill(10)).every((ms) => ms >= 30));
+});
+
+test('glyphFit：文楷的字放在 1024 格子中間，每個字同一個字身大小（口不會比一大）；量不到就用預設', () => {
+  const m = (left, right, up, down) => ({ width: 1000, fontBoundingBoxAscent: 880, fontBoundingBoxDescent: 120,
+    actualBoundingBoxLeft: -left, actualBoundingBoxRight: right, actualBoundingBoxAscent: up, actualBoundingBoxDescent: down });
+  const big = SB.glyphFit(m(60, 940, 800, 60));
+  const small = SB.glyphFit(m(300, 700, 600, -200));
+  assert.equal(big.k, small.k, '同一個大小');
+  assert.equal(big.x, small.x);
+  assert.equal(big.y, small.y);
+  // 字身上下左右置中
+  const k = SB.EM / 1024;
+  assert.ok(Math.abs(big.x + (k * 1000) / 2 - 512) < 1e-9);
+  assert.ok(Math.abs((big.y - k * 880 + big.y + k * 120) / 2 - 512) < 1e-9);
+  assert.ok(big.ink.x0 < small.ink.x0 && big.ink.x1 > small.ink.x1, '墨跡範圍照實際的字');
+  assert.ok(big.ink.y0 < big.ink.y1 && big.ink.x0 < big.ink.x1);
+  for (const bad of [null, {}, { width: 'x' }]) {
+    const f = SB.glyphFit(bad);
+    for (const v of [f.x, f.y, f.ink.x0, f.ink.x1, f.ink.y0, f.ink.y1]) assert.ok(isFinite(v), JSON.stringify(bad));
+    assert.ok(f.ink.x1 - f.ink.x0 > 500, '量不到：當整個字身');
+  }
+});
+
+test('maskStrokes：中線（y 往上、基線 900）換成 y 往下，對到文楷的墨跡範圍；一這種扁的字那個方向不亂放大', () => {
+  const ink = { x0: 100, x1: 900, y0: 120, y1: 920 };
+  const data = { medians: [[[200, 700], [800, 700]], [[500, 850], [500, 0]]] };
+  const p = SB.maskStrokes(data, ink);
+  assert.equal(p.length, 2);
+  const nums = (d) => d.slice(1).split(' L').map((s) => s.split(' ').map(Number));
+  const [h, v] = p.map((q) => nums(q.d));
+  assert.ok(h[0][1] === h[1][1], '橫還是橫');
+  assert.ok(h[0][0] < h[1][0], '由左往右');
+  assert.ok(v[0][1] < v[1][1], '豎由上往下（y 往下）');
+  // 中線的範圍 = 墨跡範圍扣掉一個筆畫寬，中心對齊
+  const xs = [...h, ...v].map((q) => q[0]), ys = [...h, ...v].map((q) => q[1]);
+  assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 500) < 1, '左右置中');
+  assert.ok(Math.abs((Math.min(...ys) + Math.max(...ys)) / 2 - 520) < 1, '上下置中');
+  assert.ok(Math.abs(Math.max(...xs) - Math.min(...xs) - 720) < 1);
+  assert.ok(Math.abs(p[0].len - (h[1][0] - h[0][0])) < 0.5, 'len 是路徑長');
+  // 一：中線沒有高度，上下不縮放、放在墨跡中間
+  const one = SB.maskStrokes({ medians: [[[100, 400], [900, 400]]] }, { x0: 60, x1: 960, y0: 470, y1: 540 });
+  const pts = nums(one[0].d);
+  assert.equal(pts[0][1], 505);
+  assert.ok(pts.every((q) => isFinite(q[0]) && isFinite(q[1])));
+  assert.deepEqual(SB.maskStrokes(null, ink), []);
+  assert.deepEqual(SB.maskStrokes({ medians: [] }, ink), []);
+  assert.deepEqual(SB.maskStrokes(data, null), []);
+  assert.ok(SB.MASK_W >= 90 && SB.MASK_W <= 150, '刷子比文楷的筆畫寬一點');
 });
 
 test('筆畫資料：jsDelivr 的 hanzi-writer-data 鎖在 2.0.1、字要編碼；擴充區的字、非漢字不去拿', () => {
@@ -209,7 +275,7 @@ test('筆畫資料：jsDelivr 的 hanzi-writer-data 鎖在 2.0.1、字要編碼�
   assert.equal(SB.validData({ strokes: ['a'] }), false);
   // 網路只用在這裡：沒有別的網址
   const urls = SRC.match(/https?:\/\/[^\s'"`]+/g) || [];
-  for (const u of urls) assert.ok(u.startsWith('https://cdn.jsdelivr.net/npm/hanzi-writer-data@'), u);
+  for (const u of urls) assert.ok(u.startsWith('https://cdn.jsdelivr.net/npm/hanzi-writer-data@') || u === 'http://www.w3.org/2000/svg', u);
 });
 
 test('lineTimeline：一句 7 個字約 4–5 秒寫完、停 1.4 秒、0.9 秒散掉（一首四句 30 秒內）；減少動態每句放 6 秒', () => {
@@ -229,21 +295,16 @@ test('lineTimeline：一句 7 個字約 4–5 秒寫完、停 1.4 秒、0.9 秒�
   assert.equal(quiet.end, 6000);
 });
 
-test('Hanzi Writer v3.7.3 放在專案裡（js/hanzi-writer.min.js），開頭帶著完整的 MIT 授權', () => {
-  const head = HW.slice(0, 2500);
-  assert.match(head, /Hanzi Writer v3\.7\.3/);
-  assert.match(head, /MIT License/);
-  assert.match(head, /Copyright \(c\) 2014 David Chanin/);
-  assert.match(head, /Permission is hereby granted, free of charge/);
-  assert.match(head, /THE SOFTWARE IS PROVIDED "AS IS"/);
-  assert.match(HW, /var HanziWriter=function\(\)/);
-  assert.ok(!HW.includes('//# sourceMappingURL'), '沒有指向不存在的 .map');
-});
-
-test('瀏覽器的部分：Hanzi Writer 不先描外框、不先顯示整個字、筆畫顏色是紙的米白；拿不到就用楷書字型；出錯不往外丟', () => {
-  assert.match(SRC, /showOutline: false, showCharacter: false, strokeColor: INK/);
+test('瀏覽器的部分：字是霞鶩文楷（紙的米白），照中線把遮罩一筆一筆刷開、最後補滿；拿不到筆畫就由左上往右下刷；不再用 Hanzi Writer', () => {
   assert.equal(SB.INK, '#F4F1EA');
-  assert.match(SRC, /win\.HanziWriter/, '用的時候才看 Hanzi Writer 載好了沒（async 載入）');
+  assert.match(SB.FONT, /^"LXGW WenKai TC"/);
+  assert.ok(!/HanziWriter/.test(SRC), '不再用 Hanzi Writer');
+  assert.ok(!fs.existsSync(path.join(__dirname, '..', 'js', 'hanzi-writer.min.js')), 'Hanzi Writer 拿掉了');
+  assert.match(SRC, /'stroke-dasharray': len \+ ' ' \+ len, 'stroke-dashoffset': len/, '刷子沿著中線刷開');
+  assert.match(SRC, /mask: `url\(#\$\{id\}\)`/);
+  assert.match(SRC, /'font-weight': 700/);
+  assert.match(SRC, /mist\.className = 'brush-mist';/, '整句後面襯暗霧');
+  assert.match(SRC, /mist\.animate\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration: BRUSH\.mistIn/, '暗霧慢慢浮現（減少動態不動）');
   assert.match(SRC, /fontChar\(/);
   assert.match(SRC, /LXGW WenKai TC/);
   assert.match(SRC, /AbortController/);

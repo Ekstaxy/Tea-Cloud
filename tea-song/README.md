@@ -347,7 +347,7 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 | `api/admin.js` | `GET`／`POST /api/admin`：工作人員的後台（給字、拿掉字、撤歌、馬上寫一首、投影幕版面、以往的歌；密碼 `SPIRIT_ADMIN_KEY`）。規格見 `CENTRAL-SPEC.md`「後台 `/admin`」 |
 | `admin.html` | 後台頁面（網址 `/admin`，不從任何觀眾頁面連過去；和第 1 節舊的 `index.html#admin` 無關；那一頁 2026-12-04 拿掉了） |
 | `js/stage-leaves.js` | 投影幕左下的葉子（右半邊版面）：觀眾的詞一個一片茶葉，從底下吐出來、漂著、互相彈開，越多越擠（純計算的物理＋DOM） |
-| `js/stage-brush.js`、`js/hanzi-writer.min.js` | 投影幕左上的毛筆字（右半邊版面）：歌紙上放的那一首一句一句照 2・2・3 寫出來、寫完散掉，換版面、分頁看不到之後接著寫。筆畫用 Hanzi Writer，筆畫資料從 jsDelivr 拿，拿不到的字用楷書字型刷出來（見下面「授權與網路」） |
+| `js/stage-brush.js` | 投影幕左上的毛筆字（右半邊版面）：歌紙上放的那一首一句一句照 2・2・3 寫出來、寫完散掉，換版面、分頁看不到之後接著寫。字是霞鶩文楷，照筆順一筆一筆刷開（筆順資料從 jsDelivr 拿），拿不到的字由左上往右下刷出來（見下面「授權與網路」） |
 | `js/stage-video.js` | 投影幕左邊的影片（見下面「投影幕左邊放影片」）：存進這台瀏覽器的 IndexedDB、後台和投影幕之間的 BroadcastChannel 訊息、純計算的小工具。不碰網路，影片不會上傳 |
 
 Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時間；不存表單答案、IP、年紀、性別。
@@ -366,7 +366,7 @@ Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時�
 
 左邊上面是影片（靠頂、整個寬，高照影片的比例，最高 75vh）；影片底下是觀眾送的詞變成的茶葉（最新 40 個，越送越擠），後面墊一層很淡的茶山；右邊歌紙上放的那一首，影片的左上角用毛筆一句一句寫出來（2・2・3 樓梯狀，一筆一筆畫，寫完散掉再寫下一句，一首約 30 秒；寫完歌紙才換下一首，只有一首時休息 10 秒再寫；換版面、換比例、分頁切回來都會接著寫）。毛筆字的大小在後台「左邊的影片」卡的「左上毛筆字大小」調（50–150 %），或在投影幕上按 `[` `]`。右邊歌紙上面是大字歌詞，下面是小字的翻譯與註；茶壺只在寫歌、倒茶時浮上來，倒完縮到右下角。細節見 `CENTRAL-SPEC.md`「右半邊版面的改版」。
 
-**授權與網路**：毛筆字的筆畫用 [Hanzi Writer](https://github.com/chanind/hanzi-writer) v3.7.3（MIT，Copyright (c) 2014 David Chanin；檔案原樣放在 `js/hanzi-writer.min.js`，開頭有完整授權）。每個字的筆畫資料是 `hanzi-writer-data@2.0.1`（來自 Make Me a Hanzi，字形是 AR PL UKai，Arphic Public License），投影端寫的時候才從 jsDelivr 一個字一個字拿，不放在專案裡、不轉散布。沒有筆畫資料的字（擴充區的台語字、jsDelivr 沒有的字）用 Google Fonts 的 LXGW WenKai TC（SIL OFL）刷出來。**投影幕要連得上網路才有筆畫**；連不上時全部改用字型，照樣寫、不會壞。
+**授權與網路**：毛筆字的字是 Google Fonts 的 LXGW WenKai TC（霞鶩文楷，SIL OFL）。筆順用 `hanzi-writer-data@2.0.1` 的中線（來自 Make Me a Hanzi，Arphic Public License），只拿來當遮罩上刷子走的路，畫面上的字形是文楷；投影端寫的時候才從 jsDelivr 一個字一個字拿，不放在專案裡、不轉散布。2026-12-04 起不再用 Hanzi Writer（原本畫的 AR PL UKai 字形不好看）。沒有筆順資料的字（擴充區的台語字、jsDelivr 沒有的字）由左上往右下刷出來。**投影幕要連得上網路才有筆順**；連不上時全部由左上往右下刷，照樣寫、不會壞。
 
 ### 投影幕左邊放影片（右半邊版面）
 

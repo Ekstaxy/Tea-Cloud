@@ -630,14 +630,16 @@ html.half .stage > .conjure {
 }
 html.half .conjure-text { font-size: clamp(0.95rem, min(2.6vh, calc(var(--rw) * 0.029)), 3.8rem); background: var(--paper); max-width: none; }
 /* 左上角的毛筆字（js/stage-brush.js；歌紙上放哪一首就把那一首一句一句寫出來）：一句拆成 2・2・3，像樓梯往右下排。
-   米白的字，邊上一圈零模糊的深色（不是陰影；全頁唯一的描邊，和茶流一樣的作法），影片亮的地方也看得到。
-   有筆畫資料的字一筆一筆畫（Hanzi Writer 的 SVG），沒有的用楷書字型、遮罩由左上往右下刷出來（不是淡入） */
+   米白的字，不描邊（2026-12-04 拿掉原本那圈深色，太像字幕）：整句後面襯一團淡淡的暗霧（.brush-mist，stage-brush.js 讓它 0.8 秒浮現、跟著句子散掉），
+   字只帶柔和的陰影，影片亮的地方也看得到，又像融在畫面裡。
+   字是霞鶩文楷：有筆畫資料的字照筆順一筆一筆刷開（每個字一個 SVG、遮罩），沒有的由左上往右下刷出來（不是淡入） */
 html.half .brush-line { position: absolute; inset: 0; }
-html.half .brush-ink {
-  position: absolute; inset: 0; font-size: var(--brush-s, 96px); color: var(--paper);
-  filter: drop-shadow(0.03em 0 0 var(--ground-dark)) drop-shadow(-0.03em 0 0 var(--ground-dark)) drop-shadow(0 0.03em 0 var(--ground-dark)) drop-shadow(0 -0.03em 0 var(--ground-dark));
+html.half .brush-ink { position: absolute; inset: 0; font-size: var(--brush-s, 96px); color: var(--paper); }
+html.half .brush-mist {
+  position: absolute; pointer-events: none; filter: blur(0.1em);
+  background: radial-gradient(closest-side, rgba(24, 22, 18, 0.42), rgba(24, 22, 18, 0.22) 55%, transparent);
 }
-html.half .brush-ch { position: absolute; }
+html.half .brush-ch { position: absolute; filter: drop-shadow(0 0 0.05em rgba(30, 24, 16, 0.55)) drop-shadow(0 0.02em 0.03em rgba(30, 24, 16, 0.45)); }
 html.half .brush-ch svg { display: block; overflow: visible; }
 html.half .brush-font {
   display: grid; place-items: center; width: 100%; height: 100%; line-height: 1;
@@ -828,7 +830,6 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   <p class="sr-only" id="live" aria-live="polite"></p>
 </div>
 
-<script src="js/hanzi-writer.min.js" async></script>
 <script src="js/stage-brush.js"></script>
 <script src="js/stage-leaves.js"></script>
 <script src="js/stage-video.js"></script>

@@ -3,11 +3,12 @@
  * 就把那一首一句一句寫出來。一句拆成 2・2・3（像樓梯：前兩個字在左上，接著兩個字往右下一格，最後三個字再往右下一格），
  * 一筆一筆寫出來（不是從透明淡入），整句寫完停一下、散掉，再寫下一句；四句寫完休息一下（歌紙還是同一首就再寫一次）。
  *
- * 筆畫：Hanzi Writer（js/hanzi-writer.min.js，MIT，放在專案裡）照 hanzi-writer-data 的筆畫一筆一筆畫。
- *   筆畫資料（Make Me a Hanzi，Arphic Public License，楷書的 AR PL UKai）不放在專案裡：每個字第一次要寫的時候
- *   從 jsDelivr 拿（DATA_VERSION 鎖版本，瀏覽器快取一年），4 秒拿不到、沒有這個字（佇、𪜶 之類的台語字）、
- *   Hanzi Writer 沒載到，那個字就改用楷書字型（LXGW WenKai TC，Google Fonts）由左上往右下刷出來（遮罩，不是淡入）。
- *   拿不到網路、出任何錯都不擋投影幕：最差就是全部用字型刷。
+ * 字：霞鶩文楷（LXGW WenKai TC 700，Google Fonts）。2026-12-04 換掉原本 Hanzi Writer 畫的 AR PL UKai（字形不好看）。
+ * 筆順：hanzi-writer-data 的中線（Make Me a Hanzi，Arphic Public License）只拿來當「刷子走的路」：每個字一個 SVG，
+ *   文楷的字蓋著遮罩，照中線一筆一筆把遮罩刷開（中線先對到文楷這個字的墨跡範圍，刷子寬 MASK_W），刷完補滿邊邊角角。
+ *   筆畫資料不放在專案裡：每個字第一次要寫的時候從 jsDelivr 拿（DATA_VERSION 鎖版本，瀏覽器快取一年），
+ *   4 秒拿不到、沒有這個字（𪜶 之類的擴充字）就由左上往右下刷出來（遮罩，不是淡入）。
+ *   拿不到網路、出任何錯都不擋投影幕：最差就是全部由左上往右下刷。
  *
  * 時間（BRUSH）：一個字 n 畫寫 charMs(n) 毫秒（筆畫之間 20 ms）；兩組之間停 200 ms；整句寫完停 1.4 秒，0.9 秒散掉，
  *   隔 0.3 秒寫下一句。一句大約 7 秒，一首約 28–30 秒（寫的時候右邊歌紙不換，寫完再換）。寫到一半歌紙換了別首（換壺、
@@ -29,15 +30,17 @@
  *   layout(chars, W, H, size)   → { s, x0, y0, cells: [{ ch, g, i, x, y }] }：字的大小、每個字的位置（W×H 是影片那一塊）
  *   sizeOf(raw)                 → 字的大小（0.5–1.5，0.05 一格；沒有、壞掉 → 1）
  *   fitTransform(a, b)          → 從排版 a 換成排版 b 的 CSS transform（正在寫的那一句換大小）
+ *   mistBox(lay)                → 整句後面襯的暗霧放哪（整句四邊多 0.7 個字）
  *   plan(s)                     → 左上現在該做什麼：{ act: 'none' | 'write' | 'rotate', from, delay }
- *   charMs(n) / speedFor(data)  → 一個字寫多久、給 Hanzi Writer 的 strokeAnimationSpeed
+ *   charMs(n) / strokeTimes(lens) → 一個字寫多久、每一畫刷多久（照中線長短分）
+ *   glyphFit(m) / maskStrokes(data, ink) → 文楷的字放在 1024 格子的哪裡、中線對到墨跡範圍以後的刷子路徑
  *   dataUrl(ch) / wantsFetch(ch) → 筆畫資料的網址、這個字要不要去拿
  *   lineTimeline(strokes)       → 一句的時間表（每個字幾點開始、寫多久、什麼時候散、整句多久）
  * 瀏覽器：create(layer, deps) → { write(key, lines, opt), prefetch(lines), wind()（新歌要倒茶了：這一句寫完就停）, stop(),
  *     setSize(k), relayout(), loadChar(ch), busy(), key(), pendingKey(), state() }
  *   write 的 opt = { delay, from（從第幾句寫）, max（最多幾句，預設 4）}
  *   state() = { busy, key, pendingKey, line, done: { key, at } | null（最後寫完的一首）, cut: { key, line } | null（被 stop 打斷的）}
- *   deps = { HanziWriter, fetch, reduced: () => bool, keep: (key) => bool, now, size, sleep }（都可以不給）
+ *   deps = { fetch, reduced: () => bool, keep: (key) => bool, now, size, sleep }（都可以不給）
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入（root.XB.stageBrush），Node 以 require 載入。
  */
@@ -52,7 +55,9 @@
   const FONT = '"LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif';
 
   const BRUSH = {
-    strokeGap: 20,       // 筆畫之間（Hanzi Writer 的 delayBetweenStrokes）
+    strokeGap: 20,       // 筆畫之間
+    fill: 120,           // 一個字刷完、補滿邊邊角角
+    mistIn: 800,         // 整句後面的暗霧浮現
     groupGap: 200,       // 2・2・3 的兩組之間
     hold: 1400,          // 整句寫完停多久（有新的一首在等就不停）
     dissolve: 900,       // 散掉
@@ -76,6 +81,8 @@
     sizeMax: 1.5,
     sizeStep: 0.05,
   };
+  const EM = 940;        // 文楷的字在 1024 格子裡多大（字身）
+  const MASK_W = 118;    // 刷子多寬（1024 格子；文楷 700 的筆畫寬約 70–90，中線和文楷的筆畫差一點也蓋得到）
   const SIZE_KEY = 'xb:stage:brush';   // 投影幕自己記字的大小的那一筆（stage.html 讀寫，這支檔案不讀不寫）
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -133,6 +140,13 @@
     return { s, x0, y0, cells, w: Math.round(x0 + wU * s), h: Math.round(y0 + hU * s) };
   }
 
+  /** 整句後面襯的暗霧放哪：蓋住整句（layout 的 x0..w、y0..h），四邊多 0.7 個字 → { x, y, w, h }（px） */
+  function mistBox(lay) {
+    if (!lay || !(lay.s > 0)) return { x: 0, y: 0, w: 0, h: 0 };
+    const pad = Math.round(lay.s * 0.7);
+    return { x: lay.x0 - pad, y: lay.y0 - pad, w: lay.w - lay.x0 + 2 * pad, h: lay.h - lay.y0 + 2 * pad };
+  }
+
   /**
    * 正在寫的那一句換大小：照排版 a 放好的字，整句等比例縮放、移到排版 b 的位置（字的格子在 x0 + u·s，
    * 所以 x' = x0' + (x − x0)·k，k = s'/s）→ CSS transform（transform-origin 0 0）；不用動就是 ''
@@ -182,18 +196,58 @@
     }
     return d;
   }
+  /** 每一畫刷多久：整個字 charMs(n)（扣掉筆畫之間、最後補滿）照每一畫的長短分（短的一畫也有基本的時間） */
+  function strokeTimes(lens) {
+    const list = Array.isArray(lens) ? lens.map((v) => Math.max(0, Number(v) || 0)) : [];
+    const n = list.length;
+    if (!n) return [];
+    const avail = Math.max(n * 30, charMs(n) - (n - 1) * BRUSH.strokeGap - BRUSH.fill);
+    const w = list.map((v) => v + 300);
+    const tot = w.reduce((x, y) => x + y, 0);
+    return w.map((v) => 30 + Math.round((avail - n * 30) * v / tot));   // 每一畫至少 30 ms，剩下的照長短分
+  }
+
   /**
-   * 給 Hanzi Writer 的 strokeAnimationSpeed：它一畫寫 (筆畫長 + 600) / (3 × speed) 毫秒（長度是 1024 格的字框裡中線的長），
-   * 讓整個字差不多寫 charMs(n)；1–12
+   * 文楷的字放進 1024 的格子：m 是 canvas 用 1024px 量的（measureText：width、fontBoundingBox*、actualBoundingBox*）。
+   * 字身 EM、左右置中、上下照字身置中（每個字同一個大小，口不會比一大）→ { k, x, y（文字的原點）, ink: { x0, y0, x1, y1 }（墨跡範圍）}
    */
-  function speedFor(data) {
+  function glyphFit(m) {
+    const k = EM / 1024;
+    const num = (v, d) => (v != null && v !== '' && isFinite(Number(v)) ? Number(v) : d);
+    const adv = num(m && m.width, 1024);
+    const asc = num(m && m.fontBoundingBoxAscent, 880), desc = num(m && m.fontBoundingBoxDescent, 144);
+    const x = 512 - (k * adv) / 2;
+    const y = 512 + (k * (asc - desc)) / 2;
+    const ink = {
+      x0: x - k * num(m && m.actualBoundingBoxLeft, 0), x1: x + k * num(m && m.actualBoundingBoxRight, adv),
+      y0: y - k * num(m && m.actualBoundingBoxAscent, asc), y1: y + k * num(m && m.actualBoundingBoxDescent, desc),
+    };
+    return { k, x, y, ink };
+  }
+
+  /**
+   * 刷子的路徑：hanzi-writer-data 的中線（y 往上、基線在 900）換成 y 往下，再對到文楷這個字的墨跡範圍
+   * （照中心對齊、兩個方向各自縮放；一、丨 這種扁的、細的字那個方向不縮放）→ [{ d, len }]（d 是 SVG path）
+   */
+  function maskStrokes(data, ink) {
     const meds = data && Array.isArray(data.medians) ? data.medians : [];
-    const n = meds.length;
-    if (!n) return 3;
-    let total = 0;
-    for (const m of meds) total += polyLen(m) + 600;
-    const avail = Math.max(100, charMs(n) - (n - 1) * BRUSH.strokeGap);
-    return clamp(total / (3 * avail), 1, 12);
+    if (!meds.length || !ink) return [];
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const m of meds) for (const p of m || []) {
+      if (!Array.isArray(p)) continue;
+      x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]);
+      y0 = Math.min(y0, 900 - p[1]); y1 = Math.max(y1, 900 - p[1]);
+    }
+    if (!isFinite(x0)) return [];
+    const base = EM / 1024;
+    const scale = (g, d) => (d > 150 && g > 0 ? clamp(g / d, 0.5 * base, 1.6 * base) : base);
+    // 中線走在筆畫中間：墨跡範圍扣掉一個筆畫寬（約 80）才是中線的範圍
+    const sx = scale(ink.x1 - ink.x0 - 80, x1 - x0), sy = scale(ink.y1 - ink.y0 - 80, y1 - y0);
+    const gcx = (ink.x0 + ink.x1) / 2, gcy = (ink.y0 + ink.y1) / 2, dcx = (x0 + x1) / 2, dcy = (y0 + y1) / 2;
+    return meds.map((m) => {
+      const pts = (m || []).filter(Array.isArray).map((p) => [gcx + (p[0] - dcx) * sx, gcy + (900 - p[1] - dcy) * sy]);
+      return { d: pts.length ? 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') : '', len: Math.max(1, polyLen(pts)) };
+    });
   }
 
   /** 這個字要不要去拿筆畫資料：一個基本平面（BMP）的漢字才拿；𪜶 之類的擴充字、標點、拉丁字母直接用字型 */
@@ -240,7 +294,6 @@
     deps = deps || {};
     const doc = layer.ownerDocument;
     const win = doc.defaultView || root;
-    const HW = () => deps.HanziWriter || win.HanziWriter || null;
     const fetchFn = deps.fetch || (win.fetch ? win.fetch.bind(win) : null);
     const reduced = deps.reduced || (() => false);
     const keep = deps.keep || (() => true);
@@ -248,7 +301,8 @@
     const sleep = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));   // 測試換成手動的時鐘
 
     const cache = new Map();   // 字 → { p: Promise<data|null>, ok, at }
-    const writers = new Set();
+    let maskSeq = 0;
+    let meter = null;   // 量文楷字形用的 canvas
     let token = 0, running = false, cur = null, pending = null;
     let done = null, cut = null;   // 最後寫完的一首 { key, at }、被 stop（或那一塊看不到）打斷的 { key, line }
     let size = sizeOf(deps.size);
@@ -366,6 +420,12 @@
       ink.className = 'brush-ink';
       ink.style.setProperty('--brush-s', lay.s + 'px');
       ink.style.transformOrigin = '0 0';   // 換大小時整句從左上角等比例縮放（relayout）
+      // 整句後面襯的暗霧（CSS 的 .brush-mist）：蓋住整句、四邊多 0.7 個字，跟著句子縮放、散掉
+      const mist = doc.createElement('div');
+      mist.className = 'brush-mist';
+      const m = mistBox(lay);
+      mist.style.cssText = `left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px`;
+      ink.append(mist);
       const cells = lay.cells.map((c) => {
         const n = doc.createElement('div');
         n.className = 'brush-ch';
@@ -374,7 +434,7 @@
         return n;
       });
       line.append(ink);
-      // 筆畫資料：最多等 dataWait，拿不到的字用字型（字型也先載好，刷到一半不換字型）
+      // 筆畫資料：最多等 dataWait，拿不到的字由左上往右下刷（字型也先載好：刷到一半不換字型、量得到字形）
       const datas = chars.map(() => null);
       const quiet = reduced();
       if (!quiet) {
@@ -384,14 +444,13 @@
         ]);
       }
       if (my !== token) return;
-      const hw = HW();
-      const useFont = chars.map((ch, i) => quiet || !hw || !datas[i]);
-      const fontChars = chars.filter((ch, i) => useFont[i]).join('');
-      if (fontChars && doc.fonts && doc.fonts.load) {
-        await Promise.race([doc.fonts.load(`700 ${lay.s}px "LXGW WenKai TC"`, fontChars).catch(() => null), sleep(BRUSH.fontWait)]);
+      const useFont = chars.map((ch, i) => quiet || !datas[i]);
+      if (doc.fonts && doc.fonts.load) {
+        await Promise.race([doc.fonts.load(`700 ${lay.s}px "LXGW WenKai TC"`, chars.join('')).catch(() => null), sleep(BRUSH.fontWait)]);
         if (my !== token) return;
       }
       layer.append(line);
+      if (!quiet && typeof mist.animate === 'function') mist.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BRUSH.mistIn, easing: 'ease-out' });   // 暗霧慢慢浮現
       shown = { chars, lay, ink };
       relayout();   // 等筆畫資料、字型的時候大小變了：照現在的大小
       if (quiet) {
@@ -410,7 +469,7 @@
           if (my !== token) return;
         }
         if (useFont[i]) await fontChar(cells[i], chars[i], true);
-        else await strokeChar(cells[i], chars[i], datas[i], lay.s, hw);
+        else await strokeChar(cells[i], chars[i], datas[i], lay.s, my);
         if (my !== token) return;
       }
       // 停一下；有新的一首在等（pending）就不停，馬上散掉換那一首
@@ -426,7 +485,6 @@
       } else {
         await sleep(BRUSH.dissolve);
       }
-      for (const w of [...writers]) if (w._xbLine === line) { writers.delete(w); }
       if (my !== token) return true;
       line.remove();
       if (shown && shown.ink === ink) shown = null;
@@ -456,39 +514,57 @@
       }
     } catch (e) { ro = null; }
 
-    // 有筆畫資料：Hanzi Writer 一筆一筆畫（不先描外框、不先顯示整個字）
-    function strokeChar(cell, ch, data, s, hw) {
-      return new Promise((resolve) => {
-        let done = false, w = null;
-        const n = data.strokes.length;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(guard);
-          resolve();
-        };
-        const guard = setTimeout(() => {
-          // 太久沒寫完（分頁被節流之類）：直接把整個字放上去，往下寫
-          try { if (w) w.showCharacter({ duration: 0 }); } catch (e) { /* 算了 */ }
-          finish();
-        }, charMs(n) + 800);
-        try {
-          w = hw.create(cell, ch, {
-            width: s, height: s, padding: Math.round(s * 0.04), renderer: 'svg',
-            showOutline: false, showCharacter: false, strokeColor: INK, strokeFadeDuration: 0,
-            delayBetweenStrokes: BRUSH.strokeGap, strokeAnimationSpeed: speedFor(data),
-            charDataLoader: () => data,
-            onLoadCharDataError: () => { cell.replaceChildren(); fontChar(cell, ch, true).then(finish); },
-          });
-          w._xbLine = cell.closest('.brush-line');
-          writers.add(w);
-          const p = w.animateCharacter({ onComplete: finish });
-          if (p && typeof p.catch === 'function') p.catch(() => finish());
-        } catch (e) {
-          cell.replaceChildren();
-          fontChar(cell, ch, true).then(finish);
+    // 有筆畫資料：文楷的字蓋著遮罩，照中線一筆一筆刷開（不先描外框、不先顯示整個字），刷完補滿邊邊角角
+    function measure(ch) {
+      try {
+        if (!meter) meter = doc.createElement('canvas').getContext('2d');
+        meter.font = '700 1024px ' + FONT;
+        return meter.measureText(ch);
+      } catch (e) { return null; }
+    }
+    async function strokeChar(cell, ch, data, s, my) {
+      const fit = glyphFit(measure(ch));
+      const paths = maskStrokes(data, fit.ink);
+      if (!paths.length || typeof doc.createElementNS !== 'function') return fontChar(cell, ch, true);
+      const NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs) => {
+        const n = doc.createElementNS(NS, tag);
+        for (const k in attrs) n.setAttribute(k, String(attrs[k]));
+        return n;
+      };
+      const BIG = { x: -256, y: -256, width: 1536, height: 1536 };
+      const id = 'xb-brush-' + (++maskSeq);
+      const svg = el('svg', { width: s, height: s, viewBox: '0 0 1024 1024' });
+      const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', ...BIG });
+      mask.append(el('rect', { ...BIG, fill: '#000' }));
+      const defs = el('defs', {});
+      defs.append(mask);
+      const g = el('g', { mask: `url(#${id})` });
+      const text = el('text', { x: fit.x.toFixed(1), y: fit.y.toFixed(1), fill: INK, 'font-size': EM, 'font-weight': 700, 'font-family': FONT.replace(/"/g, "'") });
+      text.textContent = ch;
+      g.append(text);
+      svg.append(defs, g);
+      cell.append(svg);
+      const times = strokeTimes(paths.map((p) => p.len));
+      for (let i = 0; i < paths.length; i++) {
+        if (my !== token) return;
+        if (i > 0) await sleep(BRUSH.strokeGap);
+        const { d, len } = paths[i];
+        const p = el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': MASK_W, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+          'stroke-dasharray': len + ' ' + len, 'stroke-dashoffset': len });
+        mask.append(p);
+        if (typeof p.animate === 'function') {
+          p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: times[i], easing: 'cubic-bezier(0.3, 0.05, 0.4, 1)', fill: 'forwards' });
         }
-      });
+        await sleep(times[i]);
+        p.setAttribute('stroke-dashoffset', '0');
+      }
+      if (my !== token) return;
+      // 中線和文楷的筆畫差一點、漏掉的邊邊角角：最後補滿（很短，看起來是收筆）
+      const all = el('rect', { ...BIG, fill: '#fff' });
+      mask.append(all);
+      if (typeof all.animate === 'function') all.animate([{ opacity: 0 }, { opacity: 1 }], { duration: BRUSH.fill, easing: 'ease-out' });
+      await sleep(BRUSH.fill);
     }
 
     // 沒有筆畫資料：楷書字型，遮罩由左上往右下刷出來
@@ -535,10 +611,6 @@
       cur = null;
       pending = null;
       shown = null;
-      for (const w of writers) {
-        try { w.pauseAnimation(); } catch (e) { /* 算了 */ }
-      }
-      writers.clear();
       layer.replaceChildren();
     }
 
@@ -556,7 +628,7 @@
     };
   }
 
-  const api = { DATA_VERSION, DATA_BASE, INK, FONT, BRUSH, SIZE_KEY, charsOf, groups, layout, sizeOf, fitTransform, plan, charMs, speedFor, wantsFetch, dataUrl, validData, lineTimeline, create };
+  const api = { DATA_VERSION, DATA_BASE, INK, FONT, BRUSH, SIZE_KEY, charsOf, groups, layout, sizeOf, fitTransform, mistBox, plan, charMs, strokeTimes, glyphFit, maskStrokes, EM, MASK_W, wantsFetch, dataUrl, validData, lineTimeline, create };
 
   root.XB = root.XB || {};
   root.XB.stageBrush = api;

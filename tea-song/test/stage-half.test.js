@@ -554,14 +554,15 @@ test('左邊：影片那一塊上面留給毛筆字（.brush）、影片底下�
 
 /* ---------- 左邊的葉子（js/stage-leaves.js）和毛筆字（js/stage-brush.js） ---------- */
 
-test('左邊的葉子、毛筆字：Hanzi Writer（async）→ stage-brush → stage-leaves → stage-video → 主程式；楷書字型跟著 Google Fonts 載', () => {
-  const order = ['<script src="js/hanzi-writer.min.js" async></script>', '<script src="js/stage-brush.js"></script>',
+test('左邊的葉子、毛筆字：stage-brush → stage-leaves → stage-video → 主程式；文楷跟著 Google Fonts 載；不再載 Hanzi Writer', () => {
+  const order = ['<script src="js/stage-brush.js"></script>',
     '<script src="js/stage-leaves.js"></script>', '<script src="js/stage-video.js"></script>'];
   const at = order.map((t) => STAGE.indexOf(t));
-  assert.ok(at.every((x) => x > 0), '四支都有');
+  assert.ok(at.every((x) => x > 0), '三支都有');
   for (let i = 1; i < at.length; i++) assert.ok(at[i] > at[i - 1], order[i] + ' 的順序');
   assert.ok(at[0] > STAGE.indexOf('<div class="stage"'), '在版面標記後面');
-  for (const f of ['hanzi-writer.min.js', 'stage-brush.js', 'stage-leaves.js']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'js', f)), f);
+  assert.ok(!STAGE.includes('hanzi-writer'), '不再載 Hanzi Writer');
+  for (const f of ['stage-brush.js', 'stage-leaves.js']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'js', f)), f);
   assert.match(STAGE, /fonts\.googleapis\.com\/css2\?[^"]*family=LXGW\+WenKai\+TC:wght@700/);
 });
 
@@ -771,10 +772,13 @@ test('左下葉子區的背景：很淡的茶山（inline SVG，不用圖片、�
   assert.match(outside, /\.leafhill \{ display: none; \}/);
 });
 
-test('左邊的葉子、毛筆字：CSS 都在只放右半邊那一段（html.half）；葉子平的（沒有邊、沒有影子），毛筆字是米白＋零模糊的深色描邊', () => {
+test('左邊的葉子、毛筆字：CSS 都在只放右半邊那一段（html.half）；葉子平的（沒有邊、沒有影子），毛筆字是米白、柔和陰影、後面襯暗霧（不描邊）', () => {
   const { css } = halfCss();
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(plain, /html\.half \.brush-ink \{[^}]*color: var\(--paper\);[^}]*filter: drop-shadow\(0\.03em 0 0 var\(--ground-dark\)\)/);
+  assert.match(plain, /html\.half \.brush-ink \{[^}]*color: var\(--paper\);/);
+  assert.ok(!/drop-shadow\(0\.03em 0 0/.test(plain), '不再描深色的邊');
+  assert.match(plain, /html\.half \.brush-ch \{[^}]*filter: drop-shadow\(0 0 0\.05em rgba\(30, 24, 16, 0\.55\)\)/);
+  assert.match(plain, /html\.half \.brush-mist \{[^}]*background: radial-gradient\(closest-side, rgba\(24, 22, 18, 0\.42\)/);
   assert.match(plain, /html\.half \.brush-font \{[^}]*mask-image: linear-gradient\(160deg/);
   assert.match(plain, /html\.half \.leafbed \.leaf-body \{ fill: var\(--green\);/);
   assert.match(plain, /html\.half \.leafbed \.leaf\.light \.leaf-body \{ fill: var\(--green-2\); \}/);
