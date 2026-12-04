@@ -1,5 +1,7 @@
 # 相褒歌精靈：生成後端規格（第二階段）
 
+> **2026-12-04：舊頁面與網址拿掉了。** 原本 `/` 的精靈首頁（版本 A、B，`spirit.html`、`/api/spirit`）、`/tree` 茶樹（`index.html`）、`/quiz` 測驗（`quiz.html`）、`/duet` 對褒（版本 C、D，`duet.html`；`/api/duet` 的 GET 與 `spirit`、`chain` 玩法）、`/demo` 試玩入口（`demo.html`）都刪了。現在只剩 `/meet`（手機遊戲，版本 E）、`/stage`（前台，投影端）、`/admin`（後台）和只在本機的 `/lab`（精靈實驗室）；`/` 暫時轉到 `/meet`。這份文件裡寫到那些舊頁面的段落只留作紀錄。下面 `POST /api/spirit` 的 API 已經沒有了；`lib/spirit/` 的篩歌、寫歌、檢查還在，精靈實驗室、投影端、工具與手機遊戲都用。
+
 畫面上不說 AI，一律叫「精靈」。模型：`claude-opus-5-5`。本階段只做後端（API 與純邏輯），手機畫面是第四階段（`PHONE-SPEC.md`）。
 
 > 檢查、評分與接受條件以 `RULES-SPEC.md`（評分標準與 2026-11-15 的決定）為準；這份裡和它有關的段落已經照現在的程式改過。

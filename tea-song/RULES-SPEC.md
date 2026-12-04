@@ -147,7 +147,7 @@
 
 ## 觀眾的輸入（決定 4）
 
-- 手機的答案（`lib/spirit/filter.js` 的 `answerProblem`，`api/spirit.js` 在頻率限制之前檢查）：空白以外最多 10 個字（`VISITOR_ANSWER_CHARS`），超過就整個退回 `answer_too_long`（帶 `question`、`max`），不偷偷截短；碰到不雅詞名單退回 `blocked_answer`（帶 `question`）。手機照代碼顯示友善的說法，並帶觀眾回去改那一題。實驗室不擋，只標出來。
+- 手機的答案（`lib/spirit/filter.js` 的 `answerProblem`；手機遊戲 `/meet` 由 `api/duet.js` 經 `lib/spirit/duet.js` 的 `cleanMeetAnswers` 在頻率限制之前檢查。原本的 `api/spirit.js` 2026-12-04 拿掉了）：空白以外最多 10 個字（`VISITOR_ANSWER_CHARS`），超過就整個退回 `answer_too_long`（帶 `question`、`max`），不偷偷截短；碰到不雅詞名單退回 `blocked_answer`（帶 `question`）。手機照代碼顯示友善的說法，並帶觀眾回去改那一題。實驗室不擋，只標出來。
 - 送上茶山的詞（`lib/spirit/central.js` 的 `wordProblem`）：一樣最多 10 個字、看不雅詞名單（漢字與華語意思）；不合就 422，這組詞放回去可以改挑。
 
 ## 速度與花費（決定 5）

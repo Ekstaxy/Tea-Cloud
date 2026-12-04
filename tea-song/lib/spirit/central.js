@@ -4,7 +4,7 @@
  * 不存表單答案、IP、年紀、性別。
  *
  * Key（store 會在正式環境以外加上環境前綴，見 store.js）：
- *   xb:offer:<offerId>   string（JSON），EX 3600：/api/spirit 給的 3 個詞；上傳一次後刪除
+ *   xb:offer:<offerId>   string（JSON），EX 3600：/api/duet 給的 offer（沒有詞，觀眾送自己寫的字；原本 /api/spirit 給 3 個詞，2026-12-04 拿掉了）；上傳一次後刪除
  *   xb:words             list：上傳的詞 {"han","tailo","mandarin","at","showAt"?}（JSON），新的在前，最多 500 個。
  *                        觀眾送的詞多一個 showAt（at＋15 秒，WORD_HOLD_MS）：在那之前只有後台看得到（可以取消），
  *                        投影端、待寫、累計數與寫歌的素材都當它還沒送來（讀的時候照 now 濾，Redis 不用多存東西）。
@@ -230,7 +230,8 @@ function holdOf(opts) {
   return Number.isInteger(h) && h >= 0 && h <= 120000 ? h : WORD_HOLD_MS;
 }
 
-/** /api/spirit 生成成功後：把 3 個詞存成 offer（EX 3600）→ offerId */
+/** 存一組 offer（EX 3600）→ offerId。/api/duet 給的 offer 沒有詞（words: []），觀眾送自己寫的字；
+ *  原本給 3 個詞的 /api/spirit 2026-12-04 拿掉了 */
 async function saveOffer(store, words, now) {
   const id = crypto.randomUUID();
   const list = (Array.isArray(words) ? words : []).map(cleanWord);

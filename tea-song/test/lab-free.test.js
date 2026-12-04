@@ -769,11 +769,11 @@ test('API free：有 VERCEL 環境變數時 404、不是本機 403（和其他 a
   });
 });
 
-test('.vercelignore 也排除 lib/spirit/lab-free.js；正式的 api/spirit.js 不會載入它', () => {
+test('.vercelignore 也排除 lib/spirit/lab-free.js；正式的 api/duet.js、compose.js 不會載入它', () => {
   const fs = require('node:fs');
   const ignore = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8').split(/\r?\n/).map((l) => l.trim());
   assert.ok(ignore.includes('lib/spirit/lab-free.js'));
-  for (const f of ['api/spirit.js', 'lib/spirit/compose.js']) {
+  for (const f of ['api/duet.js', 'lib/spirit/compose.js']) {
     assert.ok(!fs.readFileSync(path.join(ROOT, f), 'utf8').includes('lab-free'), f);
   }
 });

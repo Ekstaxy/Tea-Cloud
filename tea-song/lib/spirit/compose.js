@@ -32,7 +32,7 @@ const MAX_REPAIRS = 2;
 const CANDIDATES = DEFAULT_LIMIT;
 // 剩下的時間不夠再跑一次模型就不修了，免得函式被平台砍掉、收不到錯誤
 //（模型呼叫本身也會在 deadline 被 AbortSignal 中止，見 claude.js）。
-// 手機的個人歌整個流程最多 20 秒（api/spirit.js），一次呼叫約 12–18 秒，所以手機實際上不修正；中央、實驗室的預算是 110 秒，照樣會修
+// 手機的個人歌整個流程最多 20 秒（原本的 api/spirit.js，2026-12-04 拿掉了），一次呼叫約 12–18 秒，所以手機實際上不修正；中央、實驗室的預算是 110 秒，照樣會修
 const REPAIR_MIN_MS = 20000;
 
 function trim(s) {

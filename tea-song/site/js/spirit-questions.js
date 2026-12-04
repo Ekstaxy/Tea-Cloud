@@ -1,5 +1,5 @@
 /*
- * XB.spirit — 相褒歌精靈的題目（手機畫面與 api/spirit.js 共用）
+ * XB.spirit — 相褒歌精靈的題目（手機遊戲、實驗室與伺服器的 lib/spirit 共用；原本的 api/spirit.js 2026-12-04 拿掉了）
  *
  * QUESTIONS：每題 { id, prompt, chips: [{ label, tags? }], free: true }
  *   - 題目與選項文字照使用者原稿

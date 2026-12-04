@@ -1,5 +1,5 @@
 /*
- * API 共用的請求／回應小工具（api/spirit.js、api/word.js、api/central.js）。
+ * API 共用的請求／回應小工具（api/duet.js、api/word.js、api/central.js、api/admin.js）。
  */
 'use strict';
 

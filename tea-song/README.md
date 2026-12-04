@@ -1,5 +1,24 @@
 # 茶樹相褒歌
 
+## 現在的網址（2026-12-04 起）
+
+網站只剩四個網址，其他舊的都拿掉了：
+
+| 網址 | 是什麼 | 原始檔 |
+|---|---|---|
+| https://tea-song.vercel.app/meet | 手機遊戲「茶園相褒」（版本 E）：先聽一首老歌，答三題，精靈替你褒回去；`/meet?demo=1` 是示範（不叫精靈） | `meet.html` |
+| https://tea-song.vercel.app/stage | 前台：投影端（大家的歌、葉子、毛筆字、左邊的影片） | `stage.html` |
+| https://tea-song.vercel.app/admin | 後台：工作人員用，要密碼，哪一頁都不連過去 | `admin.html` |
+| `http://localhost:<port>/lab` | 精靈實驗室：只在本機，不部署 | `lab.html` |
+
+- 網站首頁 `/` 沒有頁面，暫時轉到 `/meet`（`vercel.json` 的 `redirects`，`permanent: false`，之後要改轉址可以直接改）。
+- API：`/api/duet`（手機遊戲，只接受 `POST` 的 `mode: 'answer'`）、`/api/word`（送一片茶葉）、`/api/central`（投影端）、`/api/admin`（後台）、`/api/lab`（實驗室，只在本機）。
+- 本機：在 `tea-song` 裡執行 `node --env-file=.env.local tools/dev-server.js <port>`（不給 port 是 5183），四個網址都有，`/` 一樣轉到 `/meet`。改了頁面不用重跑，伺服器每次都會重新跑 `node tools/build-site.js`。
+- 部署：在 `tea-song` 裡執行 `npx vercel deploy --prod`（這台電腦第一次先 `npx vercel login`）。Vercel 會自己跑 `node tools/build-site.js`，發布 `site/`（`meet.html`、`stage.html`、`admin.html` ＋ 它們載入的 `js/`）；`.vercelignore` 讓 `.env*`、影片、實驗室、測試與研究資料不上傳。`.vercel/` 記錄這個資料夾連到哪個專案，不要刪。
+- 測試：在 `tea-song` 裡執行 `node --test`。
+
+**2026-12-04 拿掉的舊網址**：`/` 原本的精靈首頁（版本 A、B，`spirit.html`、`/api/spirit`）、`/tree` 茶樹（`index.html`，含 `#stage`、`#admin`、`#both`）、`/quiz` 測驗（`quiz.html`）、`/duet` 對褒（版本 C、D，`duet.html`；`/api/duet` 的 GET 與 `spirit`、`chain` 玩法）、`/demo` 給組員的入口（`demo.html`）。這些頁面、它們的 `dev-*.html`、只給它們用的 `js/tea-tree.js`、`js/engine.js`、`js/quiz.js`、`dev/` 的測試頁和測試都刪了，要看去翻 git 紀錄。下面第 1–8 節寫的是拿掉以前的茶樹與測驗頁，只留作紀錄；其中 `js/dict.js`、`js/tailo.js` 還在用（`lib/spirit`、實驗室與 `database/scripts` 要讀），`js/songs.js` 留給 `research/check-tailo.js`；這三個檔留在 `js/`，但不再複製到 `site/js`，不是公開網址。
+
 ## 1. 這是什麼
 
 活動現場用的互動網頁。觀眾喊出一個詞（華語），工作人員在手機後台輸入，頁面把它轉成台語漢字與台羅，在投影畫面的茶樹上長成一片葉子；接著從 10 首傳統相褒歌裡挑一首，把新詞（以及樹上其他詞）換進挖好的空格，組出一首仍是七字四句、不破韻的新歌。前台會演出「摘葉 → 泡茶 → 歌詞逐句浮現 → 葉子長回」。
@@ -233,11 +252,13 @@ quiz: {
 
 ## 9. 相褒歌精靈（API）
 
-觀眾在手機上回答幾題（`js/spirit-questions.js`），精靈從坪林、三峽的傳統相褒歌裡挑一首當參考，替他寫一首新的七字四句。畫面上一律叫「精靈」，不說 AI。後端規格在 `SPIRIT-SPEC.md`，手機畫面（`spirit.html`）在 `PHONE-SPEC.md`，檢查、評分與接受條件在 `RULES-SPEC.md`。
+> 2026-12-04：`api/spirit.js`（`POST /api/spirit`）和它的手機頁 `spirit.html` 拿掉了，這一節的請求與回應只留作紀錄。`lib/spirit/` 的篩歌、寫歌、檢查（`compose.js`、`prompt.js`、`filter.js`、`check.js`…）還在，精靈實驗室、投影端、工具與手機遊戲（`/api/duet`）都用。
+
+觀眾在手機上回答幾題（`js/spirit-questions.js`），精靈從坪林、三峽的傳統相褒歌裡挑一首當參考，替他寫一首新的七字四句。畫面上一律叫「精靈」，不說 AI。後端規格在 `SPIRIT-SPEC.md`，手機遊戲（`meet.html`）在 `PHONE-SPEC.md` 的版本 E，檢查、評分與接受條件在 `RULES-SPEC.md`。
 
 | 檔案 | 做什麼 |
 |---|---|
-| `api/spirit.js` | `POST /api/spirit`（Vercel 函式）：驗證請求、頻率限制、一行一行回傳進度 |
+| ~~`api/spirit.js`~~ | （2026-12-04 拿掉）原本是 `POST /api/spirit`：驗證請求、頻率限制、一行一行回傳進度 |
 | `js/spirit-questions.js` | 題目、選項與選項帶的標籤（手機畫面與 API 共用）；手機上問的三組題目 |
 | `lib/spirit/filter.js` | 觀眾答案的關卡（最多 10 個字、不雅詞）→ 條件 → 6 首候選歌 |
 | `lib/spirit/prompt.js` | 系統指示（每次都一樣，會被 prompt cache）與每次的使用者訊息 |
@@ -304,7 +325,7 @@ npm install          # 第一次要裝 @anthropic-ai/sdk、@upstash/redis、@ups
 node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型是假的、store 是記憶體版，不連網、不花錢
 ```
 
-- `api/spirit.js`、`api/word.js`、`api/central.js` 另外匯出 `createHandler({ model, store, env, now })`，可以換成假的模型呼叫與記憶體版 store 在本機跑；預設匯出的 handler 才會真的呼叫 Claude、連 Upstash。
+- `api/duet.js`、`api/word.js`、`api/central.js` 另外匯出 `createHandler({ model, store, env, now })`，可以換成假的模型呼叫與記憶體版 store 在本機跑；預設匯出的 handler 才會真的呼叫 Claude、連 Upstash。
 - `package.json` 宣告了 `@anthropic-ai/sdk`、`@upstash/redis`、`@upstash/ratelimit`，Vercel 部署時會自己安裝；`node_modules` 列在 `.vercelignore`，不會上傳。`vercel.json` 給 `api/*.js` 最長 120 秒。
 
 ## 10. 中央詞庫與投影端（API）
@@ -322,7 +343,7 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 | `api/word.js` | `POST /api/word` |
 | `api/central.js` | `GET`／`POST /api/central` |
 | `api/admin.js` | `GET`／`POST /api/admin`：工作人員的後台（給字、拿掉字、撤歌、馬上寫一首、投影幕版面、以往的歌；密碼 `SPIRIT_ADMIN_KEY`）。規格見 `CENTRAL-SPEC.md`「後台 `/admin`」 |
-| `admin.html` | 後台頁面（網址 `/admin`，不從任何觀眾頁面連過去；和第 1 節舊的 `index.html#admin` 無關） |
+| `admin.html` | 後台頁面（網址 `/admin`，不從任何觀眾頁面連過去；和第 1 節舊的 `index.html#admin` 無關；那一頁 2026-12-04 拿掉了） |
 | `js/stage-leaves.js` | 投影幕左下的葉子（右半邊版面）：觀眾的詞一個一片茶葉，從底下吐出來、漂著、互相彈開，越多越擠（純計算的物理＋DOM） |
 | `js/stage-brush.js`、`js/hanzi-writer.min.js` | 投影幕左上的毛筆字（右半邊版面）：歌紙上放的那一首一句一句照 2・2・3 寫出來、寫完散掉，換版面、分頁看不到之後接著寫。筆畫用 Hanzi Writer，筆畫資料從 jsDelivr 拿，拿不到的字用楷書字型刷出來（見下面「授權與網路」） |
 | `js/stage-video.js` | 投影幕左邊的影片（見下面「投影幕左邊放影片」）：存進這台瀏覽器的 IndexedDB、後台和投影幕之間的 BroadcastChannel 訊息、純計算的小工具。不碰網路，影片不會上傳 |

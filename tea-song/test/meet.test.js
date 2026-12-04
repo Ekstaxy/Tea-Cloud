@@ -193,10 +193,17 @@ test('茶園相逢：開場老歌兩種口吻都有；歌詞和 data.json 一字
     const song = songOf(e);
     assert.ok(song, e.id);
     assert.equal(e.id, 'song:' + item.id);
-    assert.equal(e.role, { 男聲: '哥', 女聲: '妹' }[song.tags.voice], `${e.id} 的角色照歌的口吻`);
-    assert.ok(song.tags.types.includes('愛情'), `${e.id} 是談情的歌`);
+    if (song.tags.voice === '對唱') assert.ok(['哥', '妹'].includes(item.role) && e.role === item.role, `${e.id}：對唱的歌照清單寫的 role`);
+    else assert.equal(e.role, { 男聲: '哥', 女聲: '妹' }[song.tags.voice], `${e.id} 的角色照歌的口吻`);
+    assert.ok(['愛情', '戲謔'].some((t) => song.tags.types.includes(t)), `${e.id} 是談情或相褒逗趣的歌`);
     assert.equal(e.lines.length, 4);
-    assert.deepEqual(e.lines, song.stanzas[item.stanza].map((l) => ({ han: l.han, tailo: l.tailo })), `${e.id} 的歌詞照 data.json`);
+    const joins = item.join || {};
+    assert.deepEqual(e.lines, song.stanzas[item.stanza].map((l, li) => (joins[li] ? { han: l.han, tailo: l.tailo, join: joins[li] } : { han: l.han, tailo: l.tailo })), `${e.id} 的歌詞照 data.json（合音照清單）`);
+    // 沒有襯字：每一句剛好七個漢字；台羅一格一個音節（合音的兩個字算一格）
+    e.lines.forEach((l) => {
+      assert.match(l.han, /^\p{Script=Han}{7}$/u, `${e.id}：「${l.han}」要剛好七個漢字`);
+      assert.equal(build.syllables(l.tailo).length, 7 - (l.join ? l.join.length : 0), `${e.id}：「${l.han}」的台羅音節數`);
+    });
     assert.equal(e.translation, item.translation);
     assert.equal(e.translation.split('；').filter((c) => c.trim()).length, 4, `${e.id} 的白話要四句`);
     assert.deepEqual(e.old, { title: song.title, region: song.region, place: glyphs.shownPlace(song), source: song.source });
@@ -208,11 +215,18 @@ test('茶園相逢：開場老歌兩種口吻都有；歌詞和 data.json 一字
     assert.equal(duet.findOpener(e.id), e);
     assert.deepEqual(duet.publicEntry(e), { id: e.id, role: e.role, roleName: duet.ROLES[e.role].name, lines: e.lines, translation: e.translation, old: e.old });
   });
+  // 至少十二首（2026-12-04 加到阿哥 4、阿妹 8）；觀眾選哪一邊都有好幾首可以挑（避開上一次那首之後還有得換）
+  assert.ok(meet.OPENERS.length >= 12, `${meet.OPENERS.length} 首`);
+  for (const r of ['哥', '妹']) assert.ok(meet.openersFor(r).length >= 4, `${r}唱的歌 ${meet.openersFor(r).length} 首`);
+  assert.ok(meet.openersFor('妹').length >= 8, `阿妹唱的歌 ${meet.openersFor('妹').length} 首`);
+  // 「下昏」念一個音節（i̋ng）：用 join 標出來，字卡把兩個字畫成一格
+  assert.deepEqual(meet.opener('song:pinglin-058').lines[3].join, [0]);
+  assert.equal(meet.OPENERS.filter((e) => e.lines.some((l) => l.join)).length, openersList.filter((o) => o.join).length, '只有清單上標了 join 的歌有合音');
   assert.equal(meet.opener('song:nope'), null);
   assert.equal(duet.findOpener('song:nope'), null);
   assert.equal(duet.findOpener(null), null);
   assert.equal(duet.findOpener({ id: MALE.id }), null);
-  // 不在清單上的老歌（接歌鏈的開頭可以用）不能當開場
+  // 不在清單上的老歌不能當開場
   const other = duet.seedEntries(data).find((s) => !meet.opener(s.id));
   assert.ok(other);
   assert.equal(duet.findOpener(other.id), null);
@@ -240,7 +254,34 @@ test('build-meet-openers：找不到歌、沒有那一葩、不是四句、口�
   for (const voice of ['對唱', '不明', undefined]) {
     assert.throws(() => build.render([ok], withSong({ tags: Object.assign({}, song.tags, { voice }) })), /口吻要是男聲或女聲/, String(voice));
   }
+  // role：只有對唱的歌可以（也一定要）自己寫；男聲、女聲的歌寫了就要和口吻一樣；不明的歌寫了也不算
+  const duetSong = (role) => build.render([Object.assign({}, ok, { role })], withSong({ tags: Object.assign({}, song.tags, { voice: '對唱' }) }));
+  assert.match(duetSong('妹'), /role: '妹'/);
+  assert.match(duetSong('哥'), /role: '哥'/);
+  assert.throws(() => duetSong('爸'), /role 要是「哥」或「妹」/);
+  assert.throws(() => build.render([Object.assign({}, ok, { role: '妹' })], withSong({ tags: Object.assign({}, song.tags, { voice: '不明' }) })), /口吻要是男聲或女聲/);
+  assert.match(build.render([Object.assign({}, ok, { role: '哥' })], data), /role: '哥'/, '男聲寫 role: 哥 也可以');
+  assert.throws(() => build.render([Object.assign({}, ok, { role: '妹' })], data), /這首是男聲，role 要是「哥」或不寫/);
   assert.throws(() => build.render([Object.assign({}, ok, { translation: '只有一句' })], data), /白話要四句/);
+  // 台羅音節數和字數對不上（例如合音）：沒有 join 就丟錯，不要等到手機上擠成一團；用 join 標出來才收
+  const odd = clone(song);
+  const hunLine = data.songs.find((x) => x.id === 'pinglin-058').stanzas[0][3];   // 下昏來炒重倍芳｜i̋ng lâi …（7 個字、6 個音節）
+  odd.stanzas[0][3] = { han: hunLine.han, tailo: hunLine.tailo };
+  const oddData = { songs: [odd] };
+  assert.throws(() => build.render([ok], oddData), /第 4 句「下昏來炒重倍芳」有 7 格、台羅 6 個音節，對不上（是合音就用 join 標出來/);
+  const joined = build.render([Object.assign({}, ok, { join: { 3: [0] } })], oddData);
+  assert.ok(joined.includes(`{ han: '下昏來炒重倍芳', tailo: '${hunLine.tailo}', join: [0] }`), joined);
+  assert.equal((joined.match(/join:/g) || []).length, 1, '只有合音的那一句有 join');
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 2: [0] } })], oddData), /第 3 句.*有 6 格、台羅 7 個音節，對不上（join 標錯了？）/, '標錯句子');
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 3: [0, 1] } })], oddData), /重疊/);
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 3: [6] } })], oddData), /join\["3"\] 的「6」不對/);
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 3: [0.5] } })], oddData), /不對/);
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 4: [0] } })], oddData), /join 的句子「4」不對/);
+  assert.throws(() => build.render([Object.assign({}, ok, { join: { 3: [] } })], oddData), /一串字的編號/);
+  assert.throws(() => build.render([Object.assign({}, ok, { join: [[0]] })], oddData), /join 要是/);
+  const extra = clone(song);
+  extra.stanzas[0][0] = Object.assign({}, extra.stanzas[0][0], { tailo: extra.stanzas[0][0].tailo + ' ah' });
+  assert.throws(() => build.render([ok], { songs: [extra] }), /第 1 句.*台羅 8 個音節/, '音節比字多也擋');
   assert.throws(() => build.render([ok, ok], data), /重複/);
 });
 
@@ -472,8 +513,7 @@ test('/api/duet answer：done 帶觀眾的那一葩、開場老歌（prev）與 
   assert.ok(first.includes(MALE.lines[0].han));
   assert.ok(first.includes('1.（聽完他的歌，你現在的心情是什麼？）→「開心」'));
   assert.ok(model.calls[1].messages[0].content.includes('1.（聽完她的歌，你現在的心情是什麼？）→「開心」'));
-  assert.deepEqual(await store.lrange(duet.CHAIN_KEY, 0, -1), [], '接歌鏈沒有多東西');
-  assert.equal((await duet.readChain(store)).length, 0);
+  assert.deepEqual(await store.lrange('xb:duet:chain', 0, -1), [], '舊的接歌鏈沒有多東西');
 });
 
 test('/api/duet answer：第一次不合格 → 送回修正一次再交出', async () => {
@@ -497,7 +537,7 @@ test('/api/duet answer：第一次不合格 → 送回修正一次再交出', as
   assert.equal(model.calls.length, 2);
   assert.equal(model.calls[1].messages.length, 3, '第二次帶著上一次的回答與要修的問題');
   assert.match(model.calls[1].messages[2].content, /【mine：觀眾的那一葩】/);
-  assert.deepEqual(await store.lrange(duet.CHAIN_KEY, 0, -1), []);
+  assert.deepEqual(await store.lrange('xb:duet:chain', 0, -1), []);
 });
 
 test('/api/duet answer：找不到開場歌 → 410；答案有問題 → 400 並指出第幾題；都不吃次數、不叫精靈', async () => {
@@ -535,10 +575,10 @@ test('/api/duet answer：找不到開場歌 → 410；答案有問題 → 400 �
       assert.deepEqual(line, { stage: 'error', code, message: duetApi.MESSAGES[code], question });
       assert.ok(line.message, code + ' 要有給觀眾看的訊息');
     }
-    // 其他玩法照舊：要有 say
+    // 舊的玩法（chain，版本 D）拿掉了：bad_request
     const chain = await post(base + '/api/duet', { mode: 'chain', prevId: MALE.id, answers: ANSWERS });
     assert.equal(chain.status, 400);
-    assert.deepEqual(ndjson(await chain.text())[0], { stage: 'error', code: 'missing_say', message: duetApi.MESSAGES.missing_say });
+    assert.deepEqual(ndjson(await chain.text())[0], { stage: 'error', code: 'bad_request', message: duetApi.MESSAGES.bad_request });
     assert.equal(model.calls.length, 0, '有問題的請求不叫精靈');
 
     // 前面的請求都沒吃到次數：每支手機每分鐘 3 次都還在
@@ -611,56 +651,52 @@ test('/api/duet answer：角色只看開場歌（請求裡的 role、say 不管�
   assert.equal(model.calls.length, 2);
 });
 
-test('/api/duet：加了 answer 之後，和精靈對褒、接觀眾的歌、GET 照舊（同一支手機共用次數）', async () => {
+test('/api/duet：只剩 answer（2026-12-04 拿掉版本 C、D）——舊玩法 400、GET 405，都不叫精靈、不吃次數', async () => {
   const store = createMemoryStore();
-  const model = fakeModel([fakeResponse({ mine: wire(MINE), reply: wire(MINE) })]);
-  const handler = duetApi.createHandler({ model, store, env: {}, rnd: () => 0 });
+  const model = fakeModel([fakeResponse({ mine: wire(MINE) })]);
+  const handler = duetApi.createHandler({ model, store, env: {} });
+  assert.deepEqual(duet.MODES, ['answer']);
+  for (const code of ['missing_say', 'say_too_long', 'blocked_say', 'bad_role']) assert.ok(!(code in duetApi.MESSAGES), code);
+  assert.equal(duetApi.MESSAGES.method_not_allowed, '只接受 POST');
   await withServer({ '/api/duet': handler }, async (base) => {
-    // 帶著 answer 的欄位也沒用：spirit 要 role 與 say，chain 要 say 與 prevId
-    for (const [bad, status, code] of [
-      [{ mode: 'spirit', role: '哥', openerId: MALE.id, answers: ANSWERS }, 400, 'missing_say'],
-      [{ mode: 'spirit', say: '我想你', openerId: MALE.id, answers: ANSWERS }, 400, 'bad_role'],
-      [{ mode: 'chain', say: '等我', openerId: MALE.id, answers: ANSWERS }, 410, 'prev_gone'],
-      [{ mode: 'meet', openerId: MALE.id, answers: ANSWERS }, 400, 'bad_request'],
-      [{ openerId: MALE.id, answers: ANSWERS }, 400, 'bad_request'],
+    // 舊的 spirit（版本 C）、chain（版本 D），帶著舊欄位或 answer 的欄位都一樣
+    for (const bad of [
+      { mode: 'spirit', role: '哥', say: '我想你', history: [] },
+      { mode: 'spirit', role: '哥', openerId: MALE.id, answers: ANSWERS },
+      { mode: 'chain', prevId: 'song:x', say: '等我' },
+      { mode: 'chain', say: '等我', openerId: MALE.id, answers: ANSWERS },
+      { mode: 'meet', openerId: MALE.id, answers: ANSWERS },
+      { openerId: MALE.id, answers: ANSWERS },
     ]) {
       const r = await post(base + '/api/duet', bad);
-      assert.equal(r.status, status, JSON.stringify(bad));
-      assert.deepEqual(ndjson(await r.text())[0], { stage: 'error', code, message: duetApi.MESSAGES[code] });
+      assert.equal(r.status, 400, JSON.stringify(bad));
+      assert.match(r.headers.get('content-type'), /application\/x-ndjson/);
+      assert.deepEqual(ndjson(await r.text()), [{ stage: 'error', code: 'bad_request', message: duetApi.MESSAGES.bad_request }]);
     }
-    assert.equal(model.calls.length, 0);
+    // GET（原本給接歌鏈的下一葩）和其他方法：405，同樣的錯誤行
+    for (const method of ['GET', 'PUT', 'DELETE']) {
+      const r = await fetch(base + '/api/duet', { method });
+      assert.equal(r.status, 405, method);
+      assert.equal(r.headers.get('allow'), 'POST, OPTIONS');
+      assert.deepEqual(ndjson(await r.text()), [{ stage: 'error', code: 'method_not_allowed', message: '只接受 POST' }]);
+    }
+    const options = await fetch(base + '/api/duet', { method: 'OPTIONS' });
+    assert.equal(options.status, 204);
+    assert.equal(options.headers.get('allow'), 'POST, OPTIONS');
+    assert.equal(model.calls.length, 0, '舊玩法不叫精靈');
 
-    const got = await (await fetch(base + '/api/duet')).json();
-    assert.deepEqual(Object.keys(got), ['prev']);
-    assert.deepEqual(got.prev, duet.publicEntry(duet.seedEntries(data)[0]), 'GET 還是接歌鏈的開頭（老歌的第一段，沒有白話）');
-    assert.equal(got.prev.translation, '');
-
-    const spiritRes = await quiet(() => post(base + '/api/duet', { mode: 'spirit', role: '哥', say: '我想你' }));
-    const s = ndjson(await spiritRes.text()).pop().result;
-    assert.equal(s.mode, 'spirit');
-    assert.equal(s.reply.role, '妹');
-    assert.equal(s.prev, null);
-    assert.equal(s.entryId, null);
-    assert.equal(model.calls[0].schema, duet.SPIRIT_SCHEMA);
-
-    const answerRes = await quiet(() => post(base + '/api/duet', { mode: 'answer', openerId: MALE.id, answers: ANSWERS }));
-    assert.equal(ndjson(await answerRes.text()).pop().result.mode, 'answer');
-    assert.equal((await store.lrange(duet.CHAIN_KEY, 0, -1)).length, 0, 'answer 不進接歌鏈');
-
-    const chainRes = await quiet(() => post(base + '/api/duet', { mode: 'chain', prevId: got.prev.id, say: '等我' }));
-    const c = ndjson(await chainRes.text()).pop().result;
-    assert.equal(c.mode, 'chain');
-    assert.equal(c.prev.id, got.prev.id);
-    assert.match(c.entryId, /^c:/);
-    assert.equal((await store.lrange(duet.CHAIN_KEY, 0, -1)).length, 1, 'chain 照舊存進接歌鏈');
-    assert.equal(model.calls[1].system, model.calls[0].system);
-    assert.equal(model.calls[2].system, model.calls[0].system, '三種玩法同一份系統指示');
-
-    // 三種玩法共用同一個頻率限制：這支手機這一分鐘的 3 次用完了
-    const limited = await post(base + '/api/duet', { mode: 'answer', openerId: MALE.id, answers: ANSWERS });
-    assert.equal(limited.status, 429);
-    // 接歌鏈上的 id（c:…）不能拿來當開場歌
-    const viaChain = await post(base + '/api/duet', { mode: 'answer', openerId: c.entryId, answers: ANSWERS }, '203.0.113.77');
+    // 前面都沒吃到次數：這支手機每分鐘 3 次都還在；answer 不寫進舊的接歌鏈
+    for (let i = 0; i < 3; i++) {
+      const ok = await quiet(() => post(base + '/api/duet', { mode: 'answer', openerId: MALE.id, answers: ANSWERS }));
+      const result = ndjson(await ok.text()).pop().result;
+      assert.equal(result.mode, 'answer');
+      assert.equal(result.reply, null);
+      assert.equal(result.entryId, null);
+    }
+    assert.equal((await post(base + '/api/duet', { mode: 'answer', openerId: MALE.id, answers: ANSWERS })).status, 429);
+    assert.equal((await store.lrange('xb:duet:chain', 0, -1)).length, 0);
+    // 舊接歌鏈的 id（c:…）不能拿來當開場歌
+    const viaChain = await post(base + '/api/duet', { mode: 'answer', openerId: 'c:00000000-0000-4000-8000-000000000000', answers: ANSWERS }, '203.0.113.77');
     assert.equal(viaChain.status, 410);
   });
   assert.equal(model.calls.length, 3);
@@ -677,7 +713,7 @@ function pagePure() {
   const a = PAGE_SCRIPT.indexOf('// ---------- 純函式（');
   const b = PAGE_SCRIPT.indexOf('// ---------- 純函式到這裡');
   assert.ok(a >= 0 && b > a, 'meet.html 要有「純函式」那一段');
-  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, endStop, gameKeys, leafBox, leafArt, nearSlot, rectDist, dropHit, holeLines, LEAF_OF, LEAF_PAD, LEAF_H, CELL_EM };`)();
+  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, cellGroups, endStop, gameKeys, leafBox, leafArt, nearSlot, rectDist, dropHit, holeLines, LEAF_OF, LEAF_PAD, LEAF_H, CELL_EM };`)();
 }
 
 test('meet.html：Artifact 格式；裡面的程式解析得了；依序載入三個 js，題目與開場歌不另外寫一份', () => {
@@ -2021,6 +2057,106 @@ test('meet.html：回答的時候「他唱了什麼？」——題目卡下面�
   assert.ok(!/box-shadow|gradient|filter:/.test(css));
 });
 
+test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節數和格子數對不上的那一句，音節平均鋪滿那一句的寬，不擠成一串', () => {
+  const { cellGroups, syllables } = pagePure();
+  // cellGroups：join 的 k 是「第 k、k+1 個字共用一個音節」；不合理的編號不管
+  const abc = ['甲', '乙', '丙', '丁'];
+  assert.deepEqual(cellGroups(abc, [0]), [['甲', '乙'], ['丙'], ['丁']]);
+  assert.deepEqual(cellGroups(abc, [1]), [['甲'], ['乙', '丙'], ['丁']]);
+  assert.deepEqual(cellGroups(abc, [0, 2]), [['甲', '乙'], ['丙', '丁']]);
+  assert.deepEqual(cellGroups(abc, [0, 1]), [['甲', '乙'], ['丙'], ['丁']], '重疊的那一組不算');
+  for (const bad of [undefined, null, [], [3], [-1], ['0'], [0.5], 'x']) assert.deepEqual(cellGroups(abc, bad), abc.map((c) => [c]), JSON.stringify(bad));
+
+  // 假的 DOM：stanzaEl 只用 createElement、className、textContent、classList.add、dataset、style.setProperty、setAttribute、append
+  const node = (tag) => {
+    const n = {
+      tag, className: '', textContent: '', children: [], dataset: {}, attrs: {}, lang: '', tabIndex: 0,
+      style: { props: {}, setProperty(k, v) { this.props[k] = String(v); } },
+      append(...k) { n.children.push(...k); },
+      setAttribute(k, v) { n.attrs[k] = String(v); },
+    };
+    n.classList = { add: (c) => { n.className = (n.className ? n.className + ' ' : '') + c; } };
+    return n;
+  };
+  const has = (n, c) => n.className.split(' ').includes(c);
+  const all = (n, c) => [].concat(has(n, c) ? [n] : [], ...n.children.map((k) => all(k, c)));
+  const text = (n) => n.textContent + n.children.map(text).join('');
+  const block = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('// Noto Sans 小寫字母的寬度'), PAGE_SCRIPT.indexOf('\nfunction stanzaEl('));
+  const stanzaEl = new Function('env', `'use strict';
+    const { el, motionless, NAME, HAN, TL, syllables, cellGroups } = env;
+    ${block}
+    ${pageFn('stanzaEl')}
+    return stanzaEl;`)({
+    el: (tag, cls, t) => { const n = node(tag); if (cls) n.className = cls; if (t != null) n.textContent = t; return n; },
+    motionless: () => true, NAME: { 哥: '採茶阿哥', 妹: '採茶阿妹' }, HAN: 'nan-Hant-TW', TL: 'nan-Latn-TW', syllables, cellGroups,
+  });
+  const card = (lines) => {
+    const box = stanzaEl({ n: 1, role: '妹', label: '老歌手唱過的', lines, translation: '白話。' }, false);
+    const ol = all(box, 'lines')[0];
+    return { ol, items: ol.children };
+  };
+
+  // 〈挽茶一欉過一欉〉第 4 句「下昏來炒重倍芳」：下昏念一個音節（i̋ng）→ 一格佔兩個字，音節寫在兩個字下面；其他句照舊
+  const o = meet.opener('song:pinglin-058');
+  const tl = (l) => syllables(l.tailo.normalize('NFC'));
+  const J = card(o.lines);
+  assert.equal(J.ol.style.props['--n'], '7', '格子照七個字算，和別句對齊');
+  assert.ok(Number(J.ol.style.props['--lw']) >= 1);
+  assert.ok(J.items.every((li) => !has(li, 'whole') && li.dataset.whole !== '1'), '每一句都對得上，沒有整行台羅');
+  const last = all(J.items[3], 'cell');
+  assert.equal(last.length, 6);
+  assert.ok(has(last[0], 'join'));
+  assert.deepEqual(all(last[0], 'hc').map(text), ['下', '昏']);
+  assert.equal(text(all(last[0], 't')[0]), tl(o.lines[3])[0]);
+  assert.deepEqual(last.map((c) => text(all(c, 't')[0])), tl(o.lines[3]), '一格一個音節');
+  assert.deepEqual(last.slice(1).map((c) => text(all(c, 'h')[0])), Array.from('來炒重倍芳'));
+  assert.ok(last.slice(1).every((c) => !has(c, 'join')));
+  for (const li of J.items.slice(0, 3)) assert.equal(all(li, 'cell').length, 7);
+  assert.equal(J.items[3].style.props['--k'], '7', '這一句還是七個字寬');
+  // 螢幕報讀照樣念整句漢字與整句台羅
+  const sr = all(J.items[3], 'sr-only').map(text);
+  assert.deepEqual(sr, [o.lines[3].han, `（${o.lines[3].tailo.normalize('NFC')}）`]);
+  assert.equal(all(J.items[3], 'cells')[0].attrs['aria-hidden'], 'true');
+
+  // 沒有 join、音節數和字數對不上（例如精靈寫的一句）：那一句改成整行台羅——一個音節一塊（平均鋪開），字下面空著
+  const plain = o.lines.map((l) => ({ han: l.han, tailo: l.tailo }));
+  const W = card(plain);
+  const odd = W.items[3];
+  assert.ok(has(odd, 'whole') && odd.dataset.whole === '1');
+  assert.ok(W.items.slice(0, 3).every((li) => !has(li, 'whole')), '只有對不上的那一句');
+  assert.equal(all(odd, 'cell').length, 7, '字還是一個字一格');
+  assert.ok(all(odd, 'join').length === 0);
+  assert.ok(all(odd, 't').every((t) => t.textContent === ' '));
+  const line = all(odd, 'tl-line')[0];
+  assert.ok(line, '有整行台羅');
+  assert.equal(line.attrs['aria-hidden'], 'true');
+  assert.equal(line.textContent, '', '不是一整串字');
+  assert.deepEqual(line.children.map(text), tl(o.lines[3]), '一個音節一塊');
+  assert.equal(odd.style.props['--k'], '7');
+  // 每一句都有備用的整行台羅（fitStanzas 發現音節擠在一起時整張卡換成它），也是一個音節一塊
+  for (const li of W.items) assert.equal(all(li, 'tl-line')[0].children.length, syllables(text(all(li, 'sr-only')[1]).slice(1, -1)).length);
+
+  // join 標了、但台羅和合音後的格子數對不上：不合音，照一個字一格
+  const wrong = card(meet.OPENERS[0].lines.map((l, i) => (i ? l : Object.assign({}, l, { join: [0] }))));
+  assert.equal(all(wrong.items[0], 'cell').length, 7);
+  assert.ok(!has(wrong.items[0], 'whole') && all(wrong.items[0], 'join').length === 0);
+
+  // CSS：合音那一格兩個字寬、兩個字各一欄；整行台羅是一列平均鋪開的音節，字級和字下面的台羅一樣，照這一句的寬
+  const style = PAGE.slice(PAGE.indexOf('<style>'), PAGE.indexOf('</style>'));
+  assert.match(style, /\.cell\.join \{ width: calc\(var\(--cw\) \* 2 \+ var\(--gap\)\); \}/);
+  assert.match(style, /\.cell\.join \.hc \{ width: var\(--cw\); text-align: center; \}/);
+  assert.match(style, /\.lines li\.whole \.tl-line \{ display: flex; \}/);
+  const tlCss = style.match(/\n\.tl-line \{([^}]*)\}/)[1];
+  assert.match(tlCss, /justify-content: space-around;/);
+  assert.match(tlCss, /flex-wrap: wrap;/);
+  assert.match(tlCss, /width: calc\(var\(--k, 7\) \* var\(--cw\) \+ \(var\(--k, 7\) - 1\) \* var\(--gap\)\);/);
+  assert.ok(!/overflow-wrap/.test(tlCss), '不是一整串換行的字');
+  assert.equal(tlCss.match(/font-size: ([^;]+);/)[1], style.match(/\.cell \.t \{[^}]*font-size: ([^;]+);/)[1], '字級和字下面的台羅一樣');
+  assert.match(style, /\.tl-line > span \{ white-space: nowrap; \}/);
+  // fitStanzas：相鄰兩格中心的距離照兩格各自的寬算（合音那一格比較寬）
+  assert.match(pageFn('fitStanzas'), /\(w \+ ws\[k - 1\]\) \/ 2 > \(cells\[k\] \+ cells\[k - 1\]\) \/ 2 \+ gap - 2\.5/);
+});
+
 test('meet.html 開場：先說相褒歌是什麼，再說怎麼玩', () => {
   const intro = PAGE.slice(PAGE.indexOf('<section class="screen intro" id="intro"'), PAGE.indexOf('<!-- 選角色'));
   assert.match(intro, /<div class="leads">\s*<p class="lead">相褒歌是茶山上兩人即興對褒的歌謠，<span class="nb">你一葩、<\/span><span class="nb">我一葩，<\/span>互相傳遞心意。<\/p>\s*<p class="lead">走進茶園，扮成採茶的阿哥或阿妹。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。<\/p>\s*<\/div>\s*<button class="btn gold big" id="start" type="button">走進茶園<\/button>/);
@@ -2043,7 +2179,7 @@ test('meet.html：茶葉的標題換行換在逗號後面；念「誰唱」的�
   assert.match(pageFn('start'), /if \(state\.phase !== 'intro' \|\| Date\.now\(\) < tapLock\) return;/);
 });
 
-test('build-site 的 PAGES 有 meet；dev-server 有 /meet；.vercelignore 有 dev-meet.html；demo.html 有 E 的連結', () => {
+test('build-site 的 PAGES 有 meet；dev-server 有 /meet；.vercelignore 有 dev-meet.html', () => {
   const buildSite = fs.readFileSync(path.join(ROOT, 'tools', 'build-site.js'), 'utf8');
   assert.match(buildSite, /src: 'meet\.html',\s*out: 'meet\.html',\s*dev: 'dev-meet\.html',\s*description: '[^']+',/);
   assert.match(buildSite, /meet\.html\s+→ site\/meet\.html\s+＋ dev-meet\.html/, '檔頭的清單也有');
@@ -2051,10 +2187,6 @@ test('build-site 的 PAGES 有 meet；dev-server 有 /meet；.vercelignore 有 d
   assert.match(devServer, /'\/meet': 'meet\.html'/);
   const ignore = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8').split(/\r?\n/);
   assert.ok(ignore.includes('dev-meet.html'));
-  const demo = fs.readFileSync(path.join(ROOT, 'demo.html'), 'utf8');
-  assert.match(demo, /<span class="letter">E<\/span>/);
-  assert.match(demo, /href="meet\?demo=1">示範<\/a><a class="btn real" href="meet">真的精靈<\/a>/);
-  assert.equal((demo.match(/<article class="card">/g) || []).length, 5);
 });
 
 /* ---------- meet.html 填字：場景（SilScene）這一邊的空格 ---------- */

@@ -2,6 +2,8 @@
  * 相褒歌精靈後端的單元測試（node:test）
  * 執行：node --test test/spirit.test.js
  *
+ * 2026-12-04：/api/spirit（舊的精靈首頁，版本 A、B）拿掉了，原本測它的 API 那一段一起刪了；
+ * 這裡留下的 filter、check、compose、prompt、claude 給精靈實驗室、投影端與工具用。
  * 模型一律用假的（回傳事先寫好的 JSON），不連網。資料用 lib/spirit/data.json。
  */
 'use strict';
@@ -9,7 +11,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const http = require('node:http');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
@@ -21,7 +22,6 @@ const { syllableInfo } = require(path.join(ROOT, 'lib', 'spirit', 'tailo-ext.js'
 const { compose } = require(path.join(ROOT, 'lib', 'spirit', 'compose.js'));
 const claude = require(path.join(ROOT, 'lib', 'spirit', 'claude.js'));
 const { systemPrompt, userMessage } = require(path.join(ROOT, 'lib', 'spirit', 'prompt.js'));
-const api = require(path.join(ROOT, 'api', 'spirit.js'));
 
 /* ------------------------------------------------------------------ */
 /* 共用材料                                                             */
@@ -746,261 +746,6 @@ test('claude.js：時間預算到了就中止，不會再重試（上游不回�
   assert.equal(err.code, 'aborted');
 });
 
-/* ------------------------------------------------------------------ */
-/* API                                                                  */
-/* ------------------------------------------------------------------ */
-
-async function withServer(handler, fn) {
-  const server = http.createServer(handler);
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}/api/spirit`;
-  try {
-    return await fn(base);
-  } finally {
-    await new Promise((r) => server.close(r));
-  }
-}
-
-function post(base, body, ip, headers) {
-  return fetch(base, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-forwarded-for': ip || '203.0.113.7', ...(headers || {}) },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  });
-}
-
-function ndjson(text) {
-  return text.trim().split('\n').map((l) => JSON.parse(l));
-}
-
-test('API：非 POST 405、OPTIONS 204、body 太大 413、少於 3 題 400、壞 JSON 400；error 行都帶錯誤代碼', async () => {
-  const handler = api.createHandler({ model: fakeModel([fakeResponse(goodSong())]), env: {} });
-  await withServer(handler, async (base) => {
-    const get = await fetch(base);
-    assert.equal(get.status, 405);
-    assert.deepEqual(ndjson(await get.text())[0], { stage: 'error', code: 'method_not_allowed', message: '只接受 POST' });
-    assert.equal((await fetch(base, { method: 'OPTIONS' })).status, 204);
-    const big = await post(base, { answers: ANSWERS, pad: 'x'.repeat(5000) });
-    assert.equal(big.status, 413);
-    assert.equal(ndjson(await big.text())[0].code, 'too_large');
-    const few = await post(base, { answers: { mood: '開心', share: '另一半' } });
-    assert.equal(few.status, 400);
-    assert.equal(ndjson(await few.text())[0].code, 'too_few_answers');
-    const broken = await post(base, '{"answers":');
-    assert.equal(broken.status, 400);
-    assert.equal(ndjson(await broken.text())[0].code, 'bad_request');
-  });
-});
-
-test('API：Content-Type 不是 application/json 回 415（別的網站不經預檢送不進來）', async () => {
-  const model = fakeModel([fakeResponse(goodSong())]);
-  await withServer(api.createHandler({ model, env: {} }), async (base) => {
-    const body = JSON.stringify({ answers: ANSWERS });
-    const plain = await post(base, body, null, { 'content-type': 'text/plain;charset=UTF-8' });
-    assert.equal(plain.status, 415);
-    assert.deepEqual(ndjson(await plain.text()), [{ stage: 'error', code: 'bad_request', message: '請求的格式不對' }]);
-    const none = await fetch(base, { method: 'POST', body: new Blob([body]) });
-    assert.equal(none.status, 415);
-    assert.equal((await post(base, body, null, { 'content-type': 'Application/JSON; charset=utf-8' })).status, 200);
-  });
-  assert.equal(model.calls.length, 1, '415 的請求不會呼叫模型');
-});
-
-test('API：自己寫的答案超過 10 個字 400 answer_too_long、碰到不雅詞 400 blocked_answer（帶 question）；都在頻率限制之前，不呼叫模型', async () => {
-  let t = 9_000_000;
-  const model = fakeModel([fakeResponse(goodSong())]);
-  await withServer(api.createHandler({ model, env: {}, now: () => t }), async (base) => {
-    const ip = '198.51.100.90';
-    const long = await post(base, { answers: { ...ANSWERS, home: '我家門口有一棵很大的樹' } }, ip);
-    assert.equal(long.status, 400);
-    assert.deepEqual(ndjson(await long.text()), [{ stage: 'error', code: 'answer_too_long', message: '每個答案最多 10 個字', question: 'home', max: 10 }]);
-    const bad = await post(base, { answers: { ...ANSWERS, self: '靠北' } }, ip);
-    assert.equal(bad.status, 400);
-    assert.deepEqual(ndjson(await bad.text()), [{ stage: 'error', code: 'blocked_answer', message: '這個答案有不適合的字，請換個說法', question: 'self' }]);
-    for (let i = 0; i < 5; i++) assert.equal((await post(base, { answers: { ...ANSWERS, self: '靠北' } }, ip)).status, 400);
-    const ok = await post(base, { answers: { ...ANSWERS, home: '一二三四五六七八九十' } }, ip);
-    assert.equal(ok.status, 200, '被擋下的請求不吃頻率限制的額度');
-  });
-  assert.equal(model.calls.length, 1);
-  assert.deepEqual(Object.keys(api.MESSAGES).sort(), ['answer_too_long', 'bad_request', 'blocked_answer', 'failed', 'method_not_allowed', 'rate_limited', 'too_few_answers', 'too_large', 'unavailable']);
-});
-
-async function waitFor(cond, ms) {
-  const end = Date.now() + ms;
-  while (!cond()) {
-    if (Date.now() > end) throw new Error('等太久了');
-    await new Promise((r) => setTimeout(r, 10));
-  }
-}
-
-test('API：手機斷線就中止模型呼叫，不再修正', async () => {
-  const calls = [];
-  const model = (params) => {
-    calls.push(params);
-    return new Promise((resolve, reject) => {
-      const fail = () => reject(new Error('aborted'));
-      if (params.signal.aborted) fail();
-      else params.signal.addEventListener('abort', fail, { once: true });
-    });
-  };
-  const err = console.error;
-  console.error = () => {};
-  try {
-    await withServer(api.createHandler({ model, env: {} }), async (base) => {
-      const ac = new AbortController();
-      const r = await fetch(base, {
-        method: 'POST', signal: ac.signal,
-        headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.50' },
-        body: JSON.stringify({ answers: ANSWERS }),
-      });
-      assert.equal(r.status, 200);
-      await r.body.getReader().read(); // 收到第一行進度
-      await waitFor(() => calls.length === 1, 2000);
-      ac.abort();
-      await waitFor(() => calls[0].signal.aborted, 2000);
-    });
-  } finally {
-    console.error = err;
-  }
-  assert.equal(calls.length, 1);
-});
-
-test('API：SPIRIT_DISABLED 503；沒有金鑰 503（不會去連模型）', async () => {
-  await withServer(api.createHandler({ model: fakeModel([fakeResponse(goodSong())]), env: { SPIRIT_DISABLED: '1' } }), async (base) => {
-    const r = await post(base, { answers: ANSWERS });
-    assert.equal(r.status, 503);
-    assert.deepEqual(ndjson(await r.text()), [{ stage: 'error', code: 'unavailable', message: '精靈暫時唱不出來，請再試一次' }]);
-  });
-  await withServer(api.createHandler({ env: {} }), async (base) => {
-    assert.equal((await post(base, { answers: ANSWERS })).status, 503);
-  });
-});
-
-test('API：成功時回 ndjson，最後一行 stage done', async () => {
-  const model = fakeModel([fakeResponse(goodSong())]);
-  await withServer(api.createHandler({ model, env: {} }), async (base) => {
-    const r = await post(base, { answers: { ...ANSWERS, bogus: 'x' }, recent: ['pinglin-999'] });
-    assert.equal(r.status, 200);
-    assert.match(r.headers.get('content-type'), /^application\/x-ndjson/);
-    const lines = ndjson(await r.text());
-    assert.deepEqual(lines.map((l) => l.stage), ['filter', 'write', 'check', 'done']);
-    const { result } = lines[lines.length - 1];
-    assert.equal(result.song.lines.length, 4);
-    assert.equal(result.checks.attempts, 1);
-    assert.equal(result.reference.id, REF_ID);
-  });
-});
-
-test('API：模型出錯時最後一行是固定的錯誤訊息，不洩漏內部錯誤', async () => {
-  const model = fakeModel([async () => { throw new Error('內部祕密細節'); }]);
-  const err = console.error;
-  console.error = () => {};
-  try {
-    await withServer(api.createHandler({ model, env: {} }), async (base) => {
-      const text = await (await post(base, { answers: ANSWERS })).text();
-      assert.ok(!text.includes('內部祕密細節'));
-      const lines = ndjson(text);
-      assert.deepEqual(lines[lines.length - 1], { stage: 'error', code: 'failed', message: '精靈暫時唱不出來，請再試一次' });
-    });
-  } finally {
-    console.error = err;
-  }
-});
-
-// 使用者的決定改了行為：接受得了就第一次交出，所以修正時出錯，之前的嘗試都接受不了
-test('API：只差聲調的歌第一次就 done（不修正）；第一次接受不了 → 不修正（手機最多 20 秒）→ 固定的錯誤訊息，伺服器記錯誤原因', async () => {
-  const toneBad = withLine(1, '雲霧圍山若溪底', 'hûn bū uî suann ná khe té');
-  const model = fakeModel([fakeResponse(toneBad), fakeResponse(goodSong(), 'max_tokens')]);
-  await withServer(api.createHandler({ model, env: {} }), async (base) => {
-    const lines = ndjson(await (await post(base, { answers: ANSWERS }, '203.0.113.60')).text());
-    assert.deepEqual(lines.map((l) => l.stage), ['filter', 'write', 'check', 'done']);
-    const { result } = lines[3];
-    assert.deepEqual([result.checks.attempts, result.checks.attempt, result.checks.accepted, result.checks.score.max], [1, 1, false, 4]);
-    assert.equal(result.song.lines[1].han, '雲霧圍山若溪底');
-  });
-  assert.equal(model.calls.length, 1);
-
-  const three = withLine(3, '歌聲送到你心肝', 'kua siann sàng kàu lí sim kuann');
-  const late = fakeModel([fakeResponse(three), fakeResponse(goodSong(), 'max_tokens')]);
-  const logs = [];
-  const err = console.error;
-  console.error = (l) => logs.push(String(l));
-  try {
-    await withServer(api.createHandler({ model: late, env: {} }), async (base) => {
-      const lines = ndjson(await (await post(base, { answers: ANSWERS }, '203.0.113.61')).text());
-      // 2026-11-25：手機的個人歌整個流程最多 20 秒，剩不到 20 秒就不修，所以第一次接受不了就失敗
-      assert.deepEqual(lines.map((l) => l.stage), ['filter', 'write', 'check', 'error']);
-      assert.deepEqual(lines[3], { stage: 'error', code: 'failed', message: '精靈暫時唱不出來，請再試一次' });
-      assert.ok(!JSON.stringify(lines).includes('out_of_time'), '手機看不到內部錯誤');
-    });
-  } finally {
-    console.error = err;
-  }
-  assert.equal(late.calls.length, 1, '不修正');
-  assert.ok(logs.some((l) => /"spirit":"error"/.test(l) && /"kind":"out_of_time"/.test(l)), logs.join('\n'));
-  assert.ok(!logs.some((l) => /"spirit":"recovered"/.test(l)));
-});
-
-test('API：同一個 IP 每分鐘超過 3 次回 429；過一分鐘又可以；每小時最多 20 次', async () => {
-  let t = 1_000_000;
-  const handler = api.createHandler({ model: fakeModel([fakeResponse(goodSong())]), env: {}, now: () => t });
-  await withServer(handler, async (base) => {
-    for (let i = 0; i < 3; i++) assert.equal((await post(base, { answers: ANSWERS }, '198.51.100.1')).status, 200);
-    const r = await post(base, { answers: ANSWERS }, '198.51.100.1');
-    assert.equal(r.status, 429);
-    assert.deepEqual(ndjson(await r.text()), [{ stage: 'error', code: 'rate_limited', message: '精靈有點累了，請稍等一分鐘再試' }]);
-    assert.equal((await post(base, { answers: ANSWERS }, '198.51.100.2')).status, 200, '別的 IP 不受影響');
-    t += 61 * 1000;
-    assert.equal((await post(base, { answers: ANSWERS }, '198.51.100.1')).status, 200);
-  });
-
-  const allow = api.createLimiter();
-  let now = 0;
-  let ok = 0;
-  for (let i = 0; i < 40; i++, now += 61 * 1000) if (allow('ip', now)) ok++;
-  assert.equal(ok, 20, '40 分鐘內每分鐘一次，只有前 20 次過');
-});
-
-const DEVICE_A = 'phoneA_0123456789abcdef';
-const DEVICE_B = 'phoneB-0123456789abcdef';
-
-test('API：有 X-Spirit-Device 時每支手機各算 3 次／分鐘，同一個 IP 的其他手機不受影響', async () => {
-  let t = 5_000_000;
-  const handler = api.createHandler({ model: fakeModel([fakeResponse(goodSong())]), env: {}, now: () => t });
-  const ip = '198.51.100.77';
-  await withServer(handler, async (base) => {
-    for (let i = 0; i < 3; i++) assert.equal((await post(base, { answers: ANSWERS }, ip, { 'x-spirit-device': DEVICE_A })).status, 200);
-    assert.equal((await post(base, { answers: ANSWERS }, ip, { 'x-spirit-device': DEVICE_A })).status, 429);
-    assert.equal((await post(base, { answers: ANSWERS }, ip, { 'x-spirit-device': DEVICE_B })).status, 200, '同一個 IP 的另一支手機');
-    // 格式不對的 id 當作沒有：退回用 IP 算，這個 IP 還沒用過「沒有 id」的額度
-    for (let i = 0; i < 3; i++) assert.equal((await post(base, { answers: ANSWERS }, ip, { 'x-spirit-device': 'short' })).status, 200);
-    assert.equal((await post(base, { answers: ANSWERS }, ip)).status, 429, '沒有 id 的請求共用 IP 的 3 次');
-  });
-});
-
-test('API：頻率限制：每支手機每小時 20 次，同一個 IP 每小時總共 60 次；被擋下的不吃額度', () => {
-  const admit = api.createAdmission();
-  const req = (ip, dev) => ({ headers: { 'x-forwarded-for': ip, ...(dev ? { 'x-spirit-device': dev } : {}) }, socket: {} });
-  let now = 0;
-  let ok = 0;
-  for (let i = 0; i < 25; i++, now += 61 * 1000) if (admit(req('192.0.2.1', DEVICE_A), now)) ok++;
-  assert.equal(ok, 20, '同一支手機每小時 20 次');
-
-  // 同一個 IP、很多支手機（活動現場的 Wi-Fi）：一分鐘內 21 支各 3 次，只有 60 次過
-  const crowd = api.createAdmission();
-  ok = 0;
-  for (let d = 0; d < 21; d++) for (let k = 0; k < 3; k++) if (crowd(req('192.0.2.2', 'device-' + String(d).padStart(12, '0')), 1000)) ok++;
-  assert.equal(ok, 60);
-  assert.equal(crowd(req('192.0.2.3', DEVICE_B), 1000), true, '別的 IP 不受影響');
-
-  // 手機自己的額度用完時，不會吃掉 IP 的總量
-  const shared = api.createAdmission();
-  for (let k = 0; k < 10; k++) shared(req('192.0.2.4', DEVICE_A), 0);
-  let rest = 0;
-  for (let d = 0; d < 30; d++) for (let k = 0; k < 3; k++) if (shared(req('192.0.2.4', 'other-' + String(d).padStart(12, '0')), 0)) rest++;
-  assert.equal(rest, 57, '60 − 手機 A 真的用掉的 3 次');
-});
-
 /* ---------- 不適合的答案、最後一道關（2026-12 試玩） ---------- */
 
 test('A/B：不雅詞名單用觀眾模式（試玩的「情勒狗」「AV男優」「自慰」、拆字、英文都擋，帶題目 id）', () => {
@@ -1039,7 +784,7 @@ test('A/B 的檢查：白話翻譯、why、詞卡的 why 有不雅詞 → blocke
   assert.ok(!checkSong(ok, CTX).issues.some((i) => i.code === 'blocked'));
 });
 
-test('最後一道關：要給觀眾看的欄位有不雅詞或畫不出來的字 → 第一個有問題的欄位；/api/spirit 回 failed、不交歌', async () => {
+test('最後一道關：要給觀眾看的欄位有不雅詞或畫不出來的字 → 第一個有問題的欄位（check.js 的 shownProblem；/api/duet 用 duetShown）', async () => {
   const check = require(path.join(ROOT, 'lib', 'spirit', 'check.js'));
   const result = { song: { title: '茶山', lines: [{ han: '早起上山來挽茶' }], translation: '一早' }, why: '你好', reference: { note: '學' }, words: [{ han: '茶', mandarin: '茶', why: '好' }] };
   assert.equal(check.shownProblem(check.spiritShown(result), {}), null);

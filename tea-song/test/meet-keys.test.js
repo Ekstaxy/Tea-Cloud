@@ -715,7 +715,7 @@ test('押韻（E）：押韻不完整 → 修正訊息要四句押同一個韻�
 
 /* ---------- API ---------- */
 
-test('/api/duet answer：done 的 mine 帶 keys；chain 存進接歌鏈的那一葩沒有 keys', async () => {
+test('/api/duet answer：done 的 mine 帶 keys；不寫進舊的接歌鏈', async () => {
   const store = createMemoryStore();
   const model = fakeModel([fakeResponse({ mine: wire(MINE, GOOD) })]);
   const handler = duetApi.createHandler({ model, store, env: {} });
@@ -729,15 +729,8 @@ test('/api/duet answer：done 的 mine 帶 keys；chain 存進接歌鏈的那一
     assert.deepEqual(done.result.mine.keys, GOOD_KEYS);
     assert.ok(duet.validMeetKeys(done.result.mine.keys, done.result.mine.lines));
   });
-  const chainModel = fakeModel([fakeResponse({ mine: wire(MINE) })]);
-  const chainHandler = duetApi.createHandler({ model: chainModel, store, env: {} });
-  await withServer({ '/api/duet': chainHandler }, async (base) => {
-    const got = await (await fetch(base + '/api/duet')).json();
-    const r = await quiet(() => post(base + '/api/duet', { mode: 'chain', prevId: got.prev.id, say: '等我' }));
-    const done = ndjson(await r.text()).pop();
-    assert.ok(!('keys' in done.result.mine));
-  });
-  for (const raw of await store.lrange(duet.CHAIN_KEY, 0, -1)) assert.ok(!('keys' in JSON.parse(raw)));
+  // 版本 D 的接歌鏈（xb:duet:chain）2026-12-04 拿掉了：answer 本來就不寫進去
+  assert.deepEqual(await store.lrange('xb:duet:chain', 0, -1), []);
 });
 
 test('/api/duet answer：前二後二、改成四句同韻的那一次出錯 → done 照樣帶前二後二（keys、prev、offerId 都在）', async () => {
@@ -762,20 +755,21 @@ test('/api/duet answer：前二後二、改成四句同韻的那一次出錯 →
     assert.ok(result.offerId.length > 0);
     assert.equal(result.entryId, null);
   });
-  assert.deepEqual(await store.lrange(duet.CHAIN_KEY, 0, -1), []);
+  assert.deepEqual(await store.lrange('xb:duet:chain', 0, -1), []);
 });
 
 /* ---------- 不適合的答案（2026-12 試玩：「情勒狗・AV男優・自慰」整組過關） ---------- */
 
-test('不雅詞名單先擋：試玩的三個答案各自回 blocked_answer，帶對的題號；說的話「幹 你 娘」回 blocked_say', () => {
+test('不雅詞名單先擋：試玩的三個答案各自回 blocked_answer，帶對的題號', () => {
   const role = duet.otherRole(MALE.role);
   const three = ['情勒狗', 'AV男優', '自慰'];
   three.forEach((bad, i) => {
     const answers = ANSWERS.map((a, k) => ({ id: a.id, answer: k === i ? bad : a.answer }));
     assert.deepEqual(duet.cleanMeetAnswers(answers, role, {}), { problem: 'blocked_answer', question: i + 1 }, bad);
   });
-  assert.equal(duet.sayProblem('幹 你 娘', {}), 'blocked_say');
-  assert.equal(duet.sayProblem('想 你', {}), null);
+  // 拆開寫的粗話也擋（原本測的是對褒的「說的話」，版本 C、D 拿掉後改測答案）
+  const spaced = ANSWERS.map((x, k) => ({ id: x.id, answer: k === 0 ? '幹 你 娘' : x.answer }));
+  assert.deepEqual(duet.cleanMeetAnswers(spaced, role, {}), { problem: 'blocked_answer', question: 1 });
 });
 
 test('精靈判斷答案不適合（unsuitable）：只叫一次、回 blocked_answer 帶第幾題；選項的答案被標也不算（防誤判）', async () => {

@@ -1,15 +1,14 @@
 /*
- * /api/duet：對褒（手機 duet.html）與茶園相逢（版本 E）。玩法與規則見 lib/spirit/duet.js。
+ * /api/duet：茶園相逢（版本 E，手機 meet.html）。玩法與規則見 lib/spirit/duet.js。
+ * 2026-12-04 拿掉了舊的玩法：GET（接歌鏈的下一葩）、POST 的 mode 'spirit'（版本 C）與 'chain'（版本 D）；
+ *   現在 GET → 405 method_not_allowed，其他 mode → 400 bad_request（錯誤行的格式照舊）。
  *
- * GET  → 200 { prev }：給「接觀眾的歌」（chain）的下一位觀眾接的一葩（最近觀眾留下的；還沒有就是一首老歌的第一段）
- * POST → application/x-ndjson，一行一個事件（write → check → repair → … → done／error），同 /api/spirit：
- *   和精靈對褒 { mode: 'spirit', role: '哥'|'妹', say, history: [{ role, lines: [四句漢字] }] }
- *   接觀眾的歌 { mode: 'chain', prevId, say }（觀眾的角色是 prev 的另一個）
- *   茶園相逢   { mode: 'answer', openerId, answers: [{ id, answer } ×3] }（不用 say）
+ * POST → application/x-ndjson，一行一個事件（write → check → repair → … → done／error）：
+ *   茶園相逢   { mode: 'answer', openerId, answers: [{ id, answer } ×3] }
  *              openerId 是 js/meet.js 開場老歌的 id（系統唱給觀眾聽的那一葩），觀眾的角色是唱的人的另一個；
- *              answers 是 XB.meet.POOL 裡不重複的三題，每個答案最多 10 個字（空白不算）。精靈只寫觀眾的那一葩，不存進接歌鏈。
- *   done 的 result：{ mode, role, mine, reply, reference, prev（chain：要接的那一葩；answer：開場的老歌）,
- *                     entryId（chain：存進接歌鏈的 id，其他是 null）, offerId（可以送一片茶葉，/api/word 的 text） }
+ *              answers 是 XB.meet.POOL 裡不重複的三題，每個答案最多 10 個字（空白不算）。精靈只寫觀眾的那一葩。
+ *   done 的 result：{ mode, role, mine, reply（null）, reference, prev（開場的老歌）,
+ *                     entryId（null）, offerId（可以送一片茶葉，/api/word 的 text） }
  *              answer 的 mine 另外帶 keys：三個答案各唱在哪個詞 [{ q, line, at, len, text } ×3] 或 null
  *              （手機挖空做「把字放回茶葉」的小遊戲；格式見 lib/spirit/duet.js 的 validMeetKeys）
  * 錯誤代碼見 MSG；手機照代碼換成自己的說法。
@@ -22,7 +21,7 @@ const duet = require('../lib/spirit/duet.js');
 const { createModel, describeError, SpiritError } = require('../lib/spirit/claude.js');
 const { shownProblem, duetShown } = require('../lib/spirit/check.js');
 const { createLimiter, createAdmission, createGate } = require('../lib/spirit/gate.js');
-const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
+const { isJson, readJson } = require('../lib/spirit/http.js');
 const { createStore, defaultStore } = require('../lib/spirit/store.js');
 const { saveOffer } = require('../lib/spirit/central.js');
 const { VISITOR_ANSWER_CHARS } = require('../lib/spirit/filter.js');
@@ -34,19 +33,15 @@ const MSG = {
   failed: '精靈暫時唱不出來，請再試一次',
   unavailable: '精靈正在休息，請稍後再試',
   rate_limited: '精靈有點累了，請稍等一分鐘再試',
-  missing_say: '先說一句你想對他說的話',
-  say_too_long: `一次最多說 ${duet.SAY_MAX} 個字`,
-  blocked_say: '這句話有不適合的字，請換個說法',
   missing_answer: '這一題還沒回答，選一個或自己寫',
   answer_too_long: `每個答案最多 ${VISITOR_ANSWER_CHARS} 個字`,
   blocked_answer: '這個答案有不適合的字，請換個說法',
-  bad_role: '先選你要當採茶阿哥還是阿妹',
   prev_gone: '要接的那首歌找不到了，請換一首',
   bad_request: '請求的格式不對',
   too_large: '請求太大了',
-  method_not_allowed: '只接受 GET、POST',
+  method_not_allowed: '只接受 POST',
 };
-// 和 /api/spirit 一樣的頻率限制（每支手機每分鐘 3 次、每小時 20 次；同一個 IP 每分鐘 10 次、每小時 60 次）
+// 頻率限制（每支手機每分鐘 3 次、每小時 20 次；同一個 IP 每分鐘 10 次、每小時 60 次）
 const PER_DEVICE = { perMinute: 3, perHour: 20 };
 const PER_IP = { perMinute: 10, perHour: 60 };
 
@@ -56,7 +51,7 @@ function reply(res, status, code, headers, extra) {
   res.end(JSON.stringify(Object.assign({ stage: 'error', code, message: MSG[code] }, extra || {})) + '\n');
 }
 
-/** opts（測試用）：{ model, env, now, store, rnd, limiter, ipLimiter, gateTimeoutMs, data } */
+/** opts（測試用）：{ model, env, now, store, limiter, ipLimiter, gateTimeoutMs, data } */
 function createHandler(opts) {
   const o = opts || {};
   const env = o.env || process.env;
@@ -79,15 +74,11 @@ function createHandler(opts) {
 
   return async function handler(req, res) {
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, { Allow: 'GET, POST, OPTIONS' });
+      res.writeHead(204, { Allow: 'POST, OPTIONS' });
       res.end();
       return;
     }
-    if (req.method === 'GET') {
-      const prev = await duet.pickPrev(store, DATA, o.rnd);
-      return sendJson(res, 200, { prev: duet.publicEntry(prev) });
-    }
-    if (req.method !== 'POST') return reply(res, 405, 'method_not_allowed', { Allow: 'GET, POST, OPTIONS' });
+    if (req.method !== 'POST') return reply(res, 405, 'method_not_allowed', { Allow: 'POST, OPTIONS' });
     if (env.SPIRIT_DISABLED === '1') return reply(res, 503, 'unavailable');
     if (!o.model && !env.ANTHROPIC_API_KEY) return reply(res, 503, 'unavailable');
     if (!isJson(req)) return reply(res, 415, 'bad_request');
@@ -96,35 +87,17 @@ function createHandler(opts) {
     if (body.tooLarge) return reply(res, 413, 'too_large');
     const v = body.value;
     if (body.invalid || !v || typeof v !== 'object' || Array.isArray(v)) return reply(res, 400, 'bad_request');
+    // 只剩 answer（舊的 spirit、chain 和其他 mode 一樣是 bad_request）
     if (!duet.MODES.includes(v.mode)) return reply(res, 400, 'bad_request');
 
-    let input;
-    if (v.mode === 'answer') {
-      // 茶園相逢：沒有 say，觀眾想說的話是三題的答案
-      const opener = duet.findOpener(v.openerId);
-      if (!opener) return reply(res, 410, 'prev_gone');
-      const role = duet.otherRole(opener.role);
-      const got = duet.cleanMeetAnswers(v.answers, role, env);
-      if (got.problem) return reply(res, 400, got.problem, null, got.question ? Object.assign({ question: got.question }, got.questions ? { questions: got.questions } : {}) : null);
-      input = { mode: 'answer', role, prev: opener, answers: got.answers };
-    } else {
-      const problem = duet.sayProblem(v.say, env);
-      if (problem) return reply(res, 400, problem);
-      const say = String(v.say).replace(/[\r\n\t]+/g, ' ').trim();
-      if (v.mode === 'spirit') {
-        if (!duet.isRole(v.role)) return reply(res, 400, 'bad_role');
-        input = { mode: 'spirit', role: v.role, say, history: duet.cleanHistory(v.history, env) };
-      } else {
-        let prev = null;
-        try {
-          prev = await duet.findPrev(store, DATA, v.prevId);
-        } catch (err) {
-          prev = null;
-        }
-        if (!prev) return reply(res, 410, 'prev_gone');
-        input = { mode: 'chain', role: duet.otherRole(prev.role), say, prev };
-      }
-    }
+    // 茶園相逢：觀眾想說的話是三題的答案
+    const opener = duet.findOpener(v.openerId);
+    if (!opener) return reply(res, 410, 'prev_gone');
+    const role = duet.otherRole(opener.role);
+    const got = duet.cleanMeetAnswers(v.answers, role, env);
+    if (got.problem) return reply(res, 400, got.problem, null, got.question ? Object.assign({ question: got.question }, got.questions ? { questions: got.questions } : {}) : null);
+    const input = { mode: 'answer', role, prev: opener, answers: got.answers };
+
     if (!(await admit(req, now()))) return reply(res, 429, 'rate_limited');
 
     const aborter = new AbortController();
@@ -139,23 +112,19 @@ function createHandler(opts) {
       const field = shownProblem(duetShown(result), env);
       if (field) throw new SpiritError('gate', { field });
       result.offerId = null;
-      result.prev = input.prev ? duet.publicEntry(input.prev) : null;
+      result.prev = duet.publicEntry(input.prev);
       result.entryId = null;
       if (!aborter.signal.aborted) {
         try {
           result.offerId = await saveOffer(store, [], now());
-          if (input.mode === 'chain') {
-            const entry = await duet.saveChain(store, result.mine, input.prev.id, now());
-            result.entryId = entry ? entry.id : null;
-          }
         } catch (err) {
           console.error(JSON.stringify({ spirit: 'store', op: 'duet', kind: 'failed', error: err && (err.code || err.name) }));
         }
       }
       send({ stage: 'done', result });
     } catch (err) {
-      // 精靈判斷觀眾的話不適合：照實告訴觀眾（answer 帶第幾題；log 只記題目，不記內容）
-      if (err && (err.code === 'blocked_answer' || err.code === 'blocked_say') && !aborter.signal.aborted) {
+      // 精靈判斷觀眾的答案不適合：照實告訴觀眾（帶第幾題；log 只記題目，不記內容）
+      if (err && err.code === 'blocked_answer' && !aborter.signal.aborted) {
         const question = err.detail && err.detail.question;
         const questions = err.detail && err.detail.questions;
         console.log(JSON.stringify(Object.assign({ spirit: 'screen', code: err.code, question: question || null }, questions ? { questions } : {})));

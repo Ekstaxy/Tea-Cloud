@@ -27,7 +27,8 @@ const { centralSystemPrompt } = lib('prompt.js');
 const storeLib = lib('store.js');
 const gateLib = lib('gate.js');
 const central = lib('central.js');
-const spiritApi = require(path.join(ROOT, 'api', 'spirit.js'));
+const duetApi = require(path.join(ROOT, 'api', 'duet.js'));
+const meet = require(path.join(ROOT, 'js', 'meet.js'));
 const wordApi = require(path.join(ROOT, 'api', 'word.js'));
 const centralApi = require(path.join(ROOT, 'api', 'central.js'));
 
@@ -240,8 +241,16 @@ function ndjson(text) {
   return text.trim().split('\n').map((l) => JSON.parse(l));
 }
 
-async function spiritDone(base, ip, device) {
-  const r = await postJson(base + '/api/spirit', { answers: ANSWERS }, ip, device ? { 'x-spirit-device': device } : {});
+// 手機（/meet，版本 E）送的請求：阿哥唱的開場歌，觀眾（阿妹）答三題
+const MEET_OPENER = meet.openersFor('哥')[0];
+const MEET_ANSWERS = [{ id: 'mood', answer: '開心' }, { id: 'wish', answer: '去旅行' }, { id: 'gift', answer: '茶' }];
+/** 精靈替觀眾寫的那一葩（照 /api/duet answer 的 schema；SONG_A 四句同韻，一次就合格） */
+function meetReply() {
+  return { unsuitable: [], mine: { rhyme: 'e', lines: { l1: SONG_A.lines[0], l2: SONG_A.lines[1], l3: SONG_A.lines[2], l4: SONG_A.lines[3] }, translation: SONG_A.translation, keys: [] } };
+}
+
+async function meetDone(base, ip, device) {
+  const r = await postJson(base + '/api/duet', { mode: 'answer', openerId: MEET_OPENER.id, answers: MEET_ANSWERS }, ip, device ? { 'x-spirit-device': device } : {});
   if (r.status !== 200) return { status: r.status };
   const lines = ndjson(await r.text());
   return { status: 200, last: lines[lines.length - 1] };
@@ -385,16 +394,12 @@ test('參考歌：程式從 data.json 選 8 首：坪林、reference_ok、有一
 
 test('offer → 上傳 → 再上傳同一個 offer 回 410；詞庫、累計數、詞頻都更新；Redis 只存詞與時間', async () => {
   const store = createMemoryStore();
-  const model = fakeModel([fakeResponse(personalSong())]);
   const routes = {
-    '/api/spirit': spiritApi.createHandler({ model, env: {}, store }),
     '/api/word': wordApi.createHandler({ env: {}, store }),
   };
   await withServer(routes, async (base) => {
-    const { status, last } = await spiritDone(base, '198.51.100.10', dev(1));
-    assert.equal(status, 200);
-    assert.equal(last.stage, 'done');
-    const { offerId } = last.result;
+    // 3 個詞的 offer（index 的那條路；/meet 送的是 text，見 test/duet.test.js）
+    const offerId = await central.saveOffer(store, personalSong().words, Date.now());
     assert.match(offerId, UUID_RE);
     const offer = JSON.parse(store.peek(KEY.offer(offerId)));
     assert.deepEqual(offer.words.map((w) => w.han), ['挽茶', '雲霧', '歌聲']);
@@ -454,22 +459,22 @@ test('POST /api/word：index 越界或不是整數 400（offer 不會被用掉�
   });
 });
 
-test('/api/spirit：offer 存不了（Redis 連不上）時照樣回歌，offerId 為 null；頻率限制退回記憶體計數', async () => {
-  const model = fakeModel([fakeResponse(personalSong())]);
+test('/api/duet：offer 存不了（Redis 連不上）時照樣回歌，offerId 為 null；頻率限制退回記憶體計數', async () => {
+  const model = fakeModel([fakeResponse(meetReply())]);
   const lines = await quiet(async () => {
-    await withServer({ '/api/spirit': spiritApi.createHandler({ model, env: {}, store: brokenStore() }) }, async (base) => {
+    await withServer({ '/api/duet': duetApi.createHandler({ model, env: {}, store: brokenStore() }) }, async (base) => {
       for (let i = 0; i < 3; i++) {
-        const { status, last } = await spiritDone(base, '198.51.100.20', dev(2));
+        const { status, last } = await meetDone(base, '198.51.100.20', dev(2));
         assert.equal(status, 200);
         assert.equal(last.stage, 'done');
         assert.equal(last.result.offerId, null);
-        assert.equal(last.result.song.lines.length, 4);
+        assert.equal(last.result.mine.lines.length, 4);
       }
-      assert.equal((await spiritDone(base, '198.51.100.20', dev(2))).status, 429, '記憶體計數：每支手機每分鐘 3 次');
+      assert.equal((await meetDone(base, '198.51.100.20', dev(2))).status, 429, '記憶體計數：每支手機每分鐘 3 次');
     });
   });
   assert.ok(lines.some((l) => /"op":"ratelimit".*fallback_memory/.test(l)));
-  assert.ok(lines.some((l) => /"op":"offer"/.test(l)));
+  assert.ok(lines.some((l) => /"op":"duet"/.test(l)), 'offer 存不了記一行 log');
 });
 
 /* ------------------------------------------------------------------ */
@@ -913,36 +918,39 @@ test('claude.js：中央模式的 schema 是固定欄位（l1–l4、u1–u14）
 /* 頻率限制                                                             */
 /* ------------------------------------------------------------------ */
 
-const { PER_DEVICE, PER_IP } = spiritApi.LIMITS;
+// 手機（/api/duet）的頻率限制，數字同 api/duet.js 的 PER_DEVICE、PER_IP
+const PER_DEVICE = { perMinute: 3, perHour: 20 };
+const PER_IP = { perMinute: 10, perHour: 60 };
 
-test('頻率限制（記憶體計數）：每支手機每分鐘 3 次；同一個 IP 換手機 id 也只能每分鐘 10 次；沒帶 id 用 IP 每分鐘 3 次', async () => {
-  assert.deepEqual(PER_DEVICE, { perMinute: 3, perHour: 20 });
-  assert.deepEqual(PER_IP, { perMinute: 10, perHour: 60 });
+test('頻率限制（記憶體計數，/api/duet）：每支手機每分鐘 3 次；同一個 IP 換手機 id 也只能每分鐘 10 次；沒帶 id 用 IP 每分鐘 3 次', async () => {
+  const src = require('node:fs').readFileSync(path.join(ROOT, 'api', 'duet.js'), 'utf8');
+  assert.match(src, /\nconst PER_DEVICE = \{ perMinute: 3, perHour: 20 \};/);
+  assert.match(src, /\nconst PER_IP = \{ perMinute: 10, perHour: 60 \};/);
   const c = clock();
-  const model = fakeModel([fakeResponse(personalSong())]);
-  const handler = spiritApi.createHandler({ model, env: {}, store: createMemoryStore(), now: c.now });
-  await withServer({ '/api/spirit': handler }, async (base) => {
+  const model = fakeModel([fakeResponse(meetReply())]);
+  const handler = duetApi.createHandler({ model, env: {}, store: createMemoryStore(), now: c.now });
+  await withServer({ '/api/duet': handler }, async (base) => {
     const ip = '198.51.100.30';
-    for (let k = 0; k < 3; k++) assert.equal((await spiritDone(base, ip, dev(0))).status, 200);
-    assert.equal((await spiritDone(base, ip, dev(0))).status, 429, '同一支手機第 4 次');
+    for (let k = 0; k < 3; k++) assert.equal((await meetDone(base, ip, dev(0))).status, 200);
+    assert.equal((await meetDone(base, ip, dev(0))).status, 429, '同一支手機第 4 次');
     // 換 id 繞過單機限制：同一個 IP 一分鐘內總共 10 次（被擋下的那次不算）
     let ok = 3;
-    for (let i = 1; i <= 12; i++) if ((await spiritDone(base, ip, dev(i))).status === 200) ok++;
+    for (let i = 1; i <= 12; i++) if ((await meetDone(base, ip, dev(i))).status === 200) ok++;
     assert.equal(ok, 10);
-    assert.equal((await spiritDone(base, '198.51.100.31', dev(99))).status, 200, '別的 IP 不受影響');
+    assert.equal((await meetDone(base, '198.51.100.31', dev(99))).status, 200, '別的 IP 不受影響');
     c.add(61 * 1000);
-    assert.equal((await spiritDone(base, ip, dev(50))).status, 200, '過一分鐘又可以');
+    assert.equal((await meetDone(base, ip, dev(50))).status, 200, '過一分鐘又可以');
     // 沒帶 id：用 IP 每分鐘 3 次
     const bare = '198.51.100.32';
-    for (let k = 0; k < 3; k++) assert.equal((await spiritDone(base, bare)).status, 200);
-    assert.equal((await spiritDone(base, bare)).status, 429);
-    assert.equal((await spiritDone(base, bare, 'short')).status, 429, '格式不對的 id 當作沒帶');
+    for (let k = 0; k < 3; k++) assert.equal((await meetDone(base, bare)).status, 200);
+    assert.equal((await meetDone(base, bare)).status, 429);
+    assert.equal((await meetDone(base, bare, 'short')).status, 429, '格式不對的 id 當作沒帶');
   });
 });
 
-/** 照 api/spirit.js 的規則建的閘門 */
+/** 照手機 API（api/duet.js）的規則建的閘門 */
 function spiritGate(store) {
-  return gateLib.createGate({ name: 'spirit', key: PER_DEVICE, ip: PER_IP, store });
+  return gateLib.createGate({ name: 'duet', key: PER_DEVICE, ip: PER_IP, store });
 }
 const reqOf = (ip, device) => ({ headers: { 'x-forwarded-for': ip, ...(device ? { 'x-spirit-device': device } : {}) }, socket: {} });
 
@@ -998,11 +1006,11 @@ test('頻率限制：Upstash 出錯或逾時就退回記憶體計數，請求照
     assert.equal(lines.length, 3);
     assert.ok(lines.every((l) => /fallback_memory/.test(l)));
   }
-  // 透過 /api/spirit：ratelimit 卡住也照樣生成
-  const model = fakeModel([fakeResponse(personalSong())]);
+  // 透過 /api/duet：ratelimit 卡住也照樣生成
+  const model = fakeModel([fakeResponse(meetReply())]);
   await quiet(async () => {
-    await withServer({ '/api/spirit': spiritApi.createHandler({ model, env: {}, store: hanging, gateTimeoutMs: 30 }) }, async (base) => {
-      const { status, last } = await spiritDone(base, '192.0.2.10', dev(8));
+    await withServer({ '/api/duet': duetApi.createHandler({ model, env: {}, store: hanging, gateTimeoutMs: 30 }) }, async (base) => {
+      const { status, last } = await meetDone(base, '192.0.2.10', dev(8));
       assert.equal(status, 200);
       assert.equal(last.stage, 'done');
       assert.match(last.result.offerId, UUID_RE, '其他指令正常時照樣存 offer');
@@ -1720,7 +1728,7 @@ test('投影端：目前的歌被刪掉（remove-word --drop-song）→ 不再�
   assert.deepEqual(s.rotation().map((c) => c.song.lines[0].han), ['乙']);
   s.apply(stageState(5, cur, [{ han: '雲', at: 1500 }], { recent: [older] }));
   assert.equal(s.view.central, null, 'rev 5 的舊快取（還有那首歌）不用');
-  assert.match(STAGE, /const latest = Boolean\(c\) && view\.showIdx === 0 && Boolean\(view\.central\) && songKey\(c\) === songKey\(view\.central\);/,
+  assert.match(STAGE, /const isCentral = Boolean\(c\) && view\.showIdx === 0 && Boolean\(view\.central\) && songKey\(c\) === songKey\(view\.central\);\s*const latest = !carry && isCentral;/,
     '目前的歌被刪掉時，這一壺最新的一泡不寫「剛泡好」');
 
   // 同一個 rev 下歌只往前走：新歌照放；回應裡沒有歌（舊快取）不會把手上的歌清掉
@@ -1752,12 +1760,12 @@ function stagePots(everyMin) {
   const rotateMax = Number((STAGE.match(/const ROTATE_MAX = (\d+)/) || [])[1]);
   return new Function(`'use strict';
     const ROTATE_MAX = ${rotateMax}, DEMO = '1', ANCHOR = 0;
-    const EVERY_MS = ${everyMin} * 60000, SHOW_MS = Math.min(5 * 60000, EVERY_MS);
+    const EVERY_MS = ${everyMin} * 60000;
     let waitUntil = 1;
     const view = { central: null, recent: [], showIdx: 0, words: [], pending: [], total: 0, rev: 0, generating: false, note: '' };
     ${STAGE.slice(a, b)}
     ${STAGE.slice(c, d)}
-    return { view, take, potSongs, leafCount, cycle, strengthOf, brewColor, potStartOf };`)();
+    return { view, take, potSongs, leafCount, cycle, cardSongs, strengthOf, brewColor, potStartOf };`)();
 }
 
 test('投影端茶壺：歌照時間收進各自的那一壺；伺服器只留 10 首也記得這壺更早的泡；被刪掉的歌跟著拿掉', () => {
@@ -1823,14 +1831,60 @@ test('投影端茶壺：葉子數＝第一次看到這壺時記下基準，之�
   // 不分壺（?every=0）：全部同一壺
   const one = stagePots(0);
   assert.equal(one.potStartOf(123456789), 0);
-  assert.equal(one.cycle().next, Infinity);
-  assert.equal(one.cycle().finale, false);
+  assert.deepEqual(Object.keys(one.cycle()).sort(), ['now', 'start'], '沒有倒數（next）、沒有定稿（live、finale）');
 });
 
-test('投影端茶壺：放定稿時精靈的寫歌動畫不蓋住歌詞；倒數與定稿看網址參數', () => {
-  assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
-  for (const p of ['every', 'start', 'show', 'finale']) assert.match(STAGE, new RegExp(`\\?${p}=`), `註解寫了 ?${p}`);
+test('投影端茶壺（2026-12-04）：拿掉「下一場對褒」倒數和「對褒時間」定稿；換壺照樣看 ?every、?start', () => {
+  for (const p of ['every', 'start']) assert.match(STAGE, new RegExp(`\\?${p}=`), `註解寫了 ?${p}`);
+  assert.ok(!/numParam\('(show|finale)'/.test(STAGE), '?show、?finale 不看了');
+  assert.ok(!/SHOW_MS|FINALE_MAX|renderFinale|renderCycle/.test(STAGE));
+  assert.match(STAGE, /const on = view\.generating;/, '寫歌動畫照 view.generating，沒有定稿的例外');
   assert.ok(!/id="words"/.test(STAGE), '右欄換成茶壺，不再有詞的清單');
+});
+
+test('投影端茶壺（2026-12-04）：新的一壺還沒有歌時，歌紙輪流上一壺的歌（carry）；第一泡來了就換回這一壺；上一壺也沒有就是空的', () => {
+  const MIN = 60000;
+  const s = stagePots(20);
+  const at = (m) => T0 + m * MIN;
+  const now = { start: at(20) };   // 這一壺（20–40 分）
+  // 上一壺（0–20 分）兩首，這一壺還沒有
+  const old = [at(5), at(15)].map((t, i) => stageSongAt(t, '舊' + i));
+  s.take(stageState(1, old[1], [], { recent: [old[0]] }));
+  let card = s.cardSongs(now);
+  assert.equal(card.carry, true);
+  assert.deepEqual(card.list.map((c) => c.at), [at(5), at(15)], '上一壺的，舊 → 新（showIdx 0 是最新的那首）');
+  assert.deepEqual(s.potSongs(now.start), [], '這一壺照樣是空的：第幾泡從 1 開始');
+  // 這一壺的第一泡來了：只輪流這一壺的
+  const first = stageSongAt(at(22), '新');
+  s.take(stageState(2, first, [], { recent: [old[1], old[0]] }));
+  card = s.cardSongs(now);
+  assert.equal(card.carry, false);
+  assert.deepEqual(card.list.map((c) => c.at), [at(22)]);
+  // 上一壺也沒有歌（一天的第一壺、新的機器）：空的
+  assert.deepEqual(s.cardSongs({ start: at(60) }), { list: [], carry: false });
+  // 不分壺（?every=0）：不會 carry
+  const one = stagePots(0);
+  one.take(stageState(1, old[1], [], { recent: [old[0]] }));
+  assert.equal(one.cardSongs({ start: 0 }).carry, false);
+  assert.equal(one.cardSongs({ start: 0 }).list.length, 2);
+});
+
+test('投影端茶壺（2026-12-04）：換壺時葉子數、茶色、第幾泡照樣從頭算（歌紙上放上一壺的歌也一樣）', () => {
+  const MIN = 60000;
+  const s = stagePots(20);
+  const at = (m) => T0 + m * MIN;
+  const w = (han, m) => ({ han, at: at(m) });
+  // 上一壺送了 6 個詞、泡了一首；這一壺還沒有詞
+  const words = ['茶', '霧', '山', '雲', '風', '月'].map((h, i) => w(h, 2 + i * 2)).reverse();
+  s.take(stageState(1, stageSongAt(at(15), '舊'), words, { total: 6 }));
+  assert.equal(s.leafCount(at(0)), 6);
+  assert.equal(s.leafCount(at(20)), 0, '新的一壺沒有葉子');
+  assert.equal(s.brewColor(s.strengthOf(s.leafCount(at(20)))), s.brewColor(0), '茶色回到最淡');
+  assert.equal(s.potSongs(at(20)).length, 0, '新的一壺還沒泡出歌');
+  assert.equal(s.cardSongs({ start: at(20) }).carry, true, '歌紙上放上一壺的');
+  // 這一壺來了一個詞：從 1 片算
+  s.take(stageState(2, stageSongAt(at(15), '舊'), [w('露', 21), ...words], { total: 7 }));
+  assert.equal(s.leafCount(at(20)), 1);
 });
 
 /** stage.html 的「茶壺的形狀」那一段（純計算，不碰畫面） */
@@ -2079,15 +2133,13 @@ test('一首至少 10 個觀眾詞：checkCentral 預設擋下只用 3 個詞的
   assert.ok(centralSystemPrompt(data).includes('used 的 u1–u14'));
 });
 
-test('時間上限：只有手機的個人歌整個流程最多 20 秒、手機等 30 秒；對褒、投影端、實驗室照舊 110 秒（2026-11-25 使用者的原則）', () => {
+test('時間上限：手機（/api/duet）、投影端、實驗室 110 秒，手機與投影端等 130 秒（2026-11-25 使用者的原則；20 秒的舊精靈首頁 2026-12-04 拿掉了）', () => {
   const fs = require('node:fs');
   const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-  assert.match(read('api/spirit.js'), /\nconst TIME_BUDGET_MS = 20000;/);
-  assert.match(read('spirit.html'), /\nconst CLIENT_TIMEOUT_MS = 30000;/);
   for (const f of ['api/duet.js', 'api/central.js', 'api/lab.js']) assert.match(read(f), /\nconst TIME_BUDGET_MS = 110000;/, f);
-  assert.match(read('duet.html'), /\nconst CLIENT_TIMEOUT_MS = 130000;/);
+  assert.match(read('meet.html'), /\nconst CLIENT_TIMEOUT_MS = 130000;/);
   assert.match(STAGE, /const POST_TIMEOUT_MS = 130000;/);
-  // 剩不到 20 秒就不修：手機的預算是 20 秒，所以手機實際上不修正；中央、對褒照樣修
+  // 剩不到 20 秒就不修：中央、手機（版本 E）照樣修
   for (const f of ['lib/spirit/compose.js', 'lib/spirit/duet.js']) assert.match(read(f), /\nconst REPAIR_MIN_MS = 20000;/, f);
 });
 

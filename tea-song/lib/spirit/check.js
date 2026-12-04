@@ -78,7 +78,7 @@ function proseIssues(fields, env) {
 }
 
 /**
- * 最後一道關（api/spirit.js、api/duet.js 在 done 之前；投影端存歌之前）：要給人看的每個欄位再看一次
+ * 最後一道關（api/duet.js 在 done 之前；原本的 api/spirit.js 2026-12-04 拿掉了；投影端存歌之前）：要給人看的每個欄位再看一次
  * 不雅詞與字型畫不出來的字 → 第一個有問題的欄位名稱｜null。
  * fields：[[名稱, 文字, 種類]]；種類 'lyric'（歌詞、歌名：文字模式）｜'prose'（白話：blockedInProse）｜'word'（送上茶山的詞：觀眾模式）
  */
@@ -92,7 +92,7 @@ function shownProblem(fields, env) {
   return null;
 }
 
-/** 個人的歌（/api/spirit 的 result）要給觀眾看的欄位（參考的老歌不算：篩歌時就挑過） */
+/** 個人的歌（原本 /api/spirit 的 result，2026-12-04 拿掉了）要給觀眾看的欄位（參考的老歌不算：篩歌時就挑過） */
 function spiritShown(result) {
   const r = result || {};
   const song = r.song || {};

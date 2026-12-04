@@ -44,7 +44,7 @@ test('後台頁面：密碼只走 X-Admin-Key 標頭、只放 sessionStorage；�
 
 test('後台頁面：給工作人員看的字沒有 AI、阿山；觀眾的頁面都不連到 /admin', () => {
   assert.ok(!/\bAI\b|阿山|人工智慧/.test(PAGE));
-  for (const f of ['spirit.html', 'index.html', 'quiz.html', 'stage.html', 'duet.html', 'meet.html', 'demo.html']) {
+  for (const f of ['stage.html', 'meet.html']) {
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.ok(!/href="[^"#]*admin/.test(src) && !/['"]\/admin['"]/.test(src), f + ' 連到後台了');
   }

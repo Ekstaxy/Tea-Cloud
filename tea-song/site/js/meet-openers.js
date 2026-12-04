@@ -1,12 +1,14 @@
 /*
- * XB.meetOpeners — 版本 E（茶園相逢）開場時，系統唱給觀眾聽的老歌（傳統相褒歌的一葩四句，都是談情的歌）
+ * XB.meetOpeners — 版本 E（茶園相逢）開場時，系統唱給觀眾聽的老歌（傳統相褒歌的一葩四句，都是唱給對方聽的情歌或褒來褒去的歌）
  *
  * 這個檔案是產生出來的，不要直接改：
  *   清單與白話改 lib/spirit/meet-openers.json，歌詞在 lib/spirit/data.json，
  *   改完執行 node tools/build-meet-openers.js 重新產生（test/meet.test.js 會檢查是不是最新的）。
  *
- * 每一筆 { id: 'song:' + 歌的 id, role: '哥'（男聲）｜'妹'（女聲）, lines: [{ han, tailo } ×4], translation（白話，四句用「；」隔開）,
+ * 每一筆 { id: 'song:' + 歌的 id, role: '哥'（男聲；對唱裡男生那一葩）｜'妹'（女聲；對唱裡女生那一葩）, lines: [{ han, tailo, join? } ×4], translation（白話，四句用「；」隔開）,
  *          old: { title, region, place, source } }
+ * join（有合音的句子才有）：[k, …]，第 k、k+1 個字共用一個台羅音節（例如「下昏」念 i̋ng），字卡把這兩個字畫成一格。
+ * 每一句的台羅音節數＝字數 − join 的組數（產生的時候檢查過）。
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入，Node 以 require 載入。
  */
@@ -27,40 +29,40 @@
       old: { title: '松柏落湖直溜溜', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [124, 125, 126] } }
     },
     {
-      id: 'song:pinglin-040',
+      id: 'song:sanxia-028',
       role: '哥',
       lines: [
-        { han: '一尾好魚毋食釣', tailo: 'tsi̍t bér hó hîr m̂ tsia̍h tiò' },
-        { han: '講走去潭中咧尾那搖', tailo: 'kóng tsáu khìr thâm tiong lerh bér ná iô' },
-        { han: '講是阮咧心神用較少', tailo: 'kóng sī gún lerh sim sîn iōng khah tsió' },
-        { han: '講欲用網拋咧較快著', tailo: 'kóng berh iōng bāng pha lerh khah khuài tio̍h' }
+        { han: '兩枝甘蔗平平長', tailo: 'nn̄g ki kam tsià pînn pînn tn̂g' },
+        { han: '一枝落䈄較有湯', tailo: 'tsi̍t ki làu ham khah ū thng' },
+        { han: '兩个阿娘蹛平遠', tailo: 'nn̄g gê a niû tuà pînn hn̄g' },
+        { han: '一个有心較久長', tailo: 'tsi̍t ê ū sim khah kú tn̂g' }
       ],
-      translation: '一條好魚偏偏不肯咬我的釣餌；游到潭水中央，悠悠擺著尾巴；說來是我花的心思太少；改用漁網撒下去，才能快點捕到',
-      old: { title: '一尾好魚毋食釣', region: '坪林', place: '金瓜寮', source: { book: '坪林相褒歌', pages: [95, 96, 97] } }
+      translation: '兩根甘蔗長得一樣長；其中一根節距長，汁水比較多；兩位姑娘住得一樣遠；其中有心的那一位，感情才會長長久久',
+      old: { title: '兩枝甘蔗平平長', region: '三峽', place: '三峽安坑', source: { book: '三峽相褒歌', pages: [62, 63, 64] } }
     },
     {
-      id: 'song:pinglin-099',
+      id: 'song:sanxia-070',
       role: '哥',
       lines: [
-        { han: '有心拍石石成磚', tailo: 'ū sim phah tsio̍h tsio̍h tsiânn tsng' },
-        { han: '有心作山山成園', tailo: 'ū sim tsoh suann suann tsiânn hn̂g' },
-        { han: '有心欲娘兜是無嫌遠', tailo: 'ū sim berh niû tau sī bô hiâm hn̄g' },
-        { han: '無嫌噢山嶺咧透天長', tailo: 'bô hiâm o suann niá lerh thàu thinn tn̂g' }
+        { han: '這爿看過彼爿山', tailo: 'tsit pîng khuànn kuè hit pîng suann' },
+        { han: '看著阿娘你孤單', tailo: 'khuànn tio̍h a niû lí koo tuann' },
+        { han: '阿娘孤單欲按怎', tailo: 'a niû koo tuann bueh án tsuánn' },
+        { han: '想著阿娘摸心肝', tailo: 'siūnn tio̍h a niû bong sim kuann' }
       ],
-      translation: '只要有心，石頭也能敲打成磚；只要有心，荒山也能開墾成田園；有心要去姑娘妳家，再遠的路也不嫌；不嫌山嶺連綿，一路長到天邊',
-      old: { title: '有心拍石石成磚', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [207, 208, 209] } }
+      translation: '從這頭望過去那頭的山；看見姑娘妳孤孤單單；姑娘這麼孤單，可怎麼辦才好；一想到妳，我就撫著胸口心疼',
+      old: { title: '插角山頂茶山情歌', region: '三峽', place: '三峽插角', source: { book: '三峽相褒歌', pages: [158, 159, 160, 161, 162, 163, 164, 165, 166] } }
     },
     {
-      id: 'song:sanxia-022',
+      id: 'song:sanxia-035',
       role: '哥',
       lines: [
-        { han: '這爿看過彼爿溪', tailo: 'tsit pîng khuànn kèr hit pîng khere' },
-        { han: '看著阿娘洗衫頭犁犁', tailo: 'khuànn tio̍h a niû seré sann thâu lerê lerê' },
-        { han: '一領衫仔欲倩恁洗', tailo: 'tsi̍t niá sann á berh tshiànn lín seré' },
-        { han: '毋知工錢著偌濟', tailo: 'm̄ tsai kang tsînn tio̍h guā tserē' }
+        { han: '火車起行十八輪', tailo: 'hér tshia khí kiânn tsa̍p pueh lián' },
+        { han: '行到車頭吐白煙', tailo: 'kiânn kàu tshia thâu thòo pe̍h ian' },
+        { han: '阿娘生媠毋好展', tailo: 'a niû sinn suí m̄ hó tián' },
+        { han: '猶有比你較少年', tailo: 'iáu ū pí lír khah siàu liân' }
       ],
-      translation: '我從溪的這一邊望向對岸；看見姑娘低著頭在洗衣裳；我有一件衣服想請妳幫忙洗；不曉得工錢該給妳多少',
-      old: { title: '這爿看過彼爿溪', region: '三峽', place: '三峽安坑', source: { book: '三峽相褒歌', pages: [50, 51, 52] } }
+      translation: '火車開動了，十八個輪子跟著轉；一路開到車站，噴出白煙；姑娘妳長得漂亮，也別拿來炫耀；比妳更年輕的人還多的是',
+      old: { title: '火車起行十八輪', region: '三峽', place: '三峽安坑', source: { book: '三峽相褒歌', pages: [76, 77, 78] } }
     },
     {
       id: 'song:pinglin-058',
@@ -69,7 +71,7 @@
         { han: '挽茶一欉過一欉', tailo: 'bán tê tsi̍t tsâng kèr tsi̍t tsâng' },
         { han: '叫哥鬥挽你無通', tailo: 'kiò ko tàu bán lír bô thang' },
         { han: '挽甲一把來相送', tailo: 'bán kah tsi̍t pé lâi sio sàng' },
-        { han: '下昏來炒重倍芳', tailo: 'i̋ng lâi tshá tîng pēr phang' }
+        { han: '下昏來炒重倍芳', tailo: 'i̋ng lâi tshá tîng pēr phang', join: [0] }
       ],
       translation: '採茶採了一株又一株；請哥哥來幫忙採，你卻不肯；採滿一把就拿來送你；今晚拿去炒，香氣會加倍',
       old: { title: '挽茶一欉過一欉', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [130, 131, 132] } }
@@ -87,16 +89,16 @@
       old: { title: '桂花有芳免大蕊', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [134, 135, 136] } }
     },
     {
-      id: 'song:pinglin-019',
+      id: 'song:pinglin-064',
       role: '妹',
       lines: [
-        { han: '欲去哥兜路頭遠', tailo: 'berh khìr ko tau lōo thâu hn̄g' },
-        { han: '一粒山仔咧隔中央', tailo: 'tsi̍t lia̍p suann á lerh keh tiong ng' },
-        { han: '彼粒山仔欲來移輾轉', tailo: 'hit lia̍p suann á berh lâi î lìn tńg' },
-        { han: '欲來佮哥你蹛仝庄', tailo: 'berh lâi kah ko lír tuà kâng tsng' }
+        { han: '茶仔咧挽仝地場', tailo: 'tê á lerh bán kâng tē tiûnn' },
+        { han: '茶仔挽透轉家鄉', tailo: 'tê á bán thàu tńg ka hiunn' },
+        { han: '聽若夏茶若發穎', tailo: 'thìng nā hē tê nā huat iúnn' },
+        { han: '著叫阿哥來𤆬娘', tailo: 'tio̍h kiò a ko lâi tshuā niû' }
       ],
-      translation: '想去哥哥家，路途卻很遠；有一座山隔在中間；想把那座山轉個方向移開；好來和哥哥你住在同一個村子',
-      old: { title: '欲去哥兜路頭遠', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [47, 48, 49] } }
+      translation: '大夥兒在同一片茶園採茶；茶採完了，就各自回家鄉；等到夏茶冒出新芽；就得請阿哥來帶我上山採茶',
+      old: { title: '茶仔咧挽仝所在', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [142, 143, 144] } }
     },
     {
       id: 'song:pinglin-022',
@@ -111,28 +113,40 @@
       old: { title: '林菝有子猶未冇', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [53, 54, 55, 56] } }
     },
     {
-      id: 'song:pinglin-023',
+      id: 'song:pinglin-063',
       role: '妹',
       lines: [
-        { han: '一遍種茶十外欉', tailo: 'tsi̍t phiàn tsióng tê tsa̍p guā tsâng' },
-        { han: '捻來十穎鬥五雙', tailo: 'liàm lâi tsa̍p iúnn tàu gōo sang' },
-        { han: '娘仔咧來挽君來弄', tailo: 'niû á leh lâi bán kun lâi lāng' },
-        { han: '弄起金條噢銀珠紅', tailo: 'lāng khí kim tiâu oo gûn tsu âng' }
+        { han: '燒酒溫佇茶鈷內', tailo: 'sio tsiú un tīr tê kóo lāi' },
+        { han: '大隻閹雞掠來刣', tailo: 'tuā tsiah iam kue lia̍h lâi thâi' },
+        { han: '差人落街去買菜', tailo: 'tshe lâng lo̍h kue khìr bué tshài' },
+        { han: '心愛哥花猶未來', tailo: 'sim ài ko hue iá bēr lâi' }
       ],
-      translation: '這一片種了十幾棵茶樹；摘下十個嫩芽湊成五對；姑娘我來採茶，郎君你來翻弄茶菁；把茶菁翻得紅通通，像金條、銀珠一樣發亮',
-      old: { title: '一遍種茶十外欉', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [56, 57, 58] } }
+      translation: '酒在茶壺裡溫著；把那隻大閹雞抓來宰了；又叫人上街去買菜；可是我心愛的阿哥，到現在還不見人影',
+      old: { title: '燒酒溫佇茶鈷內', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [140, 141, 142] } }
     },
     {
-      id: 'song:pinglin-072',
+      id: 'song:pinglin-077',
       role: '妹',
       lines: [
-        { han: '新釘船仔頭峭峭', tailo: 'sin tàn tsûn á thâu tshio tshio' },
-        { han: '一爿划槳兩爿兮搖', tailo: 'tsi̍t pîng kò tsiúnn lióng pîng e iô' },
-        { han: '君仔生媠白佮笑', tailo: 'kun á sinn suí pe̍h kah tshiò' },
-        { han: '阮無緣份是配袂著', tailo: 'gún bô iân hūn sī phuè buē tio̍h' }
+        { han: '頂坵滿水下坵濁', tailo: 'tíng khu muá tsuí ē khu lô' },
+        { han: '稻仔大欉草著挲', tailo: 'tiū á tuā tsâng tsháu tio̍h so' },
+        { han: '佮君一人一地號', tailo: 'kah kun tsi̍t lâng tsi̍t tē hō' },
+        { han: '毋是愛錢無愛哥', tailo: 'm̂ sī ài tsînn bô ài ko' }
       ],
-      translation: '新造的船，船頭翹得高高的；一邊划槳，船身兩邊跟著搖；郎君你長得俊，皮膚白又愛笑；我沒有緣分，配不上你',
-      old: { title: '新釘船仔頭峭峭', region: '坪林', place: '坪林', source: { book: '坪林相褒歌', pages: [159, 160, 161] } }
+      translation: '上面那塊田灌滿了水，下面那塊田的水還是濁的；稻子長高了，又得跪在田裡除草；我和你各住一個地方；並不是我只愛錢、不愛你這個阿哥',
+      old: { title: '頂坵滿水下坵濁', region: '坪林', place: '坪林街', source: { book: '坪林相褒歌', pages: [169, 170, 171] } }
+    },
+    {
+      id: 'song:pinglin-062',
+      role: '妹',
+      lines: [
+        { han: '韭菜開花直溜溜', tailo: 'kú tshài khui hue ti̍t liu liu' },
+        { han: '芹菜開花結規毬', tailo: 'khûn tshài khui hue kiat kui kiû' },
+        { han: '想欲嫁君做牽手', tailo: 'siūnn berh kè kun tsò khan tshiú' },
+        { han: '爸母主婚袂自由', tailo: 'pē bú tsú hun buē tsīr iû' }
+      ],
+      translation: '韭菜開了花，花莖直直挺立；芹菜開了花，一叢叢結成一團；我很想嫁給你，做你的妻子；可是婚事得聽父母作主，由不得我自己',
+      old: { title: '韭菜開花直溜溜', region: '坪林', place: '樹梅嶺', source: { book: '坪林相褒歌', pages: [138, 139, 140] } }
     },
     {
       id: 'song:sanxia-010',

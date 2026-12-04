@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /*
  * 把 Artifact 格式的頁面（給 Claude Artifact 用，刻意沒有 doctype／head／body）包成一般網頁。
- * 頁面列在 PAGES（四個頁面互不連結，只有投影端的 QR code 指向首頁）：
- *   spirit.html → site/index.html ＋ dev-spirit.html   茶山精靈的相褒歌（手機端，網站首頁 /）
- *   index.html  → site/tree.html  ＋ dev.html          茶樹相褒歌（/tree）
- *   quiz.html   → site/quiz.html  ＋ dev-quiz.html     聽！來自坪林的聲音（測驗，/quiz）
- *   stage.html  → site/stage.html ＋ dev-stage.html    投影端（/stage）
- *   duet.html   → site/duet.html  ＋ dev-duet.html     對褒（/duet，版本 C、D）
- *   meet.html   → site/meet.html  ＋ dev-meet.html     茶園相褒（/meet，版本 E：先聽一首老歌，答三題，精靈替你褒回去）
- *   demo.html   → site/demo.html  ＋ dev-demo.html     給組員 demo 的入口，列出手機頁的各個版本（/demo）
+ * 頁面列在 PAGES（三個頁面互不連結）：
+ *   stage.html  → site/stage.html ＋ dev-stage.html    前台：投影端（/stage）
+ *   meet.html   → site/meet.html  ＋ dev-meet.html     手機遊戲：茶園相褒（/meet，版本 E：先聽一首老歌，答三題，精靈替你褒回去）
  *   admin.html  → site/admin.html ＋ dev-admin.html    工作人員的後台（/admin；要密碼、noindex，哪一頁都不連過去）
- *   site/        公開版：上面的頁面 ＋ site/js/，整個資料夾直接放上 Vercel、Netlify 或 GitHub Pages
- *   dev*.html    本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
- * 原始檔還不存在的頁面（例如還沒寫好的 stage.html）會跳過，不讓整個 build 失敗。
+ *   site/        公開版：上面的頁面 ＋ 它們用 <script src="js/…"> 載入的 site/js/*.js，整個資料夾直接放上 Vercel
+ *                （js/dict.js、js/tailo.js、js/songs.js 只給 Node 端讀，2026-12-04 起不再複製到 site/js）
+ *   dev-*.html   本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
+ * 網站首頁 / 沒有頁面：轉到 /meet（vercel.json 的 redirects；本機的 tools/dev-server.js 也一樣）。
+ * 精靈實驗室（/lab）只在本機用，不經過這裡，見 tools/dev-server.js。
+ * 2026-12-04 拿掉的舊頁面：精靈首頁（版本 A、B，原本的 /）、茶樹（/tree）、測驗（/quiz）、對褒（/duet，版本 C、D）、
+ *   給組員的 demo 入口（/demo）。原始檔和它們的 dev-*.html、site/*.html 都刪了，要看去翻 git 紀錄。
+ * 原始檔還不存在的頁面會跳過，不讓整個 build 失敗。
  * og:title 取自各頁的 <title>。
  * 用法：node tools/build-site.js
  */
@@ -24,46 +24,16 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'site');
 const PAGES = [
   {
-    src: 'spirit.html',
-    out: 'index.html',
-    dev: 'dev-spirit.html',
-    description: '回答幾個問題，茶山精靈會從坪林、三峽老歌手唱過的歌裡找靈感，替你寫一首自己的台語相褒歌。',
-  },
-  {
-    src: 'index.html',
-    out: 'tree.html',
-    dev: 'dev.html',
-    description: '喊一個詞，它就長成茶樹上的一片葉；摘葉泡茶，泡出一首把你的詞唱進去的台語相褒歌。',
-  },
-  {
-    src: 'quiz.html',
-    out: 'quiz.html',
-    dev: 'dev-quiz.html',
-    description: '相褒歌是台灣傳統的對唱歌謠。回答幾個問題，一起試著改編出一首融合自己的相褒歌。',
-  },
-  {
     src: 'stage.html',
     out: 'stage.html',
     dev: 'dev-stage.html',
     description: '大家送上茶山的詞，由茶山精靈寫成一首台語相褒歌。',
   },
   {
-    src: 'duet.html',
-    out: 'duet.html',
-    dev: 'dev-duet.html',
-    description: '扮成採茶的阿哥或阿妹，和茶山精靈、和其他觀眾用台語相褒歌對褒談情。',
-  },
-  {
     src: 'meet.html',
     out: 'meet.html',
     dev: 'dev-meet.html',
     description: '扮成採茶的阿哥或阿妹，先聽對面唱一首老相褒歌，回答三個問題，茶山精靈替你用台語褒回去。',
-  },
-  {
-    src: 'demo.html',
-    out: 'demo.html',
-    dev: 'dev-demo.html',
-    description: '《聽！來自坪林的聲音》手機互動的幾個版本，給組員試玩比較。',
   },
   {
     src: 'admin.html',
@@ -122,7 +92,12 @@ for (const p of PAGES) {
   fs.copyFileSync(path.join(OUT, p.out), path.join(ROOT, p.dev));
   built.push(p);
 }
-const scripts = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js'));
+// 只複製上面頁面用 <script src="js/…"> 載入的檔案；js/ 裡其他的（dict.js、tailo.js、songs.js）
+// 是 lib/spirit、實驗室、database/scripts、research 在 Node 裡讀的，不用變成公開網址。
+const used = new Set(built.flatMap((p) =>
+  [...fs.readFileSync(path.join(ROOT, p.src), 'utf8').matchAll(/<script[^>]*\ssrc="\/?js\/([^"/]+\.js)"/g)].map((m) => m[1])));
+const scripts = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && used.has(f));
+for (const f of used) if (!scripts.includes(f)) throw new Error('頁面載入的 js/' + f + ' 不存在');
 for (const f of scripts) fs.copyFileSync(path.join(ROOT, 'js', f), path.join(OUT, 'js', f));
 
 console.log(`site/ 完成：${built.map((p) => `${p.src} → ${p.out}`).join('、')} ＋ js/（${scripts.join('、')}）；${built.map((p) => p.dev).join('、')} 已同步`);

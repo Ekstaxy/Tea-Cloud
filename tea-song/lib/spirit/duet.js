@@ -18,10 +18,15 @@
  *   改好又合格、keys 還在、分數不比它低才換，不然（不合格、出錯、拒絕、時間不夠）交出留著的那一首，
  *   不會因為想要四句同韻而讓觀眾拿不到歌。四個句尾要用四個不同的字；修正訊息列的可用字照請求輪著換。
  *   spirit、chain（版本 C、D）不受影響：系統指示、使用者訊息、schema、流程都照舊。
+ *
+ * 2026-12-04：版本 C、D 的頁面（duet.html）拿掉了，/api/duet 只接受 answer（MODES）。
+ *   接歌鏈（xb:duet:chain 的讀寫：pickPrev、findPrev、saveChain）和觀眾的話、對褒紀錄的清理（sayProblem、cleanHistory）一起刪了；
+ *   composeDuet、duetUserMessage 裡 spirit、chain 的分支和 SPIRIT_SCHEMA、CHAIN_SCHEMA 先留著沒動，
+ *   因為系統指示（duetSystemPrompt）三種玩法共用，answer 送給精靈的內容要一個字都不變。
+ *   Redis 裡舊的 xb:duet:chain（最多 50 葩）沒有程式再讀，留著無害。
  */
 'use strict';
 
-const crypto = require('crypto');
 const { transformJSONSchema } = require('@anthropic-ai/sdk/lib/transform-json-schema');
 const DATA = require('./data.json');
 const { checkSong, issue, buildReport, normalizeTailo, splitParts, SPLIT_EXAMPLE, rhymeFields, glyphIssue } = require('./check.js');
@@ -42,18 +47,12 @@ const ROLES = {
   哥: { name: '採茶阿哥', voice: '男聲', self: '阮、哥', other: '娘、阿娘、小妹' },
   妹: { name: '採茶阿妹', voice: '女聲', self: '阮、娘、妹', other: '君、哥、阿君' },
 };
-const MODES = ['spirit', 'chain', 'answer'];
-const SAY_MAX = 20;            // 觀眾一次說的話最多幾個字（空白不算）
-const HISTORY_MAX = 6;         // 和精靈對褒時，之前唱過的幾葩一起給精靈看
-const LINE_MAX = 9;            // 之前的歌詞每句最多幾個字（七字，留一點給襯字）
+const MODES = ['answer'];      // /api/duet 接受的玩法（spirit、chain 在 2026-12-04 拿掉了）
 const MAX_REPAIRS = 2;
 const REPAIR_MIN_MS = 20000;
 // 版本 E：前二後二已經合格、只為了改成四句同韻再叫一次，剩下的時間要比較多（一次呼叫常要 12–20 秒；
 // 時間不夠就直接交出前二後二，不讓觀眾多等一次多半會被中止的呼叫）
 const UPGRADE_MIN_MS = 35000;
-const CHAIN_KEY = 'xb:duet:chain';
-const CHAIN_MAX = 50;
-const CHAIN_PICK = 20;         // 從最近 20 葩裡挑一葩給下一位觀眾接
 const ID_RE = /^(c:[0-9a-f-]{36}|song:[a-z0-9-]{1,40})$/;
 const LONE_SURROGATE_RE = /\p{Cs}/gu;   // u 模式下只會對到沒有成對的代理字元
 // 版本 E：能放在句尾又順口的字少的押韻類。開場老歌押這幾個韻時，精靈常押兩句就換韻（前二後二），所以建議整葩換韻
@@ -64,32 +63,8 @@ const EASY_RHYMES = ['ang', 'a', 'ai', 'i', 'ng', 'an', 'oo', 'ing'];
 const otherRole = (r) => (r === '哥' ? '妹' : '哥');
 const isRole = (r) => typeof r === 'string' && Object.prototype.hasOwnProperty.call(ROLES, r);
 const oneLine = (v) => String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim();
-const sayLength = (t) => Array.from(String(t || '').replace(/\s/g, '')).length;
 
 /* ---------- 請求的清理 ---------- */
-
-/** 觀眾說的話有沒有問題 → null，或錯誤代碼 missing_say｜say_too_long｜blocked_say */
-function sayProblem(raw, env) {
-  if (typeof raw !== 'string' || !oneLine(raw)) return 'missing_say';
-  const t = oneLine(raw);
-  if (sayLength(t) > SAY_MAX) return 'say_too_long';
-  if (blockedTerm(t, env, { mode: 'visitor' })) return 'blocked_say';
-  return null;
-}
-
-/** 之前唱過的幾葩（手機送來的）→ [{ role, lines: [漢字] }]，最多 HISTORY_MAX 葩；格式不對、有不雅詞的整葩丟掉 */
-function cleanHistory(raw, env) {
-  if (!Array.isArray(raw)) return [];
-  const out = [];
-  for (const h of raw.slice(-HISTORY_MAX)) {
-    if (!h || typeof h !== 'object' || !isRole(h.role) || !Array.isArray(h.lines) || h.lines.length !== 4) continue;
-    const lines = h.lines.map((l) => oneLine(typeof l === 'string' ? l : l && l.han));
-    if (lines.some((l) => !l || Array.from(l).length > LINE_MAX || !/^\p{Script=Han}+$/u.test(l))) continue;
-    if (lines.some((l) => blockedTerm(l, env, { mode: 'visitor' }))) continue;
-    out.push({ role: h.role, lines });
-  }
-  return out;
-}
 
 /**
  * 版本 E：觀眾回答的三題（手機送來的 [{ id, answer } ×3]）；role 是觀眾的角色（問法裡的他／她照這個）
@@ -132,7 +107,7 @@ function findOpener(id) {
   return typeof id === 'string' && ID_RE.test(id) ? meet.opener(id) : null;
 }
 
-/* ---------- 參考歌、接歌鏈 ---------- */
+/* ---------- 參考歌 ---------- */
 
 // 字型畫不出來的字（glyphs.js）在歌名或第一段裡的老歌不用：老歌第一段會顯示在手機上，參考歌的歌名也會
 function loveSongs(data, voice) {
@@ -151,7 +126,7 @@ function pickReference(data, role, seed) {
   return list[fnv1a(String(seed)) % list.length];
 }
 
-/** 老歌的第一段 → 接歌鏈的開頭（沒有人留歌時用） */
+/** 老歌的第一段 → 一葩（原本是接歌鏈的開頭；現在只給測試挑老歌用） */
 function songEntry(s) {
   const role = s.tags.voice === '男聲' ? '哥' : '妹';
   return {
@@ -164,53 +139,6 @@ function songEntry(s) {
 }
 function seedEntries(data) {
   return loveSongs(data, null).filter((s) => ['男聲', '女聲'].includes(s.tags.voice)).map(songEntry);
-}
-
-function parseEntry(raw) {
-  try {
-    const e = JSON.parse(raw);
-    return e && isRole(e.role) && Array.isArray(e.lines) && e.lines.length === 4 && typeof e.id === 'string' ? e : null;
-  } catch (err) {
-    return null;
-  }
-}
-async function readChain(store) {
-  const raws = await store.lrange(CHAIN_KEY, 0, CHAIN_MAX - 1);
-  // 之後才加進名單的詞（SPIRIT_BLOCKED_WORDS），已經在接歌鏈裡的也跟著不給人接
-  return raws.map(parseEntry).filter((e) => e && !entryBlocked(e));
-}
-
-/** 給下一位觀眾接的一葩：最近 CHAIN_PICK 葩裡隨機一葩；還沒有人留歌（或詞庫連不上）就用一首老歌的第一段 */
-async function pickPrev(store, data, rnd) {
-  const r = rnd || Math.random;
-  let chain = [];
-  try {
-    chain = store ? (await readChain(store)).slice(0, CHAIN_PICK) : [];
-  } catch (err) {
-    chain = [];
-  }
-  if (chain.length) return chain[Math.floor(r() * chain.length)];
-  const seeds = seedEntries(data);
-  return seeds.length ? seeds[Math.floor(r() * seeds.length)] : null;
-}
-
-/** 依 id 找回要接的那一葩（接歌鏈或老歌）；找不到 → null */
-async function findPrev(store, data, id) {
-  if (typeof id !== 'string' || !ID_RE.test(id)) return null;
-  if (id.startsWith('song:')) return seedEntries(data).find((e) => e.id === id) || null;
-  const chain = store ? await readChain(store) : [];
-  return chain.find((e) => e.id === id) || null;
-}
-
-/** 存進接歌鏈 → 那一筆；碰到不雅詞名單就不存 → null */
-async function saveChain(store, mine, replyTo, now) {
-  if (entryBlocked(mine)) return null;
-  const entry = { id: 'c:' + crypto.randomUUID(), role: mine.role, lines: mine.lines, translation: mine.translation, replyTo, at: now };
-  await store.batch([
-    ['lpush', CHAIN_KEY, JSON.stringify(entry)],
-    ['ltrim', CHAIN_KEY, 0, CHAIN_MAX - 1],
-  ], { atomic: true });
-  return entry;
 }
 
 /** 給手機看的那一葩（不帶內部欄位） */
@@ -559,7 +487,7 @@ function checkStanza(st, ctx) {
   return buildReport(base.issues.concat(extra), rhymeFields(base));
 }
 
-/** 這一葩（歌詞或白話）碰到不雅詞名單 → true：不存進接歌鏈、也不拿給下一位觀眾 */
+/** 這一葩（歌詞或白話）碰到不雅詞名單或畫不出來的字 → true（原本擋接歌鏈；現在只有測試拿它檢查開場老歌） */
 function entryBlocked(e, env) {
   return !e || (Array.isArray(e.lines) && e.lines.some((l) => blockedTerm(l && l.han, env) || unrenderable(l && l.han).length))
     || Boolean(blockedInProse(e.translation, env)) || unrenderable(e.translation).length > 0;
@@ -855,9 +783,9 @@ async function composeDuet(input, opts) {
 }
 
 module.exports = {
-  ROLES, MODES, SAY_MAX, HISTORY_MAX, CHAIN_KEY, CHAIN_MAX, MAX_REPAIRS,
-  otherRole, isRole, sayLength, sayProblem, cleanHistory, cleanMeetAnswers, findOpener,
-  pickReference, loveSongs, seedEntries, screenReply, pickPrev, findPrev, saveChain, readChain, publicEntry, entryBlocked,
+  ROLES, MODES, MAX_REPAIRS,
+  otherRole, isRole, cleanMeetAnswers, findOpener,
+  pickReference, loveSongs, seedEntries, screenReply, publicEntry, entryBlocked,
   duetSystemPrompt, duetUserMessage, readStanza, checkStanza, composeDuet,
   SPIRIT_SCHEMA, CHAIN_SCHEMA, ANSWER_SCHEMA,
   validMeetKeys, readMeetKeys, fallbackMeetKeys,

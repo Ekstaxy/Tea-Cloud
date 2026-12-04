@@ -169,7 +169,7 @@ test('實驗室的檔案不會部署：.vercelignore 排除，正式的 api 不�
   for (const f of ['lib/spirit/lab-rules.js', 'lib/spirit/lab-dict.js', 'lib/spirit/lab-rhyme-dict.json', 'tools/build-lab-rhyme-dict.js']) {
     assert.ok(ignore.includes(f), f);
   }
-  for (const f of ['api/spirit.js', 'api/central.js', 'api/word.js', 'lib/spirit/compose.js', 'lib/spirit/check.js', 'lib/spirit/prompt.js', 'lib/spirit/central.js']) {
+  for (const f of ['api/duet.js', 'api/central.js', 'api/word.js', 'lib/spirit/compose.js', 'lib/spirit/check.js', 'lib/spirit/prompt.js', 'lib/spirit/central.js']) {
     assert.ok(!/lab-(rules|dict|free)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f);
   }
 });

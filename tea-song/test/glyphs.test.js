@@ -39,14 +39,15 @@ test('build-glyphs：unicode-range 合併、差值編碼解回來一樣', () => 
 
 test('E 的開場老歌：每一首的歌名、歌詞、白話、地名都畫得出來；有「𬦰」的那首不在裡面；兩種口吻都還有歌', () => {
   const meet = require(path.join(ROOT, 'js', 'meet.js'));
-  assert.equal(meet.OPENERS.length, 11);
+  assert.ok(meet.OPENERS.length >= 12, '至少十二首老歌');
   for (const e of meet.OPENERS) {
     assert.ok(glyphs.renderable([e.old.title, e.old.place, e.translation, ...e.lines.map((l) => l.han + l.tailo)].join('')), e.id);
   }
   for (const id of ['song:pinglin-004', 'song:pinglin-061', 'song:sanxia-002']) assert.equal(meet.opener(id), null, id);
   assert.ok(meet.openersFor('哥').length >= 4);
-  assert.ok(meet.openersFor('妹').length >= 7);
-  assert.equal(meet.opener('song:pinglin-072').old.place, '坪林', '地名「石𥕢」畫不出來，改用區域');
+  assert.ok(meet.openersFor('妹').length >= 8);
+  // 地名畫不出來就改用區域（開場老歌的 old.place 也是用 shownPlace 產生的）
+  assert.equal(glyphs.shownPlace(data.songs.find((s) => s.id === 'pinglin-072')), '坪林', '地名「石𥕢」畫不出來，改用區域');
 });
 
 test('build-meet-openers：清單裡有畫不出來的字的歌 → 丟錯', () => {

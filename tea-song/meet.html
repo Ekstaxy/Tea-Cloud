@@ -651,10 +651,21 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 /* 韻腳：字後面墊一塊米白（第二組韻用墨線框） */
 .cell.rhyme .h { background: var(--paper); }
 .cell.rhyme.rb .h { background: transparent; outline: 2px solid var(--ink); outline-offset: -2px; }
-/* 台羅和字數對不上、或是音節擠在一起時（li.whole）：整句台羅寫在那一行字下面，字下面那排空的不留。
-   字級和字下面的台羅用同一個上限（寬的畫面一起放大） */
-.tl-line { display: none; padding: 0 0.1em; font-family: var(--font-latin); font-size: var(--tmax); line-height: 1.5; overflow-wrap: anywhere; }
-.lines li.whole .tl-line { display: block; }
+/* 合音（開場老歌的 join，例如「下昏」念一個音節）：一格佔兩個字的寬，兩個字各在自己那一欄（和別句的字對齊），台羅置中在兩個字下面 */
+.cell.join { width: calc(var(--cw) * 2 + var(--gap)); }
+.cell.join .h { display: flex; gap: var(--gap); padding: 0; }
+.cell.join .hc { width: var(--cw); text-align: center; }
+/* 台羅和格子數對不上、或是音節擠在一起時（li.whole）：整句台羅寫在那一行字下面，字下面那排空的不留。
+   不擠成一串：一個音節一塊，平均鋪滿這一句字的寬（--k：這一句幾個字），字級和字下面的台羅一樣；真的放不下才換行 */
+.tl-line {
+  display: none; box-sizing: border-box; max-width: 100%;
+  width: calc(var(--k, 7) * var(--cw) + (var(--k, 7) - 1) * var(--gap));
+  flex-wrap: wrap; justify-content: space-around; column-gap: 0.4em;
+  font-family: var(--font-latin); font-size: clamp(10.5px, calc((var(--cw) - 2px) / var(--lw, 3)), var(--tmax));
+  letter-spacing: -0.02em; line-height: 1.35;
+}
+.tl-line > span { white-space: nowrap; }
+.lines li.whole .tl-line { display: flex; }
 .lines li.whole .cell .t { display: none; }
 .trans { font-size: 0.94rem; line-height: 1.7; border-top: 1.5px dashed var(--rose); padding-top: 8px; text-wrap: pretty; }
 .r-哥 .trans { border-top-color: var(--green-deep); }
@@ -1466,7 +1477,7 @@ const GAME_TEXT = {
 // ?demo=1（照真實節奏播放；用 file: 開啟時自動）、?demo=fast（快轉）、?demo=fail（寫到一半失敗）、?demo=long（第 2 題答案太長）、
 // ?demo=nokeys（回褒的結果沒有 keys：不玩填字，直接給字卡）
 // ?role=妹｜哥：直接選好角色（跳過開場與選角色）；?nomotion=1：當作 prefers-reduced-motion；
-// ?opener=pinglin-040：指定第一首開場的老歌（截圖與測試用；只管第一首，「再褒一首」「換一首歌」照樣換）
+// ?opener=pinglin-058：指定第一首開場的老歌（截圖與測試用；只管第一首，「再褒一首」「換一首歌」照樣換）
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo') && params.get('demo') !== '0' ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? '' : '1');
 const NO_MOTION = params.has('nomotion') && params.get('nomotion') !== '0';
@@ -1609,6 +1620,21 @@ function pickOpener(list, lastId, rnd) {
 /** 一句台羅 → 音節（空白或連字號隔開） */
 function syllables(tailo) {
   return String(tailo || '').trim().split(/[\s\-‐-―]+/).filter(Boolean);
+}
+/**
+ * 一句的字 → 字卡的格子（每一格是一個音節的字：平常一個字，合音兩個字）。
+ * join：開場老歌的合音（js/meet-openers.js 的 lines[i].join，[k, …]：第 k、k+1 個字共用一個音節）；沒有就一個字一格
+ */
+function cellGroups(chars, join) {
+  const ks = new Set((Array.isArray(join) ? join : []).filter((k) => Number.isInteger(k) && k >= 0 && k < chars.length - 1));
+  const out = [];
+  for (let k = 0; k < chars.length; k++) {
+    if (ks.has(k)) {
+      out.push([chars[k], chars[k + 1]]);
+      k++;
+    } else out.push([chars[k]]);
+  }
+  return out;
 }
 /** 白話最後補上句號（老歌的白話是四句用「；」接起來的，結尾沒有標點） */
 function endStop(text) {
@@ -2638,38 +2664,52 @@ function stanzaEl(s, arrive) {
     const tailo = String(line.tailo || '').normalize('NFC').trim();
     const chars = Array.from(han).filter((c) => c.trim());
     const syl = syllables(tailo);
-    return { han, tailo, chars, syl, aligned: syl.length === chars.length };
+    // 合音（開場老歌的 join：第 k、k+1 個字共用一個音節）兩個字算一格；對不上就照一個字一格
+    const joined = cellGroups(chars, line.join);
+    const groups = joined.length === syl.length ? joined : chars.map((c) => [c]);
+    return { han, tailo, chars, syl, groups, aligned: syl.length === groups.length };
   });
   const ol = el('ol', 'lines');
-  // 格子照最長的那一句算，每一句的字才會上下對齊。台羅的字級照「相鄰的兩個音節」最寬的那一對算：
-  // 音節在格子裡置中、可以往兩邊超出去，只要不碰到隔壁（各佔一半，加起來不超過一格）
-  const pairEm = (syl) => {
-    const w = syl.map(sylEm);
-    return w.length > 1 ? Math.max(...w.slice(1).map((x, k) => (x + w[k]) / 2)) : w[0] || 1;
+  // 格子照最長的那一句算，每一句的字才會上下對齊。台羅的字級照「相鄰的兩個音節」最擠的那一對算：
+  // 音節在格子裡置中、可以往兩邊超出去，只要不碰到隔壁（兩個音節的寬加起來不超過兩格中心的距離；合音那一格有兩個字寬）
+  const pairEm = (r) => {
+    const w = r.syl.map(sylEm);
+    const span = r.groups.map((g) => g.length);
+    return w.length > 1 ? Math.max(...w.slice(1).map((x, k) => (x + w[k]) / (span[k + 1] + span[k]))) : (w[0] || 1) / (span[0] || 1);
   };
   ol.style.setProperty('--n', String(Math.max(7, ...rows.map((r) => r.chars.length))));
-  ol.style.setProperty('--lw', Math.max(1, ...rows.filter((r) => r.aligned).map((r) => pairEm(r.syl))).toFixed(2));
+  ol.style.setProperty('--lw', Math.max(1, ...rows.filter((r) => r.aligned).map(pairEm)).toFixed(2));
   rows.forEach((r, li) => {
     const item = el('li');
+    item.style.setProperty('--k', String(r.chars.length));   // 這一句幾個字（整行台羅照這一句的寬鋪開）
     const srHan = el('span', 'sr-only', r.han);
     srHan.lang = HAN;
     const srTl = el('span', 'sr-only', r.tailo ? `（${r.tailo}）` : '');
     srTl.lang = TL;
     const row = el('span', 'cells');
     row.setAttribute('aria-hidden', 'true');
-    r.chars.forEach((c, k) => {
+    r.groups.forEach((g, k) => {
       const cell = el('span', 'cell');
-      const end = rhyme.has(li + 1) && k === r.chars.length - 1;
+      const end = rhyme.has(li + 1) && k === r.groups.length - 1;
       if (end) cell.classList.add('rhyme');
       if (end && s.rhymePattern === 'AABB' && li >= 2) cell.classList.add('rb');
-      cell.append(el('span', 'h', c), el('span', 't', r.aligned ? r.syl[k] : ' '));
+      let h;
+      if (g.length > 1) {
+        // 合音：一格佔兩個字的寬，兩個字各在自己那一欄（和別句的字對齊），台羅置中寫在兩個字下面
+        cell.classList.add('join');
+        h = el('span', 'h');
+        for (const c of g) h.append(el('span', 'hc', c));
+      } else h = el('span', 'h', g[0]);
+      cell.append(h, el('span', 't', r.aligned ? r.syl[k] : ' '));
       row.append(cell);
     });
     item.append(srHan, srTl, row);
-    if (r.tailo) {
-      // 整行的台羅：音節數和字數對不上的那一句一定用它；其他句子只有音節擠在一起時才換成它（fitStanzas）
-      const whole = el('span', 'tl-line', r.tailo);
+    if (r.syl.length) {
+      // 整行的台羅：音節數和格子數對不上的那一句一定用它；其他句子只有音節擠在一起時才換成它（fitStanzas）。
+      // 不是擠成一串：一個音節一塊，平均鋪滿這一句字的寬（太長才換行）
+      const whole = el('span', 'tl-line');
       whole.setAttribute('aria-hidden', 'true');
+      for (const x of r.syl) whole.append(el('span', null, x));
       item.append(whole);
     }
     if (!r.aligned) {
@@ -2691,13 +2731,13 @@ function fitStanzas() {
     const items = Array.from(ol.children).filter((li) => li.dataset.whole !== '1');
     for (const li of items) li.classList.remove('whole');
     // 用排版算出來的寬度（不受動畫的位移影響）：音節在格子裡置中，相鄰兩個各佔一半，
-    // 加起來超過「一格＋間隔」就是碰到了；至少要留 2.5px 才分得開
+    // 加起來超過兩格中心的距離（兩格各一半＋間隔；合音那一格比較寬）就是碰到了；至少要留 2.5px 才分得開
     const squeezed = items.some((li) => {
-      const cell = li.querySelector('.cell');
-      const room = cell ? wide(cell) + 2 - 2.5 : 0;
-      if (room <= 0) return false; // 還沒顯示
+      const cells = Array.from(li.querySelectorAll('.cell'), wide);
+      if (!cells.length || !(cells[0] > 0)) return false; // 還沒顯示
+      const gap = parseFloat(getComputedStyle(li.querySelector('.cells')).columnGap) || 0;
       const ws = Array.from(li.querySelectorAll('.t'), wide);
-      return ws.some((w, k) => k && (w + ws[k - 1]) / 2 > room);
+      return ws.some((w, k) => k && (w + ws[k - 1]) / 2 > (cells[k] + cells[k - 1]) / 2 + gap - 2.5);
     });
     if (squeezed) for (const li of items) li.classList.add('whole');
   }

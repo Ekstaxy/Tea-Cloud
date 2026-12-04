@@ -1,7 +1,7 @@
 {
   "name": "tea-song",
   "private": true,
-  "description": "茶樹相褒歌與相褒歌精靈",
+  "description": "茶園相褒：手機遊戲、投影端與後台",
   "scripts": {
     "test": "node --test test/"
   },

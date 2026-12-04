@@ -91,7 +91,7 @@ test('只放右半邊：版面在畫出任何東西以前就換好（樣式表�
   assert.ok(end < STAGE.indexOf('<div class="stage"'), '在版面的標記前面');
   const qs = ['', 'demo=1', 'half=right', 'half=Right', 'half=%20right%20', 'half=left', 'half=', 'half=rightt',
     'half=right&black=35', 'half=right&black=10', 'half=right&black=95', 'half=right&black=', 'half=right&black=abc',
-    'half=right&black=55.5', 'half=right&black=%20', 'black=40', 'demo=finale&half=right&black=65&pot=0'];
+    'half=right&black=55.5', 'half=right&black=%20', 'black=40', 'demo=carry&half=right&black=65&pot=0'];
   for (const q of qs) {
     const o = opts(q), got = runEarly(q);
     assert.equal(got.half, o.on, q);
@@ -103,13 +103,13 @@ test('只放右半邊：版面在畫出任何東西以前就換好（樣式表�
   assert.ok(start > 0);
 });
 
-test('只放右半邊：茶壺只有寫歌、等著倒茶、倒茶時浮上來；放定稿時一律不浮；倒完先縮回角落', () => {
+test('只放右半邊：茶壺只有寫歌、等著倒茶、倒茶時浮上來；倒完先縮回角落（2026-12-04 起沒有定稿，舊的 finale 欄位不理）', () => {
   const { halfWant } = halfSection();
-  const base = { finale: false, up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 0 };
+  const base = { up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 0 };
   assert.equal(halfWant(base), false, '平常縮在角落');
   for (const k of ['gen', 'pour', 'pourWait']) {
     assert.equal(halfWant({ ...base, [k]: true }), true, k);
-    assert.equal(halfWant({ ...base, finale: true, [k]: true }), false, '定稿：' + k);
+    assert.equal(halfWant({ ...base, finale: true, [k]: true }), true, '沒有定稿了：' + k + ' 照樣浮');
   }
   // 不再定時浮、新葉子也不讓它浮（舊的欄位傳進來也不理）
   assert.equal(halfWant({ ...base, leaves: true, peekUntil: 90000 }), false);
@@ -122,7 +122,7 @@ test('只放右半邊：茶壺只有寫歌、等著倒茶、倒茶時浮上來�
 test('只放右半邊：歌紙一定放得夠久——放夠以前什麼都不讓茶壺浮上來（倒茶中除外），已經浮著的照樣浮著', () => {
   const { halfWant, HALF_READ_MS } = halfSection();
   assert.equal(HALF_READ_MS, 12000, '浮現完以後至少再放 12 秒');
-  const base = { finale: false, up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 60000 };
+  const base = { up: false, dock: false, gen: false, pour: false, pourWait: false, now: 50000, readUntil: 60000 };
   for (const k of ['gen', 'pourWait']) {
     assert.equal(halfWant({ ...base, [k]: true }), false, '歌紙還沒放夠：' + k + ' 先等');
     assert.equal(halfWant({ ...base, [k]: true, now: 60000 }), true, '放夠了：' + k + ' 才浮');
@@ -145,7 +145,7 @@ test('只放右半邊：一直有人送詞（每 30 秒請寫一首）時，每�
       if (s.pour && now >= s.pourAt + HALF_POUR_HOLD_MS) { s.pour = false; s.dock = true; }
       if (s.dock && !s.up) s.dock = false;
       const readUntil = Math.max(s.shownAt + REVEAL, s.downAt + RISE) + HALF_READ_MS;
-      const want = halfWant({ finale: false, up: s.up, dock: s.dock, gen: s.gen, pour: s.pour, pourWait: s.pourWait, now, readUntil });
+      const want = halfWant({ up: s.up, dock: s.dock, gen: s.gen, pour: s.pour, pourWait: s.pourWait, now, readUntil });
       if (want !== s.up) {
         s.up = want;
         if (want) {
@@ -237,8 +237,8 @@ test('只放右半邊的 CSS 全部掛在 html.half 底下；左邊黑色區塊�
   // 寫歌時歌紙上的歌不淡下去；紙條固定在右下角
   assert.match(css, /html\.half \.song\.dim \{ opacity: 1; \}/);
   assert.match(css, /html\.half \.stage > \.conjure \{\s*position: absolute;/);
-  // 放定稿時收起頁首的線稿，藥丸才不會擠到第二行
-  assert.match(css, /html\.half \.head:has\(\.cycle\.live\) \.head-art \{ display: none; \}/);
+  // 2026-12-04 起頁首沒有倒數的藥丸：也沒有為它收起線稿的規則
+  assert.ok(!/\.cycle/.test(css), '右半邊沒有 .cycle 的樣式');
 });
 
 test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right 時一行都不跑）', () => {
@@ -249,7 +249,7 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
     /if \(HALF\.on && halfHoldSong\(key\)\) return;/,
     /if \(HALF\.on && half\.held\) return;/,
     /if \(HALF\.on && !half\.up\) return;/,
-    /potSongs\(cyc\.start\)\.length - \(HALF\.on && halfUnpoured\(\) \? 1 : 0\);/,
+    /const unpoured = HALF\.on && halfUnpoured\(\) && Boolean\(view\.central\) && potStartOf\(view\.central\.at\) === cyc\.start;/,
     /if \(HALF\.on\) fitSongWidth\(fit\);/,
     /if \(HALF\.on\) setupHalf\(\);/,
   ];
@@ -274,7 +274,7 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
   const setup = STAGE.slice(b, STAGE.indexOf('\n  }\n', b));
   assert.match(setup, /computeDock\(\);[\s\S]*new ResizeObserver\(\(\) => \{ if \(HALF\.on\) computeDock\(\); \}\)/);
   // 一般版面原本的判斷都還在
-  assert.match(STAGE, /const on = view\.generating && !cycle\(\)\.finale;/);
+  assert.match(STAGE, /const on = view\.generating;/);
   assert.match(STAGE, /if \(Date\.now\(\) < pourHoldUntil\) return;/);
   // 平常的輪換照舊等歌紙放滿 28 秒；只有左上的毛筆寫完了才 force（brushFollow）
   assert.match(STAGE, /if \(n < 2 \|\| \(!force && Date\.now\(\) - shownAt < TICK_MS - 2000\)\) return;/);
@@ -522,7 +522,7 @@ test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，�
   assert.match(song, /const notes = el\('div', 'notes'\);/);
   assert.match(song, /notes\.append\(el\('p', 'translation after', song\.translation\)\);/);
   assert.match(song, /if \(meta\.childNodes\.length\) notes\.append\(meta\);/);
-  assert.ok(!/poem/.test(fnBody('renderFinale')), '定稿照樣置中');
+  assert.ok(!STAGE.includes('function renderFinale('), '2026-12-04 起沒有定稿');
   // 一般版面：.notes 不另外排（display: contents），看起來和以前一樣
   const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(outside, /\.notes \{ display: contents; \}/);
@@ -593,7 +593,6 @@ test('左邊的葉子、毛筆字：每個入口都先看 HALF.on；兩個都包
   assert.match(fnBody('renderSong'), /brushCard\(songKey\(c\), lines\);/);
   assert.ok(!/latest\) brushCard/.test(STAGE), '不只剛泡好的那一首');
   assert.match(fnBody('renderSong'), /if \(!c\) \{\s*brushCard\(null, null\);/);
-  assert.match(fnBody('renderFinale'), /brushCard\(key, songs\.flatMap\(\(c\) => c\.song\.lines\.slice\(0, 4\)\)\);/, '定稿的幾首一首接一首寫');
   assert.ok(!/brushSong|brushKey/.test(STAGE), '舊的「同一首只寫一次」拿掉了');
   // 要倒新的一首了（茶壺為了倒茶浮上來、開始倒）：這一句寫完就停；倒茶前先拿筆畫資料
   const rh = fnBody('renderHalf');
@@ -657,7 +656,7 @@ test('brushFollow（stage.html）：照 SB.plan 寫歌紙上那一首、讓歌�
   assert.deepEqual(runFollow({ card: { key: null, lines: null } }), []);
   // 能不能換下一首：和 rotate 的條件一樣
   const can = fnBody('brushCanRotate');
-  assert.match(can, /!cyc\.finale && !view\.generating && !half\.held && potSongs\(cyc\.start\)\.length >= 2/);
+  assert.match(can, /return !view\.generating && !half\.held && cardSongs\(cycle\(\)\)\.list\.length >= 2;/, '歌紙輪流的歌（新的一壺還沒有歌時是上一壺的）');
 });
 
 /** stage.html 的 rotate 拿出來跑（歌紙放了多久 age 毫秒） */
@@ -665,7 +664,8 @@ function runRotate(o) {
   const view = { showIdx: 0 };
   const env = {
     view, HALF: { on: true }, half: { held: Boolean(o.held) }, TICK_MS: 30000, shownAt: Date.now() - o.age,
-    brush: { busy: () => Boolean(o.busy) }, cycle: () => ({ start: 0 }), potSongs: () => new Array(o.n == null ? 3 : o.n),
+    brush: { busy: () => Boolean(o.busy) }, cycle: () => ({ start: 0 }), cardSongs: () => ({ list: new Array(o.n == null ? 3 : o.n), carry: Boolean(o.carry) }),
+    pourHoldUntil: o.pouring ? Date.now() + 2000 : 0,
   };
   const src = fnBody('rotate') + '\n  }';
   const names = Object.keys(env);
@@ -682,6 +682,9 @@ test('rotate（審查：換版面以後歌紙重新浮現、shownAt 重設，左
   assert.equal(runRotate({ age: 2000, force: true, held: true }), 0);
   assert.equal(runRotate({ age: 2000, force: true, busy: true }), 0);
   assert.equal(runRotate({ age: 2000, force: true, n: 1 }), 0);
+  // 倒茶中（剛泡好的那首還沒浮現）：放多久、force 都不換
+  assert.equal(runRotate({ age: 60000, pouring: true }), 0);
+  assert.equal(runRotate({ age: 2000, force: true, pouring: true }), 0);
 });
 
 test('brushNext（stage.html）：正在寫的時候先拿歌紙下一首（往回數一泡）的筆畫資料，同一首只拿一次；不能換就不拿', () => {
@@ -692,7 +695,7 @@ test('brushNext（stage.html）：正在寫的時候先拿歌紙下一首（往�
   const view = { showIdx: 0 };
   const env = {
     view, brush: { prefetch: (l) => got.push(l.map((x) => x.han).join()) }, brushCanRotate: () => can,
-    cycle: () => ({ start: 0 }), potSongs: () => list, songKey: (c) => c.key,
+    cycle: () => ({ start: 0 }), cardSongs: () => ({ list, carry: false }), songKey: (c) => c.key,
   };
   const src = fnBody('brushNext') + '\n  }';
   const names = Object.keys(env);

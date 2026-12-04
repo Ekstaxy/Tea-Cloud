@@ -8,7 +8,7 @@
    右邊一大張米白的紙上是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
    觀眾送上來的詞是葉子，即時落進這一壺；葉子越多茶越濃。精靈寫歌時茶壺加熱、葉子被攪動，
    寫好了茶壺往右傾、倒進茶杯，歌才在右邊浮現，是這壺的「第 n 泡」。
-   每 20 分鐘一場對褒：一場開始時換一壺新茶，前幾分鐘畫面放上一壺的定稿歌給歌手唱。 */
+   每 20 分鐘換一壺新茶（葉子數、茶色、第幾泡從頭算）；新的一壺還沒泡出歌時，歌紙接著輪流上一壺的歌。 */
 /* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。
    色塊都是平的：不用漸層、陰影、發光；層次靠疊紙。 */
 :root {
@@ -143,17 +143,6 @@ h1, h2, p { margin: 0; }
 .head-art path { fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .head-art .heart { stroke: var(--peach); }
 
-/* 頁首右邊：下一場對褒倒數（藥丸） */
-.cycle {
-  margin-left: auto; display: inline-flex; align-items: baseline; gap: 0.6em;
-  padding: 0.35vh 1.3vw; border-radius: 999px; background: var(--paper);
-  font-size: clamp(0.9rem, 2.1vh, 3rem); font-weight: 700; letter-spacing: 0.1em; color: var(--ink-2); white-space: nowrap;
-  transition: background 0.6s ease, color 0.6s ease;
-}
-.cycle b { font-family: var(--font-latin); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--ink); font-size: 1.2em; }
-.cycle.soon { background: var(--ochre); color: var(--ink); }
-.cycle.live { background: var(--green); color: var(--ink); font-family: var(--font-display); font-weight: 900; letter-spacing: 0.12em; }
-
 /* ---------- 歌：一大張米白的紙（後面墊一塊歪一點的茶菁綠），明體的字 ---------- */
 .sheet { grid-area: song; position: relative; z-index: 0; min-height: 0; pointer-events: none; }
 .sheet-back {
@@ -231,7 +220,8 @@ h1, h2, p { margin: 0; }
   box-sizing: border-box; width: calc(var(--han) * 0.13); height: calc(var(--han) * 0.13); margin-left: calc(var(--han) * -0.065);
   background: transparent; border: max(2px, calc(var(--han) * 0.03)) solid var(--tea);
 }
-/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。最新的一泡，掛著「來自觀眾」的那個詞用蜜桃粉——剛被接住的心意（只一小塊） */
+/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。最新的一泡，掛著「來自觀眾」的那個詞用蜜桃粉——剛被接住的心意（只一小塊）；
+   新的一壺還沒有歌、歌紙放上一壺的（.carry，「再唱」）不算最新的一泡，照樣是綠色 */
 .aud { position: relative; z-index: 0; display: flex; gap: calc(var(--han) * 0.08); }
 .aud::before {
   content: ""; position: absolute; z-index: -1; inset: calc(var(--han) * 0.03) calc(var(--han) * -0.02) 0;
@@ -239,7 +229,7 @@ h1, h2, p { margin: 0; }
   clip-path: polygon(0 9%, 2.5% 0, 100% 4%, 98.5% 100%, 1% 95%);
   transform-origin: 0 50%;
 }
-.song:has(.brews li.on:last-child) .aud:has(.aud-tag)::before { background: var(--peach); }
+.song:not(.carry):has(.brews li.on:last-child) .aud:has(.aud-tag)::before { background: var(--peach); }
 .aud .tl { color: var(--ink); }
 .aud-tag {
   /* 底邊落在螢光筆上緣往下一點點（字的上面），小字級時也不會蓋到字；--tag-x：窄螢幕時行首、行尾的詞改成靠邊 */
@@ -303,31 +293,6 @@ h1, h2, p { margin: 0; }
 .brews li.on { color: var(--paper); background: var(--ink-2); font-weight: 700; }
 .brews li.more { background: none; padding-left: 0; padding-right: 0; }
 .song.reveal .brews { animation: rise-in 0.6s var(--ease-out) both; }
-
-/* ---------- 定稿：一場對褒開始時，放上一壺泡出的歌給歌手唱 ---------- */
-.finale { width: 100%; display: grid; justify-items: center; gap: calc(2.2vh * var(--fit)); }
-.finale-kicker {
-  font-family: var(--font-display); font-weight: 900; color: var(--ink); background: var(--green);
-  font-size: calc(clamp(1.2rem, 4vh, 6rem) * var(--fit)); letter-spacing: 0.1em; line-height: 1.3; text-align: center;
-  padding: 0.22em 0.9em 0.26em 1em; transform: rotate(-1.5deg);
-  clip-path: polygon(0.4em 0, calc(100% - 0.7em) 0.08em, 100% 0.5em, calc(100% - 0.3em) 100%, 0.7em calc(100% - 0.1em), 0 calc(100% - 0.4em));
-}
-.finale-sub { color: var(--ink-2); font-weight: 500; letter-spacing: 0.18em; font-size: calc(clamp(0.9rem, 2.1vh, 3rem) * var(--fit)); text-align: center; }
-.stanzas {
-  display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), auto);
-  gap: calc(2.6vh * var(--fit)) 3.4vw; justify-content: center;
-}
-.stanza { display: grid; gap: calc(0.5vh * var(--fit)); align-content: start; justify-items: start; }
-.stanza-label {
-  color: var(--paper); background: var(--ink-2); border-radius: 999px; padding: 0.12em 0.9em 0.12em 1em; margin-bottom: 0.25em;
-  font-weight: 700; font-size: max(12px, calc(var(--fh) * 0.4 * var(--fit))); line-height: 1.5; letter-spacing: 0.1em;
-}
-.stanza-line { display: grid; }
-.stanza-line .h { font-family: var(--font-song); font-weight: 900; font-size: calc(var(--fh) * var(--fit)); line-height: 1.26; letter-spacing: 0.1em; color: var(--ink); }
-.stanza-line .h .a { background: var(--green); padding-left: 0.1em; margin-right: 0.1em; }
-.stanza-line .t { font-family: var(--font-latin); color: var(--ink-2); font-size: max(10px, calc(var(--fh) * 0.36 * var(--fit))); line-height: 1.35; }
-.song.reveal .finale-kicker, .song.reveal .finale-sub { animation: rise-in 0.8s var(--ease-out) both; }
-.song.reveal .stanza { animation: rise-in 0.9s var(--ease-out) both; animation-delay: var(--d); }
 
 /* ---------- 精靈寫歌中：左邊的茶壺加熱、攪葉子；右邊的歌淡下去，紙上貼一張歪歪的茶菁綠紙條 ---------- */
 .conjure {
@@ -515,7 +480,6 @@ h1, h2, p { margin: 0; }
   .mark { width: 44px; height: 44px; margin-right: -8px; font-size: 13px; }
   .head h1 { font-size: clamp(1.25rem, 5.8vw, 2.6rem); }
   .head-art { display: none; }
-  .cycle { padding: 3px 16px; font-size: clamp(0.94rem, 3.6vw, 1.5rem); }
   .song-area { min-height: min(52vh, 130vw); margin: max(18px, 2.4vh) 3vw; padding: 2vh 0; }
   .song { --han: min(6.4vh, 9.5vw); }
   @supports (width: 1cqi) { .song { --han: min(6.4vh, 9.9cqi); } }
@@ -527,8 +491,6 @@ h1, h2, p { margin: 0; }
   .empty::before { width: 26vw; height: 26vw; }
   .empty b { font-size: clamp(1.4rem, 6.4vw, 3rem); }
   .empty span { font-size: clamp(0.94rem, 4vw, 1.6rem); }
-  .finale-kicker { font-size: calc(clamp(1.15rem, 5.2vw, 2.6rem) * var(--fit)); }
-  .finale-sub { font-size: calc(clamp(0.8rem, 3.4vw, 1.4rem) * var(--fit)); letter-spacing: 0.1em; }
   .conjure-text { font-size: clamp(1.1rem, 5.4vw, 2.2rem); padding: 0.5em 0.9em 0.55em 1em; }
   .pot-head { gap: 8px 12px; }
   .pot-head h2 { font-size: clamp(1.1rem, 5vw, 2.2rem); margin-left: 6px; transform: rotate(-3deg); }
@@ -594,11 +556,10 @@ html.half .head { gap: 0.6vh calc(var(--rw) * 0.022); }
 html.half .mark { width: min(6.2vh, calc(var(--rw) * 0.066)); height: min(6.2vh, calc(var(--rw) * 0.066)); font-size: max(12px, min(1.9vh, calc(var(--rw) * 0.02))); }
 html.half .head h1 { font-size: clamp(1.2rem, min(3.9vh, calc(var(--rw) * 0.042)), 5.6rem); letter-spacing: 0.1em; }
 html.half .head-art { width: min(9vh, calc(var(--rw) * 0.09)); height: min(5.2vh, calc(var(--rw) * 0.052)); }
-html.half .cycle { font-size: clamp(0.85rem, min(2.1vh, calc(var(--rw) * 0.023)), 3rem); padding: 0.35vh calc(var(--rw) * 0.022); }
 html.half .song-area { margin: 2.6vh calc(var(--rw) * 0.035); align-content: stretch; }
 /* 歌紙分上下兩區，不畫線、不另外墊紙，只靠字的大小分：上面是大字的歌（字比全螢幕時大一點），下面貼著紙的下緣是小字的翻譯、參考、
    觀眾的詞。整首歌的區塊在紙上置中、和最長的那句一樣寬，裡面全部靠左；小字區（contain: inline-size，不會把區塊撐寬）
-   和歌一樣寬，左邊對齊歌的左邊。定稿、還沒有歌的時候沒有 .poem，照樣置中 */
+   和歌一樣寬，左邊對齊歌的左邊。還沒有歌的時候沒有 .poem，照樣置中 */
 html.half .song { --han: calc(min(8.2vh, 6.4vw) * var(--fit)); }
 @supports (width: 1cqi) { html.half .song { --han: calc(min(8.2vh, 9.9cqi) * var(--fit)); } }
 html.half .song.poem {
@@ -627,10 +588,6 @@ html.half .foot { min-height: 9vh; padding-right: calc(var(--dock-w) + 1vw); ali
 html.half .hint { position: absolute; right: calc(var(--dock-w) + 1vw); bottom: calc(100% + 0.6vh); }
 html.half .pot-dock { display: block; position: absolute; right: 0; bottom: 0; width: var(--dock-w); aspect-ratio: 400 / 280; pointer-events: none; }
 html.half .sheet-back { inset: 1.6vh calc(var(--rw) * -0.012) -1.3vh calc(var(--rw) * 0.02); }
-/* 放定稿時頁首的藥丸比較長（對褒時間・一起唱上一壺的歌）：收起對話框線稿，藥丸才不會擠到第二行把歌紙往下推 */
-html.half .head:has(.cycle.live) .head-art { display: none; }
-/* 定稿的兩欄在半個畫面寬裡會縮小：台羅放大一點，從遠處也看得到（一行台羅還是比漢字那一行短，不會讓欄變寬） */
-html.half .stanza-line .t { font-size: max(11px, calc(var(--fh) * 0.44 * var(--fit))); }
 /* 歌紙：茶壺浮上來時往下沉、淡掉（比茶壺先淡掉，茶壺的字不會疊在半透明的歌上）；茶壺縮回角落時回來 */
 html.half .sheet, html.half .song-area { transition: opacity 0.7s ease 0.35s, transform 0.9s var(--ease-out) 0.3s; }
 html.half .stage.pot-up .sheet, html.half .stage.pot-up .song-area {
@@ -787,7 +744,6 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       <path d="M58 18h28a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-2v8l-9-8H58a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6z"/>
       <path class="heart" d="M72 39c-5-3.2-8-6.2-8-9.6a3.7 3.7 0 0 1 8-1.3 3.7 3.7 0 0 1 8 1.3c0 3.4-3 6.4-8 9.600z"/>
     </svg>
-    <p class="cycle" id="cycle" hidden></p>
   </header>
 
   <section class="pot-panel" aria-labelledby="pot-h">
@@ -882,7 +838,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
   // ---------- 設定 ----------
   const params = new URLSearchParams(location.search);
-  // ?demo=1 用內建假資料；?demo=empty 從還沒有歌開始；?demo=fail 第一次寫歌失敗；?demo=busy 第一次遇到別台正在寫；?demo=full 茶壺裡先有 36 片葉子
+  // ?demo=1 用內建假資料；?demo=empty 從還沒有歌開始；?demo=fail 第一次寫歌失敗；?demo=busy 第一次遇到別台正在寫；?demo=full 茶壺裡先有 36 片葉子；
+  // ?demo=carry 新的一壺剛開始（歌都是上一壺的）
   // 不是從網站打開（本機檔案、預覽快照）就沒有 /api 可以問，直接放示範
   const DEMO = params.has('demo') ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? null : '1');
   // 每 30 秒一次（從這一次開始時算，不是寫完歌才算）：問伺服器有沒有新詞（有就請精靈寫一首帶著這些詞的新歌），
@@ -899,21 +856,19 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   const POST_TIMEOUT_MS = 130000;             // 函式最長 120 秒
   const STEP = 0.12, LINE_PAUSE = 0.45, START = 0.55; // 浮現節奏（秒）
 
-  // 一壺茶＝一場對褒的間隔。網址參數（工作人員在投影機上設定，畫面上不顯示）：
-  //   ?every=20   幾分鐘一場、一壺（預設 20；0 = 不分壺，全部算同一壺，也不倒數）
-  //   ?start=10:00 從今天幾點開始算（預設半夜 0 點，所以每小時的 :00、:20、:40 開場）
-  //   ?show=5     一場開始後幾分鐘，畫面放上一壺的定稿歌給歌手唱（預設 5；0 = 不放）
-  //   ?finale=4   定稿最多放幾泡（上一壺最後的幾泡，照順序）
+  // 一壺茶的間隔：每一壺重新算葉子數、茶色、第幾泡。網址參數（工作人員在投影機上設定，畫面上不顯示）：
+  //   ?every=20   幾分鐘換一壺（預設 20；0 = 不分壺，全部算同一壺）
+  //   ?start=10:00 從今天幾點開始算（預設半夜 0 點，所以每小時的 :00、:20、:40 換壺）
+  // 2026-12-04 起頁首不倒數、換壺時也不放上一壺的定稿：以前的 ?show、?finale 不看了。
+  // 新的一壺還沒泡出歌以前，歌紙接著輪流上一壺的歌（cardSongs）
   const numParam = (k, d, lo, hi) => {
     const v = Number(params.get(k));
     return params.has(k) && params.get(k) !== '' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
   };
   const EVERY_MS = Math.round(numParam('every', 20, 0, 600) * 60000);
-  const SHOW_MS = Math.min(Math.round(numParam('show', 5, 0, 600) * 60000), EVERY_MS);
-  const FINALE_MAX = Math.round(numParam('finale', 4, 1, 8));
   const ANCHOR = (function () {
-    // 示範：這一壺 9 分鐘前開始泡（示範的歌都在壺裡）；?demo=finale 剛開場，放上一壺的定稿
-    if (DEMO) return Date.now() - (DEMO === 'finale' ? 20000 : 9 * 60000);
+    // 示範：這一壺 9 分鐘前開始泡（示範的歌都在壺裡）；?demo=carry 新的一壺 20 秒前才開始（還沒有歌，歌紙放上一壺的）
+    if (DEMO) return Date.now() - (DEMO === 'carry' ? 20000 : 9 * 60000);
     const m = /^(\d{1,2}):(\d{2})$/.exec(params.get('start') || '');
     const d = new Date();
     d.setHours(m ? Number(m[1]) : 0, m ? Number(m[2]) : 0, 0, 0);
@@ -966,13 +921,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 新的一首寫好了也先等著，時間到了才浮上來倒茶、縮回角落、一字一字浮現
   const HALF_READ_MS = 12000;
   /**
-   * 茶壺要不要浮上來（放大蓋在歌紙上）。s = { finale, up, dock, gen, pour, pourWait, now, readUntil }
+   * 茶壺要不要浮上來（放大蓋在歌紙上）。s = { up, dock, gen, pour, pourWait, now, readUntil }
    * 只有精靈寫歌（gen）、寫好了等著倒茶（pourWait）、倒茶中（pour）才浮；平常縮在角落（不再定時浮、新葉子也不讓它浮）。
-   * 放定稿時不浮（歌手在看歌詞）；倒完茶一定先縮回去（dock：剛倒的那一首要先上歌紙）；倒茶中一定浮著；
+   * 倒完茶一定先縮回去（dock：剛倒的那一首要先上歌紙）；倒茶中一定浮著；
    * 寫歌、等著倒茶：已經浮著就繼續浮，還沒浮的要等歌紙放夠久（readUntil）才浮
    */
   function halfWant(s) {
-    if (s.finale || s.dock) return false;
+    if (s.dock) return false;
     if (s.pour) return true;
     return Boolean(s.gen || s.pourWait) && (s.up || s.now >= s.readUntil);
   }
@@ -1226,14 +1181,18 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     return got;
   }
 
-  // 現在是哪一壺、下一場什麼時候；一場剛開始的前幾分鐘、上一壺有歌，就放定稿
+  // 現在是哪一壺（2026-12-04 起不倒數、不放定稿）
   function cycle() {
     const now = Date.now();
-    const start = potStartOf(now);
-    const next = EVERY_MS ? start + EVERY_MS : Infinity;
-    const live = Boolean(EVERY_MS && SHOW_MS && now - start < SHOW_MS);
-    const finale = live && potSongs(start - EVERY_MS).length > 0;
-    return { now, start, next, live, finale };
+    return { now, start: potStartOf(now) };
+  }
+  // 歌紙上輪流的歌（舊 → 新）：這一壺泡過的。新的一壺還沒泡出歌以前，接著輪流上一壺的（carry：印章寫「再唱」、
+  // 歌名下寫「上一壺的第 n 泡」，左上的毛筆照樣寫）；葉子數、茶色、第幾泡照樣從新的一壺算。上一壺也沒有歌就是空的
+  function cardSongs(cyc) {
+    const own = potSongs(cyc.start);
+    if (own.length || !EVERY_MS) return { list: own, carry: false };
+    const prev = potSongs(cyc.start - EVERY_MS);
+    return { list: prev, carry: prev.length > 0 };
   }
 
   // 茶色：葉子越多越濃（1 − e^(−n/10)：10 片約六分濃，30 片幾乎全濃）
@@ -1270,14 +1229,17 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     waitUntil = 0;
     view.generating = false;
   }
-  // 沒有新歌時換這一壺的前一泡（只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算。
+  // 沒有新歌時換這一壺的前一泡（新的一壺還沒有歌時換上一壺的；只在畫面上換，不問伺服器、不請精靈）；切回分頁時馬上跑的那次不算。
   // showIdx 是從最新的一泡往回數第幾泡（0 = 最新）。
   // force：左上的毛筆已經把這一首寫完了（brushFollow 叫的），不用再等歌紙放滿 28 秒
   // （換版面後歌紙重新浮現會重設 shownAt，不 force 的話左上會空著等二十幾秒）
   function rotate(force) {
-    const n = potSongs(cycle().start).length;
+    const n = cardSongs(cycle()).list.length;
     if (HALF.on && half.held) return;   // 只放右半邊：還有一首等著上歌紙（茶壺浮著、等著倒茶），先不往下換，不然剛泡好的那首會被跳過
     if (HALF.on && brush && brush.busy()) return;   // 左上還在用毛筆寫這一首：寫完再換，左邊寫的和右邊歌紙上的才對得上
+    // 倒茶中（剛泡好的那一首還沒浮現）：先不往下換。shownAt 還是上一首的，不擋的話寫歌花了 29 秒以上時，
+    // 下一次 tick（約 1 秒後）會換掉剛泡好的那一首，歌紙落在它的前一泡（換壺時也一樣：上一壺最新的那首被跳過）
+    if (Date.now() < pourHoldUntil) return;
     if (n < 2 || (!force && Date.now() - shownAt < TICK_MS - 2000)) return;
     view.showIdx = (view.showIdx + 1) % n;
   }
@@ -1386,10 +1348,9 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   });
 
   // ---------- 畫面 ----------
-  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null };
+  const shown = { songKey: null, leavesSig: null, level: null, generating: false, conn: null, newestKey: null, pot: null };
 
   function render() {
-    renderCycle();
     renderSong();
     renderPot();
     renderConjure();
@@ -1439,23 +1400,27 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
   function renderSong() {
     const cyc = cycle();
-    if (cyc.finale) {
-      renderFinale(cyc);
-      return;
-    }
-    const list = potSongs(cyc.start);   // 這一壺泡過的歌，舊 → 新
+    // 換壺了：歌紙從最新的一泡看起（在這裡就歸零，不等每秒的檢查，免得換壺那一秒內歌紙先用舊的 showIdx 浮現一次、再換一次）
+    if (shown.pot != null && shown.pot !== cyc.start) view.showIdx = 0;
+    shown.pot = cyc.start;
+    // 這一壺泡過的歌，舊 → 新；新的一壺還沒有歌時是上一壺的（carry）
+    const { list, carry } = cardSongs(cyc);
     if (view.showIdx >= list.length) view.showIdx = 0;
     const idx = list.length - 1 - view.showIdx;
     const c = list[idx] || null;
-    // 剛泡好的：這一壺最新的一泡，而且就是伺服器目前的歌（目前的歌被刪掉時就不是）
-    const latest = Boolean(c) && view.showIdx === 0 && Boolean(view.central) && songKey(c) === songKey(view.central);
+    // 最新的一泡，而且就是伺服器目前的歌（目前的歌被刪掉時就不是）；剛泡好的（latest）是這一壺的，上一壺的不寫「剛泡好」
+    const isCentral = Boolean(c) && view.showIdx === 0 && Boolean(view.central) && songKey(c) === songKey(view.central);
+    const latest = !carry && isCentral;
     const coming = view.pending.length > 0;
-    const key = c ? songKey(c) + '#' + (idx + 1) + '/' + list.length + (latest ? '' : '#again') : 'empty:' + coming + ':' + cyc.start;
-    // 剛泡好一泡（第一次打開頁面的那首不算）：茶壺先倒茶，倒完了歌才浮現
-    if (latest && shown.newestKey !== songKey(c)) {
+    const key = c ? songKey(c) + '#' + (idx + 1) + '/' + list.length + (latest ? '' : '#again') + (carry ? '#carry' : '')
+      : 'empty:' + coming + ':' + cyc.start;
+    // 來了一首新歌（第一次打開頁面的那首不算）：茶壺先倒茶，倒完了歌才浮現。換壺前寫好、換壺後才到的那首（歸上一壺）也倒
+    if (isCentral && shown.newestKey !== songKey(c)) {
       if (shown.newestKey !== null && !reduced()) (HALF.on ? halfPour : pour)();
       shown.newestKey = songKey(c);
     }
+    // 開頁時伺服器目前的歌不在歌紙上（例如被刪掉了）：也算看過了，下一首新歌來了照樣倒茶
+    if (shown.newestKey === null && view.central && !isCentral) shown.newestKey = songKey(view.central);
     if (HALF.on && halfHoldSong(key)) return;   // 只放右半邊：茶壺浮著或等著倒茶時先不換歌，等它沉下去、歌紙回來再一字一字浮現
     if (Date.now() < pourHoldUntil) return;
     if (key === shown.songKey) return;
@@ -1476,24 +1441,26 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       box.append(empty);
       return;
     }
-    // 一首歌（不是定稿、不是空的）：只放右半邊時排成上面大字的歌、下面小字的註解（.notes）；一般版面看起來和以前一樣
+    // 一首歌（不是空的）：只放右半邊時排成上面大字的歌、下面小字的註解（.notes）；一般版面看起來和以前一樣
     box.classList.add('poem');
+    if (carry) box.classList.add('carry');   // 上一壺的（「再唱」）：觀眾詞不用「最新的一泡」的蜜桃粉
     if (!reduced()) box.classList.add('reveal');
-    box.append(brewsRow(list.length, idx));
+    box.append(brewsRow(list.length, idx, carry));
     const song = c.song;
     const lines = song.lines.slice(0, 4);
-    brushCard(songKey(c), lines);   // 只放右半邊：歌紙上這一首，左上角跟著一句一句寫出來（brushFollow）
+    brushCard(songKey(c), lines);   // 只放右半邊：歌紙上這一首（上一壺的也一樣），左上角跟著一句一句寫出來（brushFollow）
     // 押韻的句子（四句同韻或前二後二）；舊的紀錄沒有 rhymingLines 就照以前標第 1、2、4 句。
     // 前二後二的第 3、4 句是另一組韻，畫綠圈（同手機）
     const rhymeSet = Array.isArray(song.rhymingLines) ? new Set(song.rhymingLines) : null;
     const pairB = song.rhymePattern === 'AABB';
 
     const head = el('header', 'song-head');
-    const seal = el('span', 'seal', `${idx + 1}泡`);
+    const seal = el('span', 'seal', carry ? '再唱' : `${idx + 1}泡`);
     seal.setAttribute('aria-hidden', 'true');
     const titleBox = el('div');
     titleBox.append(el('h2', 'song-title', song.title ? `〈${song.title}〉` : '茶壺裡的新歌'));
-    if (c.at) titleBox.append(el('span', 'song-time', `這壺的第 ${idx + 1} 泡・${latest ? '剛泡好，' : ''}${fmtTime(c.at)}`));
+    if (c.at) titleBox.append(el('span', 'song-time', carry ? `上一壺的第 ${idx + 1} 泡・${fmtTime(c.at)}`
+      : `這壺的第 ${idx + 1} 泡・${latest ? '剛泡好，' : ''}${fmtTime(c.at)}`));
     head.append(seal, titleBox);
     box.append(head);
 
@@ -1567,7 +1534,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     if (notes.childNodes.length) box.append(notes);
     fitSong();
 
-    $('#live').textContent = `${latest ? '剛泡好的相褒歌' : `這壺的第 ${idx + 1} 泡`}${song.title ? '〈' + song.title + '〉' : ''}：` +
+    $('#live').textContent = `${latest ? '剛泡好的相褒歌' : `${carry ? '上一壺' : '這壺'}的第 ${idx + 1} 泡`}${song.title ? '〈' + song.title + '〉' : ''}：` +
       lines.map((l) => l && l.han).filter(Boolean).join('，') + '。';
   }
 
@@ -1585,103 +1552,28 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     }
     if (HALF.on) fitSongWidth(fit);
   }
-  // 只放右半邊：歌區只有半個畫面寬，一句 8、9 個字（或定稿的兩欄）可能比歌區寬：再照寬度等比例縮
+  // 只放右半邊：歌區只有半個畫面寬，一句 8、9 個字可能比歌區寬：再照寬度等比例縮
   function fitSongWidth(fit) {
     const box = $('#song'), area = box.parentElement;
     for (let k = 0; k < 4; k++) {
       const room = area.clientWidth;
-      const need = Math.max(0, ...Array.from(box.querySelectorAll('.cells, .stanzas, .brews'), (n) => n.scrollWidth));
+      const need = Math.max(0, ...Array.from(box.querySelectorAll('.cells, .brews'), (n) => n.scrollWidth));
       if (!room || need <= room) break;
       fit = Math.max(0.45, fit * (room / need) * 0.99);
       box.style.setProperty('--fit', fit.toFixed(3));
     }
   }
 
-  // 這一壺泡過幾泡：最多列最新的 10 泡，前面的用「…」帶過
+  // 這一壺泡過幾泡：最多列最新的 10 泡，前面的用「…」帶過；上一壺的歌（carry）前面先寫「上一壺」
   const BREWS_MAX = 10;
-  function brewsRow(total, idx) {
+  function brewsRow(total, idx, carry) {
     const ol = el('ol', 'brews');
     ol.setAttribute('aria-hidden', 'true');
+    if (carry) ol.append(el('li', 'more', '上一壺'));
     const from = Math.max(0, total - BREWS_MAX);
     if (from > 0) ol.append(el('li', 'more', '…'));
     for (let i = from; i < total; i++) ol.append(el('li', i === idx ? 'on' : null, `第 ${i + 1} 泡`));
     return ol;
-  }
-
-  // 定稿：一場對褒開始的前幾分鐘，放上一壺最後幾泡（照順序），給歌手和大家一起唱
-  function renderFinale(cyc) {
-    const all = potSongs(cyc.start - EVERY_MS);
-    const songs = all.slice(-FINALE_MAX);
-    const key = 'finale:' + cyc.start + ':' + songs.map(songKey).join(',');
-    if (key === shown.songKey) return;
-    shown.songKey = key;
-    shownAt = Date.now();
-    brushCard(key, songs.flatMap((c) => c.song.lines.slice(0, 4)));   // 左上：定稿的幾首一首接一首寫
-    const box = $('#song');
-    box.replaceChildren();
-    box.className = 'song';
-    if (!reduced()) box.classList.add('reveal');
-    const wrap = el('div', 'finale');
-    wrap.append(
-      el('p', 'finale-kicker', '這一場，大家泡出的相褒歌'),
-      el('p', 'finale-sub', `上一壺一共泡了 ${all.length} 泡` + (all.length > songs.length ? `，這裡唱最後 ${songs.length} 泡` : '')),
-    );
-    const cols = songs.length > 2 ? 2 : 1;
-    const grid = el('div', 'stanzas');
-    grid.style.setProperty('--rows', String(Math.ceil(songs.length / cols)));
-    grid.style.setProperty('--fh', songs.length > 2 ? '4.1vh' : songs.length > 1 ? '4.6vh' : '6vh');
-    const spoken = [];
-    songs.forEach((c, i) => {
-      const n = all.length - songs.length + i + 1;
-      const st = el('section', 'stanza');
-      st.style.setProperty('--d', (START + i * 0.45).toFixed(2) + 's');
-      st.append(el('p', 'stanza-label', `第 ${n} 泡` + (c.song.title ? `〈${c.song.title}〉` : '')));
-      const seen = new Set();
-      for (const line of c.song.lines.slice(0, 4)) {
-        const chars = Array.from(String((line && line.han) || '')).filter((ch) => ch.trim());
-        const row = el('p', 'stanza-line');
-        const h = el('span', 'h');
-        let at = 0;
-        for (const m of marksFor(chars, c.wordsUsed, seen)) {
-          if (m.start > at) h.append(document.createTextNode(chars.slice(at, m.start).join('')));
-          h.append(el('span', 'a', chars.slice(m.start, m.start + m.len).join('')));
-          at = m.start + m.len;
-        }
-        if (at < chars.length) h.append(document.createTextNode(chars.slice(at).join('')));
-        row.append(h);
-        if (line && line.tailo) row.append(el('span', 't', line.tailo));
-        st.append(row);
-        spoken.push(chars.join(''));
-      }
-      grid.append(st);
-    });
-    wrap.append(grid);
-    box.append(wrap);
-    fitSong();
-    $('#live').textContent = '這一場大家泡出的相褒歌：' + spoken.join('，') + '。';
-  }
-
-  // 頁首右邊的倒數：下一場對褒還有多久；一場剛開始的那幾分鐘寫「對褒時間」
-  function renderCycle() {
-    const box = $('#cycle');
-    if (!EVERY_MS) {
-      box.hidden = true;
-      return;
-    }
-    const cyc = cycle();
-    let cls = 'cycle', html;
-    if (cyc.live) {
-      cls += ' live';
-      html = cyc.finale ? '對褒時間・一起唱上一壺的歌' : '對褒時間・新的一壺開始泡了';
-    } else {
-      const left = Math.max(0, Math.ceil((cyc.next - cyc.now) / 1000));
-      const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
-      if (left <= 60) cls += ' soon';
-      html = `下一場對褒 <b>${mm}:${ss}</b>`;
-    }
-    box.hidden = false;
-    if (box.className !== cls) box.className = cls;
-    if (box.innerHTML !== html) box.innerHTML = html;
   }
 
   // ---------- 茶壺的形狀（大茶壺不縮放時的座標＝場景的 viewBox 400×280；倒茶時整把壺縮小到左邊） ----------
@@ -1878,8 +1770,10 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function renderPot() {
     const cyc = cycle();
     const n = leafCount(cyc.start);
-    // 只放右半邊：剛泡好的那一泡還沒倒進杯子以前，「已經泡出 N 泡歌」先不算它
-    const brews = potSongs(cyc.start).length - (HALF.on && halfUnpoured() ? 1 : 0);
+    // 只放右半邊：剛泡好的那一泡還沒倒進杯子以前，「已經泡出 N 泡歌」先不算它。
+    // 只扣這一壺的：換壺前寫好、換壺後才到的那首歸上一壺，不在這一壺的數目裡（不然會變成「-1 泡」）
+    const unpoured = HALF.on && halfUnpoured() && Boolean(view.central) && potStartOf(view.central.at) === cyc.start;
+    const brews = Math.max(0, potSongs(cyc.start).length - (unpoured ? 1 : 0));
     const s = strengthOf(n);
     const color = brewColor(s);
     const stage = $('#stage');
@@ -1961,8 +1855,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   }
 
   function renderConjure() {
-    // 放定稿時歌手正在看歌詞：精靈照樣在背後寫（寫好的歸新的一壺），但不蓋住畫面
-    const on = view.generating && !cycle().finale;
+    const on = view.generating;
     if (on === shown.generating) return;
     shown.generating = on;
     $('#conjure').classList.toggle('on', on);
@@ -1975,7 +1868,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // ---------- 只放右半邊（?half=right）：茶壺平常縮在角落，只有精靈寫歌時浮上來蓋住歌紙 ----------
   //   平常（DOCKED）：整塊茶壺縮成頁尾右下角的小徽章（computeDock 量好的 --dock），不蓋到歌；精靈開始寫歌時在角落加熱。
   //   精靈寫歌、寫好了等著倒茶（而且歌紙放夠久了）：浮上來（UP，加熱、攪葉子）→ 寫好了倒茶（pour）→ 倒完縮回角落（dock）、
-  //   歌紙回來，剛倒的那一首一字一字浮現。不再定時浮、新葉子也不讓它浮。放定稿時一律在角落。減少動態：直接換，不縮放。
+  //   歌紙回來，剛倒的那一首一字一字浮現。不再定時浮、新葉子也不讓它浮。減少動態：直接換，不縮放。
   //   歌紙一定放得夠久（HALF_READ_MS）：這段時間精靈寫歌只在右下角貼紙條、角落的茶壺加熱
   const half = {
     up: false, upAt: 0, downAt: Date.now(), gen: false, held: false, timer: 0,
@@ -1991,15 +1884,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   }
   function renderHalf() {
     const now = Date.now();
-    const finale = cycle().finale;
     // 跟著畫面上的「寫歌中」（renderConjure 設的），不直接看 view.generating：寫好以後還要再問一次伺服器，
     // 那段時間 view.generating 已經是 false、新歌還沒放上去，直接看它的話茶壺會先縮回去、再浮上來倒茶
     const gen = shown.generating;
     half.gen = gen;
     if (half.dock && !half.up) half.dock = false;
-    if (finale) half.downAt = now;              // 定稿放完才開始算歌紙放多久
     const readUntil = halfReadUntil();
-    const want = halfWant({ finale, up: half.up, dock: half.dock, gen, pour: half.pour, pourWait: half.pourWait, now, readUntil });
+    const want = halfWant({ up: half.up, dock: half.dock, gen, pour: half.pour, pourWait: half.pourWait, now, readUntil });
     if (want !== half.up) {
       half.up = want;
       $('#stage').classList.toggle('pot-up', want);
@@ -2611,17 +2502,17 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // ---------- 左邊的葉子、毛筆字（js/stage-leaves.js、js/stage-brush.js；只放右半邊時才動，示範模式也有） ----------
   // 影片底下到畫面底：觀眾送的詞（新 → 舊最多 40 個，GET /api/central 列出來的；伺服器那邊審過、晚 15 秒才列出來）
   // 一個詞一片葉子，新來的從底下吐出來，漂著、互相彈開；工作人員拿掉的詞淡掉；超過 40 個時最舊的淡掉（LEAF_SCOPE 見下面）。
-  // 影片那一塊的左上角：歌紙上放的是哪一首，就一句一句用毛筆寫那一首（bcard；剛泡好的、輪流放之前的、換版面重新浮現的、定稿的幾首）。
+  // 影片那一塊的左上角：歌紙上放的是哪一首，就一句一句用毛筆寫那一首（bcard；剛泡好的、輪流放之前的、新的一壺還沒有歌時上一壺的、換版面重新浮現的）。
   // 寫的時候歌紙不輪換（rotate 等它）；寫完了這一壺有兩首以上就換下一首，只有一首就休息 10 秒再寫（SB.plan，brushFollow 每 0.5 秒問）。
   // 換成全螢幕、分頁看不到時馬上收掉，回來 1 秒後從斷掉的那一句接著寫；影片那一塊變大變小時正在寫的那一句跟著縮放（stage-brush 自己看）。
   // 字的大小：後台「左上毛筆字大小」（BroadcastChannel 的 brush）或投影幕上按 [ ]（- =），記在這台的 localStorage（SB.SIZE_KEY）。
   // 兩個都包在 try 裡：出任何事都不拖垮投影幕（最差是左下沒有葉子、左上不寫字）
-  // 'all'：最新的 40 個詞，不分壺（換壺、放定稿時葉子照樣留著，越送越擠）；'pot'：只放這一壺（一場 20 分鐘）的詞，換壺時一起淡掉、從頭來
+  // 'all'：最新的 40 個詞，不分壺（換壺時葉子照樣留著，越送越擠）；'pot'：只放這一壺（每 20 分鐘換一壺）的詞，換壺時一起淡掉、從頭來
   const LEAF_SCOPE = 'all';
   const SL = window.XB && window.XB.stageLeaves;
   const SB = window.XB && window.XB.stageBrush;
   let leaves = null, brush = null, brushSize = 1, following = false;
-  const bcard = { key: null, lines: null };   // 歌紙上現在放的那一首（定稿時是那幾首）：毛筆字跟著它
+  const bcard = { key: null, lines: null };   // 歌紙上現在放的那一首：毛筆字跟著它
   function leftInit() {
     try {
       if (SL) leaves = SL.create($('#leafbed'), { reduced });
@@ -2658,19 +2549,18 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       if (brush) brush.stop();   // 換回右半邊時從斷掉的那一句接著寫
     } catch (e) { /* 收不掉也不影響右邊 */ }
   }
-  // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、歌紙上還是這一首（放定稿、撤下、換下一首時就停）
+  // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、歌紙上還是這一首（撤下、換下一首時就停）
   function brushKeep(key) {
     return HALF.on && !document.hidden && key === bcard.key;
   }
-  // 歌紙換了（renderSong、renderFinale）：記下來，brushFollow 照它寫
+  // 歌紙換了（renderSong）：記下來，brushFollow 照它寫
   function brushCard(key, lines) {
     bcard.key = key;
     bcard.lines = key && Array.isArray(lines) ? lines : null;
   }
-  // 歌紙上這一壺還能不能換下一首（和 rotate 的條件一樣：不是放定稿、精靈沒在寫、沒有等著倒茶的、有兩首以上）
+  // 歌紙上還能不能換下一首（和 rotate 的條件一樣：精靈沒在寫、沒有等著倒茶的、歌紙輪流的歌（cardSongs）有兩首以上）
   function brushCanRotate() {
-    const cyc = cycle();
-    return !cyc.finale && !view.generating && !half.held && potSongs(cyc.start).length >= 2;
+    return !view.generating && !half.held && cardSongs(cycle()).list.length >= 2;
   }
   // 左上該做什麼（SB.plan）：寫歌紙上那一首、休息、或讓歌紙換下一首。render 和右半邊的 500 ms 計時都會叫
   function brushFollow() {
@@ -2705,7 +2595,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function brushNext() {
     try {
       if (!brushCanRotate()) return;
-      const list = potSongs(cycle().start);
+      const list = cardSongs(cycle()).list;
       const c = list[list.length - 1 - ((view.showIdx + 1) % list.length)];
       if (!c || songKey(c) === nextFetched) return;
       nextFetched = songKey(c);
@@ -2892,17 +2782,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 等字型載好再放第一首（不然浮現到一半會換字型）
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsReady, wait(2500)]).then(tick);
-  // 每秒更新倒數；換了一壺、或定稿開始／結束，整個畫面重畫（新的一壺從最新的一泡看起）
-  let cycleSig = '';
+  // 每秒看一次：換了一壺就整個畫面重畫（葉子數、茶色、第幾泡從頭算；歌紙從最新的一泡看起（renderSong 看到換壺就歸零），
+  // 新的一壺還沒有歌就放上一壺的）
+  let potSig = null;
   setInterval(() => {
-    const c = cycle();
-    const sig = c.start + ':' + c.finale;
-    if (sig === cycleSig) {
-      renderCycle();
-      return;
-    }
-    if (cycleSig) view.showIdx = 0;
-    cycleSig = sig;
+    const start = cycle().start;
+    if (start === potSig) return;
+    potSig = start;
     render();
   }, 1000);
 })();

@@ -102,7 +102,7 @@ test('手機上的選項與茶葉建議都不會被擋（A–E 全部題目的�
   for (const q of sq.QUESTIONS) for (const c of q.chips) labels.add(c.label);
   assert.ok(labels.size > 50);
   for (const l of labels) assert.equal(visitor(l), null, l);
-  for (const f of ['meet.html', 'spirit.html']) {
+  for (const f of ['meet.html']) {
     const m = /const LEAF_IDEAS = \[([^\]]*)\]/.exec(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (!m) continue;
     for (const w of m[1].match(/'[^']*'/g) || []) assert.equal(visitor(w.slice(1, -1)), null, `${f}：${w}`);

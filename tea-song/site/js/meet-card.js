@@ -37,7 +37,7 @@
   const node = typeof module !== 'undefined' && module.exports;
 
   const TITLE = '茶園相褒';                 // meet.html 的 <title> 與首頁標題
-  const FOOTER = '聽！來自坪林的聲音';      // 展覽的名字（quiz.html 的 <title>、demo.html 的標題）
+  const FOOTER = '聽！來自坪林的聲音';      // 展覽的名字（原本也是測驗頁、demo 頁的標題；那兩頁 2026-12-04 拿掉了）
   const NAME = { 哥: '採茶阿哥', 妹: '採茶阿妹' };
 
   // 顏色：和每一頁 :root 的名字、數值相同

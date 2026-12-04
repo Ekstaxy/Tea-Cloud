@@ -25,7 +25,7 @@
   - `blend=all` 時，每個素材詞：`used` 裡要有它，而且它的 `tw` 要真的出現在四句漢字裡，否則錯誤「『X』沒有用進歌裡」。
   - 照抄檢查依開關。
 - `api/lab.js` 加 action `free`（NDJSON 串流，事件與 trace 同 `generate`），最後回傳結果＋逐句分析＋「融入報告」：每個素材詞是否用到、用成什麼、在第幾句，以及用上的比例。
-- 另一個代理正在改 `lib/spirit/compose.js`、`check.js`、`prompt.js`、`api/spirit.js` 並新增中央詞庫的檔案：這些檔案只讀，不要改。如果真的需要 check.js 多一個匯出，只能新增，而且要先重新讀檔。
+- 另一個代理正在改 `lib/spirit/compose.js`、`check.js`、`prompt.js`、`api/spirit.js`（2026-12-04 拿掉了）並新增中央詞庫的檔案：這些檔案只讀，不要改。如果真的需要 check.js 多一個匯出，只能新增，而且要先重新讀檔。
 
 ## 畫面（`lab.html` 第四個分頁「自由實驗」）
 

@@ -1,20 +1,14 @@
 .claude
 research
 test
-dev
 site
-dev.html
-dev-quiz.html
 node_modules
 
 .env*
 tools/samples-out
 tools/judge
-dev-spirit.html
 dev-stage.html
-dev-duet.html
 dev-meet.html
-dev-demo.html
 dev-admin.html
 lab.html
 api/lab.js
@@ -33,3 +27,6 @@ tools/dump-prompts.js
 *.MP4
 *.m4v
 *.webm
+
+# 本機的紀錄檔不上傳
+*.log

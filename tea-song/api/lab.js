@@ -44,7 +44,7 @@ const labFree = require('../lib/spirit/lab-free.js');
 const labRules = require('../lib/spirit/lab-rules.js');
 
 const MAX_BODY = 64 * 1024;
-// 和 api/spirit.js 一樣的時間預算（正式版函式 120 秒、留 10 秒送錯誤）
+// 和正式版（api/duet.js、api/central.js）一樣的時間預算（正式版函式 120 秒、留 10 秒送錯誤）
 const TIME_BUDGET_MS = 110000;
 // 自由實驗只在本機跑、最多修正 3 次，給寬一點
 const FREE_BUDGET_MS = 300000;
@@ -369,7 +369,7 @@ function errorText(info, maxRepairs) {
 }
 
 /**
- * 這組答案在手機上會不會被擋（api/spirit.js 在呼叫模型前用同一個 answerProblem 擋）→ null 或
+ * 這組答案在手機上會不會被擋（手機遊戲的 api/duet.js 在呼叫模型前用同一個 answerProblem 擋；原本的 api/spirit.js 也是）→ null 或
  * { code, question, max?, message }。實驗室不擋，只標出來
  */
 function visitorOf(raw, env) {

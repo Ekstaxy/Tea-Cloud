@@ -53,7 +53,7 @@ const CASES = {
   '組合用的聲調符號': mine('妹', { lines: MARKS }),
   '什麼都沒有的最小字卡': { role: '妹', n: 2, label: '你唱的', said: '', lines: DEMO.lines, rhymingLines: [2, 4], translation: '', prev: null },
 };
-// 14 首開場老歌也當成「你唱的」排一次（最長一句 9 個字；有一句台羅和字數對不上）
+// 開場老歌也當成「你唱的」排一次（每一句七個字；〈挽茶一欉過一欉〉的「下昏」念一個音節，這裡沒有 join，那一句是整行台羅）
 for (const o of OPENERS) {
   CASES['老歌 ' + o.id] = card.fromStanza({ n: 2, role: o.role, label: '你唱的', said: '你的回答：忙碌・學生・風', lines: o.lines, translation: o.translation + '。', rhymingLines: [1, 2, 3, 4] }, OPENERS[0]);
 }
@@ -151,7 +151,9 @@ test('模組：Node 載得進來，掛在 XB.meetCard；沒有「AI」的字樣'
   // 檔名與標題和頁面一致
   const page = fs.readFileSync(path.join(ROOT, 'meet.html'), 'utf8');
   assert.match(page, new RegExp(`<title>${card.TITLE}</title>`));
-  assert.match(fs.readFileSync(path.join(ROOT, 'quiz.html'), 'utf8'), new RegExp(`<title>${card.FOOTER}</title>`), '頁尾用的是網站自己的名字');
+  // 頁尾用的是展覽的名字（舊的測驗頁 quiz.html 的 <title>；那一頁 2026-12-04 拿掉了），和 meet.html 傳進來的一樣
+  assert.equal(card.FOOTER, '聽！來自坪林的聲音');
+  assert.ok(page.includes(`\nconst CARD_FOOTER = '${card.FOOTER}';`), 'meet.html 的 CARD_FOOTER 和 FOOTER 一樣');
 });
 
 test('公開版：site/js/meet-card.js 如果已經產生，要和 js/meet-card.js 一樣（node tools/build-site.js）', () => {
@@ -280,14 +282,13 @@ test('layout：台羅照這張卡量——放得下就在每個字下面，太�
   const five = card.layout(mine('哥', { lines: FIVE }));
   assert.equal(five.n, 5);
   assert.ok(five.sizes.han > normal.sizes.han && five.sizes.han <= 124);
-  // 台羅和字數對不上的那一句：只有它改成整行台羅，其他句照舊
-  const odd = OPENERS.find((o) => o.lines.some((l) => card.syllables(l.tailo).length !== Array.from(l.han).length));
-  assert.ok(odd, '開場老歌裡有一句台羅和字數對不上');
-  const L = card.layout(card.fromStanza({ n: 2, role: odd.role, label: '你唱的', lines: odd.lines, translation: odd.translation, rhymingLines: [1, 2, 3, 4] }, null));
+  // 台羅和字數對不上的那一句（第 3 句少一個音節，像合音「下昏」念一個音節）：只有它改成整行台羅，其他句照舊
+  const oddLines = DEMO.lines.map((l, i) => (i === 2 ? S(l.han, card.syllables(l.tailo).slice(1).join(' ')) : l));
+  const bad = 3;
+  const L = card.layout(card.fromStanza({ n: 2, role: '妹', label: '你唱的', lines: oddLines, translation: DEMO.translation, rhymingLines: [1, 2, 3, 4] }, null));
   assert.equal(L.mode, 'cells');
-  const bad = odd.lines.findIndex((l) => card.syllables(l.tailo).length !== Array.from(l.han).length) + 1;
   assert.deepEqual(L.rows.filter((r) => r.whole).map((r) => r.line), [bad]);
-  assert.equal(texts(L, 'tailo-line').filter((it) => it.line === bad).map((it) => it.text).join(' '), odd.lines[bad - 1].tailo.normalize('NFC'));
+  assert.equal(texts(L, 'tailo-line').filter((it) => it.line === bad).map((it) => it.text).join(' '), oddLines[bad - 1].tailo.normalize('NFC'));
   assert.equal(texts(L, 'tailo').filter((it) => it.line === bad).length, 0);
 });
 

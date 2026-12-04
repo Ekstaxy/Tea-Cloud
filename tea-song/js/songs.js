@@ -11,11 +11,11 @@
  *            lines: Line[4]（Line = [{ han, tailo }] 共 7 筆）,
  *            rhymeLines: number[]（押韻的行，0-based）,
  *            templates: Slot[][]（預先挖好的空格組；Slot = { line, start, len, rhyme? }）,
- *            quiz: Quiz }（給 quiz.html 測驗用，茶樹不讀）
+ *            quiz: Quiz }（給 quiz.html 測驗用，茶樹不讀；測驗頁 2026-12-04 拿掉了，欄位留著）
  *   Quiz = { persona, tagline（結果頁的稱號與一句話）, desc, why（「為什麼是這首」的兩段範本文字）,
  *            fit:  { mood, together, express, value }（四題各一個最符合的選項 id，答中各得 2 分）,
  *            near: { 題目 id: [選項 id] }（也算符合的選項，答中各得 1 分；可省略） }
- *     選項 id 定義在 js/quiz.js 的 QUESTIONS。新增歌曲時，跑 node test/quiz-balance.js 看每首被選中的比例。
+ *     選項 id 原本定義在 js/quiz.js 的 QUESTIONS（和 test/quiz-balance.js 一起 2026-12-04 拿掉了，要看去翻 git 紀錄）。
  *   Word = { id, input, tw, tailo, chars: [{ han, tailo }], source, createdAt }
  *
  * 台羅採教育部臺灣台語羅馬字拼音（聲調用附加符號、鼻化用 nn、寫 oo）。

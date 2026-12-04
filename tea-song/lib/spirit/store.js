@@ -358,7 +358,7 @@ function createStore(env, opts) {
 
 let shared = null;
 /**
- * 整個執行環境共用的那一份（api/spirit.js、api/word.js、api/central.js 的預設 handler 用）。
+ * 整個執行環境共用的那一份（api/duet.js、api/word.js、api/central.js、api/admin.js 的預設 handler 用）。
  * 記憶體版掛在 globalThis：tools/dev-server.js 每次請求都會重新載入 lib/，掛在這裡 offer 與詞才不會跟著消失。
  */
 function defaultStore(env) {

@@ -9,6 +9,13 @@
       "maxDuration": 120
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/meet",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/admin",

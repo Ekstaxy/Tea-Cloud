@@ -114,7 +114,7 @@ function hashId(s, key) {
  *   - 有 X-Spirit-Device：以手機計（limiter）；沒有：以 IP 計
  *   - 另外同一個 IP 的總量（ipLimiter）
  * 兩個限制都過了才記，被擋下的那次不會吃掉另一邊的額度。
- * 預設值是第二階段的（IP 只有每小時 60 次）；api/spirit.js 會傳入第三階段的 limiter（IP 另有每分鐘 10 次）。
+ * 預設值是第二階段的（IP 只有每小時 60 次）；api/duet.js 會傳入第三階段的 limiter（IP 另有每分鐘 10 次）。
  * 回傳的 admit(req, now) 另外有 admit.peek（只檢查）與 admit.record（只記），給 createGate 當 Upstash 的前置過濾。
  */
 function createAdmission(opts) {
