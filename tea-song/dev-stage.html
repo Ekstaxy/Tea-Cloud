@@ -117,6 +117,8 @@ h1, h2, p { margin: 0; }
 /* 左邊影片上面寫歌的毛筆字（.brush）、影片底下觀眾的葉子（.leafbed）：只在只放右半邊時出現（規則在那一段）；平常不顯示 */
 .brush, .leafbed { display: none; }
 .leafhill { display: none; }
+.qrcard { display: none; }   /* 葉子那一塊右下角給手機掃的 QR code：也只在只放右半邊時出現 */
+@keyframes qr-in { from { transform: scale(0.15); opacity: 0; } }   /* 剛放出來：從右下角長出來 */
 
 /* ---------- 版面 ---------- */
 .stage {
@@ -691,6 +693,23 @@ html.half .leafbed .leaf span {
 }
 /* 吐出來的噴口：一圈赭金色的環，散開、淡掉 */
 html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; border: 3px solid var(--ochre); border-radius: 50%; pointer-events: none; }
+/* 葉子那一塊的右下角：給手機掃的 QR code，連到這個網站的 /meet（js/stage-qr.js 畫、排，主程式的 qrLayout 放）。
+   2026-12-05 使用者（2000×1250、黑 70 %）：「幫我在大概紅圈的位置再補上個 "/meet" 的 qrcode，然後要能縮放大小 葉子碰到一樣會彈走」。
+   一張平的米白紙（--paper），格子是最深的茶褐（--ground-dark），四周留 4 格白邊（投影出來手機才掃得到），底下一行墨色小字；沒有邊、沒有影子。
+   蓋在葉子和茶山上面（z-index 3），葉子碰到它彈開（js/stage-leaves.js 的障礙物）。位置、大小由 JS 給（px）；
+   換大小時 0.4 秒長過去、剛放出來從右下角長出來（擋葉子的長方形一樣快）；減少動態時直接換（最上面那條關掉全部轉場） */
+html.half .qrcard {
+  display: block; position: fixed; left: 0; top: 0; z-index: 3; box-sizing: border-box; overflow: hidden;
+  background: var(--paper); pointer-events: none; transform-origin: 100% 100%;
+  transition: left 0.4s var(--ease-out), top 0.4s var(--ease-out), width 0.4s var(--ease-out), height 0.4s var(--ease-out);
+  animation: qr-in 0.45s var(--ease-out);
+}
+html.half .qrcard .qr-code svg { display: block; width: 100%; height: auto; }
+html.half .qrcard .qr-cap {
+  margin: 0; padding-top: 0.12em; text-align: center; white-space: nowrap; overflow: hidden;
+  font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: 0; color: var(--ink);
+}
+html.half .qrcard.bare .qr-cap { display: none; }
 @media (prefers-reduced-motion: reduce) {
   /* 減少動態：茶壺直接在角落和歌紙的位置之間換（不縮放、不移動），歌紙淡入淡出（蓋過上面全部關掉轉場的那條） */
   html.half .pot-panel, html.half .stage.pot-up .pot-panel { transition: none !important; }
@@ -748,6 +767,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   </svg>
 </div>
 <div class="leafbed" id="leafbed" aria-hidden="true"></div>
+<!-- 葉子那一塊的右下角：給手機掃的 QR code（連到 /meet；格子由 js/stage-qr.js 畫進 #qr-code）；平常不顯示 -->
+<div class="qrcard" id="qrcard" aria-hidden="true" hidden><div class="qr-code" id="qr-code"></div><p class="qr-cap">手機掃一下，來茶園相褒</p></div>
 <p class="film-note" id="film-note" role="status" hidden></p>
 <input type="file" id="film-pick" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
 
@@ -863,6 +884,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
 <script src="js/stage-brush.js"></script>
 <script src="js/stage-leaves.js"></script>
+<script src="js/stage-qr.js"></script>
 <script src="js/stage-video.js"></script>
 <script>
 (function () {
@@ -1079,8 +1101,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   //   rev 一樣 → 詞照伺服器（之後才加進不雅詞名單的詞也會消失）；歌只往前走（同一個 rev 之下歌可能新可能舊）
   //   rev 比較新 → 全部照伺服器：工作人員拿掉的詞跟著消失，就算它是最新的那個；目前的歌被刪掉就不再放它
   // 沒有 rev 的回應（舊版伺服器）照以前：詞看最新的時間、歌看 at。
-  // → { arrived（來了一首更新的歌）, current（這份狀態至少和手上的一樣新，裡面的 recent、pending、generating 可以信） }
+  // 後台「清空重新開始」（伺服器的 reset { at, songsAt, wordsAt }，2026-12-05）：比這台處理過的（resetSeen）新的才處理一次——
+  //   songsAt 比較新 → 撤下的紀錄（dropped）清掉、歌紙從最新的一泡看起，回傳 reset.songsAt（take 再把壺裡那時以前的歌忘掉）
+  //   wordsAt 比較新 → 回傳 reset.wordsAt（take 把葉子數的基準忘掉、左下的葉子整批淡掉）
+  // 伺服器清空時詞庫版本會加一，所以這份回應一定是 current；CDN 的舊快取（沒有這次的 reset）不會走到這裡
+  // → { arrived（來了一首更新的歌）, current（這份狀態至少和手上的一樣新，裡面的 recent、pending、generating 可以信）, reset? }
   let dropped = new Set();   // 後台撤下的歌的 at（伺服器的 dropped）：這台的壺裡也不再放
+  let resetSeen = 0;         // 這台處理過的最後一次「清空重新開始」（伺服器 reset.at）；壺那一段開頭從 localStorage 讀回來
   function apply(data) {
     if (!data || typeof data !== 'object') return { arrived: false, current: false };
     const rev = typeof data.rev === 'number' && isFinite(data.rev) ? data.rev : null;
@@ -1111,16 +1138,29 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       waitUntil = 0;
       arrived = true;
     }
+    let reset = null;
     if (current) {
       // 後台撤下的歌：伺服器給的 dropped 只會變多（最多 100 個），整份換掉就好
       if (Array.isArray(data.dropped)) dropped = new Set(data.dropped.map(toMs).filter((t) => t > 0));
       if (Array.isArray(data.recent)) view.recent = data.recent.map(songOf).filter(Boolean);
       if (Array.isArray(data.pending)) view.pending = data.pending.filter((w) => typeof w === 'string' && w);
+      const r = data.reset;
+      if (r && typeof r === 'object' && toMs(r.at) > resetSeen) {
+        const before = resetSeen;
+        resetSeen = toMs(r.at);
+        reset = {};
+        if (toMs(r.songsAt) > before) {
+          reset.songsAt = toMs(r.songsAt);
+          if (!Array.isArray(data.dropped)) dropped = new Set();   // 伺服器的撤下紀錄也清掉了
+          view.showIdx = 0;
+        }
+        if (toMs(r.wordsAt) > before) reset.wordsAt = toMs(r.wordsAt);
+      }
     }
     // 「這次沒寫成」的提醒：新歌來了，或已經沒有要再試的（沒有待寫的詞，也不是還在等第一首）就收起來
     const retrying = view.pending.length > 0 || (!next && view.total > 0);
     if (arrived || (current && Array.isArray(data.pending) && !retrying)) view.note = '';
-    return { arrived, current };
+    return reset ? { arrived, current, reset } : { arrived, current };
   }
 
   // 輪流清單：最新的一首在前，之後是之前的幾首（去重）
@@ -1141,9 +1181,17 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 伺服器只留最新的 10 首，所以這台把看過的歌照時間收進各自的那一壺，存在 localStorage（重新整理也還在）。
   // 葉子數：伺服器只給最新 40 個詞，所以第一次看到這一壺時記下「累計上傳數 − 壺裡看得到的詞」當基準，之後用累計數相減。
   const POTS_KEY = 'xb:stage:pots';
+  const RESET_KEY = 'xb:stage:reset';   // 這台處理過的最後一次「清空重新開始」（resetSeen；重新整理後同一次不再處理）
   let synced = false;   // 第一次拿到伺服器的狀態以前，累計數還不能信
+  let leafEpoch = 0;    // 左下的葉子「這一批」的記號：後台清掉詞時換成清空的時間，葉子整批慢慢淡掉（stage-leaves 的換壺）
   const potStartOf = (t) => (EVERY_MS ? ANCHOR + Math.floor((t - ANCHOR) / EVERY_MS) * EVERY_MS : 0);
   const pots = loadPots();   // 開壺時間 → { songs: Map(songKey → 歌), base: 葉子數的基準 }
+  if (!DEMO) {
+    try {
+      const n = Number(localStorage.getItem(RESET_KEY));
+      if (isFinite(n) && n > 0) resetSeen = n;
+    } catch (e) { /* 讀不到就當沒處理過：再處理一次也只是把清空以前的歌再拿一次 */ }
+  }
 
   function loadPots() {
     const m = new Map();
@@ -1214,8 +1262,24 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     }
     savePots();
   }
+  // 後台「清空重新開始」（apply 回傳的 reset）：songsAt 以前的歌從每一壺拿掉（之後寫的留著）；清掉了詞就把每一壺葉子數的基準忘掉
+  // （下次照新的累計數重新記，葉子數從 0 算起），左下的葉子整批淡掉。壺本身留著（開壺時間照舊）。記下處理到哪一次
+  function forget(r) {
+    if (r.songsAt) {
+      for (const p of pots.values()) for (const [k, c] of p.songs) if (c.at < r.songsAt) p.songs.delete(k);
+    }
+    if (r.wordsAt) {
+      for (const p of pots.values()) p.base = null;
+      leafEpoch = r.wordsAt;
+    }
+    if (DEMO) return;
+    try {
+      localStorage.setItem(RESET_KEY, String(resetSeen));
+    } catch (e) { /* 存不了：重新整理後再處理一次，結果一樣 */ }
+  }
   function take(data) {
     const got = apply(data);
+    if (got.reset) forget(got.reset);
     syncPots(got.current);
     return got;
   }
@@ -2320,6 +2384,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 同一個瀏覽器的後台用 BroadcastChannel（SV.CHANNEL）調音量、靜音、即時預覽黑色寬度、看這裡的狀態；
   // 預覽只在記憶體裡，不改 HALF.black、不寫 localStorage，後台 SV.PREVIEW_TTL_MS 沒再送就回到存好的寬度。
   //   V：選影片　M：靜音／開聲音　任一鍵或按一下：開聲音（沒被擋就沒事）　[ ]（- =）：左上毛筆字小一點／大一點（在下面「左邊的葉子、毛筆字」）
+  //   , .（< >）：右下 QR code 小一點／大一點　Q：QR code 收起來／放出來（只放右半邊時才有用；在下面「葉子那一塊右下角給手機掃的 QR code」）
   const SV = window.XB && window.XB.stageVideo;
   const BLACK_LOCK = displayOptions(params, null).lock.black;   // 網址有 ?black：這台不跟著後台的預覽變
   let film = null;   // 示範模式、沒有 js/stage-video.js 時一直是 null（下面每個函式都先看它）
@@ -2462,6 +2527,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       lock: BLACK_LOCK, t: v.currentTime || 0, view: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 }, fs: Boolean(document.fullscreenElement),
       saving: film.saving,
       brush: brushSize,   // 左上毛筆字的大小（後台的滑桿照這個）
+      qr: qrSize, qrShow: qrShown,   // 右下 QR code 的大小、要不要顯示（後台的滑桿、勾勾照這個）
       zoom: parseFloat(document.documentElement.style.getPropertyValue('--film-zoom')) || SV.FILM_ZOOM,   // 影片放大幾倍（網址 ?filmzoom；後台那行「影片約 W×H」照這個算）
     });
   }
@@ -2720,6 +2786,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       filmSound(m);
     } else if (m.type === 'brush') {
       brushResize(m.size);   // 後台的「左上毛筆字大小」
+    } else if (m.type === 'qr') {
+      qrSet(m);              // 後台的「QR code 大小」「顯示 QR code」
     } else if (m.type === 'preview') {
       if (!HALF.on || BLACK_LOCK) return filmStatus();
       film.preview = m.black;
@@ -2771,6 +2839,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       const step = e.key === '[' || e.key === '-' ? -1 : e.key === ']' || e.key === '=' ? 1 : 0;
       if (step) brushResize(brushSize + step * SB.BRUSH.sizeStep);
     });
+    qrInit();
   }
   function leftSync() {
     if (!leaves || !synced) return;   // 第一次拿到伺服器的詞以前不排（不然第一批會被當成新來的一片一片吐出來）
@@ -2778,7 +2847,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       const start = cycle().start;
       const words = (LEAF_SCOPE === 'pot' ? potWords(start) : view.words).slice(0, 40);
       const keys = leafKeys(words);
-      leaves.sync(words.map((w, i) => ({ key: keys[i], text: w.han })), { pot: LEAF_SCOPE === 'pot' ? start : 0 });
+      // 'all' 時的「這一壺」是 leafEpoch：後台清掉詞（清空重新開始）時換掉，舊的葉子整批慢慢淡掉
+      leaves.sync(words.map((w, i) => ({ key: keys[i], text: w.han })), { pot: LEAF_SCOPE === 'pot' ? start : leafEpoch });
     } catch (e) { /* 左下照舊 */ }
   }
   function leftStop() {
@@ -2786,6 +2856,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       if (leaves) leaves.reset();
       if (brush) brush.stop();   // 換回右半邊時從斷掉的那一句接著寫
     } catch (e) { /* 收不掉也不影響右邊 */ }
+    qrLayout();                  // 全螢幕：QR code 收起來（換回右半邊時葉子那一塊的 ResizeObserver 再排）
   }
   // 這一首還要不要接著寫（每句開始前問）：還是右半邊、看得到、歌紙上還是這一首（撤下、換下一首時就停）
   function brushKeep(key) {
@@ -2857,6 +2928,72 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       if (brush) brush.setSize(brushSize);
       localStorage.setItem(SB.SIZE_KEY, String(brushSize));
     } catch (e) { /* 只記在這一頁 */ }
+    if (film) filmStatus();
+  }
+
+  // ---------- 葉子那一塊右下角給手機掃的 QR code（js/stage-qr.js；只放右半邊時才有，示範模式也有） ----------
+  // 2026-12-05 使用者：「幫我在大概紅圈的位置再補上個 "/meet" 的 qrcode，然後要能縮放大小 葉子碰到一樣會彈走」
+  // 連到這個網站的 /meet（location.origin + '/meet'：正式站就是 https://tea-song.vercel.app/meet）。照 SQ.cardBox 排在葉子那一塊的右下角
+  // （100 % = 螢幕高的 17 %，最高到葉子那一塊的高減上下的邊），卡的長方形交給葉子當障礙物（leaves.setBlock；收起來、全螢幕時是 null）。
+  // 葉子那一塊變大變小（換黑色寬度、影片高度、視窗大小、換成全螢幕）都重排（ResizeObserver）。
+  // 大小、要不要顯示：後台「QR code 大小」「顯示 QR code」（BroadcastChannel 的 qr）或投影幕上按 , 小一點、. 大一點（< >，一次 5 %，50–200 %）、
+  // Q 收起來／放出來，記在這台的 localStorage（SQ.SIZE_KEY、SQ.SHOW_KEY）。按鍵只在右半邊版面有用（全螢幕看不到卡，按錯了也不會偷偷收起來；後台隨時都調得到）。
+  // 出任何事都不拖垮投影幕（最差是沒有 QR code）
+  const SQ = window.XB && window.XB.stageQr;
+  let qrSize = 1, qrShown = true, qrDrawn = false;
+  function qrInit() {
+    try {
+      qrSize = SQ ? SQ.scaleOf(localStorage.getItem(SQ.SIZE_KEY)) : 1;
+      qrShown = SQ ? SQ.showOf(localStorage.getItem(SQ.SHOW_KEY)) : false;
+    } catch (e) { qrSize = 1; qrShown = Boolean(SQ); }
+    try {
+      if (typeof ResizeObserver === 'function') new ResizeObserver(() => qrLayout()).observe($('#leafbed'));
+      window.addEventListener('resize', qrLayout);
+    } catch (e) { /* 只照開頁時的大小排 */ }
+    // 投影幕上調（後台調不到時的備用）：, 或 < 小一點，. 或 > 大一點（一次 5 %）；Q 收起來／放出來。全螢幕版面看不到卡：不動
+    document.addEventListener('keydown', (e) => {
+      if (!SQ || !HALF.on || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.key === 'q' || e.key === 'Q') {
+        if (!e.repeat) qrSet({ show: !qrShown });
+        return;
+      }
+      const step = e.key === ',' || e.key === '<' ? -1 : e.key === '.' || e.key === '>' ? 1 : 0;
+      if (step) qrSet({ size: qrSize + step * SQ.CARD.sizeStep });
+    });
+    qrLayout();
+  }
+  /** 排卡：右半邊、要顯示、葉子那一塊放得下才放；位置是葉子那一塊的座標加上它在畫面上的位置。葉子照同一個長方形彈開 */
+  function qrLayout() {
+    try {
+      const card = $('#qrcard'), bed = $('#leafbed');
+      const box = SQ && HALF.on && qrShown ? SQ.cardBox({ W: bed.clientWidth, H: bed.clientHeight, vh: window.innerHeight, k: qrSize }) : null;
+      if (box && !qrDrawn) {
+        $('#qr-code').innerHTML = SQ.svg(location.origin + '/meet', { ecc: 'M', quiet: 4, paper: '#F4F1EA', ink: '#332C1B' });   // --paper、--ground-dark
+        qrDrawn = true;
+      }
+      card.hidden = !box;
+      if (box) {
+        const r = bed.getBoundingClientRect();
+        card.style.left = (r.left + box.x) + 'px';
+        card.style.top = (r.top + box.y) + 'px';
+        card.style.width = box.w + 'px';
+        card.style.height = box.h + 'px';
+        card.style.fontSize = box.font ? box.font + 'px' : '';
+        card.classList.toggle('bare', !box.font);   // 太小：不放小字，整張都給 QR code
+      }
+      if (leaves) leaves.setBlock(box);
+    } catch (e) { /* 沒有 QR code 也不影響葉子 */ }
+  }
+  /** 大小、要不要顯示（後台、投影幕上按 , . Q）：記在這台，馬上重排，告訴後台 */
+  function qrSet(o) {
+    if (!SQ) return;
+    if (o.size != null) qrSize = SQ.scaleOf(o.size);
+    if (typeof o.show === 'boolean') qrShown = o.show;
+    try {
+      localStorage.setItem(SQ.SIZE_KEY, String(qrSize));
+      localStorage.setItem(SQ.SHOW_KEY, qrShown ? '1' : '0');
+    } catch (e) { /* 只記在這一頁 */ }
+    qrLayout();
     if (film) filmStatus();
   }
 

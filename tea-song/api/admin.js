@@ -5,12 +5,22 @@
  *           add            { words: "茶 霧" | ["茶","霧"] }  給詞（和觀眾的詞走同一條路，每個詞最多 4 個字、一次最多 10 個）
  *           remove_preview { word }                        拿掉之前先看：詞庫幾筆、待寫有沒有、哪些歌用到
  *           remove         { word, dropSong }              拿掉一個詞（所有的；dropSong：用到它的歌一起撤下）
+ *           remove_many_preview { words: [...] }            一次拿掉好幾個詞之前先看（2026-12-05）：每個詞詞庫幾筆、還在等幾筆、
+ *                                                          在不在待寫；哪些歌用到（哪一首、用到哪幾個詞）
+ *           remove_many    { words: [...], dropSong, block } 一次拿掉勾選的詞（最多 50 個，REMOVE_MANY_MAX；每個詞和 remove 一樣，還在等的 15 秒那幾筆
+ *                                                          也一起拿掉、像取消一樣不算進累計數；詞庫版本只加一；讀 1 次＋寫 1 個 MULTI，
+ *                                                          後台紀錄只記數量不記詞）。block（預設 true）：false = 觀眾馬上可以再送這些詞
+ *                                                          （還是擋正在寫的歌；測試用）。回 found：真的在詞庫裡的有幾個
  *           cancel         { word }                        取消觀眾剛送來、還在等（15 秒）的那幾筆：像沒送過一樣；
  *                                                          已經上投影幕了 → 409（要拿掉請用 remove）
  *           drop_song      { at }                          撤下一首（目前這首、輪流的之前幾首，或 archive 裡更早的）
  *           refresh        {}                              馬上寫一首新歌（不管 30 秒與冷卻，但照樣要拿生成鎖）
  *           display        { mode: full|half, black?, pot? } 投影幕版面（pot 照收照存，投影端從 2026-12-03 起不看）
  *           songs          { offset?, limit? }             以往的歌（archive）
+ *           reset          { songs, words, confirm: "清空" } 清空重新開始（2026-12-05）：songs 清掉目前的歌、輪流的、以往的歌；
+ *                                                          words 清掉詞庫、累計數、次數、待寫。至少勾一個；confirm 一定要是工作人員打的「清空」，
+ *                                                          不然 400。先備份（30 天）再清；全部工作人員共用，60 秒內只能清一次（429）；
+ *                                                          投影幕正在寫歌 → 409（寫好再清）
  * 密碼：環境變數 SPIRIT_ADMIN_KEY（8 個字以上、只用英文字母數字和符號；沒設定、太短或有中文等字，後台一律 503，不會變成不用密碼）。
  *   只收 X-Admin-Key 標頭（不收網址、不收 body），先各自 SHA-256 再 timingSafeEqual 比對。
  *   擋猜密碼（同一個 IP；計數放在 Redis，key 是 IP 的 HMAC，另外這個執行個體的記憶體也算一份）：
@@ -35,12 +45,17 @@ const { KEY } = central;
 const MAX_BODY = 4096;
 const MAX_ADD_CHARS = 300;
 const MAX_WORD_CHARS = 20;
+// 後台「拿掉勾選的詞」一次最多幾個：一個詞最多 MAX_WORD_CHARS（20）個字，50 個（UTF-8 每字 3 bytes，加上引號、逗號）最多約 3.3 KB，
+// 放得進 4 KB 的請求（平常的詞一、兩個字，50 個不到 500 bytes）；一個請求只算一次 POST
+const REMOVE_MANY_MAX = 50;
 const KEY_MIN_CHARS = 8;
 const TIME_BUDGET_MS = 110000;   // 同 api/central.js：vercel.json 給函式 120 秒，鎖是 150 秒
 const BAD = { perMinute: 10, perHour: 30 };
 // 帶密碼的請求（對的錯的都算）：後台開著時每 5 秒讀一次（有觀眾的詞在等、寫歌時 2 秒；切到背景 15 秒），加上按鈕；同一個網路兩三台也夠
 const TRIES_PER_MINUTE = 120;
 const REFRESH_GAP_S = 15;         // 「馬上寫一首」：全部工作人員共用，15 秒內只能按一次（Redis，不管哪一台執行個體）
+const RESET_GAP_S = 60;           // 「清空重新開始」：全部工作人員共用，60 秒內只能清一次（兩個人同時按只會清一次）
+const RESET_CONFIRM = '清空';      // 工作人員要在框裡打的字
 const LIMIT = { get: { perMinute: 90, perHour: Infinity }, post: { perMinute: 30, perHour: Infinity } };
 const SONGS_LIMIT = { def: 20, max: 50 };
 const ALLOW = 'GET, POST, OPTIONS';
@@ -62,6 +77,8 @@ const MSG = {
   noneValid: '這些詞都不能用',
   full: `待寫快滿了（留 ${central.STAFF_ROOM_RESERVE} 個空位給觀眾），等投影幕寫掉幾個再送`,
   word: '請給一個要拿掉的詞',
+  words: '請勾要拿掉的詞',
+  wordsMany: `一次最多拿掉 ${REMOVE_MANY_MAX} 個詞，請少勾幾個`,
   cancelLate: '已經上投影幕了，要拿掉請按「拿掉」',
   notFound: '找不到這首歌（可能已經換掉了）',
   failed: '這次沒寫成',
@@ -75,6 +92,10 @@ const MSG = {
     retry: '這次沒寫好，可以再按一次',
     store: '詞庫連不上，請稍後再試',
   },
+  resetParts: '請至少勾一項要清空的',
+  resetConfirm: '請在框裡打「清空」兩個字再按',
+  resetSoon: '剛剛才清空過，等一分鐘再按',
+  resetBusy: '投影幕正在寫歌，寫好再清',
   displayMode: '版面只能是全螢幕或右半邊',
   displayNum: '黑色區塊和茶壺時間要是數字',
 };
@@ -232,6 +253,57 @@ function createHandler(opts) {
     return sendJson(res, 200, { ok: true, word, removed: r.removed, freq: r.freq, inSong: r.inSong, inRecent: r.inRecent, songDropped: r.songDropped, songsLeft: r.songsLeft });
   }
 
+  /**
+   * 一次拿掉好幾個詞：words 要是 1–50 個字串的陣列，每個都和 wordOf 一樣正規化（NFKC、去掉空白）、重複的只算一次。
+   * → { words } | { error: 'words' | 'many' }（有一個不對就整個不收）
+   */
+  function wordsOf(v) {
+    if (!Array.isArray(v.words) || !v.words.length) return { error: 'words' };
+    if (v.words.length > REMOVE_MANY_MAX) return { error: 'many' };
+    const out = [];
+    for (const x of v.words) {
+      const w = typeof x === 'string' ? wordOf({ word: x }) : null;
+      if (!w) return { error: 'words' };
+      if (!out.includes(w)) out.push(w);
+    }
+    return { words: out };
+  }
+  const badWords = (res, got) => sendJson(res, got.error === 'many' ? 413 : 400, { error: got.error === 'many' ? MSG.wordsMany : MSG.words });
+
+  async function removeManyPreview(res, v) {
+    const got = wordsOf(v);
+    if (got.error) return badWords(res, got);
+    try {
+      const r = await central.removeWords(store, got.words, { dryRun: true, pending: true, now: now() });
+      return sendJson(res, 200, { ok: true, words: r.words, entries: r.entries, held: r.held, pending: r.words.filter((w) => w.inPending).map((w) => w.han),
+        inSong: r.inSong, inRecent: r.inRecent, songHits: r.songHits, songs: r.songs, songsLeft: r.songsLeft });
+    } catch (err) {
+      return down(res, 'remove_many_preview', err);
+    }
+  }
+
+  async function removeMany(res, v) {
+    const got = wordsOf(v);
+    if (got.error) return badWords(res, got);
+    if (v.dropSong !== undefined && typeof v.dropSong !== 'boolean') return sendJson(res, 400, { error: MSG.bad });
+    if (v.block !== undefined && typeof v.block !== 'boolean') return sendJson(res, 400, { error: MSG.bad });
+    const dropSong = v.dropSong === true;
+    const block = v.block !== false;
+    const t = now();
+    let r;
+    try {
+      // 後台紀錄和拿掉放在同一個 MULTI（只記數量，不記詞：一次幾十個詞，紀錄那一行也放不下）
+      r = await central.removeWords(store, got.words, { dropSong, block, now: t,
+        log: Object.assign({ act: 'remove_many', n: got.words.length, dropSong, at: t }, block ? {} : { block: false }) });
+    } catch (err) {
+      return down(res, 'remove_many', err);
+    }
+    act('remove_many', { n: got.words.length, removed: r.removed, held: r.held, songsDropped: r.songsDropped });
+    return sendJson(res, 200, { ok: true, words: got.words, n: got.words.length, found: r.words.filter((w) => w.entries > 0).length, block,
+      removed: r.removed, freq: r.freq, held: r.held,
+      songDropped: r.songDropped, songsDropped: r.songsDropped, songsLeft: r.songsLeft });
+  }
+
   async function cancel(res, v) {
     const word = wordOf(v);
     if (!word) return sendJson(res, 400, { error: MSG.word });
@@ -321,15 +393,48 @@ function createHandler(opts) {
     }
   }
 
+  /**
+   * 清空重新開始：先檢查（勾了哪幾項、打了「清空」），再拿全部工作人員共用的 60 秒鎖（SET NX EX 60），
+   * 然後 central.resetCentral（備份 → 一個 MULTI 清掉）。投影幕正在寫歌（409）或 Redis 出錯（503）時放掉 60 秒鎖，馬上可以再按
+   */
+  async function reset(res, v) {
+    for (const k of ['songs', 'words']) if (v[k] !== undefined && typeof v[k] !== 'boolean') return sendJson(res, 400, { error: MSG.bad });
+    if (v.songs !== true && v.words !== true) return sendJson(res, 400, { error: MSG.resetParts });
+    if (typeof v.confirm !== 'string' || v.confirm.trim() !== RESET_CONFIRM) return sendJson(res, 400, { error: MSG.resetConfirm });
+    let gap;
+    try {
+      gap = await store.set(KEY.adminReset, String(now()), { nx: true, ex: RESET_GAP_S });
+    } catch (err) {
+      return down(res, 'reset', err);
+    }
+    if (gap !== 'OK') return sendJson(res, 429, { error: MSG.resetSoon });
+    let r;
+    try {
+      r = await central.resetCentral(store, { songs: v.songs === true, words: v.words === true }, { now });
+    } catch (err) {
+      await store.del(KEY.adminReset).catch(() => {});
+      return down(res, 'reset', err);
+    }
+    if (r.busy) {
+      await store.del(KEY.adminReset).catch(() => {});
+      return sendJson(res, 409, { error: MSG.resetBusy });
+    }
+    act('reset', { songs: r.songs, words: r.words });
+    return sendJson(res, 200, { ok: true, songs: r.songs, words: r.words, n: r.n, backup: r.backup, rev: r.rev, at: r.at });
+  }
+
   const ACTIONS = {
     add: (req, res, v) => add(res, v),
     remove_preview: (req, res, v) => removePreview(res, v),
     remove: (req, res, v) => remove(res, v),
+    remove_many_preview: (req, res, v) => removeManyPreview(res, v),
+    remove_many: (req, res, v) => removeMany(res, v),
     cancel: (req, res, v) => cancel(res, v),
     drop_song: (req, res, v) => dropSong(res, v),
     refresh: (req, res, v, ip) => refresh(req, res, ip),
     display: (req, res, v) => display(res, v),
     songs: (req, res, v) => songs(res, v),
+    reset: (req, res, v) => reset(res, v),
   };
 
   return async function admin(req, res) {
@@ -379,4 +484,4 @@ function createHandler(opts) {
 
 module.exports = createHandler();
 module.exports.createHandler = createHandler;
-module.exports.LIMITS = { BAD, LIMIT, MAX_BODY, MAX_ADD_CHARS, KEY_MIN_CHARS, TRIES_PER_MINUTE, REFRESH_GAP_S };
+module.exports.LIMITS = { BAD, LIMIT, MAX_BODY, REMOVE_MANY_MAX, MAX_ADD_CHARS, KEY_MIN_CHARS, TRIES_PER_MINUTE, REFRESH_GAP_S, RESET_GAP_S };

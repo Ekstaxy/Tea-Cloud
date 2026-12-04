@@ -1492,8 +1492,9 @@ test('store：真的 @upstash/redis（攔下 fetch）送出去的指令：SET �
     assert.deepEqual(state, { central: null, fail: null, total: 0, rev: 0, recent: [], locked: false, words: [], pending: [], held: [] });
     assert.equal(sent.length, 0 + 1, 'GET /api/central 的狀態：一次往返');
     assert.deepEqual(sent.pop(), { path: '/pipeline', body: [
-      // 後台選的投影幕版面（xb:stage:display）與撤下的歌（xb:central:dropped）也在同一個 MGET 裡：還是 3 個指令
-      ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev', 'xb:stage:display', 'xb:central:dropped'],
+      // 後台選的投影幕版面（xb:stage:display）、撤下的歌（xb:central:dropped）與清空重新開始的時間（xb:reset，2026-12-05）
+      // 也在同一個 MGET 裡：還是 3 個指令
+      ['mget', 'xb:central', 'xb:central:fail', 'xb:words:total', 'xb:central:lock', 'xb:central:recent', 'xb:words:rev', 'xb:stage:display', 'xb:central:dropped', 'xb:reset'],
       // 多讀到 80 筆：還在等的觀眾詞很多時，已經上投影幕的詞照樣列得出來（再取最新的 40 個）
       ['lrange', 'xb:words', 0, central.STAGE_WINDOW - 1],
       ['lrange', 'xb:words:pending', 0, 29],
@@ -1955,6 +1956,139 @@ test('投影端茶壺（2026-12-04）：換壺時葉子數、茶色、第幾泡�
   assert.equal(s.leafCount(at(20)), 1);
 });
 
+/** 同 stagePots，另外拿得到 dropped、resetSeen、leafEpoch（後台「清空重新開始」）。storage：假的 localStorage（給了就不是示範模式） */
+function stageReset(everyMin, storage) {
+  const a = STAGE.indexOf('// ---------- 合併伺服器的狀態');
+  const b = STAGE.indexOf('// ---------- 合併到這裡');
+  const c = STAGE.indexOf('// ---------- 一壺一壺的茶');
+  const d = STAGE.indexOf('// ---------- 輪詢');
+  const rotateMax = Number((STAGE.match(/const ROTATE_MAX = (\d+)/) || [])[1]);
+  return new Function('localStorage', `'use strict';
+    const ROTATE_MAX = ${rotateMax}, DEMO = ${storage ? "''" : "'1'"}, ANCHOR = 0;
+    const EVERY_MS = ${everyMin} * 60000;
+    let waitUntil = 1;
+    const view = { central: null, recent: [], showIdx: 0, words: [], pending: [], total: 0, rev: 0, generating: false, note: '' };
+    ${STAGE.slice(a, b)}
+    ${STAGE.slice(c, d)}
+    return { view, take, potSongs, leafCount, cardSongs, dropped: () => dropped, resetSeen: () => resetSeen, leafEpoch: () => leafEpoch };`)(storage || null);
+}
+
+/** 假的 localStorage（只有 getItem、setItem） */
+function fakeStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, map: m };
+}
+
+// 2026-12-05 使用者：「然後看能不能有幫我清掉歷史紀錄的鈕 不然這些都舊的」
+test('投影端：後台清空重新開始（reset）→ 壺裡清空以前的歌、撤下的紀錄、葉子數的基準都忘掉，歌紙變成空的；同一次不再處理；之後寫的歌照常收', () => {
+  const MIN = 60000;
+  const s = stageReset(20);
+  const at = (m) => T0 + m * MIN;
+  const w = (han, m) => ({ han, at: at(m) });
+  // 上一壺兩首、這一壺兩首；撤下過一首；這一壺 5 片葉子（累計 50）
+  const songs = [at(5), at(15), at(21), at(25)].map((t, i) => stageSongAt(t, '句' + i));
+  const words = ['茶', '霧', '山', '雲', '風'].map((h, i) => w(h, 21 + i));
+  s.take(stageState(10, songs[3], words, { recent: [songs[2], songs[1], songs[0]], total: 50, dropped: [at(1)] }));
+  assert.equal(s.potSongs(at(20)).length, 2);
+  assert.equal(s.leafCount(at(20)), 5);
+  assert.deepEqual([...s.dropped()], [at(1)]);
+  assert.equal(s.cardSongs({ start: at(20) }).list.length, 2);
+
+  // 清空（歌和詞）：伺服器的歌、詞、撤下的紀錄都沒了；詞庫版本加一
+  const R = at(26);
+  const reset = { at: R, songsAt: R, wordsAt: R };
+  const got = s.take(stageState(11, null, [], { recent: [], total: 0, reset }));
+  assert.equal(got.current, true);
+  assert.deepEqual(got.reset, { songsAt: R, wordsAt: R });
+  assert.equal(s.resetSeen(), R);
+  assert.equal(s.view.central, null);
+  assert.equal(s.potSongs(at(20)).length, 0, '這一壺的歌忘掉了');
+  assert.equal(s.potSongs(T0).length, 0, '上一壺的也忘掉了（歌紙不會 carry 舊歌）');
+  assert.deepEqual(s.cardSongs({ start: at(20) }), { list: [], carry: false }, '歌紙是空的「新的一壺茶」');
+  assert.equal(s.dropped().size, 0, '撤下的紀錄清掉');
+  assert.equal(s.leafCount(at(20)), 0, '茶壺沒有葉子');
+  assert.equal(s.leafEpoch(), R, '左下的葉子整批淡掉');
+  assert.deepEqual(s.view.words, []);
+
+  // 清空以後：新詞、新歌照常；同一次 reset 不再處理（之後的歌不會被當成舊的拿掉）
+  const fresh = stageSongAt(at(27), '新');
+  const again = s.take(stageState(13, fresh, [w('露', 26.5)], { recent: [], total: 1, reset }));
+  assert.equal(again.reset, undefined, '同一次不再處理');
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(27)]);
+  assert.equal(s.leafCount(at(20)), 1, '葉子從 1 片算');
+  // CDN 的舊快取（清空以前的 rev、還有舊歌）整份不用
+  assert.deepEqual(s.take(stageState(10, songs[3], words, { recent: [songs[2]], total: 50 })), { arrived: false, current: false });
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(27)]);
+
+  // 只清歌：葉子數的基準留著、葉子不淡掉；這次之前的歌拿掉，之後的留著
+  const R2 = at(28);
+  const s2 = s.take(stageState(14, null, [w('露', 26.5)], { recent: [], total: 1, reset: { at: R2, songsAt: R2, wordsAt: R } }));
+  assert.deepEqual(s2.reset, { songsAt: R2 });
+  assert.equal(s.potSongs(at(20)).length, 0);
+  assert.equal(s.leafEpoch(), R, '詞沒清：左下的葉子照舊');
+  assert.equal(s.leafCount(at(20)), 1);
+  // 只清詞：歌留著
+  const song3 = stageSongAt(at(29), '三');
+  s.take(stageState(15, song3, [w('月', 28.5), w('露', 26.5)], { recent: [], total: 2, reset: { at: R2, songsAt: R2, wordsAt: R } }));
+  const R3 = at(30);
+  const s3 = s.take(stageState(16, song3, [], { recent: [], total: 0, reset: { at: R3, songsAt: R2, wordsAt: R3 } }));
+  assert.deepEqual(s3.reset, { wordsAt: R3 });
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(29)], '只清詞：歌留著');
+  assert.equal(s.leafEpoch(), R3);
+  assert.equal(s.leafCount(at(20)), 0);
+});
+
+test('投影端：這台第一次看到的 reset（剛打開、或清空時關著）也照做——清空以前存在 localStorage 的歌拿掉、之後的留著；處理到哪一次記在 localStorage', () => {
+  const MIN = 60000;
+  const s = stageReset(20);
+  const at = (m) => T0 + m * MIN;
+  const before = stageSongAt(at(22), '舊');
+  const after = stageSongAt(at(24), '新');
+  s.take(stageState(3, before, [], { recent: [] }));
+  // 這台沒看到清空的那一刻：下一次拿到的已經是清空後又寫了一首
+  const got = s.take(stageState(9, after, [], { recent: [], reset: { at: at(23), songsAt: at(23), wordsAt: 0 } }));
+  assert.deepEqual(got.reset, { songsAt: at(23) });
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(24)]);
+  // 原始碼：resetSeen 存在 localStorage（xb:stage:reset；示範模式不存），開頁時讀回來；左下的葉子照 leafEpoch 換壺
+  assert.match(STAGE, /const RESET_KEY = 'xb:stage:reset';/);
+  assert.match(STAGE, /localStorage\.setItem\(RESET_KEY, String\(resetSeen\)\)/);
+  assert.match(STAGE, /const n = Number\(localStorage\.getItem\(RESET_KEY\)\);\s*if \(isFinite\(n\) && n > 0\) resetSeen = n;/);
+  assert.match(STAGE, /\{ pot: LEAF_SCOPE === 'pot' \? start : leafEpoch \}/);
+  assert.match(STAGE, /const got = apply\(data\);\s*if \(got\.reset\) forget\(got\.reset\);\s*syncPots\(got\.current\);/);
+  // 舊的回應（沒有 reset）照舊
+  const old = stageReset(20);
+  assert.equal(old.take(stageState(1, null, [], {})).reset, undefined);
+});
+
+test('投影端（2026-12-05 檢查）：重新整理以後（localStorage 裡記著處理過的那次 reset）同一次不再處理——清空以後寫的歌留在壺裡；更新的一次才再清', () => {
+  const MIN = 60000;
+  const at = (m) => T0 + m * MIN;
+  const ls = fakeStorage();
+  const s = stageReset(20, ls);
+  const before = stageSongAt(at(21), '舊');
+  s.take(stageState(3, before, [], { recent: [] }));
+  const R = at(22);
+  const reset = { at: R, songsAt: R, wordsAt: R };
+  s.take(stageState(4, null, [], { recent: [], total: 0, reset }));
+  assert.equal(ls.getItem('xb:stage:reset'), String(R), '處理到哪一次存起來了');
+  const after = stageSongAt(at(23), '新');
+  s.take(stageState(5, after, [], { recent: [], total: 0, reset }));
+  assert.deepEqual(s.potSongs(at(20)).map((c) => c.at), [at(23)]);
+  // 重新整理：從 localStorage 讀回壺和 resetSeen；伺服器照樣帶著同一次 reset
+  const again = stageReset(20, ls);
+  assert.equal(again.resetSeen(), R);
+  assert.deepEqual(again.potSongs(at(20)).map((c) => c.at), [at(23)], '壺從 localStorage 讀回來');
+  const got = again.take(stageState(5, after, [], { recent: [], total: 0, reset }));
+  assert.equal(got.reset, undefined, '同一次不再處理');
+  assert.deepEqual(again.potSongs(at(20)).map((c) => c.at), [at(23)], '清空以後寫的歌還在');
+  // 更新的一次：再清
+  const R2 = at(24);
+  const got2 = again.take(stageState(6, null, [], { recent: [], total: 0, reset: { at: R2, songsAt: R2, wordsAt: R } }));
+  assert.deepEqual(got2.reset, { songsAt: R2 });
+  assert.deepEqual(again.potSongs(at(20)), []);
+  assert.equal(ls.getItem('xb:stage:reset'), String(R2));
+});
+
 /** stage.html 的「茶壺的形狀」那一段（純計算，不碰畫面） */
 function stageGeometry() {
   const a = STAGE.indexOf('// ---------- 茶壺的形狀（');
@@ -2084,8 +2218,9 @@ test('投影端茶壺：倒茶時壺縮到左邊，茶從傾斜的壺嘴流進�
   assert.match(STAGE, /\.pot\.tilted \.pot-tilt \{ transform: rotate\(var\(--tilt\)\); \}/);
   assert.match(STAGE, /\.pot\.tilted \.tea-level \{ transform: rotate\(calc\(var\(--tilt\) \* -1\)\); \}/);
   assert.match(STAGE, /node\.style\.transformOrigin = `\$\{PIVOT\[0\]\}px \$\{PIVOT\[1\]\}px`/, '壺和茶面繞同一點轉');
-  // QR code、頁首的「每一片…」拿掉了；茶杯平常收起來
-  assert.ok(!/qrcode|qr-card|class="lede"/.test(STAGE));
+  // 舊的 QR code（全螢幕版面頁尾那張 .qr-card、從 CDN 載的 qrcode-generator）、頁首的「每一片…」拿掉了；茶杯平常收起來。
+  // 2026-12-05 起只放右半邊時葉子那一塊右下角有新的 QR code（.qrcard、js/stage-qr.js，test/stage-qr-card.test.js），不是這一張
+  assert.ok(!/qrcode-generator|window.qrcode|qr-card|class="lede"/.test(STAGE));
   assert.match(STAGE, /\.cup-wrap \{ opacity: 0;/);
 });
 
@@ -2305,3 +2440,26 @@ test('茶葉：「干」不當「幹」（豆干、干焦、若干、相干收�
   for (const t of ['干', '干你', '幹啦', '屁股', '老二', '內褲', '舔', '騷', '膦', '性感', '咪咪', '哭杯']) assert.equal(central.leafProblem(t), 'blocked', t);
 });
 
+
+test('store：rpush（一次好幾個、放在尾巴）與 expire（記憶體版與 @upstash/redis 送出去的指令；正式環境以外加前綴）——清空重新開始的備份用', async () => {
+  const c = { t: 1000 };
+  const s = createMemoryStore({ now: () => c.t });
+  assert.equal(await s.rpush('l', 'a', 'b'), 2);
+  assert.equal(await s.rpush('l', 'c'), 3);
+  assert.deepEqual(await s.lrange('l', 0, -1), ['a', 'b', 'c']);
+  assert.equal(s.ttl('l'), -1);
+  assert.equal(await s.expire('l', 60), 1);
+  assert.equal(await s.expire('nope', 60), 0);
+  assert.equal(s.ttl('l'), 60);
+  assert.equal(s.ttl('nope'), -2);
+  c.t += 61000;
+  assert.deepEqual(await s.lrange('l', 0, -1), [], '過期了');
+  await withFakeUpstash(async (sent) => {
+    const u = storeLib.createUpstashStore({ KV_REST_API_URL: 'https://kv.example.invalid', KV_REST_API_TOKEN: 'token-not-real', VERCEL_ENV: 'preview' });
+    await u.batch([['rpush', 'xb:backup:1-ab:xb:central:archive', 'x', 'y'], ['expire', 'xb:backup:1-ab:xb:central:archive', 2592000]], { atomic: true });
+    assert.deepEqual(sent.pop(), { path: '/multi-exec', body: [
+      ['rpush', 'preview:xb:backup:1-ab:xb:central:archive', 'x', 'y'],
+      ['expire', 'preview:xb:backup:1-ab:xb:central:archive', 2592000],
+    ] });
+  });
+});

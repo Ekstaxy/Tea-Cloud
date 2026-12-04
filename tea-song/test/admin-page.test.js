@@ -22,7 +22,9 @@ function helpers() {
   assert.ok(a >= 0 && b > a, 'admin.html 要有「後台的小工具」那一段');
   return new Function(`'use strict'; ${PAGE.slice(a, b)}
     return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, dueLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
-      refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText, heldText, pollMs, heldUntilOf };`)();
+      refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText, heldText, pollMs, heldUntilOf,
+      resetWhat, resetReady, resetLabel, resetDone, resetLastText, resetSongsNext,
+      REMOVE_MANY_MAX, pickState, prunePicked, manyLabel, manyCount, manyPreviewText, manyDoneText, ARM_GAP_MS };`)();
 }
 
 test('後台頁面：Artifact 格式（沒有 doctype）、標題、noindex 在 <style> 前面（build-site 搬進 head）', () => {
@@ -309,4 +311,156 @@ test('後台頁面：左上毛筆字大小——50–150 %、一格 5 %，拉了
   assert.ok(note > 0 && note < PAGE.indexOf('id="film-sound"') && note > PAGE.indexOf('影片只存在這台電腦的瀏覽器裡'), '影片的說明在上面、兩個控制在下面');
   // 兩排的按鈕一樣寬：滑桿和 % 對齊
   assert.match(PAGE, /\.film-sound-row \.pill-btn \{ min-width: 7\.5em;/);
+});
+
+// 2026-12-05 使用者：「然後看能不能有幫我清掉歷史紀錄的鈕 不然這些都舊的」
+test('後台小工具：清空重新開始——要勾至少一項、打「清空」才按得下去；按鈕上的字照勾的；清空後的說明（清了什麼、備份留 30 天、找誰救回來）；紀錄與上次清空', () => {
+  const { resetReady, resetLabel, resetDone, resetLastText, logText, resetWhat, refreshResult, resetSongsNext } = helpers();
+  assert.equal(resetReady('清空', true, true), true);
+  assert.equal(resetReady(' 清空 ', false, true), true, '頭尾空白不算');
+  for (const t of ['', '清', '清 空', '清空了', '清除', null]) assert.equal(resetReady(t, true, true), false, String(t));
+  assert.equal(resetReady('清空', false, false), false, '一項都沒勾');
+  assert.deepEqual([resetLabel(true, true), resetLabel(true, false), resetLabel(false, true), resetLabel(false, false)],
+    ['清空歌和詞', '只清空歌', '只清空詞', '先勾要清空的']);
+  const until = new Date(2027, 0, 4, 1, 0).getTime();
+  assert.equal(resetDone({ ok: true, songs: true, words: true, n: { songs: 42, onStage: 10, words: 31, entries: 35, total: 31 }, backup: { id: 'x', until } }),
+    '清空了：42 首歌（其中 10 首在投影幕上）、31 個詞（累計 31 個）。投影幕半分鐘內變成新的一壺茶。清掉的東西先備份了，留 30 天（到 1/4），要救回來請找開發的人。');
+  assert.match(resetDone({ songs: false, words: true, n: { words: 3, total: 4 }, backup: { until } }), /^清空了：3 個詞（累計 4 個）。投影幕的茶壺和左下的葉子半分鐘內變空，歌紙上的歌留著。/);
+  // 2026-12-05 檢查：只清歌、詞庫還在 → 投影幕會馬上用詞庫裡的詞寫一首新的（伺服器的 isDue），不能說「有新的詞才寫」
+  assert.match(resetDone({ songs: true, words: false, n: { songs: 11, onStage: 3 }, backup: { until } }),
+    /^清空了：11 首歌（其中 3 首在投影幕上）。投影幕半分鐘內換成新的一壺茶；詞庫裡還有詞，會馬上用那些詞寫一首新的。/);
+  assert.match(resetDone({ songs: true, words: true, n: { songs: 0, onStage: 0, words: 0, total: 0 }, backup: { until } }), /^清空了：0 首歌、0 個詞/);
+  assert.equal(resetSongsNext(true), '投影幕的歌紙會變成空的「新的一壺茶」，有新的詞才寫下一首。');
+  assert.equal(resetSongsNext(false), '詞庫沒清的話，投影幕會馬上用詞庫裡的詞寫一首新的。');
+  assert.equal(resetWhat(true, false), '歌');
+  assert.equal(logText({ act: 'reset', songs: true, words: true, n: {}, backup: 'b', at: 1 }), '清空重新開始：歌和詞（有備份）');
+  assert.equal(logText({ act: 'reset', songs: false, words: true }), '清空重新開始：詞');
+  const now = new Date(2026, 11, 5, 14, 0).getTime();
+  assert.equal(resetLastText({ at: now - 60000, songsAt: now - 60000, wordsAt: now - 60000 }, now), '上次清空：13:59（歌和詞）');
+  assert.equal(resetLastText({ at: now - 60000, songsAt: 1, wordsAt: now - 60000 }, now), '上次清空：13:59（詞）');
+  assert.equal(resetLastText(null, now), '');
+  assert.equal(refreshResult(409, { error: '寫歌的時候剛好清空重新開始了，這首沒有放上去；可以再按一次', code: 'reset' }).kind, 'err');
+});
+
+test('後台頁面：清空重新開始——放在最下面的紅邊卡片；兩個勾預設都勾；紅色按鈕一開始按不下去，打「清空」才行；送出 reset＋工作人員打的字；清空後重讀、以往的歌也清掉', () => {
+  const card = PAGE.slice(PAGE.indexOf('<section class="card cut-c danger-zone" id="sec-reset"'), PAGE.indexOf('</section>', PAGE.indexOf('id="sec-reset"')));
+  assert.ok(card.length > 100, '有清空重新開始的卡片');
+  assert.match(card, /<h2 id="h-reset">清空重新開始<\/h2>/);
+  assert.match(card, /<input type="checkbox" id="reset-songs" checked>以往的歌和投影幕上的歌<\/label>/);
+  assert.match(card, /<input type="checkbox" id="reset-words" checked>詞庫（觀眾和工作人員給的詞、累計數）<\/label>/);
+  assert.match(card, /<button class="btn red" id="reset-btn" type="button" disabled>/);
+  assert.match(card, /在框裡打「清空」/);
+  assert.match(card, /備份，留 30 天，要救回來請找開發的人/);
+  assert.match(card, /新的一壺茶/, '說投影幕會變成什麼樣子');
+  assert.match(PAGE, /#sec-log \{ order: 7; \} #sec-reset \{ order: 8; \}/, '手機上排在最後');
+  assert.ok(PAGE.indexOf('id="sec-reset"') > PAGE.indexOf('id="sec-log"'), '在紀錄下面');
+  assert.match(PAGE, /\.btn\.red \{ background: var\(--rose\); color: var\(--paper\); \}/);
+  assert.match(PAGE, /resetBtn\.disabled = resetting \|\| !resetReady\(resetConfirm\.value, resetSongs\.checked, resetWords\.checked\);/);
+  assert.match(PAGE, /post\('reset', \{ songs, words, confirm: resetConfirm\.value\.trim\(\) \}, 60000\)/);
+  // 2026-12-05 檢查：清歌那一項的說明照「詞庫」有沒有勾換（只清歌時投影幕會馬上用舊詞寫一首）
+  assert.match(card, /<span id="reset-songs-next">投影幕的歌紙會變成空的「新的一壺茶」，有新的詞才寫下一首。<\/span>/);
+  assert.match(PAGE, /\$\('#reset-songs-next'\)\.textContent = resetSongsNext\(resetWords\.checked\);/);
+  // 框裡按 Enter 不會清空（Mac 的注音、拼音選字的 Enter 也是 Enter，打完「清空」選字就會直接清掉）：只有點紅色按鈕才清
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 清空重新開始 ----------'));
+  assert.ok(!/resetConfirm\.addEventListener\('key/.test(js), '確認框沒有 Enter 送出');
+  assert.ok(!/resetBtn\.click\(\)/.test(js), '不會用程式按紅色按鈕');
+  assert.match(PAGE, /archive = \[\]; archiveOffset = 0; archiveDone = false; history = \[\];/);
+  assert.match(PAGE, /renderLog\(\);\s*renderReset\(\);\s*\}/, '每次讀到狀態都更新「現在」與「上次清空」');
+  assert.ok(!/\bAI\b|阿山/.test(card));
+});
+
+// 2026-12-05 使用者：「然後再幫我詞庫這邊可以同時勾選拿掉或清空方便我做測試」
+test('後台小工具：詞庫一次勾好幾個拿掉——全選的樣子（全勾／部分勾）、按鈕與數量的字、一次最多 50 個；拿掉之前的說明（筆數、還在等的、待寫、哪幾首歌用到）；拿掉後與紀錄只有數量', () => {
+  const { REMOVE_MANY_MAX, pickState, prunePicked, manyLabel, manyCount, manyPreviewText, manyDoneText, logText, ARM_GAP_MS } = helpers();
+  assert.equal(REMOVE_MANY_MAX, require(path.join(ROOT, 'api', 'admin.js')).LIMITS.REMOVE_MANY_MAX, '和伺服器一樣');
+  const listed = ['心', '茶', '霧'];
+  assert.deepEqual(pickState(listed, new Set()), { n: 0, hidden: 0, all: false, some: false });
+  assert.deepEqual(pickState(listed, new Set(['茶'])), { n: 1, hidden: 0, all: false, some: true }, '勾了一部分：indeterminate');
+  assert.deepEqual(pickState(listed, new Set(['心', '茶', '霧'])), { n: 3, hidden: 0, all: true, some: false });
+  assert.deepEqual(pickState(listed, new Set(['心', '被擠到下面'])), { n: 2, hidden: 1, all: false, some: true }, '沒列出來的也算進數量（一起拿掉），「全選」只看列出來的');
+  assert.deepEqual(pickState(listed, new Set(['心', '茶', '霧', '被擠到下面'])), { n: 4, hidden: 1, all: true, some: false });
+  assert.deepEqual(pickState([], new Set()), { n: 0, hidden: 0, all: false, some: false });
+  // 勾著的詞只在離開詞庫時才不勾（2026-12-05 檢查：新的詞進來、換分頁收起來時，最下面的勾不會偷偷不見）
+  const p = new Set(['心', '月娘', '拿掉了']);
+  assert.equal(prunePicked(p, ['新的', '心', '茶', '月娘']), 1);
+  assert.deepEqual([...p], ['心', '月娘']);
+  assert.equal(prunePicked(p, []), 2, '清空了：全部不勾');
+  assert.equal(p.size, 0);
+  assert.equal(manyCount(3, 1), '勾了 3 個（1 個沒列在上面，也會一起拿掉）');
+  assert.equal(manyCount(51, 21), '勾了 51 個（21 個沒列在上面，也會一起拿掉）；一次最多 50 個，先少勾幾個');
+  assert.equal(ARM_GAP_MS, 600);
+  assert.deepEqual([manyLabel(0), manyLabel(3)], ['拿掉勾選的詞', '拿掉勾選的 3 個詞']);
+  assert.deepEqual([manyCount(0), manyCount(2), manyCount(51)], ['還沒勾', '勾了 2 個', '勾了 51 個；一次最多 50 個，先少勾幾個']);
+  assert.deepEqual(manyPreviewText({ entries: 5, held: 1, pending: ['雲', '茶'],
+    words: [{ han: '雲', entries: 3, held: 0, inPending: true }, { han: '茶', entries: 1, held: 1, inPending: true }, { han: '沒有', entries: 0, held: 0, inPending: false }],
+    songHits: [{ where: 'current', title: '透早的茶山', words: ['雲'] }, { where: 'recent', title: '', words: ['雲', '茶'] }] }), [
+    '詞庫裡一共 5 筆。',
+    '「沒有」已經不在詞庫裡（可能剛被拿掉了）。',
+    '「茶」是觀眾剛送來、還沒上投影幕的：一起拿掉，像取消一樣不算進累計數。',
+    '還在待寫：雲、茶（拿掉就不會寫進新歌）。',
+    '目前的歌〈透早的茶山〉用到：雲。',
+    '之前的歌用到：雲、茶。',
+  ]);
+  assert.deepEqual(manyPreviewText({ entries: 1, pending: [], words: [{ han: '心', entries: 1, held: 0, inPending: false }], songHits: [] }),
+    ['詞庫裡一共 1 筆。', '待寫裡沒有這些詞。', '沒有歌用到這些詞。']);
+  assert.equal(manyDoneText({ n: 4, removed: 5, held: 1, songsDropped: 2 }), '拿掉了 4 個詞（共 5 筆，其中 1 筆是還在等的，像取消一樣不算），用到它們的歌撤下了 2 首。投影幕半分鐘內跟著拿掉。');
+  assert.equal(manyDoneText({ n: 2, removed: 2, held: 0, songsDropped: 0 }), '拿掉了 2 個詞（共 2 筆）。投影幕半分鐘內跟著拿掉。');
+  // 別人剛拿掉其中一個：照真的拿掉的算（2026-12-05 檢查：原本寫「拿掉了 2 個詞（共 1 筆）」）
+  assert.equal(manyDoneText({ n: 2, found: 1, removed: 1, held: 0, songsDropped: 0 }), '拿掉了 1 個詞（共 1 筆），另外 1 個已經不在詞庫。投影幕半分鐘內跟著拿掉。');
+  assert.equal(manyDoneText({ n: 2, found: 2, removed: 3, held: 0, songsDropped: 0, block: false }), '拿掉了 2 個詞（共 3 筆）。投影幕半分鐘內跟著拿掉。觀眾馬上可以再送這些詞。');
+  assert.equal(logText({ act: 'remove_many', n: 2, entries: 2, songsDropped: 0, block: false, at: 1 }), '一次拿掉 2 個詞（2 筆），觀眾馬上可以再送');
+  assert.equal(logText({ act: 'remove_many', n: 4, dropSong: true, entries: 5, held: 1, songsDropped: 2, at: 1 }), '一次拿掉 4 個詞（5 筆），用到的歌撤下 2 首');
+  assert.equal(logText({ act: 'remove_many', n: 2, entries: 2, songsDropped: 0, at: 1 }), '一次拿掉 2 個詞（2 筆）');
+});
+
+test('後台頁面：詞庫一次勾好幾個拿掉——詞庫分頁才有勾、全選、數量、紅色按鈕；同一種確認（先查、「用到這些詞的歌一起撤下」預設不勾、一首不剩要按兩次）；一個請求送出；整個清空指到最下面的卡片；單一的「拿掉」還在', () => {
+  const bar = PAGE.slice(PAGE.indexOf('<div class="pick-bar" id="pick-bar" hidden>'), PAGE.indexOf('<div id="words-list"'));
+  assert.ok(bar.length > 50, '有勾選的那一排');
+  assert.match(bar, /<label class="check pick-all"><input type="checkbox" id="pick-all">全選<\/label>/);
+  assert.match(bar, /<span class="count-line" id="pick-count" aria-live="polite"><\/span>/);
+  assert.match(bar, /<button class="btn red" id="pick-remove" type="button" disabled>拿掉勾選的詞<\/button>/);
+  assert.match(bar, /<a href="#sec-reset" id="pick-reset">「清空重新開始」<\/a>/, '整個清空用最下面那張卡片，不在這裡重複');
+  assert.ok(PAGE.indexOf('id="sec-reset"') > 0);
+  // 勾：只有詞庫分頁；全選只選列出來的；部分勾是 indeterminate；超過 50 個按鈕按不下去
+  assert.match(PAGE, /\$\('#pick-bar'\)\.hidden = !\(tab === 'words' && words\.length\);/);
+  assert.match(PAGE, /ul\.append\(wordRow\(String\(i \+ 1\), w\.han, w\.tailo \? el\('span', 'tl', w\.tailo\) : null, tags, w\.heldUntil \|\| 0, true\)\);/);
+  assert.equal((PAGE.match(/wordRow\([^\n]*, true\)\);/g) || []).length, 1, '待寫、最常出現沒有勾');
+  assert.match(PAGE, /all\.indeterminate = s\.some;/);
+  assert.match(PAGE, /btn\.disabled = !s\.n \|\| s\.n > REMOVE_MANY_MAX;/);
+  assert.match(PAGE, /cb\.setAttribute\('aria-label', '勾選「' \+ han \+ '」'\);/);
+  // 確認的對話框：先查、預設不撤歌、一首不剩按兩次；一個請求
+  const dlg = PAGE.slice(PAGE.indexOf('<dialog id="many-dlg"'), PAGE.indexOf('</dialog>', PAGE.indexOf('<dialog id="many-dlg"')));
+  assert.match(dlg, /<label class="check" id="many-drop-wrap" hidden><input type="checkbox" id="many-drop">用到這些詞的歌一起撤下<\/label>/);
+  assert.match(dlg, /<button class="btn danger" id="many-ok" type="button" disabled>/);
+  assert.match(PAGE, /post\('remove_many_preview', \{ words: manyWords \}\)/);
+  assert.match(PAGE, /\$\('#many-drop'\)\.checked = false;/);
+  assert.match(PAGE, /'再按一次：拿掉，歌也全部撤下'/);
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 一次拿掉勾選的詞'), PAGE.indexOf('// ---------- 投影幕版面'));
+  assert.equal((js.match(/post\('remove_many', /g) || []).length, 1, '一次拿掉只送一個請求');
+  assert.match(js, /post\('remove_many', \{ words, dropSong, block \}\)/);
+  // 兩小時內觀眾再送也不收：預設勾著（和拿掉一個詞一樣），測試時可以不勾；說「清空重新開始」不會解開
+  assert.match(dlg, /<label class="check" id="many-block-wrap"><input type="checkbox" id="many-block" checked>兩小時內觀眾再送這些詞也不收<\/label>/);
+  assert.match(dlg, /「清空重新開始」不會解開這兩小時/);
+  assert.match(js, /\$\('#many-block'\)\.checked = true;/);
+  assert.match(PAGE, /兩小時內觀眾再送這個詞也不收/, '拿掉一個詞的確認也說');
+  // 「再按一次」：連點兩下的第二下不算（兩個對話框都是）
+  assert.match(js, /if \(manyArmed && Date\.now\(\) - manyArmed < ARM_GAP_MS\) return;/);
+  assert.match(PAGE, /if \(removeArmed && Date\.now\(\) - removeArmed < ARM_GAP_MS\) return;/);
+  // 勾著的詞：離開詞庫才不勾；拿掉的是詞庫裡勾著的全部（照詞庫的順序），不只列出來的
+  assert.match(PAGE, /prunePicked\(picked, words\.map\(\(w\) => w\.han\)\);/);
+  assert.ok(!/if \(!listedWords\.includes\(h\)\) picked\.delete\(h\)/.test(PAGE));
+  assert.match(js, /manyWords = \(\(state && state\.words\) \|\| \[\]\)\.map\(\(w\) => w\.han\)\.filter\(\(h\) => picked\.has\(h\)\);/);
+  assert.match(PAGE, /if \(on\) for \(const h of listedWords\) picked\.add\(h\);\s*else picked\.clear\(\);/);
+  // 按著清單（還沒放開）時讀到新狀態：放開再重畫，不會勾到被往下推的隔壁那個詞
+  assert.match(PAGE, /\$\('#words-list'\)\.addEventListener\('pointerdown', \(\) => \{ listHeld = true; \}\);/);
+  assert.match(PAGE, /if \(listHeld\) listLate = true; else renderWords\(\);/);
+  assert.match(PAGE, /document\.addEventListener\('pointerup', listRelease, true\);/);
+  assert.ok(!/for \([^)]*\) [^\n]*post\(/.test(js), '不會一個詞送一次');
+  // 單一的「拿掉」照舊
+  assert.match(PAGE, /post\('remove', \{ word: han, dropSong \}\)/);
+  assert.match(PAGE, /b\.addEventListener\('click', \(\) => openRemove\(han\)\);/);
+  // 手機：勾、按鈕可以換行，不會橫向捲動
+  assert.match(PAGE, /\.pick-bar \{ display: flex; flex-wrap: wrap;/);
+  assert.match(PAGE, /#sec-reset \{ scroll-margin-top: 72px; \}/, '點連結跳過去時標題不會被上面的狀態列蓋住');
+  assert.ok(!/\bAI\b|阿山/.test(bar + dlg));
 });

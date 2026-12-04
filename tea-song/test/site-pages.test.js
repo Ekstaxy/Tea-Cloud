@@ -52,7 +52,7 @@ test('build-site：只包 meet、stage、admin 三頁（加上它們載入的 js
     const js = fs.readdirSync(path.join(tmp, 'site', 'js')).sort();
     const loaded = new Set(KEPT.flatMap((f) => [...read(f).matchAll(/<script[^>]*\ssrc="js\/([^"]+\.js)"/g)].map((m) => m[1])));
     assert.deepEqual(js, [...loaded].sort());
-    assert.deepEqual(js, ['meet-card.js', 'meet-openers.js', 'meet.js', 'spirit-questions.js', 'stage-brush.js', 'stage-leaves.js', 'stage-video.js']);
+    assert.deepEqual(js, ['meet-card.js', 'meet-openers.js', 'meet.js', 'spirit-questions.js', 'stage-brush.js', 'stage-leaves.js', 'stage-qr.js', 'stage-video.js']);
     for (const f of [...REMOVED_JS, 'dict.js', 'tailo.js', 'songs.js']) assert.ok(!js.includes(f), f);
     for (const f of js) assert.equal(fs.readFileSync(path.join(tmp, 'site', 'js', f), 'utf8'), read('js/' + f), f);
     for (const f of ['dev-meet.html', 'dev-stage.html', 'dev-admin.html']) assert.ok(fs.existsSync(path.join(tmp, f)), f);

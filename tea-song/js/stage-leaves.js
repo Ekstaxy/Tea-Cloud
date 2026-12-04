@@ -11,6 +11,13 @@
  *     變大 0.35 → 1.12 → 1.0，噴口一圈赭金色的環。
  *   一次來好幾個詞：排隊，每 clamp(20 秒 / 排隊數, 0.7, 2.5) 秒吐一片。拿掉的詞縮小淡掉；換一壺時舊葉子在 4 秒內一片一片淡掉。
  *   第一次（開頁、剛換成右半邊）：直接排好（不吐），一片一片淡入。減少動態：不動、不吐，直接排好；變了就重新排。
+ *   障礙物（2026-12-05 使用者：「幫我在大概紅圈的位置再補上個 "/meet" 的 qrcode，然後要能縮放大小 葉子碰到一樣會彈走」）：
+ *     右下角那張 QR code 的卡（stage.html 照 js/stage-qr.js 的 cardBox 排好，setBlock 交過來，這一塊的座標）。葉子碰到它和碰到邊一樣彈開
+ *     （碰邊用的框、彈性 0.90），每一小步走完都推乾淨（不會停在卡上）；從底下吐出來的不從它底下吐。卡變大、剛放出來時，擋葉子的長方形
+ *     照卡的 CSS 一樣的時間、一樣的曲線長到新的大小（blockMoveS 0.4 秒；剛放出來 blockInS 0.45 秒、從右下角 0.15 倍長出來），
+ *     蓋到的葉子被邊推著滑出來：一秒最多推 blockPushV（600 px × u），一下推不完的那幾步可以暫時有一點在卡底下（卡畫在葉子上面），不跳。
+ *     （2026-12-05 檢查：卡上面那條縫放不下葉子時，原本一步就把葉子往左推 260–290 px，看起來是瞬間移動。）
+ *     推的方向挑疊得最少、而且那一邊放得下這片葉子的那一邊。排位置、算擠不擠都扣掉卡的面積。卡收起來（null）就沒有障礙物。
  *
  * 純計算（Node 也能跑，test/stage-leaves.test.js）：
  *   zoneUnit(W, H)            → u（1 = 960×540 那麼大的一塊）
@@ -19,8 +26,15 @@
  *   capCount(W, H, ns, h0)    → 放得下幾片（最多 40；縮到 0.66 還太擠就少放最舊的）
  *   capsuleHit(p, q)          → null 或 { nx, ny, depth }（法線從 q 指向 p）
  *   wallHit(b, W, H, e, open) → 有沒有碰到邊（會改 b 的位置、速度）
+ *   blockOf(rect)             → { x0, y0, x1, y1 } 或 null（rect = { x, y, w, h }，cardBox 的格式）
+ *   blockHit(b, k, W, H, e, maxPush) → 有沒有碰到障礙物 k（會改 b 的位置、速度；maxPush：這一步最多推幾 px，沒給 = 一次推乾淨）
+ *   aimBlock(w, k, instant)   → 障礙物換成 k（{ x0, y0, x1, y1 } 或 null）：instant 直接換，不然 step 裡照卡的 CSS 長過去
+ *   easeOut(p)                → stage.html 的 --ease-out（cubic-bezier(0.2, 0.75, 0.25, 1)）在 p（0–1）的值
+ *   overlapOf(b, k)           → 葉子的碰邊框和障礙物疊到多少（px，0 = 沒疊到；測試用）
+ *   spawnX(W, k, half, r)     → 從底下吐葉子的 x（底下中間一帶，避開障礙物；r 是 0–1 的亂數）
+ *   freeArea(w)               → 這一塊扣掉障礙物的面積
  *   makeWorld / addBody / step(world, dt, rnd) / settle(world, steps) / emitInterval(queued) / hashOf(key)
- * 瀏覽器：create(container, deps) → { sync(list, opt), reset(), relayout(), count() }
+ * 瀏覽器：create(container, deps) → { sync(list, opt), reset(), relayout(), setBlock(rect), count() }
  *   list = [{ key, text }]（新 → 舊），opt = { pot }（換一壺時舊的一起淡掉）；deps = { reduced, rnd }
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入（root.XB.stageLeaves），Node 以 require 載入。
@@ -53,6 +67,9 @@
     fadeS: 0.6, potFadeS: 4, fadeInS: 0.6, fadeInStep: 0.03,
     freshS: 20,          // 剛吐出來的蜜桃粉放多久
     settleSteps: 300, relaxSteps: 60,
+    // 障礙物（QR code 的卡）換大小：和 stage.html .qrcard 一樣——換大小 0.4 秒（transition），剛放出來 0.45 秒、從 0.15 倍長出來（qr-in），曲線都是 --ease-out
+    blockMoveS: 0.4, blockInS: 0.45, blockInScale: 0.15,
+    blockPushV: 600,     // 卡長大蓋到的葉子：一秒最多推出去 600 px（乘 u；一小步 = 600·u·dt），慢慢滑出來，不一下跳走
   };
   const LEAF_BODY = 'M14 74 C 48 22 128 4 212 22 C 184 96 104 130 24 86 Z';
   const LEAF_STEM = 'M24 86 q -10 2 -20 12';
@@ -134,6 +151,109 @@
     return hit;
   }
 
+  /** 障礙物：{ x, y, w, h }（cardBox）→ { x0, y0, x1, y1 }；沒有、壞掉 → null */
+  function blockOf(r) {
+    if (!r || typeof r !== 'object') return null;
+    const x = Number(r.x), y = Number(r.y), w = Number(r.w), h = Number(r.h);
+    if (![x, y, w, h].every(isFinite) || !(w > 0) || !(h > 0)) return null;
+    return { x0: x, y0: y, x1: x + w, y1: y + h };
+  }
+  /** 葉子的碰邊框（和碰邊一樣：中心 ± hx、hy）和障礙物疊到多少：四個方向推出去要推的距離裡最短的，沒疊到 → 0 */
+  function overlapOf(b, k) {
+    if (!k) return 0;
+    const l = b.x + b.hx - k.x0, r = k.x1 - (b.x - b.hx), t = b.y + b.hy - k.y0, d = k.y1 - (b.y - b.hy);
+    return l > 0 && r > 0 && t > 0 && d > 0 ? Math.min(l, r, t, d) : 0;
+  }
+  /**
+   * 碰到障礙物 k（{ x0, y0, x1, y1 }）：和碰邊一樣，推回去、往那一邊的速度反過來乘 e。
+   * 推的方向：四邊裡要推得最少、而且那一邊和這一塊的邊之間放得下這片葉子的（卡貼著右下角，右邊、底下那條縫放不下，就往左或往上）；
+   * → 有沒有碰到
+   */
+  function blockHit(b, k, W, H, e, maxPush) {
+    if (!k) return false;
+    const er = e == null ? PARAMS.eWall : e;
+    const l = b.x + b.hx - k.x0, r = k.x1 - (b.x - b.hx), t = b.y + b.hy - k.y0, d = k.y1 - (b.y - b.hy);
+    if (!(l > 0 && r > 0 && t > 0 && d > 0)) return false;
+    const sides = [
+      { depth: l, nx: -1, ny: 0, room: k.x0 >= 2 * b.hx },
+      { depth: r, nx: 1, ny: 0, room: W - k.x1 >= 2 * b.hx },
+      { depth: t, nx: 0, ny: -1, room: k.y0 >= 2 * b.hy },
+      { depth: d, nx: 0, ny: 1, room: H - k.y1 >= 2 * b.hy },
+    ];
+    const ok = sides.filter((s) => s.room);
+    const pick = (ok.length ? ok : sides.slice(0, 1).concat(sides.slice(2, 3))).reduce((a, s) => (s.depth < a.depth ? s : a));
+    // 平常碰到只疊一點點，一次推乾淨；卡長大蓋到很深時一步只推 maxPush（滑出來，不一下跳走）
+    const push = maxPush > 0 ? Math.min(pick.depth, maxPush) : pick.depth;
+    b.x += pick.nx * push;
+    b.y += pick.ny * push;
+    if (pick.nx && b.vx * pick.nx < 0) b.vx = -b.vx * er;
+    if (pick.ny && b.vy * pick.ny < 0) b.vy = -b.vy * er;
+    return true;
+  }
+  /**
+   * 從底下吐葉子的 x：底下中間一帶（W 的 25–75 %），避開障礙物正下方（左右再各讓 half，葉子一半的寬）；
+   * 中間一帶整段都被擋住時，挑障礙物旁邊放得下的地方（左邊優先）
+   */
+  function spawnX(W, k, half, r) {
+    const lo = W * 0.25, hi = W * 0.75;
+    const x = lo + (hi - lo) * r;
+    if (!k) return x;
+    const a = k.x0 - half, c = k.x1 + half;
+    if (x <= a || x >= c) return x;
+    const left = Math.max(0, Math.min(hi, a) - lo), right = Math.max(0, hi - Math.max(lo, c));
+    if (left + right > 0) {
+      const s = r * (left + right);
+      return s <= left && left > 0 ? lo + s : Math.max(lo, c) + Math.min(right, s - left);
+    }
+    if (a >= half) return a;
+    if (c <= W - half) return c;
+    return half;
+  }
+
+  /** stage.html 的 --ease-out：cubic-bezier(0.2, 0.75, 0.25, 1)，p（0–1，時間）→ 走了多少（0–1） */
+  function easeOut(p) {
+    p = clamp(Number(p) || 0, 0, 1);
+    if (p === 0 || p === 1) return p;
+    const bz = (a, b, s) => 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s;
+    let lo = 0, hi = 1, s = p;
+    for (let i = 0; i < 24; i++) {
+      s = (lo + hi) / 2;
+      if (bz(0.2, 0.25, s) < p) lo = s; else hi = s;
+    }
+    return bz(0.75, 1, s);
+  }
+  /**
+   * 障礙物換成 k：instant（排位置、減少動態、量到新的大小）直接換；不然 step 裡照卡的 CSS 長過去：
+   * 從現在的樣子 blockMoveS 秒到新的大小；剛放出來（原本沒有）從右下角 blockInScale 倍、blockInS 秒長出來。曲線都是 easeOut
+   */
+  function aimBlock(w, k, instant) {
+    w.blockTarget = k ? { x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1 } : null;
+    w.blockFrom = null;
+    if (!k) w.block = null;
+    else if (instant) w.block = Object.assign({}, w.blockTarget);
+    else {
+      let from = w.block, dur = PARAMS.blockMoveS;
+      if (!from) {
+        const s = PARAMS.blockInScale;
+        from = { x0: k.x1 - (k.x1 - k.x0) * s, y0: k.y1 - (k.y1 - k.y0) * s, x1: k.x1, y1: k.y1 };
+        dur = PARAMS.blockInS;
+      }
+      w.blockFrom = Object.assign({}, from);
+      w.blockT0 = w.t;
+      w.blockDur = dur;
+      w.block = Object.assign({}, from);
+    }
+    return w;
+  }
+  function easeBlock(w) {
+    const k = w.blockTarget, f = w.blockFrom;
+    if (!k || !f) return;
+    const p = clamp((w.t - w.blockT0) / (w.blockDur || 1), 0, 1);
+    if (p >= 1) { w.block = Object.assign({}, k); w.blockFrom = null; return; }
+    const e = easeOut(p);
+    for (const c of ['x0', 'y0', 'x1', 'y1']) w.block[c] = f[c] + (k[c] - f[c]) * e;
+  }
+
   function seeded(a) {
     return function () {
       a |= 0; a = (a + 0x6D2B79F5) | 0;
@@ -152,7 +272,7 @@
   /** 一個世界：W×H 這一塊，k 是整批縮放（往 kTarget 慢慢靠） */
   function makeWorld(W, H) {
     const u = zoneUnit(W, H);
-    return { W, H, u, h0: PARAMS.hBase * u, k: 1, kTarget: 1, phi: 0, t: 0, bodies: [] };
+    return { W, H, u, h0: PARAMS.hBase * u, k: 1, kTarget: 1, phi: 0, t: 0, bodies: [], block: null, blockTarget: null, blockFrom: null, blockT0: 0, blockDur: 0 };
   }
   /**
    * 放一片葉子進世界。opt = { x, y, emit: { vx, vy }（從底下吐出來）, rnd }
@@ -201,11 +321,19 @@
     b.hy = PARAMS.wallY * h;
     b.m = b.lr * h * h * (b.emit && w.t - b.born < PARAMS.emitHeavyS ? PARAMS.emitMass : 1);
   }
-  /** 擠的程度：葉子加起來佔這一塊的多少（0–1） */
+  /** 這一塊扣掉障礙物（只算在這一塊裡的部分）的面積 */
+  function freeArea(w) {
+    const all = Math.max(0, w.W) * Math.max(0, w.H), k = w.blockTarget || w.block;
+    if (!k) return all;
+    const bw = Math.max(0, Math.min(w.W, k.x1) - Math.max(0, k.x0)), bh = Math.max(0, Math.min(w.H, k.y1) - Math.max(0, k.y0));
+    return Math.max(all * 0.2, all - bw * bh);   // 卡再大也留兩成給葉子算（卡最多只到這一塊的高減上下的邊）
+  }
+  /** 擠的程度：葉子加起來佔這一塊（扣掉障礙物）的多少（0–1） */
   function crowding(w) {
     let sum = 0;
     for (const b of w.bodies) if (!b.gone) sum += PARAMS.areaK * b.lr * b.h * b.h;
-    return w.W > 0 && w.H > 0 ? Math.min(1, sum / (w.W * w.H)) : 0;
+    const A = freeArea(w);
+    return A > 0 ? Math.min(1, sum / A) : 0;
   }
 
   function collide(w, onlyPositions) {
@@ -237,6 +365,7 @@
 
   function substep(w, dt, rnd) {
     w.t += dt;
+    easeBlock(w);
     w.k += (w.kTarget - w.k) * Math.min(1, dt / PARAMS.kEaseS);
     for (const b of w.bodies) {
       const age = w.t - b.born;
@@ -268,6 +397,7 @@
     for (const b of w.bodies) {
       if (!b.inside && (b.y + b.hy <= w.H || w.t - b.born > 3)) b.inside = true;   // 3 秒還沒整片進來（被擠住）也照樣擋
       if (wallHit(b, w.W, w.H, PARAMS.eWall, !b.inside)) b.hit = true;
+      if (w.block && blockHit(b, w.block, w.W, w.H, PARAMS.eWall, PARAMS.blockPushV * w.u * dt)) b.hit = true;
       if (b.hit) b.th = Math.atan2(b.vy, b.vx);
     }
   }
@@ -286,19 +416,24 @@
     rnd = rnd || seeded(20261203);
     const t0 = w.t;
     w.k = w.kTarget;
+    if (w.blockTarget) { w.block = Object.assign({}, w.blockTarget); w.blockFrom = null; }
     for (const b of w.bodies) { b.emit = false; b.s = 1; b.inside = true; }
     const n = steps == null ? PARAMS.settleSteps : steps;
     for (let s = 0; s < n; s++) substep(w, PARAMS.dtMax, rnd);
     for (let s = 0; s < 200; s++) {
       collide(w, true);
-      for (const b of w.bodies) wallHit(b, w.W, w.H, 0, false);
+      for (const b of w.bodies) {
+        wallHit(b, w.W, w.H, 0, false);
+        if (w.block) blockHit(b, w.block, w.W, w.H, 0);
+      }
     }
     w.t = t0;
     w.phi = crowding(w);
     return w;
   }
   function retarget(w) {
-    w.kTarget = crowdScale(w.W, w.H, w.bodies.filter((b) => !b.gone).map((b) => b.n), w.h0);
+    // 卡佔掉的面積不算（crowdScale 只看面積：高換成扣掉以後的）
+    w.kTarget = crowdScale(w.W, w.W > 0 ? freeArea(w) / w.W : 0, w.bodies.filter((b) => !b.gone).map((b) => b.n), w.h0);
   }
 
   // ---------- 瀏覽器 ----------
@@ -311,6 +446,7 @@
     const NS = 'http://www.w3.org/2000/svg';
     let w = makeWorld(0, 0);
     let first = true, pot = null, queue = [], nextEmit = 0, frame = 0, last = 0, hb = 0;
+    let block = null;   // 障礙物（QR code 的卡；setBlock），換世界（量到新的大小、reset）時帶著
     const els = new Map();   // body → element
 
     function measure() {
@@ -321,6 +457,12 @@
       w = makeWorld(W, H);
       w.t = old.t;
       w.bodies = old.bodies;
+      // 卡的長方形還是舊的大小的座標：先照比例縮放（和葉子一樣），等 stage.html 的 qrLayout（另一個 ResizeObserver，比這個晚）交新的過來再長過去
+      if (block && old.W && old.H) {
+        const sx = W / old.W, sy = H / old.H;
+        block = { x0: block.x0 * sx, y0: block.y0 * sy, x1: block.x1 * sx, y1: block.y1 * sy };
+      }
+      aimBlock(w, block, true);
       if (old.W && old.H) for (const b of w.bodies) { b.x *= W / old.W; b.y *= H / old.H; }
       retarget(w);
       w.k = old.W ? w.kTarget : 1;
@@ -411,6 +553,8 @@
       let best = null, bestD = -1;
       for (let i = 0; i < 12; i++) {
         const x = w.W * (0.08 + 0.84 * rnd()), y = w.H * (0.12 + 0.76 * rnd());
+        const k = w.blockTarget, hx = 0.8 * w.h0 * w.k, hy = 0.5 * w.h0 * w.k;
+        if (k && x > k.x0 - hx && x < k.x1 + hx && y > k.y0 - hy && y < k.y1 + hy) continue;   // 卡上面不放
         let dmin = Infinity;
         for (const b of w.bodies) if (!b.gone) dmin = Math.min(dmin, Math.hypot((b.x - x) / 1.8, b.y - y));
         if (dmin > bestD) { bestD = dmin; best = { x, y }; }
@@ -420,8 +564,14 @@
     function emit(item) {
       const u = w.u;
       const sp = (PARAMS.emitV[0] + rnd() * (PARAMS.emitV[1] - PARAMS.emitV[0])) * u;
-      const side = (rnd() * 2 - 1) * PARAMS.emitSide * sp;
-      const x = w.W * (0.25 + 0.5 * rnd());
+      let side = (rnd() * 2 - 1) * PARAMS.emitSide * sp;
+      const n = Math.max(1, Array.from(String(item.text || '')).length);
+      const half = PARAMS.wallX * leafBox(n, 1).L * w.h0 * w.k;
+      const k = w.blockTarget;
+      const x = spawnX(w.W, k, half, rnd());
+      // 吐在卡的左邊：不往卡那邊歪（右邊也一樣）
+      if (k && x < k.x0 && side > 0) side = -side;
+      else if (k && x > k.x1 && side < 0) side = -side;
       const b = addBody(w, item.key, item.text, { x, y: w.H + w.h0 * w.k, emit: { vx: side, vy: -sp }, rnd });
       b.emitTilt = (rnd() < 0.5 ? -1 : 1) * PARAMS.emitTilt;
       b.fresh = true;
@@ -486,7 +636,7 @@
       if (!measure()) return;
       const items = (Array.isArray(list) ? list : []).filter((x) => x && x.key != null && x.text);
       const ns = items.slice(0, PARAMS.max).map((x) => Math.max(1, Array.from(String(x.text)).length));
-      const shown = items.slice(0, capCount(w.W, w.H, ns, w.h0));
+      const shown = items.slice(0, capCount(w.W, freeArea(w) / w.W, ns, w.h0));   // 卡佔掉的不算
       const want = new Set(shown.map((x) => String(x.key)));
       const newPot = opt && opt.pot !== undefined && pot !== null && opt.pot !== pot;
       if (opt && opt.pot !== undefined) pot = opt.pot;
@@ -531,6 +681,7 @@
       els.clear();
       box.replaceChildren();
       w = makeWorld(0, 0);
+      aimBlock(w, block, true);
       hb = 0;
     }
     /** 這一塊的大小變了（ResizeObserver）：位置照比例縮放、重新算縮放、整理一下 */
@@ -542,13 +693,28 @@
       drawAll();
       kick();
     }
+    /** 障礙物（QR code 的卡，這一塊的座標 { x, y, w, h }；null = 收起來了）：變了才動，蓋到的葉子慢慢推出去 */
+    function setBlock(rect) {
+      const nb = blockOf(rect);
+      const same = nb && block ? nb.x0 === block.x0 && nb.y0 === block.y0 && nb.x1 === block.x1 && nb.y1 === block.y1 : nb === block;
+      if (same) return;
+      block = nb;
+      aimBlock(w, nb, !w.W || !w.H || reduced());
+      if (!w.W || !w.H) return;
+      retarget(w);
+      if (reduced()) {
+        if (w.bodies.length) { settle(w, PARAMS.relaxSteps); drawAll(); }
+      } else {
+        kick();
+      }
+    }
     let ro = null;
     if (typeof win.ResizeObserver === 'function') {
       ro = new win.ResizeObserver(() => relayout());
       ro.observe(box);
     }
     return {
-      sync, reset, relayout, kick,
+      sync, reset, relayout, kick, setBlock,
       count: () => w.bodies.filter((b) => !b.gone).length,
       queued: () => queue.length,
       world: () => w,
@@ -558,6 +724,7 @@
   const api = {
     PARAMS, LEAF_BODY, LEAF_STEM,
     zoneUnit, leafBox, fillFor, crowdScale, capCount, emitInterval, hashOf, capsuleHit, wallHit,
+    blockOf, blockHit, overlapOf, aimBlock, easeOut, spawnX, freeArea,
     makeWorld, addBody, emitScale, step, settle, crowding, retarget, create,
   };
 

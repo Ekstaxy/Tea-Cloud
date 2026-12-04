@@ -11,6 +11,8 @@
  *   del(key) → 刪掉的數量
  *   lpush(key, value) → 新長度；ltrim(key, start, stop)；lrange(key, start, stop) → string[]；llen(key)
  *   lrem(key, count, value) → 刪掉的數量（count 0：全部；正數從頭、負數從尾）
+ *   rpush(key, value, value, …) → 新長度（一次放好幾個、放在尾巴；後台「清空重新開始」備份清單用）
+ *   expire(key, 秒) → 1（設好了）｜0（沒有這個 key）
  *   incr(key) → 新值（數字）；decrby(key, n) → 新值（數字）
  *   zincrby(key, increment, member) → 新分數（數字）；zrem(key, member) → 刪掉的數量
  *   ztop(key, n) → [{ member, score }]，分數高的在前（ZRANGE key 0 n-1 REV WITHSCORES）
@@ -32,7 +34,7 @@ const crypto = require('crypto');
 
 // 一次 Redis 呼叫最多等這麼久；連不上時呼叫端要能退回（頻率限制改用記憶體計數、offer 存不了就不給上傳）
 const TIMEOUT_MS = 2000;
-const COMMANDS = ['get', 'mget', 'set', 'getdel', 'del', 'lpush', 'ltrim', 'lrange', 'llen', 'lrem', 'incr', 'decrby', 'zincrby', 'zrem', 'ztop'];
+const COMMANDS = ['get', 'mget', 'set', 'getdel', 'del', 'lpush', 'rpush', 'ltrim', 'lrange', 'llen', 'lrem', 'expire', 'incr', 'decrby', 'zincrby', 'zrem', 'ztop'];
 const NAMESPACE_RE = /^[a-z0-9-]{1,32}$/;
 
 class StoreError extends Error {
@@ -129,10 +131,12 @@ function createUpstashStore(env, opts) {
     getdel: (r, k) => r.getdel(K(k)),
     del: (r, k) => r.del(K(k)),
     lpush: (r, k, v) => r.lpush(K(k), v),
+    rpush: (r, k, ...vs) => r.rpush(K(k), ...vs),
     ltrim: (r, k, a, b) => r.ltrim(K(k), a, b),
     lrange: (r, k, a, b) => r.lrange(K(k), a, b),
     llen: (r, k) => r.llen(K(k)),
     lrem: (r, k, n, v) => r.lrem(K(k), n, v),
+    expire: (r, k, sec) => r.expire(K(k), sec),
     incr: (r, k) => r.incr(K(k)),
     decrby: (r, k, n) => r.decrby(K(k), n),
     zincrby: (r, k, n, m) => r.zincrby(K(k), n, m),
@@ -143,6 +147,8 @@ function createUpstashStore(env, opts) {
   const post = {
     incr: Number,
     decrby: Number,
+    rpush: Number,
+    expire: Number,
     zincrby: Number,
     ztop: pairs,
     set: (v) => (v === 'OK' ? 'OK' : null),
@@ -243,6 +249,12 @@ function createMemoryStore(opts) {
       map.set(k, e);
       return e.value.length;
     },
+    rpush(k, ...vs) {
+      const e = entry(k, 'list') || { type: 'list', value: [], expires: 0 };
+      for (const v of vs) e.value.push(String(v));
+      map.set(k, e);
+      return e.value.length;
+    },
     ltrim(k, start, stop) {
       const e = entry(k, 'list');
       if (!e) return 'OK';
@@ -268,6 +280,12 @@ function createMemoryStore(opts) {
       e.value = e.value.filter((x, i) => !drop.has(i));
       if (!e.value.length) map.delete(k);
       return drop.size;
+    },
+    expire(k, sec) {
+      const e = entry(k);
+      if (!e) return 0;
+      e.expires = now() + Number(sec) * 1000;
+      return 1;
     },
     incr(k) {
       const e = entry(k, 'string');
@@ -318,6 +336,8 @@ function createMemoryStore(opts) {
   store.keys = () => [...map.keys()].filter((k) => entry(k));
   /** 測試用：key 的原始內容 */
   store.peek = (k) => { const e = entry(k); return e ? e.value : null; };
+  /** 測試用：key 還有幾秒過期（不會過期 -1、沒有這個 key -2，同 Redis 的 TTL） */
+  store.ttl = (k) => { const e = entry(k); return !e ? -2 : e.expires ? Math.ceil((e.expires - now()) / 1000) : -1; };
 
   if (o.ratelimit) {
     // 模擬 @upstash/ratelimit：精確的滑動視窗；rate < 0 退回最後一次；reset 是最舊的一次滑出視窗的時間

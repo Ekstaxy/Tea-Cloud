@@ -122,7 +122,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ---------- 版面：手機一欄；寬螢幕兩欄（左：給字、字詞、紀錄；右：目前的歌、版面、以往的歌） ---------- */
 .main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
 .col { display: contents; }
-#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-film { order: 6; } #sec-log { order: 7; }
+#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-film { order: 6; } #sec-log { order: 7; } #sec-reset { order: 8; }
 @media (min-width: 900px) {
   .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 24px; padding: 24px 24px 72px; }
   .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
@@ -220,6 +220,19 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .words .row-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
 .words .tag.held { font-variant-numeric: tabular-nums; }
 .pill-btn.cancel { background: var(--peach); border-color: var(--peach); color: var(--ink); }
+/* 詞庫：每一行前面的勾、上面的「全選」＋紅色「拿掉勾選的 N 個詞」（2026-12-05）；勾起來的那一行底色變淡桃色 */
+.words .pick { flex: none; display: grid; place-items: center; width: 32px; min-height: 44px; margin-right: -6px; cursor: pointer; }
+.words .pick input, .pick-bar .pick-all input { width: 22px; height: 22px; margin: 0; accent-color: var(--rose); cursor: pointer; }
+.words li.picked { background: linear-gradient(90deg, rgba(240, 180, 158, 0.45), rgba(240, 180, 158, 0.12)); }
+.pick-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px 10px; background: var(--paper-2); }
+.pick-bar .pick-all { min-height: 44px; align-items: center; }
+.pick-bar .btn { margin-left: auto; }
+.pick-bar .hint { flex-basis: 100%; }
+.pick-bar a, .pick-bar a:visited { color: var(--rose); font-weight: 700; }
+.many-chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; max-height: 30vh; overflow-y: auto; }
+.many-info { display: grid; gap: 6px; line-height: 1.6; }
+#many-block-hint { margin-top: -16px; padding-left: 32px; }   /* 貼在「兩小時」勾勾下面、和字對齊 */
+#sec-reset { scroll-margin-top: 72px; }
 
 /* ---------- 版面 ---------- */
 .seg { display: inline-grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--ink-2); border-radius: 999px; overflow: hidden; width: min(100%, 360px); }
@@ -263,6 +276,20 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; }
 .log li { display: flex; gap: 10px; }
 .log time { flex: none; color: var(--ink-2); font-family: var(--font-latin); font-variant-numeric: tabular-nums; }
+
+/* ---------- 清空重新開始：紅邊、和上面的卡片隔開，紅色按鈕要打「清空」才按得下去 ---------- */
+.danger-zone { margin-top: 18px; border-top: 8px solid var(--rose); }
+.danger-zone h2 { color: var(--rose); }
+.reset-opts { display: grid; gap: 2px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.reset-opts .check input { accent-color: var(--rose); }
+.reset-what { margin: -4px 0 8px 32px; }
+.danger-zone .opt label { font-weight: 700; color: var(--ink-2); letter-spacing: 0.04em; }
+#reset-confirm { max-width: 260px; font-family: var(--font-song); font-weight: 700; font-size: 1.15rem; }
+.btn.red { background: var(--rose); color: var(--paper); }
+.btn.red:hover:not(:disabled) { background: #8F3B29; }
+.btn.red:focus-visible { outline-color: var(--paper); }
+.btn.red:disabled { background: var(--grey); color: var(--ink-2); }
+#reset-last:empty { display: none; }
 
 /* ---------- 確認的對話框 ---------- */
 dialog { border: 0; padding: 0; background: transparent; color: var(--ink); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
@@ -339,6 +366,13 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
           <button type="button" role="tab" id="tab-top" aria-controls="words-list" aria-selected="false" data-tab="top">最常出現</button>
         </div>
         <p class="hint" id="words-hint"></p>
+        <!-- 2026-12-05 使用者：「然後再幫我詞庫這邊可以同時勾選拿掉或清空方便我做測試」：詞庫分頁才有；整個清空用最下面那張卡片，這裡不重複 -->
+        <div class="pick-bar" id="pick-bar" hidden>
+          <label class="check pick-all"><input type="checkbox" id="pick-all">全選</label>
+          <span class="count-line" id="pick-count" aria-live="polite"></span>
+          <button class="btn red" id="pick-remove" type="button" disabled>拿掉勾選的詞</button>
+          <p class="hint">要把詞庫整個清掉、從頭開始的話，用最下面的<a href="#sec-reset" id="pick-reset">「清空重新開始」</a>。</p>
+        </div>
         <div id="words-list" role="tabpanel" aria-labelledby="tab-pending"></div>
         <p class="msg" id="words-msg" role="status" aria-live="polite"></p>
       </section>
@@ -346,6 +380,32 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       <section class="card cut-b" id="sec-log" aria-labelledby="h-log">
         <h2 id="h-log">紀錄</h2>
         <ol class="log" id="log"></ol>
+      </section>
+
+      <!-- 清空重新開始（2026-12-05 使用者：「然後看能不能有幫我清掉歷史紀錄的鈕 不然這些都舊的」）：放在最下面、紅邊，和其他按鈕分開 -->
+      <section class="card cut-c danger-zone" id="sec-reset" aria-labelledby="h-reset">
+        <div class="card-head">
+          <h2 id="h-reset">清空重新開始</h2>
+          <span class="sub">新的一場開始前，把舊的歌和詞清掉</span>
+        </div>
+        <fieldset class="reset-opts">
+          <legend class="sr-only">要清空哪些</legend>
+          <label class="check"><input type="checkbox" id="reset-songs" checked>以往的歌和投影幕上的歌</label>
+          <p class="hint reset-what">目前的歌、投影幕輪流唱的歌、「以往的歌」全部清掉。<span id="reset-songs-next">投影幕的歌紙會變成空的「新的一壺茶」，有新的詞才寫下一首。</span></p>
+          <label class="check"><input type="checkbox" id="reset-words" checked>詞庫（觀眾和工作人員給的詞、累計數）</label>
+          <p class="hint reset-what">詞庫、待寫、最常出現都清掉，累計數從 0 算起。投影幕的茶壺和左下的葉子會變空。</p>
+        </fieldset>
+        <p class="now-display" id="reset-now"></p>
+        <div class="opt">
+          <label for="reset-confirm">確定要清的話，在框裡打「清空」兩個字</label>
+          <input class="field" id="reset-confirm" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="reset-keep">
+        </div>
+        <div class="row">
+          <button class="btn red" id="reset-btn" type="button" disabled>清空歌和詞</button>
+        </div>
+        <p class="msg" id="reset-msg" role="status" aria-live="polite"></p>
+        <p class="hint" id="reset-keep">清掉以前會先備份，留 30 天，要救回來請找開發的人。投影幕版面、左邊的影片和上面的紀錄不會清。</p>
+        <p class="hint" id="reset-last"></p>
       </section>
     </div>
 
@@ -407,8 +467,8 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         <p class="msg" id="film-msg" role="status" aria-live="polite"></p>
         <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放；和黑色區塊一樣寬、再放大一點（左右會裁掉一點點，上下不裁）。</p>
         <p class="hint" id="film-persist" hidden></p>
-        <!-- 聲音、毛筆字大小都要有投影幕才能調：沒有投影幕時只說一次，放在兩個控制的上面 -->
-        <p class="hint off-note" id="film-sound-hint" hidden>投影幕開著才調得到下面的聲音和毛筆字大小</p>
+        <!-- 聲音、毛筆字大小、QR code 都要有投影幕才能調：沒有投影幕時只說一次，放在這些控制的上面 -->
+        <p class="hint off-note" id="film-sound-hint" hidden>投影幕開著才調得到下面的聲音、毛筆字大小和 QR code</p>
         <div class="opt" id="film-sound">
           <span>聲音</span>
           <div class="film-sound-row">
@@ -423,6 +483,16 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
             <button class="pill-btn small" id="brush-size-reset" type="button">回到 100%</button>
           </div>
           <p class="hint" id="brush-size-hint">右半邊版面時，影片左上角一句一句寫歌的毛筆字。拉滑桿投影幕馬上跟著變（正在寫的那一句也跟著變），投影幕自己記著；投影幕上按 [ 或 ] 也可以調。影片那一塊小的時候（黑色區塊窄），字最大只到放得進影片的大小。</p>
+        </div>
+        <!-- 2026-12-05 使用者：「幫我在大概紅圈的位置再補上個 "/meet" 的 qrcode，然後要能縮放大小 葉子碰到一樣會彈走」 -->
+        <div class="opt" id="qr-size-box">
+          <span>QR code 大小</span>
+          <div class="film-sound-row">
+            <span class="slider"><input type="range" id="qr-size" min="50" max="200" step="5" value="100" aria-label="QR code 大小" aria-describedby="qr-size-hint"><output id="qr-size-out" for="qr-size">100%</output></span>
+            <button class="pill-btn small" id="qr-size-reset" type="button">回到 100%</button>
+          </div>
+          <label class="check"><input type="checkbox" id="qr-show" checked aria-describedby="qr-size-hint">顯示 QR code</label>
+          <p class="hint" id="qr-size-hint">右半邊版面時，影片底下葉子那一塊右下角給手機掃的 QR code（連到 /meet），葉子碰到會彈開。100% 大約是螢幕高的六分之一；最大只到放得進葉子那一塊。拉滑桿、勾勾投影幕馬上跟著變，投影幕自己記著；投影幕上按 , 或 . 也可以調大小，按 Q 收起來／放出來。</p>
         </div>
       </section>
 
@@ -451,6 +521,22 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     <div class="actions">
       <button class="pill-btn" value="cancel" type="submit">取消</button>
       <button class="btn danger" id="remove-ok" type="button" disabled>確定拿掉</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="many-dlg" aria-labelledby="many-title">
+  <form class="dlg cut" method="dialog">
+    <h3 id="many-title">拿掉勾選的 <b id="many-n"></b> 個詞？</h3>
+    <ul class="many-chips" id="many-words" aria-label="要拿掉的詞"></ul>
+    <div class="many-info" id="many-info"></div>
+    <label class="check" id="many-drop-wrap" hidden><input type="checkbox" id="many-drop">用到這些詞的歌一起撤下</label>
+    <label class="check" id="many-block-wrap"><input type="checkbox" id="many-block" checked>兩小時內觀眾再送這些詞也不收</label>
+    <p class="hint" id="many-block-hint">測試完想馬上再用手機送一樣的詞，就不要勾。「清空重新開始」不會解開這兩小時。</p>
+    <p class="msg" id="many-msg" role="alert"></p>
+    <div class="actions">
+      <button class="pill-btn" value="cancel" type="submit">取消</button>
+      <button class="btn danger" id="many-ok" type="button" disabled>確定拿掉</button>
     </div>
   </form>
 </dialog>
@@ -605,10 +691,13 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     switch (e.act) {
       case 'add': return '給字「' + words + '」';
       case 'remove': return '拿掉「' + words + '」' + (e.songDropped ? '，用到它的歌也撤下' : '');
+      case 'remove_many': return '一次拿掉 ' + (e.n || 0) + ' 個詞（' + (e.entries || 0) + ' 筆）' + (e.songsDropped ? '，用到的歌撤下 ' + e.songsDropped + ' 首' : '') +
+        (e.block === false ? '，觀眾馬上可以再送' : '');
       case 'cancel': return '取消剛送來的「' + words + '」';
       case 'drop_song': return e.where === 'current' ? '撤下目前的歌' : e.where === 'archive' ? '撤下更早的一首歌' : '撤下之前的一首歌';
       case 'refresh': return '馬上寫一首新歌：' + (e.ok ? '寫好了' : '沒寫成');
       case 'display': return '換版面：' + displayText(e);
+      case 'reset': return '清空重新開始：' + resetWhat(e.songs, e.words) + (e.backup ? '（有備份）' : '');
       default: return String(e.act || '');
     }
   }
@@ -620,7 +709,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     const b = body || {};
     if (status === 200) return { kind: 'ok', text: '寫好了〈' + ((b.song && b.song.title) || '新歌') + '〉，投影幕會在半分鐘內換上。' };
     if (status === 202) return { kind: 'wait', text: '投影幕剛好也在寫，等它寫好（這裡會自己更新）。' };
-    if (status === 409) return b.code === 'removed_word' ? { kind: 'err', text: b.error } : { kind: 'empty', text: (b.error || '詞庫裡還沒有詞') + '。' };
+    if (status === 409) return b.code === 'removed_word' || b.code === 'reset' ? { kind: 'err', text: b.error } : { kind: 'empty', text: (b.error || '詞庫裡還沒有詞') + '。' };
     if (status === 500) return { kind: 'err', text: '這次沒寫成：' + (b.message || '可以再按一次') + '。' };
     if (status === 0) return { kind: 'wait', text: '連線斷了；伺服器可能還在寫，等一下看最新的歌。' };
     return { kind: 'err', text: b.error || ('沒寫成（' + status + '）') };
@@ -640,6 +729,64 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     return p.songsLeft > 0 ? '一起撤下的話，投影幕還有 ' + p.songsLeft + ' 首可以輪流。'
       : '一起撤下的話，投影幕會暫時沒有歌，要等下一首寫好（約半分鐘到一分鐘）。';
   }
+  /* 詞庫：勾好幾個一起拿掉（2026-12-05 使用者：「然後再幫我詞庫這邊可以同時勾選拿掉或清空方便我做測試」） */
+  const REMOVE_MANY_MAX = 50;   // 同 api/admin.js：一次最多 50 個（一個請求）
+  /**
+   * 「全選」的樣子：listed（列出來的詞）、picked（勾了的 Set）→
+   * { n（勾了幾個，全部）, hidden（其中幾個沒列出來：新的詞把它擠到 30 個以後、換了分頁收起來了）, all（列出來的全勾）, some（勾了一部分：indeterminate） }
+   */
+  function pickState(listed, picked) {
+    listed = listed || [];
+    const n = picked ? picked.size : 0;
+    const shown = listed.filter((h) => picked && picked.has(h)).length;
+    const all = shown > 0 && shown === listed.length;
+    return { n, hidden: n - shown, all, some: n > 0 && !all };
+  }
+  /** 勾了的詞只在離開詞庫時（被拿掉了、清空了）才拿掉；還在詞庫、只是沒列出來的照樣勾著（2026-12-05 檢查：新的詞進來時最下面那個勾會偷偷不見）。→ 拿掉幾個 */
+  function prunePicked(picked, bank) {
+    const has = new Set(bank || []);
+    let gone = 0;
+    for (const h of Array.from(picked)) if (!has.has(h)) { picked.delete(h); gone++; }
+    return gone;
+  }
+  /** 紅色按鈕上的字 */
+  function manyLabel(n) {
+    return n > 0 ? '拿掉勾選的 ' + n + ' 個詞' : '拿掉勾選的詞';
+  }
+  /** 「全選」旁邊那一行 */
+  function manyCount(n, hidden) {
+    const more = hidden > 0 ? '（' + hidden + ' 個沒列在上面，也會一起拿掉）' : '';
+    if (n > REMOVE_MANY_MAX) return '勾了 ' + n + ' 個' + more + '；一次最多 ' + REMOVE_MANY_MAX + ' 個，先少勾幾個';
+    return n > 0 ? '勾了 ' + n + ' 個' + more : '還沒勾';
+  }
+  /** 一次拿掉之前查到的（remove_many_preview）→ 幾句說明（每句一行） */
+  function manyPreviewText(p) {
+    const words = (p && p.words) || [];
+    const out = ['詞庫裡一共 ' + ((p && p.entries) || 0) + ' 筆。'];
+    const gone = words.filter((w) => !w.entries && !w.inPending).map((w) => w.han);
+    if (gone.length) out.push('「' + gone.join('、') + '」已經不在詞庫裡（可能剛被拿掉了）。');
+    const held = words.filter((w) => w.held).map((w) => w.han);
+    if (held.length) out.push('「' + held.join('、') + '」是觀眾剛送來、還沒上投影幕的：一起拿掉，像取消一樣不算進累計數。');
+    const pending = (p && p.pending) || [];
+    out.push(pending.length ? '還在待寫：' + pending.join('、') + '（拿掉就不會寫進新歌）。' : '待寫裡沒有這些詞。');
+    const hits = (p && p.songHits) || [];
+    if (!hits.length) out.push('沒有歌用到這些詞。');
+    for (const h of hits) {
+      out.push((h.where === 'current' ? '目前的歌' : '之前的歌') + (h.title ? '〈' + h.title + '〉' : '') + '用到：' + (h.words || []).join('、') + '。');
+    }
+    return out;
+  }
+  /** 一次拿掉好了（remove_many 的回應）→ 一句話 */
+  function manyDoneText(b) {
+    const r = b || {};
+    const n = r.n || 0, found = typeof r.found === 'number' ? r.found : n;   // found：真的還在詞庫裡的（別人剛拿掉的不算）
+    return '拿掉了 ' + found + ' 個詞（共 ' + (r.removed || 0) + ' 筆' + (r.held ? '，其中 ' + r.held + ' 筆是還在等的，像取消一樣不算' : '') + '）' +
+      (n > found ? '，另外 ' + (n - found) + ' 個已經不在詞庫' : '') +
+      (r.songsDropped ? '，用到它們的歌撤下了 ' + r.songsDropped + ' 首' : '') + '。投影幕半分鐘內跟著拿掉。' +
+      (r.block === false ? '觀眾馬上可以再送這些詞。' : '');
+  }
+  /** 「再按一次」防連點：按第一下（變成「再按一次」）之後這麼久內的第二下不算（連點兩下不會直接拿掉） */
+  const ARM_GAP_MS = 600;
   /** 待寫有空位嗎（後台只給到留 5 個空位給觀眾為止） */
   function roomText(st) {
     if (!st || typeof st.room !== 'number') return '';
@@ -648,6 +795,44 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   }
   /** 一首歌的辨識 */
   const songKey = (c) => (c ? c.at + '|' + ((c.song && c.song.lines) || []).map((l) => l && l.han).join('/') : '');
+  /* 清空重新開始（2026-12-05） */
+  const RESET_WORD = '清空';
+  /** 清了哪幾樣 → 「歌和詞」「歌」「詞」 */
+  function resetWhat(songs, words) {
+    return songs && words ? '歌和詞' : songs ? '歌' : words ? '詞' : '';
+  }
+  /** 紅色按鈕能不能按：至少勾一項，框裡打的是「清空」（頭尾空白不算） */
+  function resetReady(text, songs, words) {
+    return Boolean(songs || words) && String(text || '').trim() === RESET_WORD;
+  }
+  /** 紅色按鈕上的字 */
+  function resetLabel(songs, words) {
+    return songs && words ? '清空歌和詞' : songs ? '只清空歌' : words ? '只清空詞' : '先勾要清空的';
+  }
+  /** 清歌那一項底下的第二句：詞庫沒一起清的話，沒有歌、詞庫裡有詞，投影幕會馬上寫一首新的（伺服器的 isDue） */
+  function resetSongsNext(words) {
+    return words ? '投影幕的歌紙會變成空的「新的一壺茶」，有新的詞才寫下一首。' : '詞庫沒清的話，投影幕會馬上用詞庫裡的詞寫一首新的。';
+  }
+  /** 清空成功的回應 → 一段話（清了什麼、投影幕會怎樣、備份留到哪天、找誰救回來）。n.songs 已經包含投影幕上的那幾首 */
+  function resetDone(b) {
+    const n = (b && b.n) || {};
+    const songs = Boolean(b && b.songs), words = Boolean(b && b.words);
+    const parts = [];
+    if (songs) parts.push((n.songs || 0) + ' 首歌' + (n.onStage ? '（其中 ' + n.onStage + ' 首在投影幕上）' : ''));
+    if (words) parts.push((n.words || 0) + ' 個詞（累計 ' + (n.total || 0) + ' 個）');
+    const stage = songs && words ? '投影幕半分鐘內變成新的一壺茶。'
+      : songs ? '投影幕半分鐘內換成新的一壺茶；詞庫裡還有詞，會馬上用那些詞寫一首新的。'
+        : '投影幕的茶壺和左下的葉子半分鐘內變空，歌紙上的歌留著。';
+    const until = b && b.backup && b.backup.until ? new Date(b.backup.until) : null;
+    return '清空了：' + parts.join('、') + '。' + stage +
+      '清掉的東西先備份了，留 30 天' + (until ? '（到 ' + (until.getMonth() + 1) + '/' + until.getDate() + '）' : '') +
+      '，要救回來請找開發的人。';
+  }
+  /** 上次清空 → 一行字；沒清過 → '' */
+  function resetLastText(r, now) {
+    if (!r || !r.at) return '';
+    return '上次清空：' + fmtWhen(r.at, now) + '（' + resetWhat(r.songsAt === r.at, r.wordsAt === r.at) + '）';
+  }
   // ---------- 小工具到這裡
 
   const $ = (s) => document.querySelector(s);
@@ -843,10 +1028,13 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     $('#room').textContent = roomText(st);
     if (changed('song', [st.song, st.wordsUsed])) renderSong(fresh);
     renderRefresh();
-    if (changed('words', [st.pending, st.next, st.words, st.top])) renderWords();
+    if (changed('words', [st.pending, st.next, st.words, st.top])) {
+      if (listHeld) listLate = true; else renderWords();   // 正按著清單上的勾：放開再重畫
+    }
     if (changed('past', [st.recent, st.dropped])) renderPast();
     renderDisplayNow();
     if (changed('log', st.log)) renderLog();
+    renderReset();
   }
 
   // ---------- 狀態列 ----------
@@ -1193,8 +1381,24 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     t.dataset.until = String(until);
     return t;
   }
-  function wordRow(idx, han, extra, tags, heldUntil) {
+  /** 詞庫分頁每一行前面的勾（勾了哪些記在 picked，每次重畫照著勾回去） */
+  function pickBox(han) {
+    const lab = el('label', 'pick');
+    const cb = el('input', 'pick-box');
+    cb.type = 'checkbox';
+    cb.dataset.han = han;
+    cb.checked = picked.has(han);
+    cb.setAttribute('aria-label', '勾選「' + han + '」');
+    cb.addEventListener('change', () => {
+      if (cb.checked) picked.add(han); else picked.delete(han);
+      syncPick();
+    });
+    lab.append(cb);
+    return lab;
+  }
+  function wordRow(idx, han, extra, tags, heldUntil, pickable) {
     const li = el('li');
+    if (pickable) li.append(pickBox(han));
     li.append(el('span', 'idx', idx));
     const w = el('div', 'w');
     w.append(el('span', 'han', han));
@@ -1237,7 +1441,53 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     }
     poll();
   }
+  // ---------- 詞庫：勾好幾個一起拿掉（2026-12-05） ----------
+  const picked = new Set();   // 勾了的詞（han）：離開詞庫才拿掉（prunePicked），沒列出來的照樣勾著、一起拿掉
+  let listedWords = [];       // 詞庫分頁現在列出來的詞（「全選」只選這些）
+  // 按著滑鼠、手指（還沒放開）時，讀到的新狀態先不重畫清單：新的詞排在最上面，每一行往下推一格，放開時會勾到隔壁的詞（2026-12-05 檢查）
+  let listHeld = false, listLate = false;
+  $('#words-list').addEventListener('pointerdown', () => { listHeld = true; });
+  const listRelease = () => {
+    if (!listHeld) return;
+    listHeld = false;
+    if (listLate) { listLate = false; setTimeout(renderWords, 0); }   // 等這一下的 click 先處理完再重畫
+  };
+  document.addEventListener('pointerup', listRelease, true);
+  document.addEventListener('pointercancel', listRelease, true);
+  /** 照 picked 更新「全選」（全勾／部分勾）、數量、紅色按鈕，和每一行的勾 */
+  function syncPick() {
+    const s = pickState(listedWords, picked);
+    const all = $('#pick-all');
+    all.checked = s.all;
+    all.indeterminate = s.some;
+    $('#pick-count').textContent = manyCount(s.n, s.hidden);
+    const btn = $('#pick-remove');
+    btn.textContent = manyLabel(s.n);
+    btn.disabled = !s.n || s.n > REMOVE_MANY_MAX;
+    for (const cb of document.querySelectorAll('#words-list .pick-box')) {
+      cb.checked = picked.has(cb.dataset.han);
+      cb.closest('li').classList.toggle('picked', cb.checked);
+    }
+  }
+  $('#pick-all').addEventListener('change', () => {
+    const on = $('#pick-all').checked;   // 部分勾的時候按下去 → 全勾；取消全選 → 全部不勾（沒列出來的也是）
+    if (on) for (const h of listedWords) picked.add(h);
+    else picked.clear();
+    syncPick();
+  });
+  $('#pick-remove').addEventListener('click', openMany);
+  /** 重畫字詞的清單；鍵盤停在某一行的勾上時，重畫後停回同一個詞 */
   function renderWords() {
+    const a = document.activeElement;
+    const focusHan = a && a.classList && a.classList.contains('pick-box') ? a.dataset.han : null;
+    renderWordList();
+    syncPick();
+    if (focusHan) {
+      const again = Array.from(document.querySelectorAll('#words-list .pick-box')).find((x) => x.dataset.han === focusHan);
+      if (again) again.focus();
+    }
+  }
+  function renderWordList() {
     const st = state;
     const pending = st.pending || [], words = st.words || [], top = st.top || [], next = st.next || [];
     $('#n-pending').textContent = pending.length;
@@ -1246,6 +1496,12 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     list.replaceChildren();
     const ul = el('ul', 'words');
     const hint = $('#words-hint');
+    $('#pick-bar').hidden = !(tab === 'words' && words.length);
+    if (tab === 'words') {
+      // 「全選」只算列出來的；勾了的詞離開詞庫（被拿掉了、清空了）才不勾，被擠到 30 個以後、換了分頁的照樣勾著
+      listedWords = (showAll ? words : words.slice(0, WORDS_SHOWN)).map((w) => w.han);
+      prunePicked(picked, words.map((w) => w.han));
+    }
     if (tab === 'pending') {
       hint.textContent = '最舊的在前；「下一首」的詞一定會寫進下一首歌。';
       pending.forEach((han, i) => {
@@ -1255,12 +1511,12 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       });
       if (!pending.length) return list.append(el('p', 'empty', '沒有等著寫的詞。觀眾送的詞、這裡給的詞都會先排在這裡。'));
     } else if (tab === 'words') {
-      hint.textContent = '詞庫裡的詞（新的在前），同一個詞合成一行；「投影幕上」是投影幕上看得到的那幾片。';
+      hint.textContent = '詞庫裡的詞（新的在前），同一個詞合成一行；「投影幕上」是投影幕上看得到的那幾片。前面打勾可以一次拿掉好幾個。';
       (showAll ? words : words.slice(0, WORDS_SHOWN)).forEach((w, i) => {
         const tags = [el('span', 'x', '×' + w.count), el('span', null, fmtWhen(w.lastAt, Date.now()))];
         if (w.onStage) tags.push(el('span', 'tag green', '投影幕上'));
         if (w.staff) tags.push(el('span', 'tag line', w.staffCount && w.staffCount < w.count ? '工作人員 ' + w.staffCount + ' 筆' : '工作人員'));
-        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags, w.heldUntil || 0));
+        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags, w.heldUntil || 0, true));
       });
       if (!words.length) return list.append(el('p', 'empty', '詞庫是空的。'));
       if (!showAll && words.length > WORDS_SHOWN) {
@@ -1301,7 +1557,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     }
     const p = r.body;
     removePreview = p;
-    $('#remove-info').textContent = previewText(p) + ' 拿掉以後投影幕半分鐘內跟著拿掉。';
+    $('#remove-info').textContent = previewText(p) + ' 拿掉以後投影幕半分鐘內跟著拿掉；兩小時內觀眾再送這個詞也不收。';
     const songs = Boolean(p.inSong || p.inRecent);
     $('#remove-drop-wrap').hidden = !songs;
     $('#remove-drop').checked = false;   // 預設只拿掉詞；歌要不要一起撤下由工作人員決定
@@ -1321,10 +1577,11 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     const han = removeWord;
     const dropSong = !$('#remove-drop-wrap').hidden && $('#remove-drop').checked;
     if (dropSong && removePreview && removePreview.songsLeft === 0 && !removeArmed) {
-      removeArmed = true;
+      removeArmed = Date.now();
       $('#remove-ok').textContent = '再按一次：拿掉，歌也全部撤下';
       return;
     }
+    if (removeArmed && Date.now() - removeArmed < ARM_GAP_MS) return;   // 連點兩下：第二下不算
     $('#remove-ok').disabled = true;
     const r = await post('remove', { word: han, dropSong });
     if (r.status === 401) return removeDlg.close();
@@ -1336,6 +1593,72 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     removeDlg.close();
     say($('#words-msg'), '拿掉了「' + han + '」（' + r.body.removed + ' 筆）' + (r.body.songDropped ? '，目前的歌也撤下了' : dropSong ? '，用到它的歌也撤下了' : '') + '。', 'ok');
     removePreview = null;
+    poll();
+  });
+
+  // ---------- 一次拿掉勾選的詞（和拿掉一個詞同一種確認：先看在哪裡，歌要不要一起撤下由工作人員決定） ----------
+  const manyDlg = $('#many-dlg');
+  let manyWords = [], manyPreview = null, manyArmed = false, manySeq = 0;
+  async function openMany() {
+    manyWords = ((state && state.words) || []).map((w) => w.han).filter((h) => picked.has(h));   // 照詞庫的順序（沒列出來的也算）
+    if (!manyWords.length || manyWords.length > REMOVE_MANY_MAX) return;
+    const seq = ++manySeq;
+    manyPreview = null;
+    manyArmed = false;
+    $('#many-ok').textContent = '確定拿掉 ' + manyWords.length + ' 個詞';
+    $('#many-ok').disabled = true;
+    $('#many-n').textContent = manyWords.length;
+    $('#many-words').replaceChildren(...manyWords.map((h) => el('li', 'chip', h)));
+    $('#many-info').replaceChildren(el('p', null, '正在查這些詞在哪裡…'));
+    $('#many-drop-wrap').hidden = true;
+    $('#many-block').checked = true;   // 預設和拿掉一個詞一樣：兩小時內觀眾再送也不收
+    say($('#many-msg'), '');
+    manyDlg.showModal();
+    const r = await post('remove_many_preview', { words: manyWords });
+    if (seq !== manySeq || !manyDlg.open) return;
+    if (r.status !== 200 || !r.body) {
+      $('#many-info').replaceChildren();
+      say($('#many-msg'), (r.body && r.body.error) || '查不到，等一下再試', 'err');
+      return;
+    }
+    manyPreview = r.body;
+    $('#many-info').replaceChildren(...manyPreviewText(r.body).map((t) => el('p', null, t)), el('p', null, '拿掉以後投影幕半分鐘內跟著拿掉。'));
+    $('#many-drop-wrap').hidden = !(r.body.songHits || []).length;
+    $('#many-drop').checked = false;   // 預設只拿掉詞；歌要不要一起撤下由工作人員決定
+    syncManyDrop();
+    $('#many-ok').disabled = false;
+  }
+  /** 勾了「一起撤下」：說投影幕還剩幾首；一首都不剩時「確定」要按兩次 */
+  function syncManyDrop() {
+    const drop = !$('#many-drop-wrap').hidden && $('#many-drop').checked;
+    manyArmed = false;
+    $('#many-ok').textContent = '確定拿掉 ' + manyWords.length + ' 個詞';
+    say($('#many-msg'), drop ? leftText(manyPreview) : '', drop && manyPreview && manyPreview.songsLeft === 0 ? 'err' : 'info');
+  }
+  $('#many-drop').addEventListener('change', syncManyDrop);
+  $('#many-ok').addEventListener('click', async () => {
+    const words = manyWords.slice();
+    const dropSong = !$('#many-drop-wrap').hidden && $('#many-drop').checked;
+    if (dropSong && manyPreview && manyPreview.songsLeft === 0 && !manyArmed) {
+      manyArmed = Date.now();
+      $('#many-ok').textContent = '再按一次：拿掉，歌也全部撤下';
+      return;
+    }
+    if (manyArmed && Date.now() - manyArmed < ARM_GAP_MS) return;   // 連點兩下：第二下不算
+    const block = $('#many-block').checked;
+    $('#many-ok').disabled = true;
+    const r = await post('remove_many', { words, dropSong, block });
+    if (r.status === 401) return manyDlg.close();
+    if (r.status !== 200 || !r.body) {
+      $('#many-ok').disabled = false;
+      say($('#many-msg'), (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器' : '沒拿掉（' + r.status + '）'), 'err');
+      return;
+    }
+    manyDlg.close();
+    for (const h of words) picked.delete(h);
+    syncPick();
+    say($('#words-msg'), manyDoneText(r.body), 'ok');
+    manyPreview = null;
     poll();
   });
 
@@ -1507,6 +1830,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   let filmMeta = null, filmBusy = false, filmArmed = false, filmArmTimer = 0;
   let soundWish = null, soundTouchedAt = 0, soundSentAt = 0, soundTimer = 0;
   let brushWish = null, brushTouchedAt = 0, brushSentAt = 0, brushTimer = 0;   // 左上毛筆字的大小（0.5–1.5）
+  let qrWish = null, qrShowWish = null, qrTouchedAt = 0, qrSentAt = 0, qrTimer = 0;   // 右下 QR code 的大小（0.5–2）、要不要顯示
   function tell(msg) {
     if (!chan) return;
     try { chan.postMessage(msg); } catch (e) { /* 算了 */ }
@@ -1547,6 +1871,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     renderFilmNow();
     renderFilmSound();
     renderBrushSize();
+    renderQr();
     renderPreviewMsg();
     renderFilmSize();
   }
@@ -1574,7 +1899,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   /** 存好的影片（讀 IndexedDB 的 meta，不讀影片本身） */
   async function renderFilmFile() {
     if (!SV) {
-      for (const id of ['#film-choose', '#film-vol', '#film-mute', '#brush-size', '#brush-size-reset']) $(id).disabled = true;
+      for (const id of ['#film-choose', '#film-vol', '#film-mute', '#brush-size', '#brush-size-reset', '#qr-size', '#qr-size-reset', '#qr-show']) $(id).disabled = true;
       renderFilmNow();
       return;
     }
@@ -1752,6 +2077,54 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     sendBrush();
     renderBrushSize();
   });
+  /** 右下 QR code 的大小、要不要顯示：和毛筆字大小一樣，照投影幕報的（剛動過 1.5 秒內、滑桿正被拉著時不蓋掉）；沒有投影幕就不能調 */
+  function renderQr() {
+    if (!SV) return;
+    const s = stageNow();
+    const r = $('#qr-size'), show = $('#qr-show');
+    r.disabled = !s;
+    $('#qr-size-reset').disabled = !s;
+    show.disabled = !s;
+    const recent = Date.now() - qrTouchedAt < 1500;
+    if (s && s.qr != null && !recent) qrWish = s.qr;
+    if (s && s.qrShow != null && !recent) qrShowWish = s.qrShow;
+    if (document.activeElement !== r && !recent) r.value = String(Math.round((qrWish == null ? 1 : qrWish) * 100));
+    $('#qr-size-out').textContent = r.value + '%';
+    if (!recent) show.checked = qrShowWish !== false;
+  }
+  function sendQr() {
+    clearTimeout(qrTimer);
+    qrTimer = 0;
+    qrSentAt = Date.now();
+    tell({ type: 'qr', size: qrWish });
+  }
+  $('#qr-size').addEventListener('input', () => {
+    const r = $('#qr-size');
+    qrTouchedAt = Date.now();
+    qrWish = Number(r.value) / 100;
+    $('#qr-size-out').textContent = r.value + '%';
+    // 一秒最多送 10 次（投影幕上的卡跟著縮放，葉子跟著讓開）
+    const wait = 100 - (Date.now() - qrSentAt);
+    if (wait <= 0) sendQr();
+    else if (!qrTimer) qrTimer = setTimeout(sendQr, wait);
+  });
+  $('#qr-size').addEventListener('change', () => {
+    qrTouchedAt = Date.now();
+    qrWish = Number($('#qr-size').value) / 100;
+    sendQr();
+  });
+  $('#qr-size-reset').addEventListener('click', () => {
+    qrTouchedAt = Date.now();
+    qrWish = 1;
+    $('#qr-size').value = '100';
+    sendQr();
+    renderQr();
+  });
+  $('#qr-show').addEventListener('change', () => {
+    qrTouchedAt = Date.now();
+    qrShowWish = $('#qr-show').checked;
+    tell({ type: 'qr', show: qrShowWish });
+  });
   // 這一頁看不到了（切走、縮小、關掉）：收掉預覽；看得到了再問一次投影幕
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) previewStop();
@@ -1781,6 +2154,56 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       ol.append(li);
     }
   }
+
+  // ---------- 清空重新開始 ----------
+  // 兩個勾預設都勾；框裡打「清空」紅色按鈕才按得下去（送出去的就是工作人員打的字，伺服器也再檢查一次）
+  const resetSongs = $('#reset-songs'), resetWords = $('#reset-words'), resetConfirm = $('#reset-confirm'), resetBtn = $('#reset-btn');
+  let resetting = false;
+  function renderReset() {
+    const st = state;
+    if (st) {
+      const onStage = (st.song ? 1 : 0) + (st.recent || []).length;
+      $('#reset-now').textContent = '現在：投影幕上 ' + onStage + ' 首歌、詞庫 ' + (st.words || []).length + ' 個詞（累計 ' + (st.total || 0) + ' 個）' +
+        (st.generating ? '。投影幕正在寫歌，寫好再清。' : '。');
+      $('#reset-last').textContent = resetLastText(st.reset, Date.now());
+    }
+    syncResetBtn();
+  }
+  function syncResetBtn() {
+    resetBtn.textContent = resetLabel(resetSongs.checked, resetWords.checked);
+    $('#reset-songs-next').textContent = resetSongsNext(resetWords.checked);
+    resetBtn.disabled = resetting || !resetReady(resetConfirm.value, resetSongs.checked, resetWords.checked);
+  }
+  for (const n of [resetSongs, resetWords, resetConfirm]) n.addEventListener('input', syncResetBtn);
+  for (const n of [resetSongs, resetWords]) n.addEventListener('change', syncResetBtn);
+  // 框裡按 Enter 不送出：注音、拼音選字的那個 Enter 在 Mac 上也是 Enter，打完「清空」選字就會直接清掉（2026-12-05 檢查時發現）。
+  // 一定要自己按紅色按鈕
+  resetBtn.addEventListener('click', async () => {
+    const songs = resetSongs.checked, words = resetWords.checked;
+    if (!resetReady(resetConfirm.value, songs, words) || resetting) return;
+    resetting = true;
+    syncResetBtn();
+    say($('#reset-msg'), '清空中…（先備份，再清）', 'info');
+    const r = await post('reset', { songs, words, confirm: resetConfirm.value.trim() }, 60000);
+    resetting = false;
+    if (r.status === 401) return;
+    if (r.status !== 200 || !r.body) {
+      say($('#reset-msg'), (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器，等一下看看清掉了沒有（紀錄裡會有一行「清空重新開始」）' : '沒清空（' + r.status + '）'), 'err');
+      syncResetBtn();
+      return;
+    }
+    resetConfirm.value = '';
+    syncResetBtn();
+    say($('#reset-msg'), resetDone(r.body), 'ok');
+    // 以往的歌：已經讀進來的更早的歌也清掉；其他照下一次讀到的狀態重畫
+    if (songs) {
+      archive = []; archiveOffset = 0; archiveDone = false; history = [];
+      say($('#more-msg'), '');
+    }
+    if (words) say($('#words-msg'), '');
+    for (const k of Object.keys(sigs)) delete sigs[k];
+    poll();
+  });
 
   // ---------- 每秒：冷卻倒數、寫歌計時 ----------
   setInterval(() => {

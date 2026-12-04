@@ -21,16 +21,19 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
 | `xb:central` | string（JSON） | 目前投影的歌：`{ song, wordsUsed, reference: {id,title}, at, startedAt, n }`（`startedAt` 是開始寫的時間，`n` 是第幾首） |
 | `xb:central:recent` | string（JSON） | 目前這首之前的 9 首（新的在前），投影端輪流顯示；每首只留 `{ song: { title, lines: [{han,tailo}], translation, rhyme, rhymePattern, rhymingLines }, wordsUsed, reference, at }` |
 | `xb:central:history` | list，LTRIM 0 49 | 過去的中央歌（只存四句漢字與時間），用來避免重複開頭 |
-| `xb:central:lock` | string，NX EX 150 | 生成鎖 |
+| `xb:central:lock` | string，NX EX 150 | 生成鎖（值是開始寫的時間；後台「清空重新開始」清空的那幾秒也拿著它，值是 `reset`） |
 | `xb:central:fail` | string（JSON），EX 3600 | 上次寫失敗：`{ fails, n, at, until, blame, solo }`（`blame`：詞 → 連續被怪幾次；`solo`：下一次只要求最舊的一個詞）；寫成功就刪掉 |
 | `xb:central:archive` | list，LTRIM 0 499 | 每一首寫好的中央歌（`recent` 的形狀＋`n`、`startedAt`，附台羅），新的在前，最多 500 首；和存歌同一個 MULTI。後台「以往的歌」用，投影端不讀。第 0 筆就是目前這首 |
 | `xb:stage:display` | string（JSON），不過期 | 後台選的投影幕版面 `{ mode: "full"|"half", black（30–70）, pot（分鐘 0–120）, v（設定的時間，一定比上一次大） }` |
 | `xb:admin:log` | list，LTRIM 0 99 | 後台做過的事 `{ act, words?, mode?, ok?, at }`（不存 IP、不存密碼）；後台靠 `add` 這幾筆的 `(han, at)` 認出哪些詞是工作人員給的（詞庫本身不標記） |
 | `xb:central:dropped` | string（JSON），不過期 | 後台撤下的歌的 `at`（數字陣列，新的在前，最多 100 個）。`GET /api/central` 帶給投影端（`dropped`），投影端把自己 localStorage 壺裡的那幾首也拿掉；寫歌存檔前也照它把 `recent` 再濾一次 |
-| `xb:words:removed` | string（JSON），不過期 | 最近拿掉的詞 `[{ han, at }]`（新的在前，最多 30 個）。寫好的歌存檔前，15 分鐘內拿掉的詞出現在歌裡（`wordsUsed`，或兩個字以上的出現在歌詞裡）就不放上去 |
+| `xb:words:removed` | string（JSON），不過期 | 最近拿掉的詞 `[{ han, at, only? }]`（新的在前，最多 60 個；2026-12-05 從 30 改成 60：後台一次最多拿掉 50 個，全部都要記得下；寫的時候順便丟掉過了 2 小時的，才不會把還在擋的擠掉）。寫好的歌存檔前，15 分鐘內拿掉的詞出現在歌裡（`wordsUsed`，或兩個字以上的出現在歌詞裡）就不放上去；2 小時內觀眾再送也不收，`only: "song"` 的除外（一次拿掉時沒勾「兩小時內觀眾再送這些詞也不收」，只擋正在寫的歌） |
 | `xb:admin:try:<h>` | counter，EX 60 | 這個 IP 一分鐘內帶密碼的請求數（對的錯的都算，比對之前就先加） |
 | `xb:admin:bad:m:<h>`、`xb:admin:bad:h:<h>` | counter，EX 60／EX 3600 | 後台密碼打錯的次數（`h` 是 IP 的 HMAC，同頻率限制） |
 | `xb:admin:refresh` | string，NX EX 15 | 後台「馬上寫一首」剛按過（全部工作人員共用） |
+| `xb:reset` | string（JSON），不過期 | 後台最近一次「清空重新開始」`{ at, songsAt, wordsAt, backup }`（2026-12-05）。`songsAt`／`wordsAt` 是最近一次清掉歌、清掉詞的時間（沒清過是 0；只清一邊時另一邊沿用上一次的）。`GET /api/central` 在原本的 MGET 裡一起讀（還是 3 個指令）、帶給投影端 `reset`；寫歌讀素材時、存檔前都讀它（兩次不一樣就不放上去） |
+| `xb:admin:reset` | string，NX EX 60 | 後台「清空重新開始」剛按過（全部工作人員共用：兩個人同時按只會清一次） |
+| `xb:backup:<id>`、`xb:backup:<id>:<原本的 key>` | string／list，EX 30 天 | 清空前的備份（見「清空重新開始」）。`<id>` 是 `<毫秒>-<6 個十六進位字>` |
 | `xb:rl:*` | ratelimit | `@upstash/ratelimit` 用 |
 
 ## 改 `api/spirit.js`
@@ -57,7 +60,8 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
   "words": [ { "han", "tailo", "mandarin", "at" } … 最新 40 個（STAGE_WORDS，2026-11-25 從 24 改成 40，配合茶壺放得下的葉子數） ], "total": 123, "rev": 57,
   "pending": ["茶", "霧"], "generating": false, "due": true,
   "display": { "mode": "half", "black": 50, "pot": 3, "v": 1700000000000 },
-  "dropped": [1700000000000], "nextAt": 1700000015000, "dueAt": 1700000120000 }
+  "dropped": [1700000000000], "nextAt": 1700000015000, "dueAt": 1700000120000,
+  "reset": { "at": 1700000000000, "songsAt": 1700000000000, "wordsAt": 0 } }
 ```
 - **觀眾剛送來、還在等的詞（`showAt` > 現在）不在 `words`、`pending` 裡，`total` 也不算它們**；只是在等的詞不會讓 `due` 變成 true，也不會被寫進歌裡。`pending` 的一個詞，GET 讀到的那 40 筆裡有它、而且每一筆都還在等，才當它在等（之前已經上去過的同一個詞再送一次，照樣算待寫）；那 40 筆裡沒有它就當看得到（舊的）。超過 40 個觀眾詞在 15 秒內湧進來時，這一條可能讓某個在等的詞提早出現在 `pending`（只有 `pending`；`words` 一定對，寫歌讀全部 500 筆，歌不受影響），可以接受。
 - `nextAt`：**有觀眾的詞在等才有**，最早的那一個什麼時候上投影幕（毫秒；不帶是哪個詞）。投影端可以在 `nextAt` + 1 秒、+ 7 秒各問一次（CDN 快取 5 秒＋SWR），不用等下一次 30 秒的輪詢；網址照樣不能帶查詢字串。詞從在等變成看得到時 `rev` 不變（投影端「rev 一樣 → 詞照伺服器」的規則本來就收）。CDN 的回應是在某個時間算出來的，只列那時已經到了 `showAt` 的詞，所以快取**只會讓詞晚一點出現、不會提早**。
@@ -69,8 +73,9 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
 - `dueAt`：**有待寫的詞、已經有中央歌、沒有人正在寫時才有**，下一首最早什麼時候開始寫（毫秒）＝ 上一首開始寫 ＋ 間隔；寫失敗後的冷卻（`fail.until`）更晚就照冷卻（`dueAtOf`）。用 GET 本來就讀到的資料算，不多花 Redis 指令。`due` 的門檻比它早 5 秒，所以伺服器到了 `dueAt` 一定已經 due。投影端在 `dueAt` ＋ 1 秒多問一次（見「投影端」的「兩分鐘一首」）。
 - `display`：後台選的投影幕版面（`xb:stage:display`）。**後台設定過才有這個欄位**（沒設定過就沒有，投影端照網址或預設的全螢幕）。`v` 是設定的時間，投影端只接受比手上的新的（CDN 的舊快取不會把版面改回去）。
 - `dropped`：後台撤下的歌的 `at`（`xb:central:dropped`）。**撤下過才有這個欄位**。投影端照它把自己 localStorage 壺裡的那幾首也拿掉（伺服器只留最新 10 首，更早撤下的歌只能靠它）。
+- `reset`：後台最近一次「清空重新開始」（`xb:reset`，不帶備份的 id）。**清空過才有這個欄位**。投影端記著自己處理到哪一次（localStorage 的 `xb:stage:reset`），看到 `at` 比較新的才處理一次：`songsAt` 比較新 → 自己壺裡（`xb:stage:pots`）`songsAt` 以前的歌全部拿掉、撤下的紀錄清掉、歌紙從最新的一泡看起（沒有歌就是空的「新的一壺茶」）；`wordsAt` 比較新 → 每一壺的葉子數基準忘掉（照新的累計數重新記，從 0 算起），左下的葉子整批淡掉。清空時詞庫版本加一，CDN 的舊快取不會把舊的帶回來。這台清空時關著也一樣：下次打開看到的就是比它處理過的新的 `reset`，之後寫的歌（`at` 比 `songsAt` 晚）照樣留著。
 - 回應 header：`Cache-Control: public, s-maxage=5, stale-while-revalidate=10`。
-- 3 個 Redis 指令（一個 pipeline）：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev xb:stage:display xb:central:dropped`、`LRANGE xb:words 0 39`、`LRANGE xb:words:pending 0 29`。版面與撤下的歌放在同一個 MGET 裡，所以還是 3 個。
+- 3 個 Redis 指令（一個 pipeline）：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev xb:stage:display xb:central:dropped xb:reset`、`LRANGE xb:words 0 79`、`LRANGE xb:words:pending 0 29`。版面、撤下的歌與清空的時間放在同一個 MGET 裡（MGET 多讀幾個 key 還是算 1 個指令），所以還是 3 個。
 
 ### 每次輪詢花幾個 Redis 指令
 
@@ -88,6 +93,7 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
 | 後台給 n 個詞（`add`） | 擋猜密碼 3 ＋ LLEN 1 ＋ MULTI 7n＋2（紀錄） |
 | 後台馬上寫一首（`refresh`） | 擋猜密碼 3 ＋ SET NX 1（15 秒只能按一次）＋ 同上面寫一首新歌（不 due 也寫）＋ 紀錄 2 |
 | 後台密碼打錯 | 一個 MULTI 7（上面的 3 ＋ 打錯的計數 4） |
+| 後台清空重新開始（`reset`，很少按） | 擋猜密碼 3 ＋ SET NX 2（60 秒鎖、生成鎖）＋ 讀 4–6（MGET、清單、次數）＋ archive 每 100 首 1 ＋ 備份每段 2（RPUSH＋EXPIRE）＋ 次數 1 ＋ 目錄 1 ＋ 清（MULTI，DEL 5–10 ＋ INCR ＋ SET ＋ 紀錄 2 ＋ DEL 生成鎖）；歌和詞全清、archive 500 首時約 40 |
 
 投影端閒置時也照樣每 30 秒 GET 一次（使用者的決定：每 30 秒檢查有沒有新的字）。一台投影端整天開著：每 30 秒 3 個，一小時約 360 個、一天約 8,640 個。2026-12-04 改成兩分鐘一首以後，寫歌（每首 30 多個指令）從最多一小時 120 首降到 30 首，`dueAt` 多問的 GET 加的比省下的少很多。
 
@@ -150,13 +156,15 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
   "top": [ { "han", "count" } … 20 ],
   "total": 0, "rev": 0,
   "display": { "mode": "full", "black": 50, "pot": 3, "v": 0 },
+  "reset": { "at", "songsAt", "wordsAt", "backup" } | null,
   "log": [ …最近 20 筆後台紀錄 ] }
 ```
 - `next`：下一首一定要用的詞（`pending` 最舊的 3 個；`fail.solo` 時 1 個）。`room`：後台還能給幾個詞（30 − 留給觀眾的 5 − 待寫的筆數，重複的也算）。`wordMax`：一個詞最多幾個字。`fewWords`：詞庫少於這麼多個不同的詞時，頁面提醒先多給幾個。`dropped`：撤下的歌（頁面把以往的歌標「已撤下」）。
 - `held`／`heldUntil`：觀眾剛送來、還在等的詞（頁面顯示「N 秒後上投影幕」的倒數和「取消」）；`heldUntil` 是那個詞在等的筆數裡最晚的 `showAt`（沒有在等的是 0）。`pending` 列出全部的待寫（含在等的，工作人員看得到）；`next`、`due`、`total` 只算看得到的。
 - `words`：`onStage` 是在投影端那 40 個裡、而且已經上投影幕；`staff`／`staffCount` 從後台紀錄的 `(han, at)` 認出來（同一次 `add` 的詞都是同一個 `at`）。詞庫本身不標記，`GET /api/central` 也看不出哪些是工作人員給的。
 - `display`：沒設定過時給預設值 `{ mode: "full", black: 50, pot: 3, v: 0 }`。
-- 8 個 Redis 指令：擋猜密碼的 MULTI 3 ＋ 一個 pipeline（`MGET` 8 個 key、`LRANGE xb:words 0 499`、`LRANGE xb:words:pending 0 29`、`ZTOP wordfreq 20`、`LRANGE xb:admin:log 0 99`）。
+- `reset`：最近一次清空重新開始（`xb:reset`；沒清過是 `null`），頁面寫「上次清空：…」。
+- 8 個 Redis 指令：擋猜密碼的 MULTI 3 ＋ 一個 pipeline（`MGET` 9 個 key、`LRANGE xb:words 0 499`、`LRANGE xb:words:pending 0 29`、`ZTOP wordfreq 20`、`LRANGE xb:admin:log 0 99`）。
 
 ### `POST /api/admin`
 
@@ -167,22 +175,54 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
 | `add` | `{ words: "茶 霧" \| ["茶","霧"] }`：用空白、逗號、頓號、分號、換行分開，去重；全部最多 300 個字 | 200 `{ ok, added: [{han,tailo,at}], rejected: [{text,problem,reason}], total, rev, room }` | 400 格式；413 超過 300 個字；409 `{ error: "待寫快滿了（留 5 個空位給觀眾），等投影幕寫掉幾個再送", room: 0, rejected }`（一個都沒加）；422 `{ error: "這些詞都不能用", rejected }` |
 | `remove_preview` | `{ word }`（1–20 個字，和存進去時一樣 NFKC、去空白） | 200 `{ ok, word, entries, inPending, inSong, inRecent, songs, songsLeft }`（`songs`：投影幕現在輪流的首數；`songsLeft`：連用到它的歌一起撤下後還剩幾首） | 400 |
 | `remove` | `{ word, dropSong?: boolean }` | 200 `{ ok, word, removed, freq, inSong, inRecent, songDropped, songsLeft }` | 400 |
+| `remove_many_preview` | `{ words: [...] }`（1–50 個，每個和 `remove_preview` 一樣正規化，重複的只算一次） | 200 `{ ok, words: [{ han, entries, held, inPending, inSong, inRecent }], entries, held, pending: [詞], inSong, inRecent, songHits: [{ where: "current" | "recent", at, title, words }], songs, songsLeft }` | 400 `{ error: "請勾要拿掉的詞" }`（不是陣列、空的、有一個不是字串或太長）；413 `{ error: "一次最多拿掉 50 個詞，請少勾幾個" }` |
+| `remove_many` | `{ words: [...], dropSong?: boolean, block?: boolean }`（`block` 預設 true；false = 觀眾馬上可以再送這些詞） | 200 `{ ok, words, n, found（真的在詞庫裡的有幾個）, block, removed, freq, held, songDropped, songsDropped, songsLeft }` | 同上；`dropSong`、`block` 不是 boolean 400 |
 | `cancel` | `{ word }` | 200 `{ ok, word, cancelled, total }` | 400；409 `{ error: "已經上投影幕了，要拿掉請按「拿掉」" }`（沒有還在等的那一筆） |
 | `drop_song` | `{ at }`（那首歌的 `at`，正數） | 200 `{ ok, where: "current" \| "recent" \| "archive" }` | 400；404 `{ error: "找不到這首歌（可能已經換掉了）" }`（也包括已經撤下過的） |
-| `refresh` | `{}` | 200 `{ ok: true, generated: true, …同 GET /api/central }` | 202 `{ generating: true }`（有人正在寫，投影端也算）；409 `{ error: "詞庫裡還沒有詞，先給幾個詞" }`，或 `{ error: "寫好的歌用到剛拿掉的「X」，沒有放上去；可以再按一次", code: "removed_word" }`；429 15 秒內按過；500 `{ error: "這次沒寫成", reason, message, words?, cooldownS }`；503 `{ error: "精靈暫時休息中" }`（`SPIRIT_DISABLED=1` 或沒有 `ANTHROPIC_API_KEY`） |
+| `refresh` | `{}` | 200 `{ ok: true, generated: true, …同 GET /api/central }` | 202 `{ generating: true }`（有人正在寫，投影端也算）；409 `{ error: "詞庫裡還沒有詞，先給幾個詞" }`，或 `{ error: "寫好的歌用到剛拿掉的「X」，沒有放上去；可以再按一次", code: "removed_word" }`，或 `{ error: "寫歌的時候剛好清空重新開始了，這首沒有放上去；可以再按一次", code: "reset" }`；429 15 秒內按過；500 `{ error: "這次沒寫成", reason, message, words?, cooldownS }`；503 `{ error: "精靈暫時休息中" }`（`SPIRIT_DISABLED=1` 或沒有 `ANTHROPIC_API_KEY`） |
 | `display` | `{ mode: "full" \| "half", black?, pot? }` | 200 `{ ok, display: { mode, black, pot, v } }` | 400 `mode` 不對，或 `black`／`pot` 不是有限的數字 |
 | `songs` | `{ offset?: 0, limit?: 20 }`（整數，limit 1–50） | 200 `{ ok, archive: […], archiveTotal, history? }` | 400 |
+| `reset` | `{ songs: boolean, words: boolean, confirm: "清空" }`（至少一個 true；`confirm` 是工作人員在框裡打的字，頭尾空白不算） | 200 `{ ok, songs, words, n: { songs, onStage, words, entries, total }, backup: { id, until }, rev, at }` | 400 `{ error: "請在框裡打「清空」兩個字再按" }`、`{ error: "請至少勾一項要清空的" }`、`songs`／`words` 不是 boolean；409 `{ error: "投影幕正在寫歌，寫好再清" }`；429 `{ error: "剛剛才清空過，等一分鐘再按" }` |
 
 - **給字（`add`）和觀眾的詞走同一條路**：同一套檢查（NFKC、去掉空白、只收漢字、不雅詞名單、含「幹」「屎」的只收清單上的兩字詞——所以「目屎流」這類三個字以上的也不收），只是最多 **4 個字**（觀眾的茶葉最多 2 個；一句歌只有七個字 2／2／3，2026-12-01 審查：9 個字的詞放不進歌裡，投影端連續寫失敗、冷卻好幾分鐘，葉子也比觀眾的寬三倍）；一次最多 10 個詞，多的退回 `too_many`。存進 `xb:words` 的形狀和觀眾的一樣 `{ han, tailo（每個字取讀音表第一個，有一個字查不到就空）, mandarin: han, at }`，同樣進待寫（排在已經在等的觀眾的詞後面）、算進累計數、茶壺葉子和詞頻；投影端看起來完全一樣。全部的詞和一筆紀錄在同一個 MULTI（7n＋2 個指令）。`problem`：`empty`、`not_han`（只能寫漢字）、`too_long`（最多 4 個字）、`blocked`（這個詞不能上投影幕）、`too_many`（一次最多 10 個）、`no_room`（待寫快滿了）。
 - **待寫的空位**：加之前先看 `LLEN xb:words:pending`；後台只給到 30 − 5（**留 5 個空位給觀眾**，後台給字和觀眾送詞剛好同時、或兩個工作人員同時給字時，也不會因為 `LTRIM 0 29` 把排最久的觀眾的詞擠掉）。空位比詞少就先收前面的，其他的退回 `no_room`；一個空位都沒有 → 409。
 - **取消（`cancel`，2026-12-03）**：只拿掉這個詞**還在等**（`showAt` > 現在）的那幾筆，像沒送過一樣。讀 1 個指令（`LRANGE xb:words 0 499`）＋一個 MULTI：每一筆 `LREM xb:words 0 <原字串>`；`LREM xb:words:pending <筆數> <詞>`（正數從頭拿，頭是最新的，更早送來、已經上去的同一個詞留著）；`ZINCRBY xb:wordfreq -筆數`（這個詞已經沒有別的筆就 `ZREM`）；`DECRBY xb:words:total 筆數`；`INCR xb:words:rev`；一筆後台紀錄 `{ act: 'cancel', words, at }`。觀眾的 offer 已經用掉了，不能再送一次。頁面一鍵就取消（還沒用在任何地方，不用先看）。
 - **拿掉（`remove`）**：同 `tools/remove-word.js`，拿掉這個詞的全部（詞庫的每一筆、待寫、詞頻），詞庫版本加一，累計數不變（只有還在等的那幾筆從累計數扣掉，`DECRBY`）。`dropSong: true` 時目前的歌與投影端輪流的之前幾首用到它的也一起撤下，撤下的 `at` 記進 `xb:central:dropped`。「用到」＝`wordsUsed` 裡有，或**兩個字以上的**詞原樣出現在歌詞裡（一個字的只看 `wordsUsed`：2026-12-01 審查時拿掉「水」把 9 首裡的 8 首都撤下了）。頁面上「一起撤下」預設不勾，勾了會說撤下後投影幕還剩幾首，一首都不剩時要按兩次。這個詞也記進 `xb:words:removed`（見下面「寫歌時撤下或拿掉」）。`history` 與 `archive` 留著（後台紀錄用，投影端不讀）。不能只拿掉其中一筆（分不出哪一筆是誰給的）。
+- **一次拿掉勾選的詞（`remove_many`；2026-12-05 使用者：「然後再幫我詞庫這邊可以同時勾選拿掉或清空方便我做測試」）**：詞庫分頁每一行前面有勾，上面一排「全選」（只選列出來的那些；勾了一部分時是半勾）、勾了幾個、紅色「拿掉勾選的 N 個詞」。按下去先 `remove_many_preview`，對話框和拿掉一個詞同一種：詞庫一共幾筆、哪些還在待寫、哪幾首歌用到哪幾個詞、「用到這些詞的歌一起撤下」預設不勾（勾了說投影幕還剩幾首，一首都不剩要按兩次）。每個詞都和 `remove` 一樣（`central.removeWords`，`removeWord` 也改成走它）：詞庫的每一筆、待寫、詞頻，記進 `xb:words:removed`；`dropSong` 時目前的歌或輪流的之前幾首用到其中一個詞就撤下。詞庫版本只加一。**還在等的觀眾詞（15 秒內）也照同一條路一起拿掉**：那幾筆從累計數扣掉（`DECRBY`），和取消一樣當作沒送過，不用先一個一個按「取消」；對話框會說哪幾個是還在等的。Redis：讀 1 次（一個 pipeline：`LRANGE xb:words 0 499`、`MGET` 歌／輪流的／撤下的／拿掉的詞；先看時另外 `LRANGE xb:words:pending 0 29`）＋寫 1 個 MULTI（每個不同的原字串一個 `LREM`、每個詞一個 `ZREM` 與待寫的 `LREM`、撤歌、`DECRBY`、`SET xb:words:removed`、`INCR xb:words:rev`、後台紀錄）。一次最多 50 個：一個詞最多 20 個字（`MAX_WORD_CHARS`），50 個最多約 3.3 KB（平常一、兩個字的詞不到 500 bytes），放得進 4 KB 的請求；一次就是一個 POST（後台每分鐘 30 個）。後台紀錄 `{ act: 'remove_many', n, dropSong, block?（只有 false 時才記）, entries, held, songsDropped, at }` **只記數量，不記詞**。整個詞庫清掉用最下面的「清空重新開始」，勾選那一排只放一個連過去的連結，不重複做一份。
+  2026-12-05 檢查後補：
+  - **勾著的詞只在離開詞庫時才不勾**（`prunePicked`）：新的詞進來把勾著的詞擠到 30 個以後、或換了分頁收起來時照樣勾著，數量那一行說「N 個沒列在上面，也會一起拿掉」；拿掉的是詞庫裡勾著的全部（照詞庫的順序），對話框一個一個列出來。「全選」只勾列出來的，取消全選是全部不勾。
+  - **按著清單（滑鼠、手指還沒放開）時讀到的新狀態先不重畫**，放開再重畫：新的詞排在最上面、每一行往下推一格，原本放開時會勾到隔壁的詞。
+  - **「兩小時內觀眾再送這些詞也不收」**勾勾，預設勾著（和拿掉一個詞一樣）。測試完想馬上用手機再送一樣的詞就不要勾（`block: false`）：還是記進 `xb:words:removed`，但標 `only: "song"`，只擋正在寫的歌。「清空重新開始」不會解開這兩小時（見下面），對話框裡也這樣說；拿掉一個詞的確認也說兩小時。
+  - **「再按一次」防連點**：按第一下變成「再按一次：拿掉，歌也全部撤下」之後 600 ms（`ARM_GAP_MS`）內的第二下不算（拿掉一個詞也是），連點兩下不會直接把歌全部撤下。
+  - 拿掉好了照真的在詞庫裡的算（`found`）：別人剛拿掉其中一個時說「拿掉了 1 個詞（共 1 筆），另外 1 個已經不在詞庫」。
 - **撤下一首（`drop_song`）**：目前這首 → `DEL xb:central`（投影端改輪流之前的歌；沒有中央歌時 `due`，半分鐘內自己再寫一首；想馬上換就接著 `refresh`）；輪流的之前幾首 → 從 `recent` 拿掉；archive 裡更早的（最新的 200 首裡）→ 只記撤下。三種都把 `at` 記進 `xb:central:dropped`，詞庫版本加一（投影端才接受「這首不見了」）。投影端照 `dropped` 把自己壺裡的那首也拿掉，所以比伺服器的 10 首還早的歌也撤得掉。
 - **寫歌時撤下或拿掉**（2026-12-01 審查：寫歌要 15–60 秒，存檔時照寫歌前讀的 `recent` 存，剛撤下的歌會跟著回來）：`runCentral` 存檔前再讀一次 `xb:central:dropped` 與 `xb:words:removed`（1 個指令）。撤下的歌從要存的 `recent`（和「上一首」）濾掉；寫好的歌用到 15 分鐘內拿掉的詞（`wordsUsed`，或兩個字以上的出現在歌詞裡）就不放上去：放掉鎖、不記失敗，`refresh` 回 409 `code: "removed_word"`，投影端那條路回 200 `generated: false`（還有待寫的詞就照樣 due，下一次再寫）。讀與寫之間還有幾毫秒的空隙（Redis 沒有比對後刪除），工作人員按鈕的速度碰不到。
 - **馬上寫一首（`refresh`）**：`runCentral(store, { force: true })`。不看 `due`：不管距上一首兩分鐘、有沒有待寫的詞、寫失敗後的冷卻；**但照樣要拿生成鎖**（投影端正在寫 → 202，等它寫好）。有待寫的詞時一樣最舊的 3 個（`solo` 時 1 個）一定要寫進去；沒有待寫的詞就從素材寫。詞庫和待寫都沒有詞 → 409，不拿鎖、不記失敗。成功照樣清掉失敗記錄；失敗和投影端那條路一樣記 `xb:central:fail`（冷卻加倍、怪詞），投影端自己的重試也跟著慢下來。不經過 `/api/central` 的每 IP 每分鐘 2 次（不然工作人員按一下就擋掉投影端），改用後台自己的 15 秒一次（全部工作人員共用）。失敗時回 `reason` 與給人看的 `message`：`service`（寫歌的服務連不上：金鑰、帳號、設定、程式出錯——再按也一樣，請找技術人員）、`busy`（太忙、連不上、時間不夠——等一下再按）、`word`（某個詞連續兩次放不進歌裡，已經從待寫拿掉，附 `words`）、`missing`（這次一定要用的詞沒寫進去，附 `words`）、`few`（詞庫不到 8 個不同的詞）、`retry`（其他，再按一次）。頁面只在還有待寫的詞時說「投影幕會自己再試」（沒有待寫的詞時投影端不會自己寫）。時間預算同 `/api/central`（110 秒）。投影端下一次輪詢（30 秒內）看到 `generating` 就放寫歌的動畫，寫好就倒茶。
 - **版面（`display`）**：`black` 夾到 30–70、`pot` 夾到 0–120 並取整數（2026-12-03：投影幕的茶壺不再定時浮上來，後台頁面不再給 `pot`；API 照樣收、照樣存，沒給就沿用之前的值，投影端不看它）；沒給的沿用目前的設定（第一次是 50／3）。`v` 是伺服器的時間，而且一定比上一次大。存進 `xb:stage:display`，`GET /api/central` 下一次就帶 `display`；開著的投影端 30 秒內（CDN 最多再晚 15 秒）不重新整理就換過去。網址參數優先（每個參數各自算）：網址有 `half=right`／`half=full` 就照網址的版面、有 `black`／`pot` 就照網址的數字，後台改不動那一台；`?demo` 不看後台。
 - **以往的歌（`songs`）**：`archive` 第 `offset` 首起 `limit` 首（完整，附台羅）＋總數；最後一頁另外給 `history` 裡比 archive 最舊的還早的（只有四句漢字，archive 開始記之前的歌）。
-- 後台紀錄：`add`、`remove`、`drop_song`、`refresh`（`ok`）、`display` 各記一筆到 `xb:admin:log`（盡力就好；`add` 與 `display` 和動作同一個 MULTI）。server log 只記動作名稱與數量（`{"spirit":"admin","action":"add","n":3}`），不記密碼、IP、詞。
+- 後台紀錄：`add`、`remove`、`remove_many`（只記數量）、`drop_song`、`refresh`（`ok`）、`display`、`reset`（`songs`、`words`、`n`、`backup`；不記詞）各記一筆到 `xb:admin:log`（盡力就好；`add` 與 `display` 和動作同一個 MULTI）。server log 只記動作名稱與數量（`{"spirit":"admin","action":"add","n":3}`），不記密碼、IP、詞。
+
+### 清空重新開始（`reset`；2026-12-05）
+
+> 2026-12-05 使用者（看著後台的「詞庫」都是 11/28–12/3 的詞、「以往的歌」都是 12/1–12/4 的歌）：「然後看能不能有幫我清掉歷史紀錄的鈕 不然這些都舊的」
+
+- **頁面**：後台最下面（紀錄底下）紅邊的「清空重新開始」卡片。兩個勾預設都勾：「以往的歌和投影幕上的歌」、「詞庫（觀眾和工作人員給的詞、累計數）」；下面寫投影幕上會少掉什麼、現在有幾首歌幾個詞。工作人員要在框裡打「清空」兩個字，紅色按鈕（「清空歌和詞」／「只清空歌」／「只清空詞」）才按得下去；送出去的 `confirm` 就是打的字，伺服器再檢查一次。清好了說清了幾首歌（其中幾首在投影幕上）、幾個詞、投影幕會怎樣、備份留到哪天、要救回來請找開發的人，然後重讀狀態（已經翻出來的更早的歌也收掉）。「以往的歌」那一項底下的說明照「詞庫」有沒有勾換：兩個都清是「歌紙會變成空的『新的一壺茶』，有新的詞才寫下一首」；只清歌是「詞庫沒清的話，投影幕會馬上用詞庫裡的詞寫一首新的」（沒有中央歌、詞庫有詞就 due）。**框裡按 Enter 不會清空**，一定要點紅色按鈕（2026-12-05 檢查：Mac 上用注音、拼音打「清空」，選字的那個 Enter 也是 `key: 'Enter'`，原本會直接清掉）。
+- **清掉的 key**：`songs` → `xb:central`、`xb:central:recent`、`xb:central:history`、`xb:central:archive`、`xb:central:dropped`、`xb:central:fail`；`words` → `xb:words`、`xb:words:total`、`xb:wordfreq`、`xb:words:pending`。**`xb:words:removed` 不清**（2026-12-05 檢查時改）：那是工作人員剛拿掉、取消的詞，2 小時內觀眾不能再送（每一筆自己過期，畫面上看不到），清掉的話剛拿掉的不適合的詞清空後馬上又送得進來、寫進新一場的第一首。測試時想讓觀眾馬上再送一樣的詞：一次拿掉勾選的詞時不勾「兩小時內觀眾再送這些詞也不收」。兩種都讓 `xb:words:rev` **加一**（不歸零，投影端靠它認 CDN 的舊快取），並 `SET xb:reset`。**不碰**：`xb:stage:display`（版面）、`xb:admin:log`（只多一筆紀錄）、`xb:words:removed`、`xb:admin:*` 的密碼與頻率計數、`xb:rl:*`；`xb:offer:*` 讓它自己過期（觀眾手上還沒送出的那一份照樣送得進新的詞庫）。
+- **順序**：檢查（400）→ `SET xb:admin:reset NX EX 60`（拿不到 429；之後出錯或 409 會放掉）→ **`SET xb:central:lock reset NX EX 150`：拿不到（投影幕正在寫歌）就 409**「投影幕正在寫歌，寫好再清」（什麼都不動、不備份）→ 讀（MGET 要清的字串型 key＋上一次的 `xb:reset`＋`xb:words:rev`、`LRANGE … 0 -1` 要清的清單、`ZRANGE xb:wordfreq 0 9999 REV WITHSCORES`；archive 另外每 100 首讀一次）→ **備份** → 一個 MULTI：DEL 要清的 key、`INCR xb:words:rev`、`SET xb:reset`、記一筆後台紀錄、`DEL xb:central:lock`。備份寫不進去就 503，什麼都還沒刪，生成鎖也放掉。清空拿著生成鎖的這幾秒裡，投影端、後台請寫歌只會拿到 202（GET 的 `generating` 是 true），清完馬上可以寫。讀和 MULTI 之間（幾秒）剛送進來的詞會一起清掉，但不在備份裡。
+- **寫到一半剛好清空**（清空拿著生成鎖，正常不會發生；只有寫歌的鎖 150 秒過期了還在寫，或清空的 MULTI 還在路上時才可能）：`runCentral` 讀素材的 MGET（`prepareCentral`）和存檔前那一次 MGET 都讀 `xb:reset`（都不多一個指令），**兩次的 `at` 不一樣**就是寫歌時清空了，這首不放上去：放掉鎖、不記失敗，`refresh` 回 409 `code: "reset"`，投影端那條路回 200 `generated: false`（清空後的狀態）。所以清掉的舊歌不會跟著 `recent` 回來，用舊詞寫的歌也不會出現。精靈剛好寫失敗時也一樣（多讀 1 次 `xb:reset`）：不記 `xb:central:fail`，只放鎖，清掉的失敗次數與怪過的詞不會回來。
+  - 2026-12-05 檢查時改：原本比的是時間（`xb:reset.at ≥ startedAt`），但清空和寫歌在不同的執行個體上，時鐘可能差一點；清空的 `at` 在備份之後才取，讀素材在那之後、MULTI 之前的寫歌也會被放上去，把清掉的舊歌帶回來。現在比的是「哪一次清空」，和時鐘無關。
+- **備份**（`BACKUP_TTL_S`，30 天）：`<id>` 是 `<清空的毫秒>-<6 個十六進位字>`，回應的 `backup.id` 與後台紀錄的 `backup` 都是它。
+  - `xb:backup:<id>`（string，JSON）：目錄 `{ id, at, songs, words, strings: { 原本的 key → 原始字串（沒有就是 null）}, lists: { 原本的 key → 筆數 }, wordfreq: 筆數, wordfreqTruncated?: true }`。字串型的 key（`xb:central`、`xb:central:recent`、`xb:central:dropped`、`xb:central:fail`、`xb:words:total`，以及當時的 `xb:words:rev`）原樣放在 `strings` 裡。目錄最後寫，有目錄就表示備份寫完了。
+  - `xb:backup:<id>:<原本的 key>`（list）：`xb:central:archive`、`xb:central:history`、`xb:words`、`xb:words:pending` 照 `LRANGE 0 -1` 的順序 `RPUSH`（每段最多 100 筆、約 200 KB，Upstash 一個請求最大 1 MB；和 `EXPIRE` 同一個 MULTI）。
+  - `xb:backup:<id>:xb:wordfreq`（string，JSON）：`[[詞, 次數], …]`（最多 10000 個詞；超過的話目錄裡 `wordfreqTruncated: true`，次數最少的那些沒有備份）。
+  - 只備份這次要清的部分（只清歌就沒有詞的備份）。正式環境以外的 key 一樣加上環境前綴（`preview:`、`local:`…）。
+- **怎麼還原**（給開發的人；沒有還原的頁面）：先確定投影幕沒在寫歌、最好先把後台與投影端關掉。在 Upstash 的 Data Browser／CLI（或用 `@upstash/redis` 寫一小段 node）照目錄做：
+  1. `GET xb:backup:<id>`，`strings` 裡每個不是 null 的 key：`SET <key> <原始字串>`（`xb:central:fail` 過期了就不用還；`xb:words:rev` **不要**還原成舊的數字，只能 `INCR`，不然投影端會把新的回應當成舊快取）。
+  2. `lists` 裡每個 key：`DEL <key>`，再把 `LRANGE xb:backup:<id>:<key> 0 -1` 依序 `RPUSH <key> …`（順序一樣，新的在前）。
+  3. `xb:backup:<id>:xb:wordfreq` 的每一對：`ZADD xb:wordfreq <次數> <詞>`。
+  4. `INCR xb:words:rev`（開著的投影端才會接受）。`xb:reset` 不用動：投影端已經把那之前的歌從自己的壺裡拿掉了，還原的歌照樣出現在後台「以往的歌」和投影端的輪流裡（伺服器的 `recent`）。
+  清空之後又有新的詞和歌的話，還原會蓋掉它們；要合併就自己挑。
+- **投影端**：見上面 `GET /api/central` 的 `reset`。茶壺的葉子數照新的累計數從 0 算，歌紙變成空的「新的一壺茶」，有新詞才寫下一首（只清歌、詞還在時，沒有中央歌就 due，投影端馬上寫一首）。
 
 ### 左邊的影片與即時連動（2026-12-02 使用者：投影機左邊放影片、要有聲音、影片留在本機、比例要能調）
 
@@ -199,10 +239,11 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
   | `video` | 後台 → 投影幕；投影幕按 V 存好後 → 其他頁 | `id`（null = 拿掉了） | 投影幕和手上的不一樣就重讀 IndexedDB；null 就回到全黑。後台重讀 meta |
   | `sound` | 後台 → 投影幕 | `volume` 0–1（0.05 一格）、`muted` | 投影幕記進自己的 localStorage `xb:stage:sound`，照著做（見下面「聲音」） |
   | `brush` | 後台 → 投影幕 | `size` 0.5–1.5（0.05 一格，`brushOf`） | 左上毛筆字的大小：投影幕記進自己的 localStorage `xb:stage:brush`，正在寫的那一句馬上跟著縮放（見「右半邊版面的改版」的左上） |
+  | `qr` | 後台 → 投影幕 | `size` 0.5–2（0.05 一格，`qrOf`）、`show` true／false，至少一個 | 葉子那一塊右下角 QR code 的大小、要不要顯示：投影幕記進自己的 localStorage `xb:stage:qr`、`xb:stage:qr-show`（`'0'` 是收起來），馬上重排（見「右半邊版面的改版」的右下 QR code）（2026-12-05） |
   | `preview` | 後台 → 投影幕 | `black` 30–70 整數 | 右半邊、網址沒有 `black=` 時馬上換 `--black`（不改 `HALF.black`、不寫 localStorage） |
   | `preview-end` | 後台 → 投影幕 | — | 回到存好的寬度 |
   | `display` | 後台 → 投影幕 | `display`（POST 回來的那一份；`displayOf` 檢查：mode full／half、black 30–70、pot 0–120、v 大於 0 且不晚於現在加一天，只留這四個欄位） | 走原本的 `takeDisplay`（比手上新才收、記在這台、倒茶中先不換），預覽收掉 |
-  | `status` | 投影幕 → 後台 | `id, state, error, video{…}, stored, volume, muted, half, black, saved, preview, lock, t, view{w, h, dpr}, fs, saving, brush` | 後台照最近 6 秒內收到的那一個寫「投影幕：……」 |
+  | `status` | 投影幕 → 後台 | `id, state, error, video{…}, stored, volume, muted, half, black, saved, preview, lock, t, view{w, h, dpr}, fs, saving, brush, zoom, qr, qrShow` | 後台照最近 6 秒內收到的那一個寫「投影幕：……」；滑桿、勾勾照 `brush`、`qr`、`qrShow`（舊的投影幕沒報 `qr`、`qrShow` 是 null，後台照自己手上的） |
   | `bye` | 投影幕 → 後台 | `id` | 投影幕關掉了（`pagehide`：送完 bye 就不再送任何訊息，關的時候影片停一下發的狀態不會讓後台以為還開著） |
 
   投影幕每 2 秒、狀態一變就送 `status`。`state`：`off`（沒影片）、`loading`、`saving`、`full`（全螢幕版面，停著）、`sound`、`muted`、`blocked`（Chrome 擋住聲音，要有人在投影幕視窗按鍵）、`paused`（右半邊卻停著，例如被外面停了；投影幕正在接著放）、`error`（這個瀏覽器存不了、也沒有影片時說「存不了影片，左邊是全黑的」，不說放不出）。後台 6 秒沒收到就說「這個瀏覽器裡沒看到開著的投影幕視窗」；同一個瀏覽器開著兩個以上的投影幕時警告「每一個都會出聲音，請關掉多的」。「投影幕：」那一行是 `role=status`，字變了才寫；播到哪裡（每秒都變）放在旁邊不唸的地方（`statusText` 回 `{ text, kind, time }`）。
@@ -246,6 +287,12 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
     所以放大 1.085 倍：影片照比例縮到和影片區一樣高（上下不裁）、左右置中，寬出來的左右各裁掉約 4 %（`.film` 剪掉）；直的、或碰到 75vh 上限時比黑色區塊窄的照舊左右留黑。
     16:9（1920×1080）黑 70 % 時放大到 72vh 為止（影片 778、葉子 302px；只到 75vh 的話葉子只剩 270px，一壺 36 片葉子擠成一團）；使用者的 16:10 到不了 72vh，照樣到紅線。網址 `?filmzoom=1–1.3` 可以調（樣式表後面那一小段 script 設 `--film-zoom`；1 就是以前的不裁）。
     毛筆字（`.brush`）、葉子（`.leafbed`、`.leafhill`）都跟著 `--film-h`，葉子區變矮時 `js/stage-leaves.js` 的 ResizeObserver 重新排。後台「影片約 W×H」照 `filmBox`：投影幕的 status 帶 `zoom`（網址 `?filmzoom` 改過就是那個數，沒改是 `FILM_ZOOM`），後台照它算。沒選影片時這一塊照樣是黑的（不讓葉子往上擠滿：毛筆字有一塊安靜的暗底，工作人員換影片時版面也不會跳）。
+  - **右下：給手機掃的 QR code**（`js/stage-qr.js` 的 `cardBox`、`svg`；stage.html 的 `qrInit`、`qrLayout`、`qrSet`）：2026-12-05 使用者（2000×1250 的螢幕、`/stage?half=right&black=70`，在截圖上葉子那一塊的右下角畫了紅圈）：「幫我在大概紅圈的位置再補上個 "/meet" 的 qrcode，然後要能縮放大小 葉子碰到一樣會彈走」。
+    只放右半邊時，葉子那一塊（`#leafbed`）的右下角一張平的米白紙（`.qrcard`，z-index 3：在葉子、茶山上面，紙紋、紙條、右邊的茶壺不受影響），上面是 `location.origin + '/meet'` 的 QR code（正式站 `https://tea-song.vercel.app/meet` 是版本 3-M、29×29，四周留 4 格白邊共 37 格；格子是 `--ground-dark`，紙是 `--paper`），底下一行小字「手機掃一下，來茶園相褒」（字小於 10 px 就不放，整張給 QR code）。
+    大小：100 % = 螢幕高的 17 %（使用者的 2000×1250、黑 70 % 是 212 px，就在紅圈裡），離右邊、底邊各 1.4 vh（至少 8 px）；最高到葉子那一塊的高減上下的邊（200 % 在那個螢幕上被夾到 358 px），QR code 也不比葉子那一塊寬；太小（QR code 不到 56 px）就不放。全螢幕版面、收起來、葉子那一塊是 0×0 時不放。
+    工作人員調：後台「左邊的影片」卡的「QR code 大小」（50–200 %，5 % 一格，回到 100%）和「顯示 QR code」勾勾（BroadcastChannel 的 `qr`，拉的時候一秒最多送 10 次），或投影幕上按 `,`／`<` 小一點、`.`／`>` 大一點（一次 5 %）、Q 收起來／放出來（有按 Ctrl／Alt／⌘、輸入法組字不算；按住 Q 不放不會一直切；只在右半邊版面有用——全螢幕看不到卡，按錯 Q 也不會偷偷收起來，後台隨時都調得到）。投影幕記在自己的 localStorage（`xb:stage:qr`、`xb:stage:qr-show`），`status` 帶 `qr`、`qrShow` 回報，後台照投影幕報的值。
+    葉子碰到它彈開：`qrLayout` 把卡的長方形（葉子那一塊的座標）交給 `leaves.setBlock`，`js/stage-leaves.js` 當障礙物——和碰邊一樣用碰邊框、彈性 0.90，每一小步走完都推乾淨（推的方向挑疊得最少、而且那一邊放得下葉子的；卡貼著右下角，所以往左或往上）；新的葉子不從它底下吐（`spawnX`），排位置不排在它上面，算擠不擠時扣掉它的面積。卡變大、剛放出來時，擋葉子的長方形照卡的 CSS 一樣的時間、一樣的曲線長過去（`blockMoveS` 0.4 秒；剛放出來 `blockInS` 0.45 秒、從右下角 0.15 倍長出來，和 `qr-in` 一樣；曲線是 `--ease-out` 的 cubic-bezier(0.2, 0.75, 0.25, 1)，`easeOut`），蓋到的葉子被邊推著滑出來：一步最多推 `blockPushV`（每秒 600 px × u），推不完的那幾步可以有一點在卡底下（卡畫在葉子上面）。2026-12-05 檢查：卡上面那條縫放不下葉子時（使用者的螢幕 145 % 以上），原本一步就把卡上面的葉子往左推 260–290 px，看起來是瞬間移動；現在一格（1/60 秒）最多走十幾 px。葉子那一塊換大小時，卡的長方形先照比例縮放，再等 `qrLayout` 交新的過來（葉子的 ResizeObserver 比較早）。換黑色寬度、影片高度、視窗大小時葉子那一塊的 ResizeObserver 重排。收起來就沒有障礙物。減少動態：直接換、葉子重新排好。
+    測試：`test/stage-qr-card.test.js`（大小的上下限、只在右半邊、網址掃得回來、記在這台、按鍵、後台滑桿和勾勾、`qr` 訊息、障礙物：40 片葉子走 1500 步每一步都不疊在卡上、碰到左邊往左彈、碰到上面往上彈、卡變大時照 CSS 的時間和曲線長過去、葉子一格最多走 30 px、1.5 秒內都推出去、卡上面放不下葉子時 100 → 150／200 % 也不跳、不從它底下吐；全螢幕版面按鍵不動）。
   - **左下：觀眾的葉子**（`js/stage-leaves.js`）：影片底下到畫面底，`GET /api/central` 的 `words`（最新 40 個，不分壺：`LEAF_SCOPE = 'all'`，換壺時不清空；觀眾的詞過了 15 秒才列出來）一個詞一片茶葉。新的從底下中間「吐」出來（0.35 → 1.12 → 1、赭金色的環、剛來的 20 秒是蜜桃粉），慢慢漂（24–40 px/s，越擠越慢）、碰到邊或別片就彈開。越多越擠：葉子佔這一塊的面積從幾片時 0.40 拉到 40 片時 0.64，再擠才整批縮小（最小 0.66）；超過 40 個最舊的淡掉；工作人員拿掉的詞縮小淡掉。開頁、換大小時直接排好（不吐）。減少動態：不動。葉子後面墊一層很淡的茶山（`.leafhill`，2026-12-03 第二次試投影：左下整塊黑的太空）：stage.html 裡的 inline SVG（viewBox 0 -400 1600 1000，`xMidYMax slice`：照比例蓋滿、靠底，黑 30–70 %、影片多高都不會拉扁；窄高的時候看得到上面兩層遠山，寬扁的時候只看到近的茶山），六層山（`--green-deep` 混進黑色 19–50 %，越近越亮）、一排一排的茶樹（同色系的粗虛線，圓頭）、米白的霧（放射漸層，中間 6 % 往外淡到 0，沒有邊）；山的後面是這一塊的底色：很暗的綠色天（`--green-deep` 10 → 16 %，不是純黑）。平的色塊、不動、不用圖片、不連網（第三次審查：原本窄高的時候葉子區上面還是一整條純黑、霧是一片一片有邊的灰）。
   - **左上：毛筆寫歌**（`js/stage-brush.js`）：影片左上角一句一句寫：2・2・3 三組像樓梯一樣往右下排，字是霞鶩文楷（LXGW WenKai TC 700，米白、柔和陰影，整句後面襯一團淡淡的暗霧；不描邊），照 hanzi-writer-data 的筆順中線把遮罩一筆一筆刷開；沒有筆畫資料的字（擴充區的字、jsDelivr 沒有的字、連不上網）由左上往右下刷出來。一個字 0.4–0.95 秒，整句寫完停 1.4 秒、0.9 秒散掉，一句約 7 秒、一首約 30 秒。減少動態：每句用楷書字型直接放 6 秒。
     - **跟著歌紙**（2026-12-03 第二次試投影：換螢幕比例後左上就沒字了——原本只在新歌倒完茶時寫一次，換版面、分頁看不到時收掉以後要等下一首新歌才再寫）：歌紙上放的是哪一首就寫哪一首——剛泡好的、輪流放之前的、新的一壺還沒有歌時上一壺的、換版面重新浮現的（2026-12-04 起沒有定稿）。寫的時候歌紙不輪換（`rotate` 等它）；寫完了這一壺有兩首以上就讓歌紙馬上換下一首（`rotate(true)`：不用等下一次 30 秒，也不管歌紙放了多久——換版面後歌紙重新浮現會重設放了多久，不這樣的話左上會空著等二十幾秒；寫的時候先拿下一首的筆畫資料，換歌時不用等），只有一首（或精靈正在寫）就休息 10 秒（`restMs`）再寫一次。茶壺浮著、倒茶時不開始寫新的（還在等著開始寫的那一首也先不寫，記著從哪一句寫）；要倒新的一首了（茶壺為了倒茶浮上來、或開始倒）這一句寫完就停（`wind`，排著的別首也換掉），倒完茶從新的那首第一句寫。歌紙換了（撤下、換壺）這一句寫完就換。規則是純計算 `plan`（`test/stage-brush.test.js`），投影端的 `brushFollow` 每 0.5 秒、每次 render 問一次。
@@ -299,5 +346,5 @@ Redis 只存觀眾選上傳的那一個詞與時間；不存表單答案、IP、
 
 用記憶體版 store 與假模型：offer → 上傳 → 再上傳同一 offer 回 410；index 越界 400；詞超過 10 個字 422；`due` 的各種情況；鎖拿不到回 202；central 模式的歌沒用到 wordsUsed 的詞 → 檢查失敗；少了一定要用的詞 → 送回修正；重複開頭 → 檢查失敗；`GET /api/central` 剛好 3 個 Redis 指令；待寫的詞去重、最多 30 筆、寫好就拿掉；寫失敗只怪漏掉的詞（漏的是第 2 個詞時最前面的詞不會被拿掉）、同一個詞連續 2 次被怪就拿掉、沒漏詞的失敗改成只要求一個詞（API 出錯不算）；`due` 兩分鐘（減 5 秒誤差）、`SPIRIT_CENTRAL_GAP_S` 夾在 30–600、`dueAt` 什麼時候有；冷卻 30 秒起跳、最多 5 分鐘；recent 最多 9 首；ratelimit 失效時退回記憶體計數。投影端：`stage.html` 的「合併伺服器的狀態」那一段單獨拿出來跑（最新的詞被拿掉會消失、目前的歌被刪掉不再放、舊快取不用、提醒會收起來），計時從開始時算，示範的歌都接受得了；什麼時候請寫歌（兩首隔約 2 分鐘、沒有詞不寫、安靜之後的第一個詞馬上寫、CDN 舊快取時再問、`dueAt` 變早就換、請寫歌取消排著的那一次、多問的那一次也守 `postBlockedUntil`）見 `test/stage-due.test.js`，換壺預設 15 分鐘見 `test/stage-pots.test.js`。既有測試全過。
 
-後台：`test/admin.test.js`（記憶體版 store、假模型、可以撥快的時鐘）：沒設定、太短或有中文的密碼一律 503；沒帶標頭 401 不算打錯；打錯 10 次／分鐘、30 次／小時就擋（猜對也擋、別的執行個體也擋、一小時的那種 Retry-After 3600、Redis 讀不到時用記憶體計數）；150 個同時送的猜測最多只比對 20 個、排在後面的對的密碼也是 429；網址帶查詢字串 400 不碰 Redis；log 裡沒有密碼與 IP；給字的切法、檢查、最多 4 個字、一次最多 10 個、留 5 個空位給觀眾（空位不夠先收前面的、沒有空位 409）、和觀眾的詞一樣出現在 `GET /api/central`；拿掉（一個字只看 wordsUsed、NFKC、撤下後剩幾首、dropped）與撤歌（目前的、輪流的、archive 裡的）；寫歌時撤下的歌不會跟著 recent 回來、寫好的歌用到剛拿掉的詞不放上去；馬上寫一首（不 due 也寫、鎖在 202、沒有詞 409、失敗記冷卻並附原因、15 秒一次）；版面的範圍（不收 0x30、1e1）與 `GET /api/central` 還是 3 個指令；archive 與分頁；狀態的形狀與 8 個指令。`test/central.test.js`：投影端的壺照 `dropped` 拿掉撤下的歌（伺服器範圍以外的也拿掉；伺服器一首都沒有時不清掉這台的紀錄）。
-後台頁面：`test/admin-page.test.js`（Artifact 格式、noindex、密碼只走標頭與 sessionStorage、不用 innerHTML、觀眾頁面不連過來；「後台的小工具」那一段單獨拿出來跑：切詞和伺服器一樣、狀態藥丸、冷卻倒數、用到的詞、每一種「馬上寫」的回應；在暫存資料夾跑 build-site 包得出 `site/admin.html`）。投影端的版面：`test/stage-half.test.js`（`displayOptions` 的優先順序、`newerDisplay` 不收舊的、開頁時照這台存的那一份、倒茶中不換、不重新整理）。
+後台：`test/admin.test.js`（記憶體版 store、假模型、可以撥快的時鐘）：沒設定、太短或有中文的密碼一律 503；沒帶標頭 401 不算打錯；打錯 10 次／分鐘、30 次／小時就擋（猜對也擋、別的執行個體也擋、一小時的那種 Retry-After 3600、Redis 讀不到時用記憶體計數）；150 個同時送的猜測最多只比對 20 個、排在後面的對的密碼也是 429；網址帶查詢字串 400 不碰 Redis；log 裡沒有密碼與 IP；給字的切法、檢查、最多 4 個字、一次最多 10 個、留 5 個空位給觀眾（空位不夠先收前面的、沒有空位 409）、和觀眾的詞一樣出現在 `GET /api/central`；拿掉（一個字只看 wordsUsed、NFKC、撤下後剩幾首、dropped）、一次拿掉勾選的詞（先看的內容、還在等的詞一起拿掉並扣累計數、詞庫版本只加一、Redis 往返只有擋猜密碼 1＋讀 1＋寫 1、50 個 10 個字的詞放得進 4 KB、超過 50 個 413、紀錄與 log 裡沒有詞）與撤歌（目前的、輪流的、archive 裡的）；寫歌時撤下的歌不會跟著 recent 回來、寫好的歌用到剛拿掉的詞不放上去；馬上寫一首（不 due 也寫、鎖在 202、沒有詞 409、失敗記冷卻並附原因、15 秒一次）；版面的範圍（不收 0x30、1e1）與 `GET /api/central` 還是 3 個指令；archive 與分頁；狀態的形狀與 8 個指令。`test/central.test.js`：投影端的壺照 `dropped` 拿掉撤下的歌（伺服器範圍以外的也拿掉；伺服器一首都沒有時不清掉這台的紀錄）。
+後台頁面：`test/admin-page.test.js`（Artifact 格式、noindex、密碼只走標頭與 sessionStorage、不用 innerHTML、觀眾頁面不連過來；「後台的小工具」那一段單獨拿出來跑：切詞和伺服器一樣、狀態藥丸、冷卻倒數、用到的詞、每一種「馬上寫」的回應；在暫存資料夾跑 build-site 包得出 `site/admin.html`；詞庫的勾、全選的半勾、一次最多 50 個、一次拿掉只送一個請求、連到「清空重新開始」）。投影端的版面：`test/stage-half.test.js`（`displayOptions` 的優先順序、`newerDisplay` 不收舊的、開頁時照這台存的那一份、倒茶中不換、不重新整理）。

@@ -9,7 +9,7 @@
  *   chunks 影片切成 8 MiB 一塊（Blob），鍵是 [id, 第幾塊]；切塊才看得到「存到幾 %」
  *
  * 兩個頁面之間的即時連動：BroadcastChannel 'xb-stage'（CHANNEL；同一個瀏覽器才收得到，訊息格式見 parseMsg）
- *   後台 → 投影幕：hello、video、sound、brush（左上毛筆字的大小）、preview、preview-end、display
+ *   後台 → 投影幕：hello、video、sound、brush（左上毛筆字的大小）、qr（右下 QR code 的大小、要不要顯示）、preview、preview-end、display
  *   投影幕 → 後台：status、bye（另外投影幕上按 V 選了影片，也會發 video 給其他頁面）
  *
  * 純計算（Node 也能跑，測試用）：
@@ -19,6 +19,7 @@
  *   parseMsg(data)                  → 整理好的訊息，或 null（不認得、壞掉的）
  *   soundOf(raw)                    → { volume, muted }（投影幕自己存的 SOUND_KEY 那一筆；這支檔案不讀不寫）
  *   brushOf(v)                      → 左上毛筆字的大小 0.5–1.5（0.05 一格），不是數字 → null（和 js/stage-brush.js 的 sizeOf 同一個範圍）
+ *   qrOf(v)                         → 葉子那一塊右下角 QR code 的大小 0.5–2（0.05 一格），不是數字 → null（和 js/stage-qr.js 的 scaleOf 同一個範圍）
  *   shownBlack(s)                   → 投影幕現在該用的黑色寬度（預覽還有效就用預覽，不然用存好的）
  *   previewWanted(s)                → 後台現在要不要送即時預覽
  *   filmState(s)                    → 'off' | 'loading' | 'saving' | 'full' | 'sound' | 'muted' | 'blocked' | 'paused' | 'error'
@@ -110,6 +111,9 @@
   /** 左上毛筆字的大小（後台的滑桿 50–150 %）：0.5–1.5、0.05 一格 */
   const BRUSH_MIN = 0.5, BRUSH_MAX = 1.5;
   const brushOf = (v) => (isNum(v) ? Math.round(clamp(v, BRUSH_MIN, BRUSH_MAX) * 20) / 20 : null);
+  /** 葉子那一塊右下角 QR code 的大小（後台的滑桿 50–200 %）：0.5–2、0.05 一格 */
+  const QR_MIN = 0.5, QR_MAX = 2;
+  const qrOf = (v) => (isNum(v) ? Math.round(clamp(v, QR_MIN, QR_MAX) * 20) / 20 : null);
   const strOf = (v, max) => (typeof v === 'string' && v.length <= (max || 200) ? v : null);
   const numOr = (v, d) => (isNum(v) ? v : d);
 
@@ -170,6 +174,7 @@
    *   { type: 'video', id: string(≤40) | null }               換了影片（null = 拿掉了）
    *   { type: 'sound', volume: 0–1（0.05 一格）, muted: bool }
  *   { type: 'brush', size: 0.5–1.5（0.05 一格）}             左上毛筆字的大小（投影幕自己記著）
+   *   { type: 'qr', size?: 0.5–2（0.05 一格）, show?: bool }  右下 QR code 的大小、要不要顯示（至少一個；投影幕自己記著）
    *   { type: 'preview', black: 30–70 的整數 }                 即時預覽黑色寬度（還沒套用）
    *   { type: 'preview-end' }
    *   { type: 'display', display: { mode, black, v, pot? } }   剛套用、存進伺服器的版面（displayOf 檢查過；投影幕的 takeDisplay 再看新不新）
@@ -195,6 +200,14 @@
       case 'brush': {
         const size = brushOf(data.size);
         return size === null ? null : { type: 'brush', size };
+      }
+      case 'qr': {
+        const size = qrOf(data.size), show = typeof data.show === 'boolean' ? data.show : null;
+        if ((data.size != null && size === null) || (data.show != null && show === null) || (size === null && show === null)) return null;
+        const out = { type: 'qr' };
+        if (size !== null) out.size = size;
+        if (show !== null) out.show = show;
+        return out;
       }
       case 'preview': {
         if (!isNum(data.black)) return null;
@@ -230,6 +243,8 @@
           fs: data.fs === true,
           saving: isNum(data.saving) ? clamp(data.saving, 0, 1) : null,
           brush: brushOf(data.brush),
+          qr: qrOf(data.qr),                                                   // 右下 QR code 的大小（後台的滑桿照這個）
+          qrShow: typeof data.qrShow === 'boolean' ? data.qrShow : null,       // 要不要顯示（後台的勾勾照這個）
           zoom: isNum(data.zoom) ? clamp(data.zoom, FILM_ZOOM_MIN, FILM_ZOOM_MAX) : null,   // 影片放大幾倍（網址 ?filmzoom，沒改就是 FILM_ZOOM）
         };
       }
@@ -619,7 +634,7 @@
   const api = {
     CHANNEL, DB_NAME, DB_VERSION, STORE_META, STORE_CHUNKS, META_KEY, CHUNK_BYTES, SOUND_KEY,
     STATUS_MS, LOST_MS, PREVIEW_TTL_MS, PREVIEW_KEEP_MS, PREVIEW_IDLE_MS, PROBE_TIMEOUT_MS, STATES, ERRORS,
-    FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
+    FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, qrOf, QR_MIN, QR_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
     fmtBytes, fmtDur, chunkRanges, spaceCheck,
     open, info, probe, save, load, remove, persisted,
   };

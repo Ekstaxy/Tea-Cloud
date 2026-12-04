@@ -516,6 +516,174 @@ test('remove_preview／remove：先看詞庫幾筆、待寫有沒有、哪些歌
   });
 });
 
+// 2026-12-05 使用者：「然後再幫我詞庫這邊可以同時勾選拿掉或清空方便我做測試」
+/** Redis 往返次數：store 上直接呼叫的方法（batch 算一次往返，裡面的指令不另外算） */
+function roundTrips(store) {
+  const counter = { n: 0, names: [] };
+  let inside = 0;
+  for (const name of Object.keys(store)) {
+    const fn = store[name];
+    if (typeof fn !== 'function' || name === 'peek' || name === 'hashId') continue;
+    store[name] = async function (...args) {
+      if (!inside) { counter.n++; counter.names.push(name); }
+      inside++;
+      try { return await fn.apply(this, args); } finally { inside--; }
+    };
+  }
+  return counter;
+}
+
+test('remove_many_preview／remove_many：一次看、一次拿掉勾選的詞（和 remove 同一條路：待寫、葉子、次數、拿掉的詞、詞庫版本只加一）；還在等的 15 秒那幾筆也拿掉、不算累計數；dropSong 撤下用到的歌；紀錄只記數量', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await seed(store, WORDS, c.t - 60000);
+  await central.addWord(store, WORDS[3], c.t - 50000); // 雲 ×2
+  await central.addWord(store, { han: '茶', tailo: 'tê', mandarin: '茶' }, c.t - 2000, { holdMs: 15000 }); // 觀眾剛送來、還在等
+  await store.set(KEY.central, JSON.stringify({ song: { title: '目前', lines: clone(SONG_A.lines), translation: 'x', rhyme: 'e' },
+    wordsUsed: ['透早', '雲'], reference: null, at: c.t - 5000, startedAt: c.t - 9000, n: 2 }));
+  const withCloud = central.stageSong({ song: clone(SONG_A), wordsUsed: ['雲'], reference: null, at: c.t - 60000 });
+  const without = central.stageSong({ song: clone(SONG_C), wordsUsed: ['半暝'], reference: null, at: c.t - 120000 });
+  await store.set(KEY.recent, JSON.stringify([withCloud, without]));
+  await store.set(KEY.removed, JSON.stringify([{ han: '舊', at: c.t - 3000 }, { han: '雲', at: c.t - 4000 }]));
+  assert.equal(store.peek(KEY.total), '7');
+  await withServer(routes(store, c), async (base) => {
+    const url = base + '/api/admin';
+    // 先看：正規化、去重；每個詞幾筆、還在等幾筆、在不在待寫；哪些歌用到哪幾個詞；一起撤下的話還剩幾首
+    let r = await post(url, { action: 'remove_many_preview', words: [' 雲 ', '透早', '雲', '茶', '沒有'] });
+    assert.equal(r.status, 200);
+    const p = await r.json();
+    assert.deepEqual(p.words.map((w) => [w.han, w.entries, w.held, w.inPending, w.inSong, w.inRecent]),
+      [['雲', 2, 0, true, true, 1], ['透早', 1, 0, true, true, 1], ['茶', 1, 1, true, false, 0], ['沒有', 0, 0, false, false, 0]]);
+    assert.deepEqual([p.entries, p.held, p.pending], [4, 1, ['雲', '透早', '茶']]);
+    assert.deepEqual(p.songHits, [{ where: 'current', at: c.t - 5000, title: '目前', words: ['雲', '透早'] },
+      { where: 'recent', at: c.t - 60000, title: SONG_A.title, words: ['雲', '透早'] }], '「茶」一個字只看 wordsUsed（歌詞裡有也不算）');
+    assert.deepEqual([p.inSong, p.inRecent, p.songs, p.songsLeft], [true, 1, 3, 1]);
+    assert.equal(store.peek(KEY.words).length, 7, '只看不刪');
+
+    // 格式不對整個不收（什麼都不動）：不是陣列、空的、有一個不是字串或太長、超過 50 個（413）、dropSong 不是 true／false
+    for (const bad of [{}, { words: '雲' }, { words: [] }, { words: ['雲', 3] }, { words: ['雲', ' '] }, { words: ['一'.repeat(21)] }]) {
+      for (const action of ['remove_many_preview', 'remove_many']) {
+        r = await post(url, Object.assign({ action }, bad));
+        assert.equal(r.status, 400, action + ' ' + JSON.stringify(bad));
+        assert.equal((await r.json()).error, '請勾要拿掉的詞');
+      }
+    }
+    const fifty = Array.from({ length: 50 }, (_, i) => cjk(i).repeat(10));
+    r = await post(url, { action: 'remove_many', words: fifty.concat(['雲']) });
+    assert.equal(r.status, 413);
+    assert.equal((await r.json()).error, '一次最多拿掉 50 個詞，請少勾幾個');
+    assert.equal((await post(url, { action: 'remove_many', words: ['雲'], dropSong: 'yes' })).status, 400);
+    assert.equal((await post(url, { action: 'remove_many', words: ['雲'], block: 'no' })).status, 400, 'block 不是 true／false');
+    assert.equal(store.peek(KEY.words).length, 7, '不收的請求什麼都不動');
+    // 50 個 10 個字的詞也放得進 4 KB 的請求
+    const body = JSON.stringify({ action: 'remove_many_preview', words: fifty });
+    assert.ok(Buffer.byteLength(body) < adminApi.LIMITS.MAX_BODY, Buffer.byteLength(body) + ' bytes');
+    assert.equal((await post(url, body)).status, 200);
+    assert.equal(adminApi.LIMITS.REMOVE_MANY_MAX, 50);
+
+    // 拿掉：Redis 往返只有 擋猜密碼 1＋讀 1＋寫 1（紀錄在同一個 MULTI）
+    const rev = Number(store.peek(KEY.rev));
+    const trips = roundTrips(store);
+    let lines;
+    lines = await quiet(async () => {
+      r = await post(url, { action: 'remove_many', words: ['雲', '透早', '茶', '沒有'], dropSong: true });
+    });
+    assert.equal(trips.n, 3, trips.names.join(','));
+    assert.deepEqual(trips.names, ['batch', 'batch', 'batch']);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ok: true, words: ['雲', '透早', '茶', '沒有'], n: 4, found: 3, block: true, removed: 4, freq: 3, held: 1,
+      songDropped: true, songsDropped: 2, songsLeft: 1 }, 'found：真的在詞庫裡的（「沒有」不算）');
+    assert.ok(!store.peek(KEY.words).some((x) => ['雲', '透早', '茶'].includes(JSON.parse(x).han)));
+    assert.equal(store.peek(KEY.words).length, 3);
+    for (const h of ['雲', '透早', '茶']) assert.ok(!store.peek(KEY.freq).has(h), h + ' 的次數拿掉了');
+    assert.equal(store.peek(KEY.total), '6', '還在等的「茶」像沒送過（扣 1），已經上去的照舊算');
+    assert.equal(Number(store.peek(KEY.rev)), rev + 1, '詞庫版本只加一');
+    assert.equal(store.peek(KEY.central), null, '目前的歌撤下了');
+    assert.deepEqual(JSON.parse(store.peek(KEY.recent)), clone([without]));
+    assert.deepEqual(JSON.parse(store.peek(KEY.dropped)), [c.t - 5000, c.t - 60000]);
+    assert.deepEqual(JSON.parse(store.peek(KEY.removed)), [{ han: '雲', at: c.t }, { han: '透早', at: c.t }, { han: '茶', at: c.t }, { han: '沒有', at: c.t },
+      { han: '舊', at: c.t - 3000 }], '拿掉的詞都記進 xb:words:removed（同一個詞不重複）');
+    assert.equal(await central.removedRecently(store, '茶', c.t + 60000), true, '觀眾 2 小時內再送「茶」也不收');
+    const pub = await (await fetch(base + '/api/central')).json();
+    assert.deepEqual(pub.pending, ['平安', '數念', '半暝']);
+    assert.equal(pub.song, null);
+    const state = await (await get(url)).json();
+    assert.deepEqual(state.log[0], { act: 'remove_many', n: 4, dropSong: true, at: c.t, entries: 4, held: 1, songsDropped: 2 }, '紀錄只記數量，不記詞');
+    assert.deepEqual(state.words.map((w) => w.han), ['半暝', '數念', '平安']);
+    // log（console）也只有數量
+    const out = lines.join('\n');
+    assert.match(out, /"action":"remove_many","n":4,"removed":4,"held":1,"songsDropped":2/);
+    assert.ok(!/雲|透早|茶|沒有/.test(out), 'log 裡沒有詞');
+
+    // 不撤歌：歌留著；只剩下的詞也可以一個一個拿掉（單一的「拿掉」照舊）
+    await store.set(KEY.central, JSON.stringify({ song: { title: 'y', lines: clone(SONG_C.lines), translation: 'x', rhyme: 'e' },
+      wordsUsed: ['半暝'], reference: null, at: c.t + 1, startedAt: c.t, n: 3 }));
+    r = await post(url, { action: 'remove_many', words: ['半暝', '平安'] });
+    assert.deepEqual(await r.json(), { ok: true, words: ['半暝', '平安'], n: 2, found: 2, block: true, removed: 2, freq: 2, held: 0, songDropped: false, songsDropped: 0, songsLeft: 2 });
+    assert.notEqual(store.peek(KEY.central), null, '沒勾一起撤下：歌留著');
+    r = await post(url, { action: 'remove', word: '數念', dropSong: false });
+    assert.equal((await r.json()).removed, 1);
+    assert.equal((store.peek(KEY.words) || []).length, 0);
+  });
+});
+
+test('removeWords：和 removeWord 同一條路——一個詞的結果一樣；同一個詞好幾筆（字串不同）全部拿掉；拿掉的詞的紀錄最多 60 個（一次 50 個也記得下）', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, WORDS[0], c.t - 3000);
+  await central.addWord(store, WORDS[0], c.t - 2000);
+  await central.addWord(store, WORDS[0], c.t - 2000);   // 和上一筆一模一樣的字串：LREM 一次拿掉兩筆
+  await central.addWord(store, WORDS[1], c.t - 1000, { holdMs: 15000 });
+  const many = await central.removeWords(store, ['平安', '數念', '平安'], { now: c.t });
+  assert.deepEqual(many.words.map((w) => [w.han, w.entries, w.held]), [['平安', 3, 0], ['數念', 1, 1]]);
+  assert.deepEqual([many.removed, many.freq, many.held], [4, 2, 1]);
+  assert.equal((store.peek(KEY.words) || []).length, 0);
+  assert.equal(store.peek(KEY.total), '3');
+  await assert.rejects(central.removeWords(store, ['', '  '], { now: c.t }));
+  // 一次 50 個：都記進拿掉的詞（舊的往後擠，最多 60 個）
+  const old = Array.from({ length: 20 }, (_, i) => ({ han: '舊' + cjk(i), at: c.t - 10000 }));
+  await store.set(KEY.removed, JSON.stringify(old));
+  const fifty = Array.from({ length: 50 }, (_, i) => cjk(100 + i));
+  await central.removeWords(store, fifty, { now: c.t });
+  const list = JSON.parse(store.peek(KEY.removed));
+  assert.equal(central.REMOVED_MAX, 60);
+  assert.equal(list.length, 60);
+  assert.deepEqual(list.slice(0, 50).map((x) => x.han), fifty);
+  assert.deepEqual(list.slice(50).map((x) => x.han), old.slice(0, 10).map((x) => x.han));
+});
+
+// 2026-12-05 檢查：拿掉的詞 2 小時內觀眾再送也不收，「清空重新開始」也不解開——測試時很麻煩。一次拿掉時可以不擋（block: false）
+test('remove_many block: false：觀眾馬上可以再送（removedRecently 不算），但還是擋正在寫的歌（removedHit 算）；紀錄記 block: false；寫拿掉的詞時丟掉過了 2 小時的', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await seed(store, WORDS, c.t - 60000);
+  const expired = { han: '過期', at: c.t - central.REMOVED_BLOCK_MS - 1 };
+  await store.set(KEY.removed, JSON.stringify([{ han: '還在擋', at: c.t - 60000 }, expired]));
+  await withServer(routes(store, c), async (base) => {
+    const url = base + '/api/admin';
+    const r = await post(url, { action: 'remove_many', words: ['雲', '透早'], block: false });
+    assert.equal(r.status, 200);
+    const b = await r.json();
+    assert.deepEqual([b.n, b.found, b.block, b.removed], [2, 2, false, 2]);
+    assert.deepEqual(JSON.parse(store.peek(KEY.removed)), [{ han: '雲', at: c.t, only: 'song' }, { han: '透早', at: c.t, only: 'song' },
+      { han: '還在擋', at: c.t - 60000 }], '過了 2 小時的「過期」順便丟掉');
+    assert.equal(await central.removedRecently(store, '雲', c.t + 1000), false, '觀眾馬上可以再送');
+    assert.equal(await central.removedRecently(store, '還在擋', c.t + 1000), true, '別的照舊擋');
+    const song = { song: { title: 'x', lines: clone(SONG_A.lines) }, wordsUsed: ['雲'] };
+    assert.equal(central.removedHit(song, central.removedOf(store.peek(KEY.removed)), c.t + 1000), '雲', '正在寫的歌用到還是不放上去');
+    const state = await (await get(url)).json();
+    assert.deepEqual(state.log[0], { act: 'remove_many', n: 2, dropSong: false, at: c.t, block: false, entries: 2, held: 0, songsDropped: 0 });
+    // 預設（沒給 block）：和拿掉一個詞一樣擋 2 小時
+    await post(url, { action: 'remove_many', words: ['平安'] });
+    assert.deepEqual(JSON.parse(store.peek(KEY.removed))[0], { han: '平安', at: c.t });
+    assert.equal(await central.removedRecently(store, '平安', c.t + 1000), true);
+  });
+  // 觀眾真的送得進來：takeWord 不擋（block: false 的）
+  const offer = await central.saveOffer(store, [WORDS[3]], c.t + 2000);
+  const took = await central.takeWord(store, offer, 0, c.t + 3000);
+  assert.ok(took && !took.blocked, JSON.stringify(took));
+});
+
 test('drop_song：撤下目前這首（投影端改輪流之前的、半分鐘內再寫）或輪流的之前幾首；詞庫版本加一；找不到 404', async () => {
   const c = clock();
   const store = createMemoryStore({ now: c.now });
@@ -875,7 +1043,8 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal(r.headers.get('cache-control'), 'no-store');
     const s = await r.json();
     assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'dueAt', 'fail', 'fewWords', 'generating', 'held', 'log', 'next', 'now', 'pending', 'pendingMax',
-      'recent', 'rev', 'room', 'roomReserve', 'song', 'top', 'total', 'wordMax', 'words'].sort());
+      'recent', 'reset', 'rev', 'room', 'roomReserve', 'song', 'top', 'total', 'wordMax', 'words'].sort());
+    assert.equal(s.reset, null, '還沒清空重新開始過');
     assert.equal(s.now, c.t);
     assert.equal(s.song, null);
     assert.deepEqual(s.recent, []);
@@ -1038,4 +1207,373 @@ test('拿掉（remove）還在等的詞：累計數也扣掉（DECRBY）；記�
   assert.equal(r.held, 1);
   assert.equal(store.peek(KEY.total), '1', '還在等的那一筆像沒送過；已經上去的照舊算');
   assert.equal(await store.decrby('x', 3), -3);
+});
+
+/* ------------------------------------------------------------------ */
+/* 清空重新開始（2026-12-05 使用者：「然後看能不能有幫我清掉歷史紀錄的鈕 不然這些都舊的」）   */
+/* ------------------------------------------------------------------ */
+
+/** 一場活動用過的樣子：詞庫（觀眾＋工作人員）、目前的歌、輪流的、history、archive（n 首）、撤下、寫失敗、拿掉的詞、版面、後台紀錄 */
+async function usedEvent(store, c, archiveN) {
+  await seed(store, WORDS, c.t - 600000);
+  await central.addStaffWords(store, '茶 霧', c.t - 500000);
+  const cur = { song: { title: '目前', lines: clone(SONG_A.lines), translation: 'x', rhyme: 'e' }, wordsUsed: ['透早'], reference: null, at: c.t - 5000, startedAt: c.t - 9000, n: archiveN };
+  const r1 = central.stageSong({ song: clone(SONG_C), wordsUsed: ['半暝'], reference: null, at: c.t - 60000 });
+  await store.set(KEY.central, JSON.stringify(cur));
+  await store.set(KEY.recent, JSON.stringify([r1]));
+  for (let i = 0; i < archiveN; i++) {
+    const s = Object.assign(central.stageSong({ song: Object.assign(clone(SONG_C), { title: '第' + i }), wordsUsed: [], reference: null, at: c.t - 900000 + i * 1000 }), { n: i + 1, startedAt: 0 });
+    await store.lpush(KEY.archive, JSON.stringify(s));
+    await store.lpush(KEY.history, JSON.stringify({ lines: s.song.lines.map((l) => l.han), at: s.at }));
+  }
+  await store.ltrim(KEY.history, 0, central.HISTORY_MAX - 1);
+  await store.set(KEY.dropped, JSON.stringify([c.t - 120000]));
+  await store.set(KEY.fail, JSON.stringify({ fails: 1, n: 3, at: c.t, until: c.t + 30000, blame: {}, solo: false }), { ex: 3600 });
+  await store.set(KEY.removed, JSON.stringify([{ han: '壞', at: c.t - 1000 }]));
+  await central.saveDisplay(store, { mode: 'half', black: 70, pot: 3 }, c.t - 300000);
+  return { cur, r1 };
+}
+
+test('reset：要密碼；要勾至少一項、要打「清空」（不然 400，什麼都不動）；先備份（30 天）再清；詞庫版本加一；版面與紀錄不動；投影端看到空的與 reset', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await usedEvent(store, c, 250);
+  const before = Object.fromEntries([KEY.central, KEY.recent, KEY.dropped, KEY.fail, KEY.total, KEY.rev].map((k) => [k, store.peek(k)]));
+  const removed = store.peek(KEY.removed);
+  const lists = Object.fromEntries([KEY.archive, KEY.history, KEY.words, KEY.pending].map((k) => [k, clone(store.peek(k))]));
+  const freq = await store.ztop(KEY.freq, 100);
+  const display = store.peek(KEY.display);
+  const logBefore = clone(store.peek(KEY.adminLog));
+  const keysBefore = store.keys().sort();
+  await withServer(routes(store, c), async (base) => {
+    const url = base + '/api/admin';
+    const ok = { action: 'reset', songs: true, words: true, confirm: '清空' };
+    assert.equal((await post(url, ok, { key: null })).status, 401, '沒帶密碼');
+    assert.equal((await post(url, ok, { key: 'wrong-key-wrong' })).status, 401, '密碼不對');
+    const bad = [
+      [{ confirm: undefined }, '請在框裡打「清空」兩個字再按'],
+      [{ confirm: '清除' }, '請在框裡打「清空」兩個字再按'],
+      [{ confirm: '清 空' }, '請在框裡打「清空」兩個字再按'],
+      [{ confirm: ['清空'] }, '請在框裡打「清空」兩個字再按'],
+      [{ songs: false, words: false }, '請至少勾一項要清空的'],
+      [{ songs: undefined, words: undefined }, '請至少勾一項要清空的'],
+      [{ songs: 'yes' }, '請求的格式不對'],
+      [{ words: 1 }, '請求的格式不對'],
+    ];
+    for (const [change, error] of bad) {
+      const r = await post(url, Object.assign({}, ok, change));
+      assert.equal(r.status, 400, JSON.stringify(change));
+      assert.deepEqual(await r.json(), { error });
+    }
+    assert.equal(store.peek(KEY.adminReset), null, '沒過檢查的不拿 60 秒鎖');
+    assert.deepEqual(store.keys().filter((k) => !k.startsWith('xb:admin:try') && !k.startsWith('xb:admin:bad')).sort(),
+      keysBefore.filter((k) => !k.startsWith('xb:admin:try')).sort(), '什麼都沒動');
+
+    const lines = await quiet(async () => {
+      const r = await post(url, Object.assign({}, ok, { confirm: ' 清空 ' }));
+      assert.equal(r.status, 200, '頭尾空白不算');
+      const body = await r.json();
+      assert.equal(body.ok, true);
+      assert.equal(body.songs, true);
+      assert.equal(body.words, true);
+      assert.deepEqual(body.n, { songs: 250, onStage: 2, words: 7, entries: 7, total: 7 });
+      assert.equal(body.at, c.t);
+      assert.equal(body.backup.until, c.t + 30 * 24 * 3600 * 1000);
+      assert.match(body.backup.id, new RegExp('^' + c.t + '-[0-9a-f]{6}$'));
+      assert.equal(body.rev, Number(before[KEY.rev]) + 1, '詞庫版本加一（不歸零）');
+      const id = body.backup.id;
+
+      // 清掉的
+      for (const k of [KEY.central, KEY.recent, KEY.history, KEY.archive, KEY.dropped, KEY.fail, KEY.words, KEY.total, KEY.freq, KEY.pending]) {
+        assert.equal(store.peek(k), null, k + ' 清掉了');
+      }
+      // 不動的
+      assert.equal(store.peek(KEY.display), display, '版面不動');
+      assert.equal(store.peek(KEY.removed), removed, '剛拿掉的詞（2 小時內不能再送）留著，清空以後也送不進來');
+      assert.equal(store.peek(KEY.lock), null, '清空時拿的生成鎖放掉了');
+      assert.equal(Number(store.peek(KEY.rev)), Number(before[KEY.rev]) + 1);
+      const log = store.peek(KEY.adminLog);
+      assert.deepEqual(log.slice(1), logBefore, '紀錄只多一筆');
+      assert.deepEqual(JSON.parse(log[0]), { act: 'reset', songs: true, words: true, n: body.n, backup: id, at: c.t });
+      assert.ok(!/茶|霧|平安|透早/.test(log[0]), '紀錄裡沒有詞');
+      assert.deepEqual(JSON.parse(store.peek(KEY.reset)), { at: c.t, songsAt: c.t, wordsAt: c.t, backup: id });
+      assert.equal(store.ttl(KEY.adminReset), 60, '全部工作人員共用的 60 秒鎖');
+
+      // 備份：30 天；清單照原本的順序；字串原樣
+      const TTL = 30 * 24 * 3600;
+      const meta = JSON.parse(store.peek(KEY.backup(id)));
+      assert.equal(store.ttl(KEY.backup(id)), TTL);
+      assert.deepEqual({ id: meta.id, at: meta.at, songs: meta.songs, words: meta.words }, { id, at: c.t, songs: true, words: true });
+      assert.deepEqual(meta.strings, before);
+      for (const [k, v] of Object.entries(lists)) {
+        assert.deepEqual(store.peek(KEY.backup(id, k)), v, k + ' 的備份');
+        assert.equal(store.ttl(KEY.backup(id, k)), TTL);
+        assert.equal(meta.lists[k], v.length);
+      }
+      assert.equal(lists[KEY.archive].length, 250);
+      assert.deepEqual(JSON.parse(store.peek(KEY.backup(id, KEY.freq))), freq.map((x) => [x.member, x.score]));
+      assert.equal(store.ttl(KEY.backup(id, KEY.freq)), TTL);
+      assert.equal(meta.wordfreq, freq.length);
+    });
+    assert.ok(lines.some((l) => /"action":"reset"/.test(l)));
+    assert.ok(!lines.some((l) => /清空|茶|霧/.test(l)), 'log 裡沒有詞');
+
+    // 投影端：空的；帶 reset；還是 3 個指令
+    const n0 = store.stats.commands;
+    const pub = await (await fetch(base + '/api/central')).json();
+    assert.equal(store.stats.commands - n0, 3, 'GET /api/central 還是 3 個 Redis 指令');
+    assert.equal(pub.song, null);
+    assert.deepEqual([pub.recent, pub.words, pub.pending, pub.total, pub.due], [[], [], [], 0, false]);
+    assert.deepEqual(pub.reset, { at: c.t, songsAt: c.t, wordsAt: c.t }, '投影端看得到清空的時間（不帶備份的 id）');
+    assert.equal(pub.display.mode, 'half', '版面照舊');
+    assert.ok(!('dropped' in pub));
+    // 後台：以往的歌、詞庫都是空的；上次清空
+    const st = await (await get(url)).json();
+    assert.deepEqual([st.song, st.recent, st.words, st.pending, st.top, st.total], [null, [], [], [], [], 0]);
+    assert.deepEqual(st.reset, { at: c.t, songsAt: c.t, wordsAt: c.t, backup: JSON.parse(store.peek(KEY.reset)).backup });
+    assert.deepEqual(await (await post(url, { action: 'songs' })).json(), { ok: true, archive: [], archiveTotal: 0, history: [] });
+
+    // 60 秒內再按 → 429（兩個人同時按只會清一次）；60 秒後可以
+    let r = await post(url, ok);
+    assert.equal(r.status, 429);
+    assert.deepEqual(await r.json(), { error: '剛剛才清空過，等一分鐘再按' });
+    c.add(61000);
+    await central.addWord(store, WORDS[0], c.t);
+    await quiet(async () => { r = await post(url, Object.assign({}, ok, { songs: false })); });
+    assert.equal(r.status, 200);
+    const again = await r.json();
+    assert.deepEqual(again.n, { words: 1, entries: 1, total: 1 });
+    assert.deepEqual(JSON.parse(store.peek(KEY.reset)), { at: c.t, songsAt: c.t - 61000, wordsAt: c.t, backup: again.backup.id }, '只清詞：歌的時間沿用上一次');
+    assert.ok(store.peek(KEY.backup(again.backup.id)), '每一次都有自己的備份');
+  });
+});
+
+test('reset：只清歌（詞庫、累計數、待寫都留著，投影端馬上可以再寫）／只清詞（歌留著）；備份只備要清的；archive 的備份分段送（每段 ≤ 100 筆）', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  const { cur, r1 } = await usedEvent(store, c, 230);
+  await pendingOnly(store, ['雲', '茶']);
+  const words = clone(store.peek(KEY.words));
+  const archive = clone(store.peek(KEY.archive));
+  const n0 = store.stats.log.length;
+  const out = await central.resetCentral(store, { songs: true, words: false }, { now: c.now });
+  const cmds = store.stats.log.slice(n0);
+  assert.equal(cmds.filter((x) => x === 'rpush').length, 3 + 1, 'archive 230 首分 3 段（100、100、30），history 50 首 1 段');
+  assert.deepEqual(out.n, { songs: 230, onStage: 2 });
+  for (const k of [KEY.central, KEY.recent, KEY.history, KEY.archive, KEY.dropped, KEY.fail]) assert.equal(store.peek(k), null, k);
+  assert.deepEqual(store.peek(KEY.words), words, '詞庫留著');
+  assert.equal(store.peek(KEY.total), '7');
+  assert.deepEqual(store.peek(KEY.pending), ['茶', '雲']);
+  assert.ok(store.peek(KEY.removed), '拿掉的詞的紀錄留著（只清歌）');
+  const id = out.backup.id;
+  assert.deepEqual(store.peek(KEY.backup(id, KEY.archive)), archive);
+  assert.equal(store.peek(KEY.backup(id, KEY.words)), null, '只備份要清的');
+  assert.equal(store.peek(KEY.backup(id, KEY.freq)), null);
+  const meta = JSON.parse(store.peek(KEY.backup(id)));
+  assert.deepEqual(Object.keys(meta.strings).sort(), [KEY.central, KEY.dropped, KEY.fail, KEY.recent, KEY.rev].sort());
+  assert.equal(JSON.parse(meta.strings[KEY.central]).at, cur.at);
+  assert.equal(JSON.parse(meta.strings[KEY.recent])[0].at, r1.at);
+  assert.deepEqual(JSON.parse(store.peek(KEY.reset)), { at: c.t, songsAt: c.t, wordsAt: 0, backup: id });
+  const state = await central.readState(store, c.t);
+  assert.equal(central.isDue(state, c.t), true, '沒有歌、還有詞：投影端馬上寫一首新的');
+
+  // 只清詞：歌留著
+  c.add(1000);
+  await store.set(KEY.central, JSON.stringify(cur));
+  const w = await central.resetCentral(store, { words: true }, { now: c.now });
+  assert.deepEqual(w.n, { words: 7, entries: 7, total: 7 });
+  assert.equal(JSON.parse(store.peek(KEY.central)).at, cur.at, '歌留著');
+  for (const k of [KEY.words, KEY.total, KEY.freq, KEY.pending]) assert.equal(store.peek(k), null, k);
+  assert.ok(store.peek(KEY.removed), '只清詞：剛拿掉的詞的紀錄也留著');
+  assert.deepEqual(JSON.parse(store.peek(KEY.reset)), { at: c.t, songsAt: c.t - 1000, wordsAt: c.t, backup: w.backup.id });
+  assert.equal(store.peek(KEY.backup(w.backup.id, KEY.archive)), null);
+  assert.equal(JSON.parse(store.peek(KEY.backup(w.backup.id, KEY.freq))).length, 7);
+  await assert.rejects(central.resetCentral(store, {}, { now: c.now }), /沒有要清空的/);
+  // 同一毫秒又清一次：時間照樣往前走（投影端才分得出是新的一次）
+  const again = await central.resetCentral(store, { words: true }, { now: c.now });
+  assert.equal(again.at, c.t + 1);
+  assert.equal(central.BACKUP_CHUNK.values, 100);
+});
+
+test('reset：投影幕正在寫歌（生成鎖在）→ 409，什麼都不動、不備份，60 秒鎖放掉（寫好馬上可以清）；寫到一半剛好清空 → 寫好的這首不放上去，舊歌不會跟著 recent 回來', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await usedEvent(store, c, 3);
+  await store.set(KEY.lock, '1', { nx: true, ex: 150 });
+  const keys = store.keys().sort();
+  await withServer(routes(store, c), async (base) => {
+    const url = base + '/api/admin';
+    const r = await post(url, { action: 'reset', songs: true, words: false, confirm: '清空' });
+    assert.equal(r.status, 409);
+    assert.deepEqual(await r.json(), { error: '投影幕正在寫歌，寫好再清' });
+    assert.deepEqual(store.keys().filter((k) => !k.startsWith('xb:admin:try')).sort(), keys, '什麼都沒動，沒有備份');
+    assert.equal(store.peek(KEY.lock), '1', '鎖不碰');
+    assert.equal(store.peek(KEY.adminReset), null, '60 秒鎖放掉了');
+    await store.del(KEY.lock);
+    await quiet(async () => {
+      assert.equal((await post(url, { action: 'reset', songs: true, words: false, confirm: '清空' })).status, 200, '寫好了馬上可以清');
+    });
+  });
+
+  // 寫到一半剛好清空（清空讀狀態時鎖還沒拿：模擬成精靈寫的時候清空）：寫好的這首不放上去
+  const s2 = createMemoryStore({ now: c.now });
+  c.add(60000);
+  await usedEvent(s2, c, 3);
+  await pendingOnly(s2, []);
+  const opts = { now: c.now, env: MIN2, log: () => {}, force: true };
+  let model = fakeModel([async () => {
+    c.add(3000);
+    const lock = s2.peek(KEY.lock);
+    await s2.del(KEY.lock);
+    await central.resetCentral(s2, { songs: true, words: false }, { now: c.now });
+    await s2.set(KEY.lock, lock);
+    c.add(3000);
+    return fakeResponse(centralWire(SONG_A, ['透早', '雲']));
+  }]);
+  let out = await central.runCentral(s2, Object.assign({ model }, opts));
+  assert.equal(out.status, 409);
+  assert.deepEqual(out.body, { error: '寫歌的時候剛好清空重新開始了，這首沒有放上去；可以再按一次', code: 'reset' });
+  for (const k of [KEY.central, KEY.recent, KEY.archive, KEY.history]) assert.equal(s2.peek(k), null, k + ' 沒有被寫回去');
+  assert.equal(s2.peek(KEY.lock), null, '鎖放掉了');
+  assert.equal(s2.peek(KEY.fail), null, '不算失敗、不冷卻');
+  // 投影端那條路（不是 force）：200 generated:false，帶清空後的狀態
+  c.add(60000);
+  await s2.lpush(KEY.pending, '雲');
+  model = fakeModel([async () => {
+    const lock = s2.peek(KEY.lock);
+    await s2.del(KEY.lock);
+    await central.resetCentral(s2, { songs: true, words: true }, { now: c.now });
+    await s2.set(KEY.lock, lock);
+    return fakeResponse(centralWire(SONG_A, ['透早', '雲']));
+  }]);
+  out = await central.runCentral(s2, Object.assign({}, opts, { model, force: false }));
+  assert.equal(out.status, 200);
+  assert.equal(out.body.generated, false);
+  assert.deepEqual([out.body.song, out.body.recent, out.body.words, out.body.total], [null, [], [], 0]);
+  assert.equal(out.body.reset.at, c.t);
+  assert.equal(s2.peek(KEY.central), null);
+  // 清空以後才開始寫的照常放上去
+  c.add(1000);
+  await seed(s2, WORDS, c.t);
+  await pendingOnly(s2, []);
+  model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
+  out = await central.runCentral(s2, Object.assign({ model }, opts));
+  assert.equal(out.status, 200);
+  assert.equal(out.body.song.title, SONG_A.title);
+  assert.deepEqual(out.body.recent, [], '清掉的舊歌沒有回來');
+  assert.equal(s2.peek(KEY.archive).length, 1);
+});
+
+/** 讓 store 的某一個 batch 停在送出去以前（模擬 Redis 請求還在路上）：hit(cmds) 為 true 的那一次先跑 during() 再送 */
+function holdBatch(store, hit, during) {
+  const orig = store.batch;
+  store.batch = async (cmds, o) => {
+    if (hit(cmds)) { store.batch = orig; await during(); }
+    return orig.call(store, cmds, o);
+  };
+}
+const isResetMulti = (cmds) => cmds.some((x) => x[0] === 'set' && x[1] === KEY.reset);
+
+test('reset（2026-12-05 檢查）：清空時拿著生成鎖——清到一半投影端、後台請寫歌只拿到 202，清完放掉；清空出錯也放掉鎖', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await usedEvent(store, c, 3);
+  const opts = { now: c.now, env: MIN2, log: () => {} };
+  let during = null;
+  holdBatch(store, isResetMulti, async () => {
+    assert.equal(store.peek(KEY.lock), 'reset', '清空時拿著生成鎖');
+    const model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
+    during = await central.runCentral(store, Object.assign({ model, force: true }, opts));
+    assert.equal(model.calls.length, 0, '沒有請精靈寫');
+  });
+  await central.resetCentral(store, { songs: true, words: false }, { now: c.now });
+  assert.deepEqual(during, { status: 202, body: { generating: true } });
+  assert.equal(store.peek(KEY.lock), null, '清完放掉');
+  for (const k of [KEY.central, KEY.recent, KEY.archive]) assert.equal(store.peek(k), null, k);
+  // 備份寫到一半出錯：什麼都沒刪，鎖放掉
+  c.add(1000);
+  await usedEvent(store, c, 3);
+  holdBatch(store, (cmds) => cmds.some((x) => x[0] === 'rpush'), async () => { throw new Error('upstash down'); });
+  await assert.rejects(central.resetCentral(store, { songs: true, words: true }, { now: c.now }), /upstash down/);
+  assert.equal(store.peek(KEY.lock), null, '出錯也放掉鎖');
+  assert.ok(store.peek(KEY.central), '還沒刪');
+});
+
+test('reset（2026-12-05 檢查）：寫歌讀素材時還沒清空、存檔時已經清空 → 不放上去，就算兩台機器的時鐘不一樣（比的是哪一次清空，不比時間）', async () => {
+  const c = clock();
+  const opts = { now: c.now, env: MIN2, log: () => {}, force: true };
+  // 寫歌那台的時鐘比後台快 10 秒：清空的 at 比開始寫的時間早，以前的比法（at >= startedAt）會讓這首放上去
+  for (const skew of [0, 10000]) {
+    const store = createMemoryStore({ now: c.now });
+    await usedEvent(store, c, 3);
+    await pendingOnly(store, []);
+    const model = fakeModel([async () => {
+      const lock = store.peek(KEY.lock);
+      await store.del(KEY.lock);   // 鎖過期了還在寫
+      await central.resetCentral(store, { songs: true, words: false }, { now: () => c.t - skew });
+      await store.set(KEY.lock, lock);
+      return fakeResponse(centralWire(SONG_A, ['透早', '雲']));
+    }]);
+    const out = await central.runCentral(store, Object.assign({ model }, opts));
+    assert.equal(out.status, 409, 'skew ' + skew);
+    assert.equal(out.body.code, 'reset');
+    for (const k of [KEY.central, KEY.recent, KEY.archive, KEY.history]) assert.equal(store.peek(k), null, k + ' 沒有被寫回去（skew ' + skew + '）');
+    c.add(120000);
+  }
+  // 清空的 MULTI 還在路上時，寫歌那一端已經讀完存檔前的那一次：清空的 MULTI 後到，照樣全部清掉（舊歌不會留下來）
+  const store = createMemoryStore({ now: c.now });
+  await usedEvent(store, c, 3);
+  await store.del(KEY.lock);
+  let wrote = null;
+  holdBatch(store, isResetMulti, async () => {
+    // 這時鎖在清空手上：寫歌拿不到鎖
+    const model = fakeModel([fakeResponse(centralWire(SONG_A, ['透早', '雲']))]);
+    wrote = await central.runCentral(store, Object.assign({ model }, opts));
+  });
+  await central.resetCentral(store, { songs: true, words: false }, { now: c.now });
+  assert.equal(wrote.status, 202);
+  assert.equal(store.peek(KEY.central), null);
+  assert.equal(store.peek(KEY.recent), null);
+});
+
+test('reset（2026-12-05 檢查）：寫歌時清空了、精靈又剛好寫失敗 → 不記寫失敗（清掉的失敗次數、怪過的詞不會回來），只放鎖', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await usedEvent(store, c, 3);
+  await store.del(KEY.fail);
+  await store.set(KEY.fail, JSON.stringify({ fails: 3, n: 3, at: c.t - 600000, until: c.t - 1, blame: { 茶: 1 }, solo: true }), { ex: 3600 });
+  const lines = [];
+  const model = fakeModel([async () => {
+    const lock = store.peek(KEY.lock);
+    await store.del(KEY.lock);
+    await central.resetCentral(store, { songs: true, words: false }, { now: c.now });
+    await store.set(KEY.lock, lock);
+    throw Object.assign(new Error('rate limited'), { status: 429 });
+  }]);
+  const out = await central.runCentral(store, { model, now: c.now, env: MIN2, log: (l) => lines.push(l), force: true });
+  assert.equal(out.status, 500);
+  assert.equal(out.cooldownS, undefined, '不冷卻');
+  assert.equal(store.peek(KEY.fail), null, '清空清掉的寫失敗紀錄沒有回來');
+  assert.equal(store.peek(KEY.lock), null, '鎖放掉了');
+  assert.ok(lines.some((l) => JSON.parse(l).reset === true));
+  // 沒有清空時照舊記失敗
+  const model2 = fakeModel([async () => { throw Object.assign(new Error('rate limited'), { status: 429 }); }]);
+  await central.addWord(store, WORDS[0], c.t);
+  const out2 = await central.runCentral(store, { model: model2, now: c.now, env: MIN2, log: () => {}, force: true });
+  assert.equal(out2.status, 500);
+  assert.ok(store.peek(KEY.fail), '照舊記失敗');
+});
+
+test('reset（2026-12-05 檢查）：次數超過 1 萬個詞時備份只留前 1 萬個，目錄裡標 wordfreqTruncated', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, WORDS[0], c.t);
+  const out = await central.resetCentral(store, { words: true }, { now: c.now });
+  assert.equal(JSON.parse(store.peek(KEY.backup(out.backup.id))).wordfreqTruncated, undefined, '沒超過就不標');
+  const s2 = createMemoryStore({ now: c.now });
+  for (let i = 0; i < 10001; i++) await s2.zincrby(KEY.freq, 1, 'w' + i);
+  const o2 = await central.resetCentral(s2, { words: true }, { now: c.now });
+  const meta = JSON.parse(s2.peek(KEY.backup(o2.backup.id)));
+  assert.equal(meta.wordfreq, 10000);
+  assert.equal(meta.wordfreqTruncated, true);
 });
