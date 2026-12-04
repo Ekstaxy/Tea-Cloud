@@ -336,7 +336,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         </div>
         <p class="msg" id="give-msg" role="status" aria-live="polite"></p>
         <div class="result" id="give-result" hidden></div>
-        <p class="hint">投影幕半分鐘內會把這些詞寫進新歌；想馬上寫就按「目前的歌」裡的「馬上寫一首新歌」。</p>
+        <p class="hint">有新詞時，投影幕大約每兩分鐘寫一首新歌，會把這些詞寫進去（最舊的先）；想馬上寫就按「目前的歌」裡的「馬上寫一首新歌」。</p>
       </section>
 
       <section class="card cut-c" id="sec-words" aria-labelledby="h-words">
@@ -518,6 +518,11 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     if (!st || !st.fail || !st.fail.until) return 0;
     return Math.max(0, Math.ceil((st.fail.until - st.now - (clock - st.receivedAt)) / 1000));
   }
+  /** 投影幕還要幾秒才會寫下一首（伺服器的 dueAt：上一首開始寫＋2 分鐘；沒有就是 0） */
+  function dueLeft(st, clock) {
+    if (!st || !st.dueAt) return 0;
+    return Math.max(0, Math.ceil((st.dueAt - st.now - (clock - st.receivedAt)) / 1000));
+  }
   /** 狀態列的第一顆藥丸 → { text, kind: gen | cool | wait | idle } */
   function statusOf(st, clock) {
     if (!st) return { text: '讀取中…', kind: 'idle' };
@@ -533,8 +538,8 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     for (const w of words) (/^\p{Script=Han}+$/u.test(w) && Array.from(w).length <= (max || 4) ? ok : bad).push(w);
     return { ok, bad };
   }
-  /** 「馬上寫」按鈕下面那一行：休息中會不會自己再試、詞庫太少、下一首一定用到的詞 */
-  function refreshNote(st, cool) {
+  /** 「馬上寫」按鈕下面那一行：休息中會不會自己再試、詞庫太少、下一首一定用到的詞（wait：投影幕還要幾秒才寫，dueLeft） */
+  function refreshNote(st, cool, wait) {
     if (!st) return '';
     const pending = (st.pending || []).length;
     const distinct = (st.words || []).length;
@@ -544,7 +549,9 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         : '上一次沒寫成；沒有待寫的詞，投影幕不會自己再寫——可以現在再按一次，或先給字。';
     }
     if (distinct < few) return '詞庫只有 ' + distinct + ' 個詞，建議先給 ' + few + ' 個以上的短詞再按（一首要用到 4 個）。';
-    if ((st.next || []).length) return '下一首一定會用到：' + st.next.join('、') + (st.due ? '（投影幕半分鐘內會寫）' : '');
+    // 投影幕兩首至少隔兩分鐘（有新詞才寫）：due 了就是下一次問的時候（半分鐘內）寫，還沒就說還要多久
+    if ((st.next || []).length) return '下一首一定會用到：' + st.next.join('、') +
+      (st.due ? '（投影幕半分鐘內會寫）' : wait > 0 ? '（投影幕大約 ' + fmtMinSec(wait) + ' 後寫）' : '');
     return '沒有待寫的詞時，按下去會用詞庫裡的詞寫一首。';
   }
   /** 版面 → 「全螢幕」／「右半邊・黑 50%」（茶壺不再定時浮上來：只在寫新歌時出來，存著的 pot 不管） */
@@ -1013,7 +1020,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     let text = '';
     if (refreshing) text = '一首歌大約寫 15–60 秒；寫好以後投影幕半分鐘內換上。';
     else if (st && st.generating) text = '投影幕（或別的工作人員）正在寫，寫好會出現在這裡。';
-    else if (st) text = refreshNote(st, cooldownLeft(st, Date.now()));
+    else if (st) text = refreshNote(st, cooldownLeft(st, Date.now()), dueLeft(st, Date.now()));
     note.textContent = text;
   }
   $('#refresh-btn').addEventListener('click', () => refreshNow());

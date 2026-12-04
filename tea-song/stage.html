@@ -8,7 +8,7 @@
    右邊一大張米白的紙上是精靈用觀眾的詞寫的四句歌（每字下方台羅）。
    觀眾送上來的詞是葉子，即時落進這一壺；葉子越多茶越濃。精靈寫歌時茶壺加熱、葉子被攪動，
    寫好了茶壺往右傾、倒進茶杯，歌才在右邊浮現，是這壺的「第 n 泡」。
-   每 20 分鐘換一壺新茶（葉子數、茶色、第幾泡從頭算）；新的一壺還沒泡出歌時，歌紙接著輪流上一壺的歌。 */
+   每 15 分鐘換一壺新茶（葉子數、茶色、第幾泡從頭算）；新的一壺還沒泡出歌時，歌紙接著輪流上一壺的歌。 */
 /* 1920×1080 投影為主：字級跟著視窗高度（vh）與歌區寬度（cqi）縮放，一般筆電視窗也排得下。
    色塊都是平的：不用漸層、陰影、發光；層次靠疊紙。 */
 :root {
@@ -842,30 +842,36 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // ?demo=carry 新的一壺剛開始（歌都是上一壺的）
   // 不是從網站打開（本機檔案、預覽快照）就沒有 /api 可以問，直接放示範
   const DEMO = params.has('demo') ? (params.get('demo') || '1') : (/^https?:$/.test(location.protocol) ? null : '1');
-  // 每 30 秒一次（從這一次開始時算，不是寫完歌才算）：問伺服器有沒有新詞（有就請精靈寫一首帶著這些詞的新歌），
-  // 沒有新歌就換下一首之前的歌。閒置時也照樣每 30 秒問（一次 GET 3 個 Redis 指令，一小時約 360 個）
+  // 每 30 秒一次（從這一次開始時算，不是寫完歌才算）：問伺服器有沒有新詞、該不該寫新歌（due；due 就請精靈寫一首帶著這些詞的新歌），
+  // 沒有新歌就換下一首之前的歌。閒置時也照樣每 30 秒問（一次 GET 3 個 Redis 指令，一小時約 360 個）。
+  // 新歌最快兩分鐘一首、有新詞才寫（2026-12-04 使用者：大螢幕改每兩分鐘出一首新歌；伺服器的 due 管，見 lib/spirit/central.js）
   const TICK_MS = DEMO ? 8000 : 30000;
   const WAIT_POLL_MS = DEMO ? 3000 : 8000;    // 別台正在寫（POST 回 202 或狀態說 generating）時，等新歌的輪詢間隔
   const LOCK_MS = 150000;                     // 與伺服器的生成鎖同長
   const STALE_MS = 20000;                     // CDN 快取最多舊 15 秒：等別台寫歌時，這段時間內的「沒在寫」可能是舊的
   // 觀眾的詞在伺服器等 15 秒（GET 的 nextAt：最早的那個什麼時候上投影幕）：到時候多問一次，再隔 6 秒問一次（CDN 快取最多 5 秒），
-  // 不用等下一個 30 秒；只 GET、不請精靈寫歌（請寫歌照樣隔 30 秒）
+  // 不用等下一個 30 秒。這時 due（上一首開始寫已經過了兩分鐘）就馬上請寫歌（兩次請寫歌照樣至少隔 30 秒：postBlockedUntil）
   const PEEK_AFTER_MS = [1000, 7000];
+  // 下一首可以寫了（GET 的 dueAt：上一首開始寫＋2 分鐘）：過 1 秒多問一次，due 就請寫歌；同一個 dueAt 只排一次。
+  // 回應還說不 due、dueAt 卻已經過了（CDN 的舊快取，最多舊 15 秒；或這台的時鐘比伺服器快）就再問，隔 6 秒、再隔 9 秒
+  const DUE_AFTER_MS = 1000;
+  const DUE_RETRY_MS = [6000, 9000];
+  const DUE_MAX_WAIT_MS = 10 * 60000 + 5000;  // 伺服器最多隔 10 分鐘（SPIRIT_CENTRAL_GAP_S 600）：這台的時鐘慢太多也不會排得更遠
   const ROTATE_MAX = 10;                      // 輪流目前這首＋之前 9 首
   const GET_TIMEOUT_MS = 15000;
   const POST_TIMEOUT_MS = 130000;             // 函式最長 120 秒
   const STEP = 0.12, LINE_PAUSE = 0.45, START = 0.55; // 浮現節奏（秒）
 
   // 一壺茶的間隔：每一壺重新算葉子數、茶色、第幾泡。網址參數（工作人員在投影機上設定，畫面上不顯示）：
-  //   ?every=20   幾分鐘換一壺（預設 20；0 = 不分壺，全部算同一壺）
-  //   ?start=10:00 從今天幾點開始算（預設半夜 0 點，所以每小時的 :00、:20、:40 換壺）
+  //   ?every=15   幾分鐘換一壺（預設 15，2026-12-04 從 20 改的；0 = 不分壺，全部算同一壺）
+  //   ?start=10:00 從今天幾點開始算（預設半夜 0 點，所以每小時的 :00、:15、:30、:45 換壺）
   // 2026-12-04 起頁首不倒數、換壺時也不放上一壺的定稿：以前的 ?show、?finale 不看了。
   // 新的一壺還沒泡出歌以前，歌紙接著輪流上一壺的歌（cardSongs）
   const numParam = (k, d, lo, hi) => {
     const v = Number(params.get(k));
     return params.has(k) && params.get(k) !== '' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
   };
-  const EVERY_MS = Math.round(numParam('every', 20, 0, 600) * 60000);
+  const EVERY_MS = Math.round(numParam('every', 15, 0, 600) * 60000);
   const ANCHOR = (function () {
     // 示範：這一壺 9 分鐘前開始泡（示範的歌都在壺裡）；?demo=carry 新的一壺 20 秒前才開始（還沒有歌，歌紙放上一壺的）
     if (DEMO) return Date.now() - (DEMO === 'carry' ? 20000 : 9 * 60000);
@@ -1213,7 +1219,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
   // ---------- 輪詢 ----------
   let timer = 0, busy = false, postBlockedUntil = 0, waitUntil = 0, waitSince = 0, lastFetchAt = 0, shownAt = 0, lastPostAt = 0;
-  let peekFor = 0, peekNow = false;
+  let peekFor = 0, peekNow = false, dueFor = 0, dueTimer = 0, dueTries = 0, dueNow = false, dueSeq = 0;
 
   function schedule(ms) {
     clearTimeout(timer);
@@ -1250,14 +1256,16 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     busy = true;
     const began = Date.now();
     let arrived = false;
-    const peeking = peekNow;
+    const peeking = peekNow;   // nextAt、dueAt 多問的那一次：不重設 30 秒的節奏
+    const dueCheck = dueNow;   // dueAt 多問的那一次
     peekNow = false;
+    dueNow = false;
     try {
       if (peeking || waitUntil || Date.now() - lastFetchAt >= TICK_MS - 1000) {
         if (!peeking) lastFetchAt = Date.now();
         const data = await api.get();
         const got = take(data);
-        if (data && typeof data.nextAt === 'number') peekAt(data.nextAt);
+        watch(data);
         arrived = got.arrived;
         setConn('ok');
         if (got.current && data.generating === true) {
@@ -1265,9 +1273,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
         } else if (waitUntil && (Date.now() > waitUntil || (got.current && data.generating === false && Date.now() - waitSince > STALE_MS))) {
           stopWaiting();    // 別台沒寫成（或鎖過期了）
         }
-        if (!peeking && data.due === true && !view.generating && Date.now() >= postBlockedUntil) {
+        // 多問的那一次（nextAt、dueAt）due 也馬上請寫歌：第一個詞在安靜了兩分鐘以上之後送來，一上投影幕就寫
+        if (data.due === true && !view.generating && Date.now() >= postBlockedUntil) {
           render();
           arrived = (await generate()) || arrived;
+        } else if (dueCheck && data.due !== true && !data.generating && typeof data.dueAt === 'number' && data.dueAt <= Date.now()
+          && dueTries < DUE_RETRY_MS.length) {
+          armDue(DUE_RETRY_MS[dueTries++]);   // dueAt 過了還說不 due：多半是 CDN 的舊快取，等一下再問
         }
       }
     } catch (e) {
@@ -1284,17 +1296,48 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     }
   }
 
+  // 伺服器回來的狀態裡有 nextAt、dueAt 就排好多問的那一次（GET 與請寫歌的回應都看）
+  function watch(data) {
+    if (!data) return;
+    if (typeof data.nextAt === 'number') peekAt(data.nextAt);
+    if (typeof data.dueAt === 'number') dueCheckAt(data.dueAt);
+  }
   // 觀眾的詞過了 15 秒（nextAt）就多問一次：同一個 nextAt 只排一次；分頁看不到時不問（切回來會馬上 tick）
   function peekAt(nextAt) {
     if (!isFinite(nextAt) || nextAt === peekFor) return;
     peekFor = nextAt;
     const wait = Math.min(Math.max(nextAt - Date.now(), 0), 20000);   // 伺服器與這台的時鐘差太多也最多等 20 秒
-    for (const d of PEEK_AFTER_MS) setTimeout(peek, wait + d);
+    for (const d of PEEK_AFTER_MS) setTimeout(() => peek(false), wait + d);
   }
-  function peek() {
+  // 下一首可以寫了（dueAt）就多問一次：一個 dueAt 只排一個計時器（dueAt 變了就換掉舊的，變早也換：
+  // 例如冷卻排到 5 分鐘後，工作人員在後台馬上寫了一首，下一首變成那首開始寫＋2 分鐘）；
+  // dueAt 已經過了就不排（這一次的回應已經說了 due 沒有）；分頁看不到時不問（切回來會馬上 tick）
+  function dueCheckAt(dueAt) {
+    if (!isFinite(dueAt) || dueAt === dueFor) return;
+    const wait = dueAt - Date.now();
+    if (wait <= 0) return;
+    dueFor = dueAt;
+    dueTries = 0;
+    armDue(Math.min(wait, DUE_MAX_WAIT_MS) + DUE_AFTER_MS);
+  }
+  // dueAt 的計時器只有一個；dueSeq 認得是哪一次排的：之後請寫歌了（generate 換掉 dueSeq）就不用再問
+  function armDue(ms) {
+    clearTimeout(dueTimer);
+    const seq = ++dueSeq;
+    dueTimer = setTimeout(() => peek(true, seq), ms);
+  }
+  // due：dueAt 排的那一次（回應還說不 due 時會再問，見 tick）
+  function peek(due, seq) {
     if (document.hidden) return;
-    if (busy) { setTimeout(peek, 1500); return; }
+    if (due && seq !== dueSeq) return;
+    // 正在問或正在請寫歌：等一下再試。dueAt 的那一次照樣放在 dueTimer，請寫歌時會被取消（寫好的回應帶新的 dueAt）
+    if (busy) {
+      if (due) dueTimer = setTimeout(() => peek(true, seq), 1500);
+      else setTimeout(() => peek(false), 1500);
+      return;
+    }
     peekNow = true;
+    dueNow = due === true;
     tick();
   }
 
@@ -1303,6 +1346,11 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     // 兩次請寫歌至少隔 30 秒：伺服器每個 IP 每分鐘只收 2 次
     lastPostAt = Date.now();
     postBlockedUntil = lastPostAt + TICK_MS;
+    // 已經在請了：排著的 dueAt 那一次不用再問（寫好、沒寫成的回應會帶新的 dueAt）。
+    // dueFor 也清掉：伺服器回「不用寫」（詞剛被拿掉）時帶回同一個 dueAt，要能再排
+    clearTimeout(dueTimer);
+    dueSeq++;
+    dueFor = 0;
     view.generating = true;
     view.note = '';
     render();
@@ -1318,6 +1366,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       postBlockedUntil = Date.now() + (DEMO ? 20000 : 60000);
     } else if (res && res.status >= 200 && res.status < 300 && res.body) {
       arrived = take(res.body).arrived;
+      watch(res.body);   // 寫好了：下一首的 dueAt（這首開始寫＋2 分鐘）
       view.generating = false;
     } else {
       view.generating = false;
@@ -1327,7 +1376,9 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     }
     // 結束後重新 GET 一次，拿最新的詞與狀態
     try {
-      arrived = take(await api.get()).arrived || arrived;
+      const data = await api.get();
+      arrived = take(data).arrived || arrived;
+      watch(data);
       setConn('ok');
     } catch (e) {
       setConn('error');
@@ -2507,7 +2558,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 換成全螢幕、分頁看不到時馬上收掉，回來 1 秒後從斷掉的那一句接著寫；影片那一塊變大變小時正在寫的那一句跟著縮放（stage-brush 自己看）。
   // 字的大小：後台「左上毛筆字大小」（BroadcastChannel 的 brush）或投影幕上按 [ ]（- =），記在這台的 localStorage（SB.SIZE_KEY）。
   // 兩個都包在 try 裡：出任何事都不拖垮投影幕（最差是左下沒有葉子、左上不寫字）
-  // 'all'：最新的 40 個詞，不分壺（換壺時葉子照樣留著，越送越擠）；'pot'：只放這一壺（每 20 分鐘換一壺）的詞，換壺時一起淡掉、從頭來
+  // 'all'：最新的 40 個詞，不分壺（換壺時葉子照樣留著，越送越擠）；'pot'：只放這一壺（每 15 分鐘換一壺）的詞，換壺時一起淡掉、從頭來
   const LEAF_SCOPE = 'all';
   const SL = window.XB && window.XB.stageLeaves;
   const SB = window.XB && window.XB.stageBrush;
@@ -2722,8 +2773,12 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     (function arrive() {
       setTimeout(() => { addWord(Date.now()); arrive(); }, TICK_MS * (1 + Math.random() * 2));
     })();
-    const due = () => Date.now() >= lockUntil && (central ? pending.length > 0 && Date.now() - lastStart >= TICK_MS * 0.8 : total > 0);
-    const snapshot = () => ({
+    // 和伺服器同一條規則，時間縮小：真的是每 30 秒問一次、兩首至少隔 2 分鐘（4 次）；示範每 8 秒問一次、至少隔 32 秒（也是 4 次），
+    // 門檻早 1 秒（伺服器早 5 秒）。有待寫的詞、有歌、沒在寫時才帶 dueAt，投影端照樣在那時多問一次
+    const GAP = TICK_MS * 4;
+    const due = () => Date.now() >= lockUntil && (central ? pending.length > 0 && Date.now() - lastStart >= GAP - 1000 : total > 0);
+    const dueAt = () => (central && pending.length && Date.now() >= lockUntil ? { dueAt: lastStart + GAP } : {});
+    const snapshot = () => Object.assign({
       song: central ? central.song : null,
       wordsUsed: central ? central.wordsUsed : [],
       reference: central ? central.reference : null,
@@ -2735,7 +2790,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       pending: pending.slice(),
       generating: Date.now() < lockUntil,
       due: due(),
-    });
+    }, dueAt());
     return {
       async get() {
         await wait(220 + Math.random() * 380);

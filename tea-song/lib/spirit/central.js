@@ -66,12 +66,12 @@ const KEY = {
 const OFFER_TTL_S = 3600;
 const WORDS_MAX = 500;
 const WORD_MAX_CHARS = VISITOR_ANSWER_CHARS; // 和觀眾自己打的答案一樣最多 10 個字
-// 一首最多帶 3 個 → 30 筆約是 5 分鐘的量；再多就丟最舊的（等太久的人多半已經不在投影幕前）
+// 一首一定帶最舊的 3 個（歌裡用到的其他待寫詞也一起拿掉）→ 兩分鐘一首時 30 筆最多約 20 分鐘的量；再多就丟最舊的（等太久的人多半已經不在投影幕前）
 const PENDING_MAX = 30;
 const REQUIRED_PER_SONG = 3;     // 一首一定要寫進幾個待寫的詞（最舊的先）；另外留一個位置給精靈自己挑
 const RECENT_MAX = 9;            // 投影端輪流的：目前這首＋之前 9 首
 const HISTORY_MAX = 50;
-const ARCHIVE_MAX = 500;         // 後台「以往的歌」：30 秒一首約 4 小時，實際上是一整天
+const ARCHIVE_MAX = 500;         // 後台「以往的歌」：最快兩分鐘一首，至少約 16 小時，實際上是好幾天
 const ADMIN_LOG_MAX = 100;
 const STAFF_MAX_WORDS = 10;      // 後台一次最多給幾個詞
 // 後台一個詞最多幾個字：一句歌只有七個字（2／2／3），太長的詞放不進去，會讓投影端連續寫失敗、冷卻好幾分鐘；
@@ -84,7 +84,7 @@ const REMOVED_WINDOW_MS = 15 * 60 * 1000;
 // 工作人員拿掉、取消的詞：這段時間裡觀眾再送一樣的詞也不收（422，和不雅詞一樣的訊息）
 const REMOVED_BLOCK_MS = 2 * 60 * 60 * 1000;
 const FEW_WORDS = 8;             // 詞庫不到 8 個不同的詞時，後台提醒先多給幾個（一首要用 4 個以上）
-const ARCHIVE_DROP_SCAN = 200;  // 撤下更早的歌：只找 archive 最新的 200 首（投影端的壺最多留三壺，約一小時）
+const ARCHIVE_DROP_SCAN = 200;  // 撤下更早的歌：只找 archive 最新的 200 首（投影端的壺最多留三壺，15 分鐘一壺約 45 分鐘）
 // 投影幕版面（後台設定；網址上的 half／black／pot 另外優先，見 stage.html）
 const DISPLAY_DEFAULT = { mode: 'full', black: 50, pot: 3 };
 const DISPLAY_RANGE = { black: [30, 70], pot: [0, 120] };
@@ -94,8 +94,11 @@ const STAGE_WORDS = 40;          // 投影端顯示最新幾個詞（茶壺最�
 const RECENT_MATERIAL = 16;      // 素材：最新 16 個詞
 const TOP_MATERIAL = 8;          // ＋最常被上傳的 8 個（去重）
 const REFERENCE_COUNT = 8;
-// due：有待寫的詞，而且距上一首開始寫至少 30 秒（投影端每 30 秒問一次，計時器誤差留 5 秒）
-const DUE = { gapMs: 30 * 1000, slackMs: 5 * 1000 };
+// due：有待寫的詞，而且距上一首開始寫至少 2 分鐘（2026-12-04 使用者：大螢幕改每兩分鐘出一首新歌，有新詞才寫）。
+// 投影端在 dueAt（上一首開始寫＋2 分鐘）多問一次；平常每 30 秒問的那一次剛好落在 1:55–2:00 也算（誤差留 5 秒）。
+// 環境變數 SPIRIT_CENTRAL_GAP_S（整數秒，夾在 30–600）可以改間隔，見 centralGapOf
+const DUE = { gapMs: 120 * 1000, slackMs: 5 * 1000 };
+const GAP_RANGE_S = [30, 600];
 // 寫失敗之後的冷卻：第 1 次 30 秒，之後每次加倍，最多 5 分鐘（新詞不要等太久）；失敗記錄留 1 小時
 const FAIL = { cooldownS: 30, maxCooldownS: 300, ttlS: 3600, dropAfter: 2 };
 // 觀眾送來的詞先等 15 秒才上投影幕（後台可以在這段時間取消）；環境變數 SPIRIT_WORD_HOLD_S（0–120 秒）可以改，見 api/word.js
@@ -773,11 +776,23 @@ async function readState(store, now) {
 }
 
 /**
- * 該不該寫新的中央歌（state 是 readState 的結果）：
- *   有待寫的詞（還沒有中央歌時，詞庫裡有詞也算），而且距上一首「開始寫」至少 25 秒（30 秒減 5 秒誤差）；
+ * 兩首中央歌至少隔多久（毫秒）：環境變數 SPIRIT_CENTRAL_GAP_S（整數秒；小於 30 當 30、大於 600 當 600）→ 預設 DUE.gapMs（2 分鐘）。
+ * 不是整數（空的、小數、字、負數）就用預設
+ */
+function centralGapOf(env) {
+  const raw = (env || process.env).SPIRIT_CENTRAL_GAP_S;
+  const s = String(raw == null ? '' : raw).trim();
+  if (!/^\d+$/.test(s)) return DUE.gapMs;
+  return Math.min(GAP_RANGE_S[1], Math.max(GAP_RANGE_S[0], Number(s))) * 1000;
+}
+const gapOf = (gapMs) => (Number.isFinite(gapMs) && gapMs > 0 ? gapMs : DUE.gapMs);
+
+/**
+ * 該不該寫新的中央歌（state 是 readState 的結果；gapMs 是 centralGapOf 的結果，沒給就是 2 分鐘）：
+ *   有待寫的詞（還沒有中央歌時，詞庫裡有詞也算：馬上寫），而且距上一首「開始寫」至少 gapMs 減 5 秒誤差（預設 1:55）；
  *   有人正在寫（生成鎖）、寫失敗後的冷卻中（fail.until 之前）一律不 due
  */
-function isDue(state, now) {
+function isDue(state, now, gapMs) {
   const s = state || {};
   if (s.locked) return false;
   if (s.fail && Number(s.fail.until) > now) return false;
@@ -785,16 +800,34 @@ function isDue(state, now) {
   const c = s.central;
   if (!c) return waiting || s.total > 0;
   const started = Number(c.startedAt) || Number(c.at) || 0;
-  return waiting && now - started >= DUE.gapMs - DUE.slackMs;
+  return waiting && now - started >= gapOf(gapMs) - DUE.slackMs;
+}
+
+/**
+ * 下一首最早什麼時候開始寫（毫秒時間戳）：上一首開始寫＋gapMs；寫失敗後的冷卻更晚就照冷卻（fail.until）。
+ * 只在有待寫的詞、已經有中央歌、沒有人正在寫時才有，其他時候是 null；只用已經讀到的狀態，不多花 Redis 指令。
+ * 投影端在這個時間多問一次（due 的門檻早 5 秒，所以伺服器到了這時一定已經 due）
+ */
+function dueAtOf(state, gapMs) {
+  const s = state || {};
+  const c = s.central;
+  if (!c || s.locked || !Array.isArray(s.pending) || !s.pending.length) return null;
+  const started = Number(c.startedAt) || Number(c.at) || 0;
+  const until = s.fail ? Number(s.fail.until) || 0 : 0;
+  return Math.max(started + gapOf(gapMs), until);
 }
 
 /**
  * readState → 投影端看到的形狀；後台設定過版面才有 display { mode, black, pot, v }；
  * 後台撤下過歌才有 dropped（撤下的歌的 at，投影端把自己壺裡的那幾首也拿掉）；
  * 有觀眾的詞還在等（15 秒）才有 nextAt：最早的那一個什麼時候上投影幕（毫秒時間戳；不帶是哪個詞），投影端可以那時再問一次。
+ * 有待寫的詞、已經有中央歌、沒有人正在寫時才有 dueAt（dueAtOf）：下一首最早什麼時候開始寫，投影端那時再問一次、due 就請寫歌。
  * words、pending、total 都不含還在等的詞。
+ * opts.gapMs：兩首至少隔多久（centralGapOf(env)；沒給就是 2 分鐘）
  */
-function publicState(state, now) {
+function publicState(state, now, opts) {
+  const gapMs = opts && opts.gapMs;
+  const dueAt = dueAtOf(state, gapMs);
   const c = state.central;
   return Object.assign({
     song: c ? c.song : null,
@@ -807,9 +840,10 @@ function publicState(state, now) {
     rev: state.rev || 0,
     pending: state.pending || [],
     generating: Boolean(state.locked),
-    due: isDue(state, now),
+    due: isDue(state, now, gapMs),
   }, state.display ? { display: state.display } : {}, state.dropped && state.dropped.length ? { dropped: state.dropped } : {},
-  state.held && state.held.length ? { nextAt: Math.min(...state.held.map((h) => h.showAt)) } : {});
+  state.held && state.held.length ? { nextAt: Math.min(...state.held.map((h) => h.showAt)) } : {},
+  dueAt == null ? {} : { dueAt });
 }
 
 /* ---------- 生成 ---------- */
@@ -921,7 +955,7 @@ async function prepareCentral(store, now) {
 
 /**
  * 請精靈寫（ctx 是 prepareCentral 的結果；ctx.required 一定要寫進去）→ { central（要存的那一筆）, checks, reference }
- * opts.startedAt：開始寫的時間（due 從這裡算 30 秒）；沒給就是現在
+ * opts.startedAt：開始寫的時間（due 從這裡算兩分鐘）；沒給就是現在
  */
 async function writeCentral(ctx, opts) {
   const o = opts || {};
@@ -1024,7 +1058,7 @@ function failReason(err, described, ctx, dropped) {
 
 /**
  * POST /api/central 的流程 → { status, body }
- *   不 due（沒有待寫的詞、上一首開始寫還不到 25 秒、有人正在寫、寫失敗後的冷卻中）→ 200（目前狀態，generated: false）
+ *   不 due（沒有待寫的詞、上一首開始寫還不到 1:55（SPIRIT_CENTRAL_GAP_S 減 5 秒）、有人正在寫、寫失敗後的冷卻中）→ 200（目前狀態，generated: false）
  *   拿不到鎖 → 202 { generating: true }
  *   寫好了 → 200（新狀態，generated: true）；存歌、待寫詞拿掉和放鎖在同一個 MULTI
  *   失敗 → 500，原本的歌不變：
@@ -1034,7 +1068,7 @@ function failReason(err, described, ctx, dropped) {
  *     - Redis 在寫歌前後出錯：不放鎖，最多 150 秒後鎖自己過期（也算冷卻）。
  * 拿鎖之前（讀狀態、SET NX）Redis 就出錯的話直接丟出去，呼叫端回 503。
  * opts：同 generateCentral，另外 { log（記失敗的那一行）, describe（錯誤 → 可以記錄的摘要）,
- *   force（後台「馬上寫一首」：不看 due——不管 30 秒、有沒有待寫的詞、寫失敗後的冷卻——但照樣要拿生成鎖；
+ *   force（後台「馬上寫一首」：不看 due——不管兩分鐘、有沒有待寫的詞、寫失敗後的冷卻——但照樣要拿生成鎖；
  *          詞庫和待寫都沒有詞 → 409，不拿鎖、不記失敗） }
  * 失敗時回傳的物件另外帶 cooldownS（記得起來時）與 reason（failReason）；都不在 body 裡，投影端拿到的回應不變。
  * 存檔前再讀 xb:central:dropped 與 xb:words:removed（寫歌時工作人員撤下的歌、拿掉的詞）：撤下的歌不會跟著 recent 回來；
@@ -1045,11 +1079,12 @@ async function runCentral(store, opts) {
   const now = o.now || Date.now;
   const log = o.log || ((line) => console.error(line));
   const force = o.force === true;
+  const gapMs = centralGapOf(o.env);
   const empty = { status: 409, body: { error: '詞庫裡還沒有詞，先給幾個詞' } };
   const state = await readState(store, now());
   // 生成鎖交給下面的 SET NX 判斷，有人正在寫時回 202（GET 的 due 才把鎖算進去）
-  if (!force && !isDue(Object.assign({}, state, { locked: false }), now())) {
-    return { status: 200, body: Object.assign(publicState(state, now()), { generated: false }) };
+  if (!force && !isDue(Object.assign({}, state, { locked: false }), now(), gapMs)) {
+    return { status: 200, body: Object.assign(publicState(state, now(), { gapMs }), { generated: false }) };
   }
   if (force && !state.words.length && !state.pending.length) return empty;
   const startedAt = now();
@@ -1064,9 +1099,9 @@ async function runCentral(store, opts) {
   try {
     // 拿到鎖之後再看一次（和素材一起讀）：別台可能剛寫好、剛放掉鎖
     ctx = await prepareCentral(store, now());
-    if (!force && !isDue(ctx.state, now())) {
+    if (!force && !isDue(ctx.state, now(), gapMs)) {
       await store.del(KEY.lock).catch(() => {});
-      return { status: 200, body: Object.assign(publicState(ctx.state, now()), { generated: false }) };
+      return { status: 200, body: Object.assign(publicState(ctx.state, now(), { gapMs }), { generated: false }) };
     }
     // 素材是空的（詞都被拿掉了）：不要讓 writeCentral 丟 no_words、變成一次失敗與冷卻
     if (force && !ctx.material.length) {
@@ -1081,19 +1116,19 @@ async function runCentral(store, opts) {
     const hit = removedHit(done.central, removedOf(removedRaw), now());
     // 最後一道關：歌名、歌詞、白話再看一次（不雅詞、畫不出來的字）；不放上去，和用到剛拿掉的詞一樣處理
     if (!hit && !songShowable(done.central)) {
-      // 記一次失敗（冷卻，和寫失敗一樣慢慢拉長）：不然一直寫出過不了關的歌時，每 30 秒都會再花一次寫歌的錢
+      // 記一次失敗（冷卻，和寫失敗一樣慢慢拉長）：不然一直寫出過不了關的歌時，每兩分鐘都會再花一次寫歌的錢
       const { fail } = nextFail(ctx, new Error('gate'), now());
       await store.batch([['set', KEY.fail, JSON.stringify(fail), { ex: FAIL.ttlS }], ['del', KEY.lock]], { atomic: true })
         .catch(() => store.del(KEY.lock).catch(() => {}));
       log(JSON.stringify({ spirit: 'central', kind: 'discarded', reason: 'gate' }));
       if (force) return { status: 409, body: { error: '寫好的歌有不適合的字，沒有放上去；可以再按一次', code: 'gate' } };
-      return { status: 200, body: Object.assign(publicState(ctx.state, now()), { generated: false }) };
+      return { status: 200, body: Object.assign(publicState(ctx.state, now(), { gapMs }), { generated: false }) };
     }
     if (hit) {
       await store.del(KEY.lock).catch(() => {});
       log(JSON.stringify({ spirit: 'central', kind: 'discarded', reason: 'removed_word' }));
       if (force) return { status: 409, body: { error: `寫好的歌用到剛拿掉的「${hit}」，沒有放上去；可以再按一次`, code: 'removed_word' } };
-      return { status: 200, body: Object.assign(publicState(ctx.state, now()), { generated: false }) };
+      return { status: 200, body: Object.assign(publicState(ctx.state, now(), { gapMs }), { generated: false }) };
     }
     recent = await saveCentral(store, done.central, withoutDropped(ctx, droppedOf(droppedRaw)), [['del', KEY.lock]]);
   } catch (err) {
@@ -1128,7 +1163,7 @@ async function runCentral(store, opts) {
     const used = done.central.wordsUsed || [];
     fresh = Object.assign({}, ctx.state, { central: done.central, recent, fail: null, locked: false, pending: ctx.state.pending.filter((w) => !used.includes(w)) });
   }
-  return { status: 200, body: Object.assign(publicState(fresh, now()), { generated: true }) };
+  return { status: 200, body: Object.assign(publicState(fresh, now(), { gapMs }), { generated: true }) };
 }
 
 /* ---------- 後台的狀態與以往的歌 ---------- */
@@ -1143,9 +1178,11 @@ const ADMIN_LOG_SHOWN = 20;
  * words：詞庫照詞合起來（新的在前，最多 100 個）{ han, tailo, count, lastAt, onStage（在投影端那 40 個裡、已經上投影幕）, staff, staffCount,
  *   heldUntil（還在等的那幾筆裡最晚上投影幕的時間；沒有在等的是 0） }；
  * staff 是從後台紀錄的 (han, at) 認出來的（詞庫本身不標記）。
- * held：還在等的觀眾詞 [{ han, at, showAt }]（最舊的在前）；pending 列出全部的待寫（含還在等的），next、due、total 只算看得到的。
+ * held：還在等的觀眾詞 [{ han, at, showAt }]（最舊的在前）；pending 列出全部的待寫（含還在等的），next、due、dueAt、total 只算看得到的。
+ * dueAt：投影端下一首最早什麼時候開始寫（dueAtOf；沒有就是 null）。opts.gapMs：兩首至少隔多久（centralGapOf(env)，沒給就是 2 分鐘）
  */
-async function readAdmin(store, now) {
+async function readAdmin(store, now, opts) {
+  const gapMs = opts && opts.gapMs;
   const [values, allRaw, pendingRaw, top, logRaw] = await store.batch([
     ['mget', KEY.central, KEY.fail, KEY.total, KEY.lock, KEY.recent, KEY.rev, KEY.display, KEY.dropped],
     ['lrange', KEY.words, 0, WORDS_MAX - 1],
@@ -1181,7 +1218,8 @@ async function readAdmin(store, now) {
     song: state.central,
     recent: state.recent,
     generating: state.locked,
-    due: isDue(state, t),
+    due: isDue(state, t, gapMs),
+    dueAt: dueAtOf(state, gapMs),
     fail: f ? { fails: Number(f.fails) || 0, until: Number(f.until) || 0, solo: f.solo === true,
       cooldownS: Math.max(0, Math.ceil(((Number(f.until) || 0) - t) / 1000)) } : null,
     pending: pendingOf(pendingRaw),
@@ -1228,7 +1266,7 @@ async function readSongs(store, offset, limit) {
 
 module.exports = {
   KEY, OFFER_TTL_S, WORDS_MAX, WORD_HOLD_MS, visible, heldOf, cancelWord, songShowable, WORD_MAX_CHARS, PENDING_MAX, REQUIRED_PER_SONG, RECENT_MAX, HISTORY_MAX, LOCK_TTL_S,
-  STAGE_WORDS, STAGE_WINDOW, RECENT_MATERIAL, TOP_MATERIAL, DUE, FAIL,
+  STAGE_WORDS, STAGE_WINDOW, RECENT_MATERIAL, TOP_MATERIAL, DUE, GAP_RANGE_S, centralGapOf, dueAtOf, FAIL,
   ARCHIVE_MAX, ADMIN_LOG_MAX, STAFF_MAX_WORDS, STAFF_WORD_MAX_CHARS, STAFF_ROOM_RESERVE, DISPLAY_DEFAULT, DISPLAY_RANGE,
   DROPPED_MAX, REMOVED_MAX, REMOVED_WINDOW_MS, REMOVED_BLOCK_MS, FEW_WORDS, removedRecently,
   addCommands, splitStaffWords, staffProblem, staffRoom, addStaffWords, adminLogCommands, dropSong, usesWord, droppedOf, removedOf, failReason,

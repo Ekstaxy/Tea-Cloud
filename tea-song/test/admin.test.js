@@ -874,13 +874,14 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal(store.stats.commands - before, 8, '擋猜密碼 3（SET NX、INCR、MGET）＋狀態 5');
     assert.equal(r.headers.get('cache-control'), 'no-store');
     const s = await r.json();
-    assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'fail', 'fewWords', 'generating', 'held', 'log', 'next', 'now', 'pending', 'pendingMax',
+    assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'dueAt', 'fail', 'fewWords', 'generating', 'held', 'log', 'next', 'now', 'pending', 'pendingMax',
       'recent', 'rev', 'room', 'roomReserve', 'song', 'top', 'total', 'wordMax', 'words'].sort());
     assert.equal(s.now, c.t);
     assert.equal(s.song, null);
     assert.deepEqual(s.recent, []);
     assert.equal(s.generating, false);
     assert.equal(s.due, false, '冷卻中');
+    assert.equal(s.dueAt, null, '還沒有歌：有詞就馬上寫，沒有 dueAt');
     assert.deepEqual(s.fail, { fails: 1, until: c.t + 30000, solo: true, cooldownS: 30 });
     assert.deepEqual(s.pending, ['數念', '半暝', '雲', '茶', '平安']);
     assert.deepEqual(s.next, ['數念'], 'solo：下一首只要求最舊的一個');
@@ -902,6 +903,23 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal(s.top.length, 20);
     assert.equal(s.log.length, 1);
     assert.deepEqual(s.log[0], { act: 'add', words: ['茶', '平安'], at: c.t });
+  });
+});
+
+test('GET /api/admin：dueAt＝投影端下一首最早什麼時候開始寫（上一首開始寫＋2 分鐘；SPIRIT_CENTRAL_GAP_S 可以改），和 due 同一條規則', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await central.addWord(store, WORDS[0], c.t - 60000);
+  await store.set(KEY.central, JSON.stringify({ song: { title: '茶山', lines: [] }, wordsUsed: [], reference: null, at: c.t - 30000, startedAt: c.t - 50000, n: 1 }));
+  await withServer(routes(store, c), async (base) => {
+    const s = await (await get(base + '/api/admin')).json();
+    assert.equal(s.dueAt, c.t - 50000 + 120000);
+    assert.equal(s.due, false, '上一首 50 秒前才開始寫');
+  });
+  await withServer(routes(store, c, { admin: { env: Object.assign({}, ENV, { SPIRIT_CENTRAL_GAP_S: '45' }) } }), async (base) => {
+    const s = await (await get(base + '/api/admin')).json();
+    assert.equal(s.dueAt, c.t - 50000 + 45000);
+    assert.equal(s.due, true);
   });
 });
 

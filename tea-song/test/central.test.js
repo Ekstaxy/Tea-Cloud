@@ -481,27 +481,69 @@ test('/api/duet：offer 存不了（Redis 連不上）時照樣回歌，offerId 
 /* due 與 GET /api/central                                              */
 /* ------------------------------------------------------------------ */
 
-// 使用者的決定改了 due：有新詞就寫（投影端每 30 秒問一次），不再等 3 個新詞或 10 分鐘
-test('due：有待寫的詞、距上一首開始寫 ≥ 25 秒（30 秒減 5 秒誤差）；有人正在寫、冷卻中不 due；還沒有歌時詞庫有詞就寫', () => {
+// 使用者的決定改了 due：有新詞就寫（投影端每 30 秒問一次），不再等 3 個新詞或 10 分鐘。
+// 2026-12-04 再改：「大螢幕改每兩分鐘出一首新歌」，選了「有新詞才寫」——距上一首開始寫至少 2 分鐘（誤差留 5 秒）
+test('due：有待寫的詞、距上一首開始寫 ≥ 1:55（2 分鐘減 5 秒誤差）；有人正在寫、冷卻中不 due；還沒有歌時詞庫有詞就寫', () => {
   const t = 1_700_000_000_000;
   const s = 1000;
   const song = (ago, startedAgo) => Object.assign({ at: t - ago }, startedAgo == null ? {} : { startedAt: t - startedAgo });
   const st = (c, pending, extra) => Object.assign({ central: c, pending, total: 10, fail: null, locked: false }, extra);
   const cases = [
     [st(null, [], { total: 0 }), false, '還沒有歌、詞庫是空的'],
-    [st(null, [], { total: 1 }), true, '還沒有歌（例如被工作人員刪掉）、詞庫有詞'],
-    [st(null, ['茶']), true, '還沒有歌、有待寫的詞'],
-    [st(song(10 * s, 20 * s), ['茶']), false, '上一首 20 秒前開始寫'],
-    [st(song(5 * s, 25 * s), ['茶']), true, '上一首 25 秒前開始寫（寫了 20 秒）'],
+    [st(null, [], { total: 1 }), true, '還沒有歌（例如被工作人員刪掉）、詞庫有詞：馬上寫'],
+    [st(null, ['茶']), true, '還沒有歌、有待寫的詞：馬上寫'],
+    [st(song(10 * s, 30 * s), ['茶']), false, '上一首 30 秒前開始寫（以前這樣就 due）'],
+    [st(song(60 * s, 114 * s), ['茶']), false, '上一首 1:54 前開始寫'],
+    [st(song(60 * s, 115 * s), ['茶']), true, '上一首 1:55 前開始寫（誤差 5 秒：每 30 秒問的那一次剛好落在 2 分鐘前一點也算）'],
+    [st(song(90 * s, 120 * s), ['茶']), true, '上一首剛好 2 分鐘前開始寫'],
     [st(song(60 * 60 * s, 60 * 60 * s), []), false, '很久了但沒有待寫的詞：投影端自己輪流之前的歌'],
-    [st(song(26 * s), ['茶']), true, '舊的紀錄沒有 startedAt 就看 at'],
-    [st(song(24 * s), ['茶']), false, '舊的紀錄沒有 startedAt 就看 at（還不到）'],
-    [st(song(60 * s, 60 * s), ['茶'], { locked: true }), false, '有人正在寫'],
-    [st(song(60 * s, 60 * s), ['茶'], { fail: { until: t + 1 } }), false, '寫失敗後的冷卻中'],
-    [st(song(60 * s, 60 * s), ['茶'], { fail: { until: t } }), true, '冷卻剛好結束'],
+    [st(song(116 * s), ['茶']), true, '舊的紀錄沒有 startedAt 就看 at'],
+    [st(song(114 * s), ['茶']), false, '舊的紀錄沒有 startedAt 就看 at（還不到）'],
+    [st(song(3 * 60 * s, 3 * 60 * s), ['茶'], { locked: true }), false, '有人正在寫'],
+    [st(song(3 * 60 * s, 3 * 60 * s), ['茶'], { fail: { until: t + 1 } }), false, '寫失敗後的冷卻中'],
+    [st(song(3 * 60 * s, 3 * 60 * s), ['茶'], { fail: { until: t } }), true, '冷卻剛好結束'],
   ];
   for (const [state, want, label] of cases) assert.equal(central.isDue(state, t), want, label);
-  assert.deepEqual(central.DUE, { gapMs: 30000, slackMs: 5000 });
+  assert.deepEqual(central.DUE, { gapMs: 120000, slackMs: 5000 });
+  // 環境變數 SPIRIT_CENTRAL_GAP_S 改間隔（gapMs 傳進來）：30 秒 → 25 秒就 due
+  assert.equal(central.isDue(st(song(10 * s, 25 * s), ['茶']), t, 30000), true);
+  assert.equal(central.isDue(st(song(10 * s, 24 * s), ['茶']), t, 30000), false);
+  assert.equal(central.isDue(st(song(10 * s, 200 * s), ['茶']), t, 300000), false, '5 分鐘');
+  assert.equal(central.isDue(st(song(10 * s, 115 * s), ['茶']), t, undefined), true, '沒給就是 2 分鐘');
+});
+
+test('SPIRIT_CENTRAL_GAP_S：整數秒，夾在 30–600；不是整數就用預設 2 分鐘', () => {
+  const gap = (v) => central.centralGapOf({ SPIRIT_CENTRAL_GAP_S: v });
+  assert.equal(central.centralGapOf({}), 120000);
+  assert.equal(gap('90'), 90000);
+  assert.equal(gap(' 180 '), 180000);
+  assert.equal(gap('30'), 30000);
+  assert.equal(gap('600'), 600000);
+  assert.equal(gap('10'), 30000, '太短夾到 30 秒（每 IP 每分鐘只收 2 次 POST）');
+  assert.equal(gap('0'), 30000);
+  assert.equal(gap('3600'), 600000, '太長夾到 10 分鐘');
+  for (const bad of ['', '  ', '1.5', '-60', 'abc', '2m']) assert.equal(gap(bad), 120000, JSON.stringify(bad));
+  assert.equal(central.centralGapOf({ SPIRIT_CENTRAL_GAP_S: undefined }), 120000);
+  assert.deepEqual(central.GAP_RANGE_S, [30, 600]);
+});
+
+test('dueAt：上一首開始寫＋2 分鐘（冷卻更晚就照冷卻）；只在有待寫的詞、有歌、沒人在寫時才有', () => {
+  const t = 1_700_000_000_000;
+  const st = (extra) => Object.assign({ central: { at: t - 50000, startedAt: t - 80000 }, pending: ['茶'], total: 3, fail: null, locked: false }, extra);
+  assert.equal(central.dueAtOf(st(), undefined), t - 80000 + 120000);
+  assert.equal(central.dueAtOf(st(), 90000), t - 80000 + 90000, 'gapMs');
+  assert.equal(central.dueAtOf(st({ central: { at: t - 50000 } })), t - 50000 + 120000, '舊的紀錄沒有 startedAt 就看 at');
+  assert.equal(central.dueAtOf(st({ fail: { until: t + 5 * 60000 } })), t + 5 * 60000, '冷卻比 2 分鐘晚');
+  assert.equal(central.dueAtOf(st({ fail: { until: t - 1 } })), t + 40000, '冷卻早就過了');
+  assert.equal(central.dueAtOf(st({ pending: [] })), null, '沒有待寫的詞：不寫，沒有 dueAt');
+  assert.equal(central.dueAtOf(st({ central: null })), null, '還沒有歌：有詞就馬上 due，不用 dueAt');
+  assert.equal(central.dueAtOf(st({ locked: true })), null, '有人正在寫：寫好以後才知道下一首的時間');
+  // 到了 dueAt 一定已經 due（門檻早 5 秒）
+  const s = st();
+  const at = central.dueAtOf(s);
+  assert.equal(central.isDue(s, at), true);
+  assert.equal(central.isDue(s, at - 5000), true);
+  assert.equal(central.isDue(s, at - 5001), false);
 });
 
 test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；待寫的詞最舊的在前、去重；之前幾首；有人正在寫時 generating', async () => {
@@ -531,7 +573,7 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
     assert.equal(r.headers.get('cache-control'), 'public, s-maxage=5, stale-while-revalidate=10');
     assert.match(r.headers.get('content-type'), /^application\/json/);
     const body = await r.json();
-    assert.deepEqual(Object.keys(body).sort(), ['at', 'due', 'generating', 'pending', 'recent', 'reference', 'rev', 'song', 'total', 'words', 'wordsUsed']);
+    assert.deepEqual(Object.keys(body).sort(), ['at', 'due', 'dueAt', 'generating', 'pending', 'recent', 'reference', 'rev', 'song', 'total', 'words', 'wordsUsed']);
     assert.equal(body.rev, 50, '送上 50 個詞，詞庫版本 50');
     assert.equal(central.STAGE_WORDS, 40, '茶壺最多放 40 片葉子');
     assert.equal(body.words.length, central.STAGE_WORDS, `最新 ${central.STAGE_WORDS} 個`);
@@ -544,13 +586,32 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
     assert.deepEqual(Object.keys(body.recent[0].song.lines[0]).sort(), ['han', 'tailo'], '之前幾首只留畫面用得到的');
     assert.equal(body.generating, false);
     assert.equal(body.due, false, '上一首 8 秒前才開始寫');
+    assert.equal(body.dueAt, c.t - 8000 + 120000, 'dueAt：上一首開始寫＋2 分鐘');
     c.add(17 * 1000);
-    assert.equal((await (await fetch(url)).json()).due, true, '上一首開始寫 25 秒了，有待寫的詞');
+    assert.equal((await (await fetch(url)).json()).due, false, '上一首開始寫 25 秒（以前這樣就 due）');
+    c.add(90 * 1000);
+    const ready = await (await fetch(url)).json();
+    assert.equal(ready.due, true, '上一首開始寫 1:55 了，有待寫的詞');
+    assert.equal(ready.dueAt, record.startedAt + 120000);
 
     await store.set(KEY.lock, '1', { nx: true, ex: 150 });
     const busy = await (await fetch(url)).json();
     assert.equal(busy.generating, true, '生成鎖在：有人正在寫');
     assert.equal(busy.due, false);
+    assert.ok(!('dueAt' in busy), '有人正在寫：沒有 dueAt');
+  });
+  // SPIRIT_CENTRAL_GAP_S 改間隔：GET 的 due、dueAt 跟著改，指令數不變
+  const store2 = createMemoryStore({ now: c.now });
+  await central.addWord(store2, { han: '茶', tailo: 'tê', mandarin: '茶' }, c.t);
+  await store2.set(KEY.central, JSON.stringify({ song: { title: '茶山', lines: clone(SONG_A.lines), translation: SONG_A.translation, rhyme: 'e' },
+    wordsUsed: [], reference: null, at: c.t - 20000, startedAt: c.t - 40000, n: 1 }));
+  await withServer({ '/api/central': centralApi.createHandler({ env: { SPIRIT_CENTRAL_GAP_S: '45' }, store: store2, now: c.now }) }, async (base) => {
+    const before = store2.stats.commands;
+    const b = await (await fetch(base + '/api/central')).json();
+    assert.equal(store2.stats.commands - before, 3);
+    assert.equal(b.dueAt, c.t - 40000 + 45000);
+    assert.equal(b.due, true, '40 秒 ≥ 45 − 5');
+    assert.deepEqual(b.pending, ['茶']);
   });
 });
 
@@ -558,7 +619,7 @@ test('GET /api/central：狀態的形狀、Cache-Control、3 個 Redis 指令；
 /* POST /api/central                                                    */
 /* ------------------------------------------------------------------ */
 
-test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就從待寫拿掉、上一首排進 recent；參考歌依序輪流；30 秒內、沒有新詞都不寫', async () => {
+test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就從待寫拿掉、上一首排進 recent；參考歌依序輪流；2 分鐘內、沒有新詞都不寫', async () => {
   const c = clock();
   const store = createMemoryStore({ now: c.now });
   await seed(store, WORDS, c.t);
@@ -580,7 +641,8 @@ test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就
     assert.deepEqual(body.pending, ['雲', '透早'], '用掉的 3 個從待寫拿掉，其他的留著');
     assert.deepEqual(body.recent, [], '第一首：之前沒有歌');
     assert.equal(body.generating, false);
-    assert.equal(body.due, false, '剛開始寫，不到 30 秒');
+    assert.equal(body.due, false, '剛開始寫，不到 2 分鐘');
+    assert.equal(body.dueAt, c.t + 120000, '還有待寫的詞：下一首最早 2 分鐘後');
 
     const call = model.calls[0];
     assert.equal(call.system, centralSystemPrompt(data));
@@ -607,8 +669,13 @@ test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就
     assert.equal(body.generated, false);
     assert.equal(model.calls.length, 1);
 
-    // 26 秒後：還有 雲、透早 在等 → 第二首一定要用這兩個；上一首排進 recent
-    c.add(26 * 1000);
+    // 1 分鐘後：還不到 2 分鐘，不寫（以前 30 秒就寫）
+    c.add(60 * 1000);
+    body = await (await postJson(url, {}, '203.0.113.74')).json();
+    assert.equal(body.generated, false);
+    assert.equal(model.calls.length, 1);
+    // 2 分鐘：還有 雲、透早 在等 → 第二首一定要用這兩個；上一首排進 recent
+    c.add(60 * 1000);
     r = await postJson(url, {}, '203.0.113.72');
     body = await r.json();
     assert.equal(body.generated, true);
@@ -617,6 +684,7 @@ test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就
     assert.ok(second.trim().endsWith('「雲」「透早」是觀眾剛送來的，一定要用。'), second);
     assert.ok(second.includes(SONG_C.lines.map((l) => l.han).join('／')), '精靈看得到上一首');
     assert.deepEqual(body.pending, []);
+    assert.ok(!('dueAt' in body), '沒有待寫的詞：沒有 dueAt');
     assert.equal(body.recent.length, 1);
     assert.deepEqual(body.recent[0], clone(central.stageSong(saved)), '上一首（只留畫面用得到的）');
     assert.deepEqual(body.recent[0].wordsUsed, ['半暝', '數念', '平安']);
@@ -628,7 +696,7 @@ test('POST /api/central：最舊的 3 個待寫詞一定要寫進去；寫好就
     assert.equal((await (await fetch(url)).json()).due, false);
     assert.equal((await (await postJson(url, {}, '203.0.113.73')).json()).generated, false);
     assert.equal(model.calls.length, 2);
-    // 有人送詞上來：已經超過 30 秒，馬上 due
+    // 有人送詞上來：已經超過 2 分鐘，馬上 due
     await central.addWord(store, WORDS[0], c.t);
     assert.equal((await (await fetch(url)).json()).due, true);
   });

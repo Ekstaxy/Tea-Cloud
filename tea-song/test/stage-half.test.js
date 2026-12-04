@@ -131,7 +131,7 @@ test('只放右半邊：歌紙一定放得夠久——放夠以前什麼都不�
   assert.equal(halfWant({ ...base, pour: true }), true, '倒茶中一定浮著');
 });
 
-test('只放右半邊：一直有人送詞（每 30 秒請寫一首）時，每一首新歌都完整浮現、再放至少 12 秒才被茶壺蓋住；沒在寫歌時茶壺一直在角落', () => {
+test('只放右半邊：每 30 秒就寫一首新歌時（最快的情況：SPIRIT_CENTRAL_GAP_S=30，或工作人員一直按「馬上寫一首」），每一首新歌都完整浮現、再放至少 12 秒才被茶壺蓋住；沒在寫歌時茶壺一直在角落', () => {
   // 用 halfWant 和頁面上的節奏模擬：每 30 秒（從上一次請寫歌算）請寫一首，寫 G 秒；
   // 浮上來 1.4 秒、倒茶 4.6 秒、縮回去以後歌一字一字浮現約 6.2 秒
   const { halfWant, HALF_READ_MS, HALF_POUR_HOLD_MS } = halfSection();
@@ -793,11 +793,14 @@ test('左邊的葉子、毛筆字：CSS 都在只放右半邊那一段（html.ha
 });
 
 
-test('觀眾的詞（nextAt）：到時候只 GET 一次、隔 6 秒再一次（CDN），不請精靈寫歌，也不打亂 30 秒的節奏', () => {
+// 2026-12-04：新歌改成最快兩分鐘一首（有新詞才寫）——多問的那一次 due 也馬上請寫歌（安靜了兩分鐘以上之後的第一個詞一上去就寫）；
+// 時間怎麼排見 test/stage-due.test.js
+test('觀眾的詞（nextAt）：到時候 GET 一次、隔 6 秒再一次（CDN），due 就請寫歌，也不打亂 30 秒的節奏', () => {
   assert.ok(STAGE.includes('const PEEK_AFTER_MS = [1000, 7000];'));
   const tick = fnBody('tick');
-  assert.ok(tick.includes("if (data && typeof data.nextAt === 'number') peekAt(data.nextAt);"));
-  assert.ok(tick.includes('if (!peeking && data.due === true'), '多問的那一次不請寫歌');
+  assert.ok(tick.includes('watch(data);'));
+  assert.ok(fnBody('watch').includes("if (typeof data.nextAt === 'number') peekAt(data.nextAt);"));
+  assert.ok(tick.includes('if (data.due === true && !view.generating && Date.now() >= postBlockedUntil)'), '多問的那一次 due 也請寫歌（照樣守 postBlockedUntil）');
   assert.ok(tick.includes('if (!peeking) lastFetchAt = Date.now();'), '不算進 30 秒的那一次');
   const pa = fnBody('peekAt');
   assert.ok(pa.includes('nextAt === peekFor) return;'), '同一個 nextAt 只排一次');

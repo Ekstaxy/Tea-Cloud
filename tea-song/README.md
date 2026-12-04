@@ -294,6 +294,8 @@ POST /api/spirit
 | `SPIRIT_EFFORT` | 精靈寫歌的思考深度：`low`（預設，最快）、`medium` 或 `high`。其他值或沒設定都當 `low`。 |
 | `SPIRIT_SPEED` | 選填。設成 `fast` 才用快速模式（輸出快很多，但每個 token 約 2 倍價錢）；沒設定就是一般速度。 |
 | `SPIRIT_CENTRAL_MIN_WORDS` | 選填。投影的歌至少織進幾個觀眾詞（1–14，預設 10）。現場一直寫失敗時可以調低。 |
+| `SPIRIT_CENTRAL_GAP_S` | 選填。投影幕兩首新歌至少隔幾秒（整數，預設 120；小於 30 當 30、大於 600 當 600，不是整數就用預設）。有待寫的詞才寫；後台「馬上寫一首新歌」不受限制。 |
+| `SPIRIT_WORD_HOLD_S` | 選填。觀眾的詞等幾秒才上投影幕（0–120，預設 15），工作人員在這段時間可以在後台取消。 |
 | `KV_REST_API_URL`、`KV_REST_API_TOKEN` | Upstash Redis（中央詞庫、offer、頻率限制）。兩個都有才用 Upstash，否則用記憶體版（本機、測試；重新啟動就清空、多個執行個體各存各的）。Vercel 三個環境都已設定（同一個資料庫）；本機沒有。三個環境共用資料庫，所以 key 依 `VERCEL_ENV` 分開：正式環境是 `xb:…`，預覽是 `preview:xb:…`，開發是 `development:xb:…`，沒有 `VERCEL_ENV`（例如本機接上資料庫）是 `local:xb:…`。 |
 | `SPIRIT_BLOCKED_WORDS` | 選填。不能送上投影幕的詞，逗號或空白分開，加在 `lib/spirit/blocklist.js` 的名單後面（活動現場臨時加詞用，改了要重新部署）。 |
 | `SPIRIT_ID_SECRET` | 選填，至少 16 字。頻率限制 id（IP／手機 id）的 HMAC 金鑰；沒設定時由 `KV_REST_API_TOKEN` 推出來。 |
@@ -330,7 +332,7 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 
 ## 10. 中央詞庫與投影端（API）
 
-觀眾從精靈給的 3 個詞挑一個送上茶山；投影端（`/stage`）把大家的詞寫成一首「大家的歌」。投影端每 30 秒更新一次：有新送上來的詞，就請精靈寫一首帶著這些詞的新歌，讓送詞的人在螢幕上看到自己的詞；這 30 秒沒有新詞，就換一首之前寫過的歌（只在畫面上換，不呼叫精靈、不花錢）。完整規格在 `CENTRAL-SPEC.md`。
+觀眾從精靈給的 3 個詞挑一個送上茶山；投影端（`/stage`）把大家的詞寫成一首「大家的歌」。投影端每 30 秒更新一次；有新送上來的詞，就請精靈寫一首帶著這些詞的新歌，讓送詞的人在螢幕上看到自己的詞——**最快兩分鐘一首**（2026-12-04 使用者：「大螢幕改每兩分鐘出一首新歌」，有新詞才寫；`SPIRIT_CENTRAL_GAP_S` 可以改）。沒有新歌的時候就換一首之前寫過的歌（只在畫面上換，不呼叫精靈、不花錢）。茶壺每 15 分鐘換一壺（`?every`，同一天從 20 分鐘改的）。完整規格在 `CENTRAL-SPEC.md`。
 
 | 檔案 | 做什麼 |
 |---|---|
@@ -351,7 +353,7 @@ node --test test/    # 含 test/spirit.test.js、test/central.test.js：模型�
 Redis 只存觀眾選上傳的那一個詞（漢字、台羅、華語）與時間；不存表單答案、IP、年紀、性別。
 
 - `POST /api/word`：`{ "offerId": "…", "index": 0 }` → `{ ok: true, word, total, holdS }`。**觀眾的詞先等 15 秒才上投影幕**（詞庫那一筆多一個 `showAt`＝`at`＋15 秒；`SPIRIT_WORD_HOLD_S` 可以改成 0–120 秒）：後台馬上看得到、可以按「取消」；投影端的 `words`、`pending`、`total`、`due` 和寫歌的素材都等到 `showAt` 才算它。後台給的詞馬上上去。410 這組詞已經上傳過或過期了（offer 一小時、上傳一次就刪掉）；400 `index` 不是 0–2 或格式不對（不會把 offer 用掉）；422 這個詞不能送上投影幕（`lib/spirit/blocklist.js`）或超過 10 個字（offer 都留著，可以改挑別的詞）；每個 IP 每分鐘 10 次。錯誤都是 `{ error: "…" }`，手機會直接顯示。寫進詞庫、同時排進待寫（`xb:words:pending`，最多 30 筆）、詞庫版本加一（`INCR xb:words:rev`）的 7 個指令用 MULTI（不會只寫一半）；寫失敗（503）時 offer 放回去（只用剩下的時間），重試不會變成 410。
-- `GET /api/central`：`{ song, wordsUsed, reference: { id, title }, at, recent（之前的 9 首，投影端輪流顯示）, words（最新 40 個）, total, rev（詞庫版本：送上或拿掉一個詞就加一，投影端靠它認出 CDN 的舊快取）, pending（等著寫進歌裡的詞，最舊的在前）, generating, due }`，3 個 Redis 指令（一個 pipeline：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev`、`LRANGE xb:words 0 79`（濾掉還在等的觀眾詞以後取最新 40 個）、`LRANGE xb:words:pending 0 29`），`Cache-Control: public, s-maxage=5, stale-while-revalidate=10`。有觀眾的詞在等時多一個 `nextAt`（最早的那一個什麼時候上投影幕，毫秒），投影端在那之後 1 秒、7 秒各多問一次，所以觀眾的詞大約 16–25 秒出現在投影幕上；CDN 的快取只會讓詞晚一點出現，不會提早。網址帶查詢字串（`?…`，每個都會繞過 CDN 快取）一律 400、不碰 Redis；另外每個執行個體每個 IP 每分鐘最多 30 次（記憶體計數）。`due`：有待寫的詞，而且距上一首開始寫至少 25 秒（30 秒減 5 秒誤差）；還沒有中央歌時有任何詞就算；有人正在寫、寫失敗後的冷卻中一律不 due。
+- `GET /api/central`：`{ song, wordsUsed, reference: { id, title }, at, recent（之前的 9 首，投影端輪流顯示）, words（最新 40 個）, total, rev（詞庫版本：送上或拿掉一個詞就加一，投影端靠它認出 CDN 的舊快取）, pending（等著寫進歌裡的詞，最舊的在前）, generating, due, dueAt? }`，3 個 Redis 指令（一個 pipeline：`MGET xb:central xb:central:fail xb:words:total xb:central:lock xb:central:recent xb:words:rev`、`LRANGE xb:words 0 79`（濾掉還在等的觀眾詞以後取最新 40 個）、`LRANGE xb:words:pending 0 29`），`Cache-Control: public, s-maxage=5, stale-while-revalidate=10`。有觀眾的詞在等時多一個 `nextAt`（最早的那一個什麼時候上投影幕，毫秒），投影端在那之後 1 秒、7 秒各多問一次，所以觀眾的詞大約 16–25 秒出現在投影幕上；CDN 的快取只會讓詞晚一點出現，不會提早。網址帶查詢字串（`?…`，每個都會繞過 CDN 快取）一律 400、不碰 Redis；另外每個執行個體每個 IP 每分鐘最多 30 次（記憶體計數）。`due`：有待寫的詞，而且距上一首開始寫至少 2 分鐘減 5 秒誤差（`SPIRIT_CENTRAL_GAP_S`）；還沒有中央歌時有任何詞就算；有人正在寫、寫失敗後的冷卻中一律不 due。有待寫的詞、已經有歌、沒人在寫時多一個 `dueAt`（下一首最早什麼時候開始寫＝上一首開始寫＋2 分鐘，冷卻更晚就照冷卻），投影端在那之後 1 秒多問一次、due 就請寫歌（CDN 的舊快取還說不 due 就隔 6 秒、再隔 9 秒再問）；`nextAt` 多問的那幾次 due 也請寫歌，所以安靜了兩分鐘以上之後的第一個詞一上投影幕就寫。
 - `POST /api/central`（投影端在 `due` 時呼叫，`Content-Type: application/json`）：不 due 回目前狀態（`generated: false`）；拿不到生成鎖（`SET NX EX 150`）回 202 `{ generating: true }`；寫好回新狀態（`generated: true`，存歌與放鎖同一個 MULTI）；寫不好回 500 `{ error: "精靈這次沒唱好" }`，原本的歌不變。每個 IP 每分鐘 2 次。沒有金鑰或 `SPIRIT_DISABLED=1` 時 503（GET 照常）。
 - 寫失敗的冷卻：精靈寫不好時記 `xb:central:fail`（`{ fails, n, at, until, blame, solo }`，留 1 小時），冷卻 30 秒，連續失敗每次加倍、最多 5 分鐘；冷卻中 `due` 是 false，投影端不會再請，別人打 POST 也不會呼叫精靈。重試換下一首參考歌。寫好就刪掉失敗記錄。如果是 Redis 在寫歌前後出錯，生成鎖不放，150 秒後自己過期。
 - 佇列不會卡住，也不連累別人的詞（`central.js` 的 `nextFail`）：只有精靈交了歌卻接受不了（修正用完或沒時間再修）、拒絕、回答被截斷或不是 JSON 才怪詞；連不上、API 出錯、呼叫到一半時間預算用完不算。最後一版漏了哪幾個一定要用的詞，就只怪那幾個（`blame` 加一）；沒有漏詞的失敗不怪任何一個詞，改成下一次只要求最舊的一個（`solo`，寫成功就恢復成 3 個），只要求一個詞時還是失敗才怪它。這次一定要用、但沒被怪的詞歸零；同一個詞連續被怪 2 次就從待寫拿掉。

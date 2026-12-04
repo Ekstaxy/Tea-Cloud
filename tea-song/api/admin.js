@@ -359,7 +359,7 @@ function createHandler(opts) {
     if (req.method === 'GET') {
       if (!limits.get('ip:' + ip, t)) return sendJson(res, 429, { error: MSG.tired });
       try {
-        return sendJson(res, 200, await central.readAdmin(store, now()));
+        return sendJson(res, 200, await central.readAdmin(store, now(), { gapMs: central.centralGapOf(env) }));
       } catch (err) {
         return down(res, 'get', err);
       }

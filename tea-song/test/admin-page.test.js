@@ -21,7 +21,7 @@ function helpers() {
   const b = PAGE.indexOf('// ---------- 小工具到這裡');
   assert.ok(a >= 0 && b > a, 'admin.html 要有「後台的小工具」那一段');
   return new Function(`'use strict'; ${PAGE.slice(a, b)}
-    return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
+    return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, dueLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
       refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText, heldText, pollMs, heldUntilOf };`)();
 }
 
@@ -154,9 +154,25 @@ test('後台小工具：給字框先檢查漢字與長度（不能用的另外�
   assert.ok(!/自己再試/.test(refreshNote({ ...st, pending: [] }, 40)));
   assert.match(refreshNote({ ...st, words: words.slice(0, 3) }, 0), /詞庫只有 3 個詞，建議先給 8 個以上/);
   assert.equal(refreshNote(st, 0), '下一首一定會用到：茶（投影幕半分鐘內會寫）');
+  // 兩分鐘一首（2026-12-04）：還沒 due 就說還要多久，不說半分鐘
+  assert.equal(refreshNote({ ...st, due: false }, 0, 80), '下一首一定會用到：茶（投影幕大約 1:20 後寫）');
+  assert.equal(refreshNote({ ...st, due: false }, 0, 0), '下一首一定會用到：茶');
   assert.match(leftText({ songsLeft: 2 }), /還有 2 首/);
   assert.match(leftText({ songsLeft: 0 }), /暫時沒有歌/);
   assert.equal(leftText(null), '');
+});
+
+test('後台小工具：投影幕還要多久寫下一首（dueAt）照伺服器的時間；「給字」下面說有新詞時大約每兩分鐘寫一首，不再說半分鐘內寫', () => {
+  const { dueLeft } = helpers();
+  const st = { now: 1000000, receivedAt: 5000, dueAt: 1000000 + 90000 };
+  assert.equal(dueLeft(st, 5000), 90);
+  assert.equal(dueLeft(st, 5000 + 30000), 60, '這台的時間過了 30 秒');
+  assert.equal(dueLeft(st, 5000 + 200000), 0);
+  assert.equal(dueLeft({ ...st, dueAt: null }, 5000), 0);
+  assert.equal(dueLeft(null, 5000), 0);
+  assert.ok(PAGE.includes('有新詞時，投影幕大約每兩分鐘寫一首新歌'));
+  assert.ok(!PAGE.includes('投影幕半分鐘內會把這些詞寫進新歌'));
+  assert.ok(PAGE.includes('refreshNote(st, cooldownLeft(st, Date.now()), dueLeft(st, Date.now()))'));
 });
 
 test('後台頁面：拿掉詞時「用到這個詞的歌也一起撤下」預設不勾；撤下後一首都不剩要按兩次；登入後清掉密碼框；以往的歌先收起來', () => {

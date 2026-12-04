@@ -1,5 +1,5 @@
 /*
- * 投影端（stage.html）換壺（2026-12-04，使用者選 B）：每 20 分鐘照樣換一壺（葉子數、茶色、第幾泡從頭算），
+ * 投影端（stage.html）換壺（2026-12-04，使用者選 B）：照樣定時換一壺（葉子數、茶色、第幾泡從頭算；同一天再改成每 15 分鐘），
  * 但頁首不倒數「下一場對褒」、換壺時也不放上一壺的定稿（「對褒時間」）。新的一壺還沒泡出歌以前，
  * 歌紙接著輪流上一壺的歌（印章「再唱」、歌名下「上一壺的第 n 泡」），左上的毛筆照樣寫；第一泡來了照常倒茶、換上去。
  * 執行：node --test test/stage-pots.test.js
@@ -30,6 +30,22 @@ test('頁首沒有倒數、沒有「對褒時間」：標記、樣式、程式�
   const head = STAGE.slice(STAGE.indexOf('<header class="head">'), STAGE.indexOf('</header>', STAGE.indexOf('<header class="head">')));
   assert.match(head, /<h1>大家泡的相褒歌<\/h1>/);
   assert.ok(!/<p\b/.test(head), '頁首沒有別的字');
+});
+
+// 2026-12-04 使用者：「15 分鐘換壺」（原本 20 分鐘）
+test('換壺預設每 15 分鐘（?every 沒給）：從半夜算，每小時的 :00、:15、:30、:45 換；?every=20、?every=0 照樣可以改', () => {
+  const line = (STAGE.match(/  const numParam = [\s\S]*?\n  const EVERY_MS = [^\n]*\n/) || [])[0];
+  assert.ok(line, '要有 numParam 與 EVERY_MS');
+  assert.match(line, /numParam\('every', 15, 0, 600\)/);
+  const every = (q) => new Function('params', line + ' return EVERY_MS;')(new URLSearchParams(q));
+  assert.equal(every(''), 15 * 60000);
+  assert.equal(every('every='), 15 * 60000);
+  assert.equal(every('every=20'), 20 * 60000);
+  assert.equal(every('every=0'), 0);
+  assert.match(STAGE, /\?every=15   幾分鐘換一壺（預設 15/);
+  assert.match(STAGE, /每小時的 :00、:15、:30、:45 換壺/);
+  assert.match(STAGE, /每 15 分鐘換一壺新茶/);
+  assert.ok(!/每 20 分鐘/.test(STAGE), '說明裡沒有舊的 20 分鐘');
 });
 
 test('換壺時預設不放定稿：沒有 ?show、?finale、?demo=finale，也沒有定稿的版面', () => {
