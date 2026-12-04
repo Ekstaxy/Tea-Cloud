@@ -15,15 +15,26 @@ const SV = require('../js/stage-video.js');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'stage-video.js'), 'utf8');
 const MIB = 1024 * 1024;
 
-test('filmBox：整支影片縮進左邊黑色區塊、靠上（不裁切），最高畫面高的 75 %', () => {
+// 2026-12-04 使用者：「把影片再放大一些 可以裁掉旁邊一點沒關係 到大概紅線的地方」（16:10、黑 70 % 時紅線在畫面高的 68 %）
+test('filmBox：影片放大 1.085 倍、左右裁掉一點（看得到的寬＝黑色寬度）、靠上、上下不裁，最高畫面高的 75 %', () => {
   assert.equal(SV.FILM_MAX_H, 0.75);
-  assert.deepEqual(SV.filmBox(65, 1920, 1080, 1920, 1080), { w: 1248, h: 702, x: 0, y: 0 });
-  assert.deepEqual(SV.filmBox(70, 1920, 1080, 1920, 1080), { w: 1344, h: 756, x: 0, y: 0 }, '70 %：剛好 75vh');
-  assert.deepEqual(SV.filmBox(50, 1920, 1080, 1920, 1080), { w: 960, h: 540, x: 0, y: 0 });
+  assert.equal(SV.FILM_ZOOM, 1.085);
+  assert.deepEqual(SV.filmBox(70, 2000, 1250, 1920, 1080), { w: 1400, h: 854, x: 0, y: 0 }, '使用者的 16:10 投影、黑 70 %：到紅線（約 855）');
+  assert.deepEqual(SV.filmBox(70, 1920, 1200, 1920, 1080), { w: 1344, h: 820, x: 0, y: 0 });
+  assert.deepEqual(SV.filmBox(65, 1920, 1080, 1920, 1080), { w: 1248, h: 762, x: 0, y: 0 });
+  assert.equal(SV.FILM_SOFT_H, 0.72);
+  assert.deepEqual(SV.filmBox(70, 1920, 1080, 1920, 1080), { w: 1344, h: 778, x: 0, y: 0 }, '16:9、黑 70 %：放大到 72vh 為止，葉子還有 28vh');
+  assert.deepEqual(SV.filmBox(75, 1920, 1080, 1920, 1080), { w: 1440, h: 810, x: 0, y: 0 }, '沒放大就已經比 72vh 高：照舊，最高 75vh');
+  // zoom：投影幕網址的 ?filmzoom（1–1.3），不是數字就照 FILM_ZOOM
+  assert.deepEqual(SV.filmBox(70, 1920, 1200, 1920, 1080, 1), { w: 1344, h: 756, x: 0, y: 0 }, 'filmzoom=1：不放大');
+  assert.deepEqual(SV.filmBox(70, 1920, 1200, 1920, 1080, 5), SV.filmBox(70, 1920, 1200, 1920, 1080, 1.3));
+  assert.deepEqual(SV.filmBox(70, 1920, 1200, 1920, 1080, 'x'), SV.filmBox(70, 1920, 1200, 1920, 1080));
+  assert.deepEqual(SV.filmBox(50, 1920, 1080, 1920, 1080), { w: 960, h: 586, x: 0, y: 0 });
   const b30 = SV.filmBox(30, 1920, 1080, 1920, 1080);
   assert.equal(b30.w, 576);
-  assert.equal(b30.h, 324);
+  assert.equal(b30.h, 352);
   assert.deepEqual(SV.filmBox(50, 1920, 1080, 1080, 1920), { w: 456, h: 810, x: 252, y: 0 }, '直的影片：最高 75vh、左右置中、靠上');
+  assert.deepEqual(SV.filmBox(70, 1920, 1080, 1440, 1080), { w: 1080, h: 810, x: 132, y: 0 }, '4:3 碰到上限：比黑色區塊窄，左右置中');
   assert.deepEqual(SV.filmBox(65, 1920, 1080, 0, 0), SV.filmBox(65, 1920, 1080, 1920, 1080), '不知道大小就當 16:9');
   assert.deepEqual(SV.filmBox(65, 1920, 1080), SV.filmBox(65, 1920, 1080, 16, 9));
   assert.equal(SV.filmBox(65, 0, 1080, 1920, 1080), null);
@@ -32,8 +43,8 @@ test('filmBox：整支影片縮進左邊黑色區塊、靠上（不裁切），�
 });
 
 test('sizeLine：後台黑色寬度下面那一行（投影機的大小或投影幕視窗量到的）', () => {
-  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080 }, { width: 1920, height: 1080 }), '影片約 1248×702（投影機 1920×1080 時）');
-  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080, live: true }, { width: 1920, height: 1080 }), '影片約 1248×702（投影幕視窗現在 1920×1080）');
+  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080 }, { width: 1920, height: 1080 }), '影片約 1248×762（投影機 1920×1080 時）');
+  assert.equal(SV.sizeLine(65, { w: 1920, h: 1080, live: true }, { width: 1920, height: 1080 }), '影片約 1248×762（投影幕視窗現在 1920×1080）');
   assert.equal(SV.sizeLine(65, { w: 1920, h: 1080 }, null), '左邊約 1248×1080（投影機 1920×1080 時）');
   assert.equal(SV.sizeLine(50, null, null), '左邊約 960×1080（投影機 1920×1080 時）', '沒給就當 1920×1080');
 });
@@ -294,4 +305,18 @@ test('影片不離開這台電腦：js/stage-video.js 不碰網路、不碰 loca
   new Function('module', SRC.replace(/\}\)\(typeof globalThis[^\n]*\n?$/, '})(this);')).call(root, undefined);
   assert.equal(typeof root.XB.stageVideo.filmBox, 'function');
   for (const f of ['open', 'info', 'probe', 'save', 'load', 'remove', 'persisted']) assert.equal(typeof SV[f], 'function', f);
+});
+
+// 投影幕網址用 ?filmzoom 改了放大倍數：status 帶 zoom，後台那行「影片約 W×H」照它算
+test('status 的 zoom（影片放大幾倍）：1–1.3，沒報是 null；sizeLine 照 screen.zoom 算', () => {
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', zoom: 1 }).zoom, 1);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', zoom: 9 }).zoom, 1.3);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off' }).zoom, null, '舊的投影幕沒報');
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', zoom: 'x' }).zoom, null);
+  assert.equal(SV.sizeLine(70, { w: 1920, h: 1200, zoom: 1 }, { width: 1920, height: 1080 }), '影片約 1344×756（投影機 1920×1200 時）');
+  assert.equal(SV.sizeLine(70, { w: 1920, h: 1200 }, { width: 1920, height: 1080 }), '影片約 1344×820（投影機 1920×1200 時）');
+  const stage = fs.readFileSync(path.join(__dirname, '..', 'stage.html'), 'utf8');
+  assert.match(stage, /zoom: parseFloat\(document\.documentElement\.style\.getPropertyValue\('--film-zoom'\)\) \|\| SV\.FILM_ZOOM,/);
+  const admin = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  assert.match(admin, /if \(s && typeof s\.zoom === 'number'\) screen\.zoom = s\.zoom;/);
 });

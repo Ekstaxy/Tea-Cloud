@@ -13,8 +13,9 @@
  *   投影幕 → 後台：status、bye（另外投影幕上按 V 選了影片，也會發 video 給其他頁面）
  *
  * 純計算（Node 也能跑，測試用）：
- *   filmBox(black, screenW, screenH, videoW, videoH) → { w, h, x, y }：影片在左邊黑色區塊裡實際的大小與位置（整支縮進去、靠上，最高 FILM_MAX_H）
- *   sizeLine(black, screen, video)  → 「影片約 1248×702（投影機 1920×1080 時）」
+ *   filmBox(black, screenW, screenH, videoW, videoH, zoom) → { w, h, x, y }：影片在左邊黑色區塊裡看得到的大小與位置
+ *                                   （放大 zoom 倍，沒給就是 FILM_ZOOM；左右裁一點、靠上，放大後最高 FILM_SOFT_H、無論如何最高 FILM_MAX_H）
+ *   sizeLine(black, screen, video)  → 「影片約 1248×702（投影機 1920×1080 時）」（screen.zoom：投影幕回報的放大倍數，網址 ?filmzoom 改過時用它）
  *   parseMsg(data)                  → 整理好的訊息，或 null（不認得、壞掉的）
  *   soundOf(raw)                    → { volume, muted }（投影幕自己存的 SOUND_KEY 那一筆；這支檔案不讀不寫）
  *   brushOf(v)                      → 左上毛筆字的大小 0.5–1.5（0.05 一格），不是數字 → null（和 js/stage-brush.js 的 sizeOf 同一個範圍）
@@ -67,21 +68,30 @@
 
   /* ---------- 純計算 ---------- */
 
-  /** 影片最高佔畫面高的幾成（stage.html 的 --film-h：min(黑色寬度 × 高寬比, 75vh)）；底下留給觀眾的葉子 */
+  /** 影片最高佔畫面高的幾成（stage.html 的 --film-h：min(黑色寬度 × 高寬比 × --film-zoom, max(72vh, 黑色寬度 × 高寬比), 75vh)）；底下留給觀眾的葉子 */
   const FILM_MAX_H = 0.75;
+  /** 放大以後最高佔幾成（沒放大就已經比這個高的照舊）：16:9 的投影、黑 70 % 時葉子還有 28 % 的高 */
+  const FILM_SOFT_H = 0.72;
+  const FILM_ZOOM_MIN = 1, FILM_ZOOM_MAX = 1.3;
+  /** 影片放大幾倍、左右裁掉一點（stage.html 的 --film-zoom 預設；2026-12-04 使用者：「把影片再放大一些 可以裁掉旁邊一點沒關係 到大概紅線的地方」） */
+  const FILM_ZOOM = 1.085;
   /**
-   * 左邊黑色區塊（畫面寬的 black %）裡，整支影片縮進去、靠上以後的大小與位置（CSS px，整數）：
-   * 和黑色區塊一樣寬，太高（直的影片）就限在畫面高的 FILM_MAX_H、左右置中。影片大小不明就當 16:9
+   * 左邊黑色區塊（畫面寬的 black %）裡，影片看得到的那一塊的大小與位置（CSS px，整數）：
+   * 高 = 黑色寬度 × 高寬比 × zoom（沒給照 FILM_ZOOM，1–1.3），放大後最高畫面高的 FILM_SOFT_H（沒放大就比它高的不算），無論如何最高 FILM_MAX_H；
+   * 影片照比例縮到這個高，比黑色區塊寬的左右平均裁掉（w 就是黑色寬度），比較窄（直的影片）就左右置中。上下一定不裁。影片大小不明就當 16:9
    */
-  function filmBox(black, screenW, screenH, videoW, videoH) {
+  function filmBox(black, screenW, screenH, videoW, videoH, zoom) {
     if (!isNum(black) || !isNum(screenW) || !isNum(screenH) || screenW <= 0 || screenH <= 0) return null;
     const aw = screenW * clamp(black, 0, 100) / 100;
     const ah = screenH * FILM_MAX_H;
     const ok = isNum(videoW) && isNum(videoH) && videoW > 0 && videoH > 0;
     const vw = ok ? videoW : 16, vh = ok ? videoH : 9;
-    const k = Math.min(aw / vw, ah / vh);
-    const w = Math.round(vw * k), h = Math.round(vh * k);
-    return { w, h, x: Math.round((aw - w) / 2), y: 0 };
+    const z = isNum(zoom) ? clamp(zoom, FILM_ZOOM_MIN, FILM_ZOOM_MAX) : FILM_ZOOM;
+    const base = aw * vh / vw;
+    const h = Math.min(base * z, Math.max(screenH * FILM_SOFT_H, base), ah);
+    const fullW = h * vw / vh;
+    const w = Math.min(fullW, aw);
+    return { w: Math.round(w), h: Math.round(h), x: Math.round((aw - w) / 2), y: 0 };
   }
 
   /** 後台黑色寬度下面那一行。screen = { w, h, live }（live：投影幕視窗量到的），video = { width, height } 或 null */
@@ -89,7 +99,7 @@
     const s = screen && isNum(screen.w) && isNum(screen.h) ? screen : { w: 1920, h: 1080 };
     const where = s.live ? '（投影幕視窗現在 ' + s.w + '×' + s.h + '）' : '（投影機 ' + s.w + '×' + s.h + ' 時）';
     if (video && isNum(video.width) && isNum(video.height) && video.width > 0 && video.height > 0) {
-      const b = filmBox(black, s.w, s.h, video.width, video.height);
+      const b = filmBox(black, s.w, s.h, video.width, video.height, screen && screen.zoom);
       return b ? '影片約 ' + b.w + '×' + b.h + where : '';
     }
     if (!isNum(black)) return '';
@@ -220,6 +230,7 @@
           fs: data.fs === true,
           saving: isNum(data.saving) ? clamp(data.saving, 0, 1) : null,
           brush: brushOf(data.brush),
+          zoom: isNum(data.zoom) ? clamp(data.zoom, FILM_ZOOM_MIN, FILM_ZOOM_MAX) : null,   // 影片放大幾倍（網址 ?filmzoom，沒改就是 FILM_ZOOM）
         };
       }
       default:
@@ -608,7 +619,7 @@
   const api = {
     CHANNEL, DB_NAME, DB_VERSION, STORE_META, STORE_CHUNKS, META_KEY, CHUNK_BYTES, SOUND_KEY,
     STATUS_MS, LOST_MS, PREVIEW_TTL_MS, PREVIEW_KEEP_MS, PREVIEW_IDLE_MS, PROBE_TIMEOUT_MS, STATES, ERRORS,
-    FILM_MAX_H, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
+    FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
     fmtBytes, fmtDur, chunkRanges, spaceCheck,
     open, info, probe, save, load, remove, persisted,
   };

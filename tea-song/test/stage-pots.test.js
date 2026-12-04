@@ -113,9 +113,11 @@ test('renderPot：換壺前寫好、換壺後才倒的那首歸上一壺，「�
   assert.equal(brewsOf({ half: true, unpoured: true, centralAt: null, potStart: 2000, potCount: 1 }), 1);
 });
 
-test('上一壺的歌（再唱）不用「最新的一泡」的蜜桃粉：歌紙加 .carry，CSS 排除它', () => {
-  assert.match(STAGE, /\.song:not\(\.carry\):has\(\.brews li\.on:last-child\) \.aud:has\(\.aud-tag\)::before \{ background: var\(--peach\); \}/);
+test('上一壺的歌（再唱）不用蜜桃粉：只有最新的一泡才算新採的詞；歌紙加 .carry，CSS 也排除它', () => {
+  assert.match(STAGE, /\.song:not\(\.carry\) \.aud\.fresh::before \{ background: var\(--peach\); \}/);
+  assert.ok(!/\.aud:has\(\.aud-tag\)::before/.test(STAGE), '不再用「掛著來自觀眾的那個詞」決定粉紅');
   assert.match(fnBody('renderSong'), /if \(carry\) box\.classList\.add\('carry'\);/);
+  assert.match(fnBody('renderSong'), /const fresh = latest \? freshWords\(c, knownSongs\(\), view\.words, FRESH_MAX, shownWords\) : \[\];/);
 });
 
 /* ---------- renderSong 拿出來跑（假的 DOM） ---------- */
@@ -166,12 +168,13 @@ function stageCard() {
   const calls = { pour: 0, halfPour: 0, brush: [] };
   const env = {
     card: { list: [], carry: false },
-    view: { central: null, showIdx: 0, pending: [], generating: false },
+    view: { central: null, showIdx: 0, pending: [], generating: false, words: [] },
     shown: { songKey: null, newestKey: null },
     HALF: { on: false },
     start: 1000,
+    known: [],   // knownSongs()：這台知道的歌
   };
-  const src = ['el', 'syllablesOf', 'usedWords', 'marksFor', 'fmtTime', 'brewsRow', 'renderSong'].map(fnBody).join('\n');
+  const src = ['el', 'syllablesOf', 'usedWords', 'freshWords', 'marksFor', 'fmtTime', 'brewsRow', 'renderSong'].map(fnBody).join('\n');
   const deps = {
     document: { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ textContent: t, children: [] }) },
     $: (s) => nodes[s],
@@ -184,13 +187,14 @@ function stageCard() {
     halfHoldSong: () => false,
     brushCard: (k, l) => calls.brush.push([k, l]),
     fitSong: () => {},
+    knownSongs: () => env.known.slice(),
     get view() { return env.view; },
     get shown() { return env.shown; },
     get HALF() { return env.HALF; },
   };
-  const names = ['document', '$', 'cycle', 'cardSongs', 'songKey', 'reduced', 'pour', 'halfPour', 'halfHoldSong', 'brushCard', 'fitSong', 'view', 'shown', 'HALF'];
+  const names = ['document', '$', 'cycle', 'cardSongs', 'songKey', 'reduced', 'pour', 'halfPour', 'halfHoldSong', 'brushCard', 'fitSong', 'knownSongs', 'view', 'shown', 'HALF'];
   const renderSong = new Function(...names, `'use strict';
-    const START = 0.55, STEP = 0.12, LINE_PAUSE = 0.45, BREWS_MAX = 10;
+    const START = 0.55, STEP = 0.12, LINE_PAUSE = 0.45, BREWS_MAX = 10, FRESH_MAX = 5;
     let shownAt = 0, pourHoldUntil = 0;
     ${src}
     return renderSong;`)(...names.map((k) => deps[k]));
@@ -313,4 +317,91 @@ test('renderSong：上一壺的歌紙加 .carry（這一壺的沒有）；換壺
   s.renderSong();
   assert.equal(s.env.view.showIdx, 1);
   assert.match(find(box, 'song-time')[0].textContent, /^上一壺的第 1 泡・/);
+});
+
+/* ---------- 新採的詞（2026-12-04 使用者：「那個粉紅要特地標"新詞"或是其他更符合整體氣氛的字眼，讓觀眾知道最新的字詞上去了
+   以及其他沒上去過的都要，挑最新的 3 - 5 個」；「確保來自觀眾的詞不要有顏色區分」——顏色只分新舊，不分阿哥阿妹） ---------- */
+
+const poem = (at, lines, wordsUsed) => ({
+  at, wordsUsed, reference: null,
+  song: { title: '歌' + at, lines: lines.map((han) => ({ han, tailo: '' })) },
+});
+const C_LINES = ['透早上山去挽茶', '茶園霧水沃茶芽', '阿娘歌聲軟又細', '唱甲月娘落山下'];
+
+test('renderSong：最新的一泡裡、更早的歌沒用過的詞是「新採的詞」（蜜桃粉、掛一個標籤、下面另外一行），其他的照樣綠色「來自觀眾」', () => {
+  const s = stageCard();
+  const B = poem(200, ['山頂雲霧白茫茫', '茶園月娘照茶欉', '阿哥阿妹相褒唱', '歌聲飛過溪仔岸'], ['茶園', '月娘']);
+  const C = poem(300, C_LINES, ['透早', '挽茶', '茶園', '霧水', '月娘']);
+  s.env.card = { list: [B, C], carry: false };
+  s.env.view.central = C;
+  s.env.known = [C, B];
+  // 茶園在 B 之前送的（B 已經唱過）：不是新的
+  s.env.view.words = [{ han: '霧水', at: 290 }, { han: '透早', at: 280 }, { han: '茶園', at: 150 }];
+  s.renderSong();
+  const box = s.nodes['#song'];
+  const auds = find(box, 'aud');
+  const word = (g) => g.children.filter((n) => n.classList && n.classList.contains('cell')).map((n) => n.children[0].textContent).join('');
+  assert.deepEqual(auds.filter((g) => g.classList.contains('fresh')).map(word), ['透早', '挽茶', '霧水']);
+  assert.deepEqual(auds.filter((g) => !g.classList.contains('fresh')).map(word), ['茶園', '月娘']);
+  // 標籤：新採的詞掛在第一個新詞（照讀的順序），來自觀眾掛在第一個不是新詞的觀眾詞；各一個
+  const tags = find(box, 'aud-tag');
+  assert.deepEqual(tags.map((t) => t.textContent), ['新採的詞', '來自觀眾']);
+  assert.ok(find(auds[0], 'fresh-tag').length === 1 && word(auds[0]) === '透早');
+  assert.equal(find(auds.find((g) => word(g) === '茶園'), 'aud-tag')[0].textContent, '來自觀眾');
+  // 下面：新採的詞（新到舊：霧水 290、透早 280、挽茶 不在最近的詞裡排最後）一行、其他的觀眾詞一行，不重複
+  const used = find(box, 'used').map((u) => u.textContent);
+  assert.deepEqual(used, ['新採的詞：霧水、透早、挽茶', '來自觀眾的詞：茶園、月娘']);
+  assert.equal(find(box, 'swatch').filter((n) => n.classList.contains('fresh')).length, 1);
+  assert.match(s.nodes['#live'].textContent, /新採的詞：霧水、透早、挽茶。$/);
+  // 輪流到前一泡（不是最新的一泡）：全部綠色，只有「來自觀眾」
+  s.env.view.showIdx = 1;
+  s.renderSong();
+  assert.equal(find(box, 'aud').filter((g) => g.classList.contains('fresh')).length, 0);
+  assert.deepEqual(find(box, 'aud-tag').map((t) => t.textContent), ['來自觀眾']);
+  assert.deepEqual(find(box, 'used').map((u) => u.textContent), ['來自觀眾的詞：茶園、月娘']);
+  assert.ok(!/新採的詞/.test(s.nodes['#live'].textContent));
+});
+
+test('renderSong：上一壺的歌（再唱）沒有新採的詞；沒有新詞的最新一泡也全部綠色、只有「來自觀眾」', () => {
+  const s = stageCard();
+  const C = poem(300, C_LINES, ['透早', '挽茶', '茶園']);
+  s.env.card = { list: [C], carry: true };
+  s.env.view.central = C;
+  s.env.known = [C];
+  s.renderSong();
+  const box = s.nodes['#song'];
+  assert.equal(find(box, 'aud').filter((g) => g.classList.contains('fresh')).length, 0, '再唱：不是最新的一泡');
+  assert.deepEqual(find(box, 'aud-tag').map((t) => t.textContent), ['來自觀眾']);
+  // 這一壺的最新一泡，但每個詞以前都唱過
+  const s2 = stageCard();
+  const A = poem(100, ['透早挽茶', '茶園'], ['透早', '挽茶', '茶園']);
+  s2.env.card = { list: [C], carry: false };
+  s2.env.view.central = C;
+  s2.env.known = [A, C];
+  s2.renderSong();
+  const box2 = s2.nodes['#song'];
+  assert.equal(find(box2, 'aud').filter((g) => g.classList.contains('fresh')).length, 0);
+  assert.deepEqual(find(box2, 'aud-tag').map((t) => t.textContent), ['來自觀眾']);
+  assert.deepEqual(find(box2, 'used').map((u) => u.textContent), ['來自觀眾的詞：透早、挽茶、茶園']);
+});
+
+test('renderSong：以前唱過、上一首之後又有人送的詞也是「新採的詞」（剛上去的）；精靈列了、歌詞裡卻沒有的詞不佔名額', () => {
+  const s = stageCard();
+  const B = poem(200, ['山頂雲霧白茫茫', '茶園月娘照茶欉', '阿哥阿妹相褒唱', '歌聲飛過溪仔岸'], ['茶園', '月娘']);
+  // 星星、海湧、彩虹：精靈列在 wordsUsed，歌詞裡沒有（時間還是最新的）
+  const C = poem(300, C_LINES, ['星星', '海湧', '彩虹', '透早', '茶園', '月娘', '霧水']);
+  s.env.card = { list: [B, C], carry: false };
+  s.env.view.central = C;
+  s.env.known = [C, B];
+  s.env.view.words = [
+    { han: '星星', at: 299 }, { han: '海湧', at: 298 }, { han: '彩虹', at: 297 },
+    { han: '月娘', at: 260 },   // B 唱過，B 之後又有人送：剛上去的
+    { han: '茶園', at: 150 },   // B 之前送的、B 唱過：不是新的
+    { han: '透早', at: 250 },
+  ];
+  s.renderSong();
+  const box = s.nodes['#song'];
+  const word = (g) => g.children.filter((n) => n.classList && n.classList.contains('cell')).map((n) => n.children[0].textContent).join('');
+  assert.deepEqual(find(box, 'aud').filter((g) => g.classList.contains('fresh')).map(word), ['透早', '霧水', '月娘']);
+  assert.deepEqual(find(box, 'used').map((u) => u.textContent), ['新採的詞：月娘、透早、霧水', '來自觀眾的詞：星星、海湧、彩虹、茶園']);
 });

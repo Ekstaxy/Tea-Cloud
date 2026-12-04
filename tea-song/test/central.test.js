@@ -2114,9 +2114,10 @@ test('投影端：計時從每一次開始時算（有請寫歌就從請的那�
   assert.ok(!/IDLE_FETCH_MS|每 60 秒/.test(STAGE), '沒有閒置時放慢');
 });
 
-test('投影端：一首只掛一個「來自觀眾」（10 個以上的觀眾詞每個都掛會蓋住歌詞）', () => {
-  assert.match(STAGE, /let tagged = false;/);
-  assert.match(STAGE, /if \(m\.first && !tagged\) \{\s*tagged = true;\s*group\.append\(el\('em', 'aud-tag', '來自觀眾'\)\);/);
+test('投影端：一首只掛一個「來自觀眾」、一個「新採的詞」（10 個以上的觀眾詞每個都掛會蓋住歌詞）', () => {
+  assert.match(STAGE, /let tagged = false, freshTagged = false;/);
+  assert.match(STAGE, /\} else if \(m\.first && !tagged\) \{\s*tagged = true;\s*group\.append\(el\('em', 'aud-tag', '來自觀眾'\)\);/);
+  assert.match(STAGE, /if \(!freshTagged\) \{\s*freshTagged = true;\s*group\.append\(el\('em', 'aud-tag fresh-tag', '新採的詞'\)\);/);
 });
 
 test('投影端：前二後二的第 3、4 句畫綠圈；示範的歌都接受得了，韻式和程式算的一樣', () => {

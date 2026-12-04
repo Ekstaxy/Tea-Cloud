@@ -415,12 +415,32 @@ test('左邊的影片：標記在樣式表後面那一小段 script 和山的中
   assert.match(STAGE, /<p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音<\/p>/);
 });
 
-test('左邊的影片：CSS——平常不顯示；只放右半邊、有影片（.on）時在黑色區塊上面靠頂、一樣寬，整支縮進去（contain）不裁切', () => {
+// 2026-12-04 使用者：「把影片再放大一些 可以裁掉旁邊一點沒關係 到大概紅線的地方」
+test('左邊的影片：CSS——平常不顯示；只放右半邊、有影片（.on）時在黑色區塊上面靠頂、一樣寬，放大 1.085 倍、左右裁一點、上下不裁', () => {
   const { css, a, b } = halfCss();
-  assert.match(css, /html\.half \.film\.on \{[^}]*position: fixed; inset: 0 auto auto 0; width: var\(--black\); height: var\(--film-h\);[^}]*background: #000;/);
-  // 影片靠頂：高度 = min(黑色寬度 × 影片的高寬比, 75vh)（JS 照影片設 --film-ar，預設 16:9）；畫面靠上對齊
-  assert.match(css, /html\.half \{ --film-ar: 0\.5625; --film-h: min\(calc\(var\(--black\) \* var\(--film-ar\)\), 75vh\); \}/);
-  assert.match(css, /html\.half \.film video \{ object-position: 50% 0; \}/);
+  assert.match(css, /html\.half \.film\.on \{[^}]*position: fixed; inset: 0 auto auto 0; width: var\(--black\); height: var\(--film-h\);[^}]*background: #000; overflow: hidden;/);
+  // 影片靠頂：高度 = min(黑色寬度 × 影片的高寬比 × 放大倍數, max(72vh, 沒放大的高), 75vh)（JS 照影片設 --film-ar，預設 16:9）：
+  // 放大不會讓 16:9、黑 70 % 的葉子少於 28vh（沒放大就已經更高的照舊）
+  assert.match(css, /html\.half \{ --film-ar: 0\.5625; --film-zoom: 1\.085; --film-h: min\(calc\(var\(--black\) \* var\(--film-ar\) \* var\(--film-zoom\)\), max\(72vh, calc\(var\(--black\) \* var\(--film-ar\)\)\), 75vh\); \}/);
+  // 影片照自己的比例和影片區一樣高（上下不裁）、左右置中，寬出來的左右被 .film 剪掉；畫面靠上對齊
+  assert.match(css, /html\.half \.film video \{ position: absolute; top: 0; left: 50%; width: calc\(var\(--film-h\) \/ var\(--film-ar\)\); max-width: none; height: 100%; transform: translateX\(-50%\); object-fit: cover; object-position: 50% 0; \}/);
+  // 使用者的 16:10（2000×1250）、黑 70 %：到紅線（約 855）
+  const zoom = Number(css.match(/--film-zoom: ([\d.]+);/)[1]);
+  assert.ok(Math.abs(2000 * 0.7 * 0.5625 * zoom - 855) < 3, '到紅線');
+  // ?filmzoom 在樣式表後面那一小段 script：1–1.3，不合的不設
+  const zoomOf = (q) => {
+    const style = {};
+    const document = { documentElement: { classList: { add() {} }, style: { setProperty: (k, v) => { style[k] = v; } } } };
+    new Function('location', 'document', 'URLSearchParams', earlyScript().src)({ search: '?' + q }, document, URLSearchParams);
+    return style['--film-zoom'] || null;
+  };
+  assert.equal(zoomOf('half=right&black=70'), null, '沒給照 CSS 的預設');
+  assert.equal(zoomOf('half=right&filmzoom=1.2'), '1.2');
+  assert.equal(zoomOf('half=right&filmzoom=0.5'), '1');
+  assert.equal(zoomOf('half=right&filmzoom=9'), '1.3');
+  assert.equal(zoomOf('half=right&filmzoom=abc'), null);
+  assert.equal(zoomOf('half=right&filmzoom='), null);
+  assert.equal(zoomOf('filmzoom=1.1'), '1.1', '開頁以後才由後台換成右半邊也照這個');
   assert.match(fnBody('filmAspect'), /setProperty\('--film-ar', \(h \/ w\)\.toFixed\(4\)\)/);
   assert.match(fnBody('filmAspect'), /removeProperty\('--film-ar'\)/);
   assert.match(fnBody('filmUse'), /filmAspect\(v\.videoWidth, v\.videoHeight\);/);
@@ -429,7 +449,7 @@ test('左邊的影片：CSS——平常不顯示；只放右半邊、有影片�
   const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(outside, /\.film \{ display: none; \}/);
   assert.match(outside, /\.film video \{[^}]*object-fit: contain;/);
-  assert.ok(!/object-fit: cover/.test(STAGE), '不裁切');
+  assert.ok(!/object-fit: cover/.test(outside), '一般版面不裁切');
 });
 
 test('左邊的影片：js/stage-video.js 在版面標記後面、主程式前面載入（樣式表後面那一小段還是第一段 <script>）', () => {
@@ -530,9 +550,36 @@ test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，�
   // 右半邊：歌的區塊置中、和最長的那句一樣寬、裡面靠左；註解貼著紙的下緣、不撐寬、和歌左邊對齊
   assert.match(css, /html\.half \.song-area \{[^}]*align-content: stretch;/);
   assert.match(css, /html\.half \.song\.poem \{[^}]*flex-direction: column; align-items: flex-start;[^}]*width: fit-content; max-width: 100%; min-height: 100%; margin-inline: auto;/);
-  assert.match(css, /html\.half \.song\.poem \.notes \{[^}]*margin-top: auto;[^}]*align-self: stretch; contain: inline-size;/);
-  assert.match(css, /html\.half \.song\.poem \.translation \{[^}]*text-align: left;[^}]*font-size: max\(16px, calc\(var\(--han\) \* 0\.24\)\);/);
-  assert.match(css, /html\.half \.song\.poem \.meta \{[^}]*justify-content: flex-start; font-size: max\(15px, calc\(var\(--han\) \* 0\.22\)\);/);
+  // 2026-12-04 使用者：「翻譯可以往上一點填補空白，字體稍微大一點 目前太小了 來自觀眾的詞可以留在下面」——
+  // 註解那一塊撐滿歌下面剩下的高度：翻譯緊接在歌下面（隔半個字）、字放大、墨色；只有 .meta（參考、觀眾的詞）貼著紙的下緣
+  const notes = css.match(/html\.half \.song\.poem \.notes \{[^}]*\}/)[0];
+  assert.match(notes, /display: flex; flex-direction: column;[^}]*flex: 1 0 auto;/);
+  assert.match(notes, /margin-top: 0; padding-top: calc\(var\(--han\) \* 0\.5\);/);
+  assert.match(notes, /align-self: stretch; contain: inline-size;/);
+  assert.ok(!/margin-top: auto/.test(notes), '註解不再整塊貼底');
+  const tr = css.match(/html\.half \.song\.poem \.translation \{[^}]*\}/)[0];
+  assert.match(tr, /text-align: left;/);
+  // 基本比原本的 max(16px, han × 0.24) 大；下面還有空時 fitSong（growTranslation）把 --tr 放大到最多 1.6 倍
+  assert.match(tr, /font-size: calc\(max\(21px, calc\(var\(--han\) \* 0\.34\)\) \* var\(--tr, 1\)\);/, '比原本的 max(16px, han × 0.24) 大');
+  // 先排 4 行（歌的字優先）；太長被截掉、下面還有空時 growTranslation 用 --tr-lines 多放幾行（最多 12）
+  assert.match(tr, /-webkit-line-clamp: var\(--tr-lines, 4\); color: var\(--ink\);/);
+  // 有新採的詞時：參考、新採的詞、來自觀眾的詞各一行
+  assert.match(css, /html\.half \.song\.poem \.meta \.used\.fresh \{ flex-basis: 100%; \}/);
+  const fn = (name) => {
+    const a = STAGE.indexOf('function ' + name + '(');
+    assert.ok(a > 0, name);
+    return STAGE.slice(a, STAGE.indexOf('\n  }\n', a));
+  };
+  assert.match(fn('fitSong'), /box\.style\.removeProperty\('--tr'\);\s*box\.style\.removeProperty\('--tr-lines'\);[\s\S]*if \(HALF\.on\) fitSongWidth\(fit\);\s*if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
+  const grow = fn('growTranslation');
+  assert.match(STAGE, /const TR_MAX = 1\.6, TR_LINES_MAX = 12;/);
+  // 放大的條件：整首不超出歌區、翻譯沒被截掉、和參考那一行之間至少一個翻譯的字高（量 offsetTop，不受浮現動畫影響）
+  assert.match(grow, /const clamped = \(\) => tr\.scrollHeight > tr\.clientHeight \+ 1;/);
+  assert.match(grow, /box\.offsetHeight <= area\.clientHeight \+ 1\s*&& \(!meta \|\| meta\.offsetTop - \(tr\.offsetTop \+ tr\.offsetHeight\) >= \(parseFloat\(getComputedStyle\(tr\)\.fontSize\) \|\| 0\)\)/);
+  assert.match(grow, /const ok = \(\) => !clamped\(\) && room\(\);\s*if \(!ok\(\)\) return;[^\n]*\n[^\n]*\n\s*box\.style\.setProperty\('--tr-lines', String\(TR_LINES_MAX\)\);/);
+  // 被截掉：多放幾行，放不下就退回上一個行數
+  assert.match(grow, /for \(let n = 5; n <= TR_LINES_MAX && clamped\(\); n\+\+\) \{\s*box\.style\.setProperty\('--tr-lines', String\(n\)\);\s*if \(!room\(\)\) \{\s*box\.style\.setProperty\('--tr-lines', String\(n - 1\)\);/);
+  assert.match(css, /html\.half \.song\.poem \.meta \{ margin-top: auto; justify-content: flex-start; font-size: max\(15px, calc\(var\(--han\) \* 0\.22\)\);/);
   assert.match(css, /html\.half \.song \{ --han: calc\(min\(8\.2vh, 9\.9cqi\) \* var\(--fit\)\); \}/, '歌的字比以前大一點');
   // 不畫線：註解那一塊沒有邊框、底色
   const notesRule = css.match(/html\.half \.song\.poem \.notes \{[^}]*\}/)[0];

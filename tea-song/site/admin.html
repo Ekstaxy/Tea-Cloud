@@ -417,7 +417,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
           <progress id="film-progress" max="1" value="0" aria-label="存影片進度"></progress><span id="film-pct"></span>
         </div>
         <p class="msg" id="film-msg" role="status" aria-live="polite"></p>
-        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放、整支縮進黑色區塊不裁切。</p>
+        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放；和黑色區塊一樣寬、再放大一點（左右會裁掉一點點，上下不裁）。</p>
         <p class="hint" id="film-persist" hidden></p>
         <!-- 聲音、毛筆字大小都要有投影幕才能調：沒有投影幕時只說一次，放在兩個控制的上面 -->
         <p class="hint off-note" id="film-sound-hint" hidden>投影幕開著才調得到下面的聲音和毛筆字大小</p>
@@ -1492,6 +1492,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       // 投影幕全螢幕時用它量到的大小（換成實際像素：Windows 縮放不是 100% 時 CSS px 比較少）；網址鎖住寬度的投影幕照它自己的寬度
       const px = s && s.fs ? SV.viewPx(s.view) : null;
       const screen = px ? { w: px.w, h: px.h, live: true } : { w: 1920, h: 1080 };
+      if (s && typeof s.zoom === 'number') screen.zoom = s.zoom;   // 投影幕網址用 ?filmzoom 改過放大倍數時照它的
       const v = filmMeta || (s && s.video && s.video.width ? s.video : null);
       const black = s && s.lock && s.half && typeof s.black === 'number' ? s.black : Number($('#black').value);
       text = SV.sizeLine(black, screen, v);

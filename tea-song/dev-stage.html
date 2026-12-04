@@ -231,8 +231,11 @@ h1, h2, p { margin: 0; }
   box-sizing: border-box; width: calc(var(--han) * 0.13); height: calc(var(--han) * 0.13); margin-left: calc(var(--han) * -0.065);
   background: transparent; border: max(2px, calc(var(--han) * 0.03)) solid var(--tea);
 }
-/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。最新的一泡，掛著「來自觀眾」的那個詞用蜜桃粉——剛被接住的心意（只一小塊）；
-   新的一壺還沒有歌、歌紙放上一壺的（.carry，「再唱」）不算最新的一泡，照樣是綠色 */
+/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。顏色只分新舊，不分是誰送的：觀眾在手機上選採茶阿哥（綠）或阿妹（粉）
+   和這裡無關（2026-12-04 使用者：「確保來自觀眾的詞不要有顏色區分 或是當初玩遊戲選採茶阿哥跟阿妹用不同顏色的字」）。
+   蜜桃粉只給「新採的詞」（.fresh）：最新的一泡裡、上一首之後才有人送的詞，和這台看過的更早的歌都沒用過的詞，最多 5 個、挑最新的（freshWords），
+   掛一個「新採的詞」——「那個粉紅要特地標"新詞"或是其他更符合整體氣氛的字眼，讓觀眾知道最新的字詞上去了」（同一天）。
+   上一壺的（.carry，「再唱」）、輪流到的舊歌都不是最新的一泡，全部綠色 */
 .aud { position: relative; z-index: 0; display: flex; gap: calc(var(--han) * 0.08); }
 .aud::before {
   content: ""; position: absolute; z-index: -1; inset: calc(var(--han) * 0.03) calc(var(--han) * -0.02) 0;
@@ -240,7 +243,7 @@ h1, h2, p { margin: 0; }
   clip-path: polygon(0 9%, 2.5% 0, 100% 4%, 98.5% 100%, 1% 95%);
   transform-origin: 0 50%;
 }
-.song:not(.carry):has(.brews li.on:last-child) .aud:has(.aud-tag)::before { background: var(--peach); }
+.song:not(.carry) .aud.fresh::before { background: var(--peach); }
 .aud .tl { color: var(--ink); }
 .aud-tag {
   /* 底邊落在螢光筆上緣往下一點點（字的上面），小字級時也不會蓋到字；--tag-x：窄螢幕時行首、行尾的詞改成靠邊 */
@@ -250,6 +253,8 @@ h1, h2, p { margin: 0; }
   padding: 0.34em 0.7em 0.34em 0.88em; border-radius: 999px;
   background: var(--ink-2); color: var(--paper);
 }
+/* 兩個標籤（「新採的詞」「來自觀眾」）在同一句裡靠太近會疊在一起：tagsFit() 把「來自觀眾」挪到後面放得下的詞，都放不下就藏起來（新採的詞優先） */
+.aud-tag.clash { visibility: hidden; }
 
 .translation {
   margin-top: calc(var(--han) * 0.5); max-width: 36em; text-align: center; text-wrap: balance;
@@ -264,6 +269,7 @@ h1, h2, p { margin: 0; }
 .notes { display: contents; }
 .meta .used { display: inline-flex; align-items: flex-start; gap: 0.45em; }
 .meta .swatch { flex: none; width: 1.2em; height: 0.8em; margin-top: 0.35em; background: var(--green); clip-path: polygon(0 12%, 8% 0, 100% 6%, 94% 100%, 4% 92%); }
+.meta .swatch.fresh { background: var(--peach); }
 
 .empty { display: grid; justify-items: center; gap: 1.6vh; text-align: center; max-width: min(100%, 76vh); box-sizing: border-box; padding: 0 2vw; }
 /* 還沒有歌：一枝茶芽的細線稿（一心二葉） */
@@ -524,16 +530,20 @@ h1, h2, p { margin: 0; }
    茶壺平常縮成頁尾右下角的一個小徽章；只有精靈寫歌時浮上來（蓋在歌紙的位置、加熱、倒茶），倒完又縮回角落。
    這一段的規則都掛在 html.half 底下（test/stage-half.test.js 檢查），一般版面完全不受影響 ---------- */
 html.half { --black: 50vw; --rw: calc(100vw - var(--black)); background: #000; overflow: hidden; }
-/* 影片的高寬比（JS 照影片設 --film-ar，沒有影片就當 16:9）→ 影片區的高度，最高 75vh；底下留給觀眾的葉子 */
-html.half { --film-ar: 0.5625; --film-h: min(calc(var(--black) * var(--film-ar)), 75vh); }
+/* 影片的高寬比（JS 照影片設 --film-ar，沒有影片就當 16:9）× 放大的倍數（--film-zoom）→ 影片區的高度，最高 75vh；底下留給觀眾的葉子。
+   2026-12-04 使用者（16:10 的投影、黑 70 %）：「把影片再放大一些 可以裁掉旁邊一點沒關係 到大概紅線的地方」——紅線在畫面高的 68 % 左右，
+   原本影片剛好和黑色區塊一樣寬時只到 63 %，所以預設放大 1.085 倍（左右各裁掉約 4 %）；網址 ?filmzoom=1–1.3 可以調（1 就是不裁）。
+   放大以後最多到 72vh（除非沒放大就已經比 72vh 高），16:9 的投影、黑 70 % 時底下的葉子還有 28vh；16:10 時到不了 72vh，照樣到紅線 */
+html.half { --film-ar: 0.5625; --film-zoom: 1.085; --film-h: min(calc(var(--black) * var(--film-ar) * var(--film-zoom)), max(72vh, calc(var(--black) * var(--film-ar))), 75vh); }
 html.half body { background: #000; overflow: hidden; }
 html.half body::before, html.half body::after { left: var(--black); }
 html.half:has(.stage.calm), html.half:has(.stage.calm) * { cursor: none; }
 html.half .sky { left: var(--black); background: var(--ground-deep); }
-/* 左邊放影片（後台或投影幕上按 V 選的，存在這台瀏覽器裡）：靠頂、和黑色區塊一樣寬，整支縮進去不裁切（投影片的字不會被切掉）；
-   直的影片最高 75vh、左右置中。沒選影片就是原本的黑色 */
+/* 左邊放影片（後台或投影幕上按 V 選的，存在這台瀏覽器裡）：靠頂、填滿影片區。影片照自己的比例縮到和影片區一樣高（上下一定不裁），
+   左右置中：比黑色區塊寬的部分（放大的那 8.5 %，或碰到 72vh、75vh 的上限時）左右平均裁掉，影片區的框把它剪掉；
+   直的影片比黑色區塊窄，左右留黑、置中（和以前一樣）。沒選影片就是原本的黑色 */
 html.half .film.on { display: block; position: fixed; inset: 0 auto auto 0; width: var(--black); height: var(--film-h); z-index: 2; background: #000; overflow: hidden; }
-html.half .film video { object-position: 50% 0; }
+html.half .film video { position: absolute; top: 0; left: 50%; width: calc(var(--film-h) / var(--film-ar)); max-width: none; height: 100%; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; }
 /* 影片那一塊上面一層：歌紙上那一首一句一句寫出來的毛筆字（不管有沒有影片都在同一個位置）；影片底下到畫面底：觀眾送的葉子（後面墊一層很淡的茶山） */
 html.half .brush { display: block; position: fixed; left: 0; top: 0; width: var(--black); height: var(--film-h); z-index: 3; pointer-events: none; overflow: hidden; }
 html.half .leafbed { display: block; position: fixed; left: 0; top: var(--film-h); width: var(--black); bottom: 0; z-index: 2; overflow: hidden; background: transparent; contain: strict; pointer-events: none; }
@@ -568,8 +578,8 @@ html.half .mark { width: min(6.2vh, calc(var(--rw) * 0.066)); height: min(6.2vh,
 html.half .head h1 { font-size: clamp(1.2rem, min(3.9vh, calc(var(--rw) * 0.042)), 5.6rem); letter-spacing: 0.1em; }
 html.half .head-art { width: min(9vh, calc(var(--rw) * 0.09)); height: min(5.2vh, calc(var(--rw) * 0.052)); }
 html.half .song-area { margin: 2.6vh calc(var(--rw) * 0.035); align-content: stretch; }
-/* 歌紙分上下兩區，不畫線、不另外墊紙，只靠字的大小分：上面是大字的歌（字比全螢幕時大一點），下面貼著紙的下緣是小字的翻譯、參考、
-   觀眾的詞。整首歌的區塊在紙上置中、和最長的那句一樣寬，裡面全部靠左；小字區（contain: inline-size，不會把區塊撐寬）
+/* 歌紙分上下兩區，不畫線、不另外墊紙，只靠字的大小分：上面是大字的歌（字比全螢幕時大一點）和緊接著的翻譯（2026-12-04 起），
+   下面貼著紙的下緣是小字的參考、觀眾的詞。整首歌的區塊在紙上置中、和最長的那句一樣寬，裡面全部靠左；小字區（contain: inline-size，不會把區塊撐寬）
    和歌一樣寬，左邊對齊歌的左邊。還沒有歌的時候沒有 .poem，照樣置中 */
 html.half .song { --han: calc(min(8.2vh, 6.4vw) * var(--fit)); }
 @supports (width: 1cqi) { html.half .song { --han: calc(min(8.2vh, 9.9cqi) * var(--fit)); } }
@@ -581,15 +591,22 @@ html.half .song.poem {
 html.half .song.poem .lines { justify-items: start; }
 html.half .song.poem .cells { justify-content: flex-start; }
 html.half .song.poem .brews { justify-content: flex-start; }
+/* 2026-12-04 使用者：「翻譯可以往上一點填補空白，字體稍微大一點 目前太小了 來自觀眾的詞可以留在下面」——
+   翻譯緊接在歌的下面（隔半個字）、字放大、墨色；只有參考和觀眾的詞（.meta）貼著紙的下緣（.notes 撐滿剩下的高度，.meta 的 margin-top: auto） */
 html.half .song.poem .notes {
-  display: grid; gap: calc(var(--han) * 0.12); margin-top: auto; padding-top: calc(var(--han) * 0.45);
+  display: flex; flex-direction: column; align-items: stretch; flex: 1 0 auto;
+  gap: calc(var(--han) * 0.2); margin-top: 0; padding-top: calc(var(--han) * 0.5);
   align-self: stretch; contain: inline-size;
 }
+/* 翻譯的字級：基本是 max(21px, --han × 0.34)；歌紙下面還有空時 fitSong（growTranslation）再把 --tr 放大（最多 1.6 倍，
+   和參考那一行之間至少留一個翻譯字高），空白不會整塊留在翻譯和參考之間。先排 4 行（歌的字優先，fitSong 不會為了長翻譯把歌縮小），下面還有空時多放幾行（--tr-lines） */
 html.half .song.poem .translation {
   margin-top: 0; text-align: left; max-width: none; text-wrap: pretty;
-  font-size: max(16px, calc(var(--han) * 0.24)); -webkit-line-clamp: 3; color: var(--ink-2);
+  font-size: calc(max(21px, calc(var(--han) * 0.34)) * var(--tr, 1)); line-height: 1.6; -webkit-line-clamp: var(--tr-lines, 4); color: var(--ink);
 }
-html.half .song.poem .meta { margin-top: 0; justify-content: flex-start; font-size: max(15px, calc(var(--han) * 0.22)); gap: 0.2em 1.2em; }
+html.half .song.poem .meta { margin-top: auto; justify-content: flex-start; font-size: max(15px, calc(var(--han) * 0.22)); gap: 0.2em 1.2em; }
+/* 有新採的詞時，參考、新採的詞、來自觀眾的詞各一行（不會變成「參考＋新採的詞」一行、「來自觀眾的詞」另一行） */
+html.half .song.poem .meta .used.fresh { flex-basis: 100%; }
 /* 右邊窄（黑色區塊 60% 以上）時，空的時候的大標題只在逗號後面換行，不會斷成「剛開／始泡」 */
 html.half .empty b { word-break: keep-all; text-wrap: balance; }
 /* 頁尾只有半個畫面寬：連線那行變長（還有幾片葉子等著、這次沒寫成）時，「按 F 全螢幕」不擠到第二行把歌紙推上去，改浮在頁尾右上（茶壺徽章的左邊）。
@@ -696,6 +713,9 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
         saved = JSON.parse(window.localStorage.getItem('xb:stage:display') || 'null');
       } catch (e) { saved = null; }
     }
+    // ?filmzoom：左邊影片放大幾倍（1–1.3；沒給照 CSS 的 1.085，到使用者畫的紅線）。開頁以後才由後台換成右半邊也照這個
+    var zr = p.get('filmzoom'), z = Number(zr);
+    if (zr != null && zr.trim() !== '' && isFinite(z)) document.documentElement.style.setProperty('--film-zoom', String(Math.min(1.3, Math.max(1, z))));
     if (!(mode === 'right' || (mode !== 'full' && saved && saved.mode === 'half'))) return;
     var raw = p.get('black'), v = Number(raw);
     var sb = saved && typeof saved.black === 'number' && isFinite(saved.black) ? saved.black : 50;
@@ -904,6 +924,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   // 網址沒有的照後台，後台沒設定過就是全螢幕、黑 50 %。示範模式（?demo）不看後台。
   // 以前的 ?pot（茶壺多久浮一次）和 display.pot 已經不用了：伺服器還會帶著，這裡不看（2026-12-03 起茶壺只在寫歌時浮上來）。
   // 黑色區塊上面靠頂放工作人員選的影片（存在這台瀏覽器裡；見下面「左邊的影片」），沒選就是黑的。
+  //   ?filmzoom=1.085  影片放大幾倍、左右裁掉一點（1–1.3，預設 1.085：2026-12-04 使用者畫的紅線；樣式表後面那一小段 script 設 --film-zoom，這裡不看）
   /** 網址參數 p ＋ 後台的設定 saved（可以是 null）→ { on, black, lock: { mode, black }（哪些是網址鎖住的） } */
   function displayOptions(p, saved) {
     const num = (raw, lo, hi) => {
@@ -1427,6 +1448,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function syllablesOf(tailo) {
     return String(tailo || '').trim().split(/[\s\u00a0]+|-+/).filter(Boolean);
   }
+  // ---------- 新採的詞（純計算；test/stage-fresh.test.js 把這一段單獨拿出來跑） ----------
+  // 2026-12-04 使用者：「那個粉紅要特地標"新詞"或是其他更符合整體氣氛的字眼，讓觀眾知道最新的字詞上去了 以及其他沒上去過的都要，挑最新的 3 - 5 個」
   function usedWords(list) {
     const out = [];
     for (const w of list || []) {
@@ -1435,6 +1458,50 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     }
     return out;
   }
+  const FRESH_MAX = 5;
+  /**
+   * 這一首 c 的「新採的詞」，兩種都算（使用者：「讓觀眾知道最新的字詞上去了 以及其他沒上去過的都要」）：
+   *   1. 剛上去的：c.wordsUsed 裡、上一首（這台知道的、at 比 c 早的最新一首）之後、c 之前送上來的詞（words 的 at 在這段時間裡）。
+   *      伺服器每次寫歌會把所有待寫的詞寫進去，所以這段時間送的就是這一首剛採上去的；以前唱過的詞再送一次也算
+   *   2. 沒上去過的：c.wordsUsed 裡、這台知道的更早的歌（songs 裡 at 比 c 早的：伺服器的目前這首＋recent 9 首，
+   *      加上這台存在各壺裡的歌）都沒用過的詞（看 wordsUsed，不看歌詞裡剛好有的字）。只看得到這台知道的歌（約 10 首、45 分鐘），更早唱過的會再算新的
+   * 最多 max 個、挑最新的。新舊看 words（GET /api/central 的 words：最新 40 個觀眾的詞，帶送上來的時間 at）：同一個詞送過幾次取最新的那次，
+   * 比 c 晚送的（下一泡的）不算；words 裡找不到的（已經擠出最新 40 個，或工作人員給的）排在後面，彼此照 wordsUsed 的順序（精靈交回來的順序，不是時間）。
+   * shown（可以不給）：歌詞裡真的標得出來的詞（marksFor 找得到的）；給了就只從這些裡面挑，不會有歌詞上看不到、卻佔掉名額的新詞。
+   * 回傳新到舊。c 沒有時間（at）就沒有「更早的歌」，c 的詞全部算沒用過
+   */
+  function freshWords(c, songs, words, max, shown) {
+    const lim = max == null ? FRESH_MAX : max;
+    if (!c || !(lim > 0)) return [];
+    const atOf = (x) => {
+      const t = typeof x === 'number' ? x : Date.parse(x);
+      return isFinite(t) ? t : 0;
+    };
+    const at = atOf(c.at);
+    const sung = new Set();
+    let prevAt = -Infinity;
+    for (const s of songs || []) {
+      const sa = s && s !== c ? atOf(s.at) : Infinity;
+      if (!(sa < at)) continue;
+      for (const w of usedWords(s.wordsUsed)) sung.add(w);
+      prevAt = Math.max(prevAt, sa);
+    }
+    const when = new Map();
+    for (const w of words || []) {
+      const wa = w && w.han ? atOf(w.at) : NaN;
+      if (!w || !w.han || (at > 0 && wa > at)) continue;
+      when.set(w.han, Math.max(when.has(w.han) ? when.get(w.han) : -1, wa));
+    }
+    const justUp = (w) => when.has(w) && when.get(w) > prevAt;
+    return usedWords(c.wordsUsed)
+      .filter((w) => !shown || shown.has(w))
+      .filter((w) => !sung.has(w) || justUp(w))
+      .map((w, i) => ({ w, i, t: when.has(w) ? when.get(w) : -1 }))
+      .sort((a, b) => b.t - a.t || a.i - b.i)
+      .slice(0, lim)
+      .map((x) => x.w);
+  }
+  // ---------- 新採的詞到這裡
   // 在一句裡找出觀眾詞的位置（長的詞先找，不重疊）；seen 記錄哪些詞已經標過「來自觀眾」
   function marksFor(chars, words, seen) {
     const taken = chars.map(() => false);
@@ -1445,7 +1512,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       for (let i = 0; i + wc.length <= chars.length; i++) {
         if (wc.every((ch, k) => chars[i + k] === ch && !taken[i + k])) {
           for (let k = 0; k < wc.length; k++) taken[i + k] = true;
-          marks.push({ start: i, len: wc.length, first: !seen.has(w) });
+          marks.push({ start: i, len: wc.length, first: !seen.has(w), w });
           seen.add(w);
           i += wc.length - 1;
         }
@@ -1529,8 +1596,15 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
     const ol = el('ol', 'lines');
     const seen = new Set();
-    // 一首有 10 個以上的觀眾詞，每個都掛「來自觀眾」會蓋住歌詞：只掛在第一個，其他的看金色底（下面也列出全部的詞）
-    let tagged = false;
+    // 新採的詞（蜜桃粉）：只有最新的一泡（剛泡好的這首）才有；上一壺的（再唱）、輪流到的舊歌全部綠色
+    // 只從歌詞裡標得出來的詞挑（精靈列了、卻沒寫進歌裡的，或藏在更長的觀眾詞裡的，不佔名額）
+    const shownWords = new Set();
+    if (latest) for (const line of lines) for (const m of marksFor(Array.from(String((line && line.han) || '')).filter((ch) => ch.trim()), c.wordsUsed, new Set())) shownWords.add(m.w);
+    const fresh = latest ? freshWords(c, knownSongs(), view.words, FRESH_MAX, shownWords) : [];
+    const freshSet = new Set(fresh);
+    // 一首有 10 個以上的觀眾詞，每個都掛「來自觀眾」會蓋住歌詞：只掛在第一個（不是新採的詞的那個），其他的看綠色底（下面也列出全部的詞）；
+    // 新採的詞也只在第一個掛「新採的詞」
+    let tagged = false, freshTagged = false;
     let t = START;
     lines.forEach((line, li) => {
       const chars = Array.from(String((line && line.han) || '')).filter((ch) => ch.trim());
@@ -1555,10 +1629,16 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       while (i < chars.length) {
         const m = marks[mi];
         if (m && m.start === i) {
-          const group = el('span', 'aud');
+          const isFresh = freshSet.has(m.w);
+          const group = el('span', isFresh ? 'aud fresh' : 'aud');
           group.style.setProperty('--d', (lineStart + i * STEP).toFixed(2) + 's');
           for (let k = i; k < i + m.len; k++) group.append(cellAt(k));
-          if (m.first && !tagged) {
+          if (isFresh) {
+            if (!freshTagged) {
+              freshTagged = true;
+              group.append(el('em', 'aud-tag fresh-tag', '新採的詞'));
+            }
+          } else if (m.first && !tagged) {
             tagged = true;
             group.append(el('em', 'aud-tag', '來自觀眾'));
           }
@@ -1587,7 +1667,13 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     if (song.translation) notes.append(el('p', 'translation after', song.translation));
     const meta = el('p', 'meta after');
     if (c.reference && c.reference.title) meta.append(el('span', 'ref', `參考：〈${c.reference.title}〉`));
-    const used = usedWords(c.wordsUsed);
+    // 新採的詞另外一行（蜜桃粉的色塊），其他的觀眾詞一行（綠色）；一個詞只列一次
+    if (fresh.length) {
+      const u = el('span', 'used fresh');
+      u.append(el('i', 'swatch fresh'), document.createTextNode('新採的詞：' + fresh.join('、')));
+      meta.append(u);
+    }
+    const used = usedWords(c.wordsUsed).filter((w) => !freshSet.has(w));
     if (used.length) {
       const u = el('span', 'used');
       u.append(el('i', 'swatch'), document.createTextNode('來自觀眾的詞：' + used.join('、')));
@@ -1598,7 +1684,55 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
     fitSong();
 
     $('#live').textContent = `${latest ? '剛泡好的相褒歌' : `${carry ? '上一壺' : '這壺'}的第 ${idx + 1} 泡`}${song.title ? '〈' + song.title + '〉' : ''}：` +
-      lines.map((l) => l && l.han).filter(Boolean).join('，') + '。';
+      lines.map((l) => l && l.han).filter(Boolean).join('，') + '。' + (fresh.length ? `新採的詞：${fresh.join('、')}。` : '');
+  }
+  // 這台知道的歌（新採的詞要和它們比）：伺服器的目前這首＋recent，加上這台存在各壺裡的（這一壺和前兩壺）
+  function knownSongs() {
+    const out = rotation();
+    for (const p of pots.values()) out.push(...p.songs.values());
+    return out;
+  }
+  // 「新採的詞」和「來自觀眾」兩個標籤疊在一起（同一句、靠太近）時：「來自觀眾」挪到後面第一個不撞的舊詞上，
+  // 都會撞就藏起來（新採的詞優先）。量的是畫好以後的位置，所以 fitSong 每次縮放完都再看一次。
+  // 量的時候用一個看不見、不動畫的複本（probe）去各個詞上試，真的標籤只有要換位置時才搬：
+  // 搬一個節點（就算搬回原處）會讓它的浮現動畫重來，fitSong 很常跑（換大小、字型載入），不能每次都讓「來自觀眾」閃一下
+  function tagsFit() {
+    const box = $('#song');
+    const freshTag = box.querySelector('.aud-tag.fresh-tag');
+    const tag = box.querySelector('.aud-tag:not(.fresh-tag)');
+    if (!tag) return;
+    let target = tag.parentNode;
+    if (freshTag) {
+      const probe = tag.cloneNode(true);
+      probe.classList.remove('clash');
+      probe.style.animation = 'none';
+      probe.style.visibility = 'hidden';
+      const fprobe = freshTag.cloneNode(true);
+      fprobe.style.animation = 'none';
+      fprobe.style.visibility = 'hidden';
+      freshTag.parentNode.append(fprobe);
+      const fr = fprobe.getBoundingClientRect();
+      fprobe.remove();
+      const pad = Math.max(6, fr.height * 0.4);
+      const clash = (group) => {
+        if (group.closest('.line') !== freshTag.closest('.line')) return false;
+        group.append(probe);
+        const r = probe.getBoundingClientRect();
+        probe.remove();
+        return r.left < fr.right + pad && fr.left < r.right + pad;
+      };
+      target = null;
+      for (const group of box.querySelectorAll('.aud:not(.fresh)')) {
+        if (!clash(group)) { target = group; break; }
+      }
+    }
+    if (!target) { tag.classList.add('clash'); return; }
+    tag.classList.remove('clash');
+    if (tag.parentNode === target) return;
+    // 歌已經寫完了才搬：不再等原本的浮現時間（--d 可能是好幾秒後），直接出現
+    const end = parseFloat(box.style.getPropertyValue('--end')) || 0;
+    if (Date.now() - shownAt > end * 1000 + 1000) tag.style.animation = 'none';
+    target.append(tag);
   }
 
   // 投影版面的歌區高度是固定的，歌太高就把 --han 等比例縮小（有些字級有下限，所以多量幾次）。
@@ -1606,6 +1740,8 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
   function fitSong() {
     const box = $('#song'), area = box.parentElement;
     box.style.removeProperty('--fit');
+    box.style.removeProperty('--tr');
+    box.style.removeProperty('--tr-lines');
     let fit = 1;
     for (let k = 0; k < 4; k++) {
       const room = area.clientHeight, need = box.offsetHeight;
@@ -1614,6 +1750,44 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       box.style.setProperty('--fit', fit.toFixed(3));
     }
     if (HALF.on) fitSongWidth(fit);
+    if (HALF.on) growTranslation();
+    tagsFit();
+  }
+  // 只放右半邊：歌紙下面還有空的時候，翻譯的字放大一點（--tr，1–TR_MAX），和參考那一行之間至少留一個翻譯的字高，翻譯也不能被截掉。
+  // 2026-12-04 使用者：「翻譯可以往上一點填補空白，字體稍微大一點 目前太小了」。量的是排版的位置（offsetTop），不受浮現動畫的位移影響
+  // 翻譯太長、4 行放不下（被截掉）時：下面還有空就多放幾行（--tr-lines，最多 TR_LINES_MAX），字不放大
+  const TR_MAX = 1.6, TR_LINES_MAX = 12;
+  function growTranslation() {
+    const box = $('#song'), area = box.parentElement;
+    const tr = box.querySelector('.notes .translation');
+    if (!tr || !area.clientHeight) return;
+    const meta = box.querySelector('.notes .meta');   // 和翻譯是兄弟節點，offsetTop 量的是同一個基準
+    const clamped = () => tr.scrollHeight > tr.clientHeight + 1;
+    const room = () => box.offsetHeight <= area.clientHeight + 1
+      && (!meta || meta.offsetTop - (tr.offsetTop + tr.offsetHeight) >= (parseFloat(getComputedStyle(tr).fontSize) || 0));
+    if (clamped()) {
+      for (let n = 5; n <= TR_LINES_MAX && clamped(); n++) {
+        box.style.setProperty('--tr-lines', String(n));
+        if (!room()) {
+          box.style.setProperty('--tr-lines', String(n - 1));
+          break;
+        }
+      }
+      return;
+    }
+    const ok = () => !clamped() && room();
+    if (!ok()) return;
+    // 放大時字變多行也可以（4 行放不下的放大一樣要看有沒有空，不看行數）
+    box.style.setProperty('--tr-lines', String(TR_LINES_MAX));
+    let lo = 1, hi = TR_MAX;
+    for (let k = 0; k < 6; k++) {
+      const mid = (lo + hi) / 2;
+      box.style.setProperty('--tr', mid.toFixed(3));
+      if (ok()) lo = mid;
+      else hi = mid;
+    }
+    if (lo > 1) box.style.setProperty('--tr', lo.toFixed(3));
+    else box.style.removeProperty('--tr');
   }
   // 只放右半邊：歌區只有半個畫面寬，一句 8、9 個字可能比歌區寬：再照寬度等比例縮
   function fitSongWidth(fit) {
@@ -2139,7 +2313,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
 
   // ---------- 左邊的影片（js/stage-video.js 管存取；示範模式不放） ----------
   // 工作人員在後台（/admin）選的影片存在這台瀏覽器的 IndexedDB（不上傳）；投影幕上按 V、或把影片檔拖進來也可以選。
-  // 只有右半邊版面、選了影片時，在左邊黑色區塊的上面循環播放（靠頂、和黑色區塊一樣寬、整支縮進去不裁切，最高 75vh）；全螢幕版面時停著、藏起來，換回來接著放。
+  // 只有右半邊版面、選了影片時，在左邊黑色區塊的上面循環播放（靠頂、和黑色區塊一樣寬；2026-12-04 起放大 1.085 倍、左右裁掉一點，上下不裁，最高 75vh）；全螢幕版面時停著、藏起來，換回來接著放。
   // 沒選影片就是原本的全黑。換黑色寬度只改區塊大小，影片不會重頭放（filmSync 從不換 src）。
   // 聲音：Chrome 要有人在這個視窗上按過一下才給出聲。先試有聲音的；不給就靜音放，左邊下方貼一張小紙條給工作人員，
   // 按一下或按任一鍵（按 F 全螢幕也算）就有聲音。按過一次，這一頁之後換影片、換版面都不用再按；重新整理才要再按。
@@ -2288,6 +2462,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       lock: BLACK_LOCK, t: v.currentTime || 0, view: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 }, fs: Boolean(document.fullscreenElement),
       saving: film.saving,
       brush: brushSize,   // 左上毛筆字的大小（後台的滑桿照這個）
+      zoom: parseFloat(document.documentElement.style.getPropertyValue('--film-zoom')) || SV.FILM_ZOOM,   // 影片放大幾倍（網址 ?filmzoom；後台那行「影片約 W×H」照這個算）
     });
   }
   /** 試著有聲音地放；Chrome 不准就靜音放、貼紙條（filmGesture 第一次按的時候開聲音） */
@@ -2764,12 +2939,24 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
       rev++;
       if (!pending.includes(w.han)) pending.push(w.han);
     };
-    // 示範的歌是寫死的，用到的詞對不上：寫好一首就當作最舊的 3 個待寫詞用掉了
-    const compose = () => {
+    // 示範的歌是寫死的，用到的詞對不上：寫好一首就當作最舊的 3 個待寫詞用掉了。
+    // 開頁以後寫的（live）：另外當作這首歌裡有 2 個詞是剛剛有人送的（每次換不同的），歌紙上看得到「新採的詞」（三首輪完以後也一樣）
+    let liveN = 0;
+    const compose = (live) => {
       if (central) recent = [central, ...recent].slice(0, ROTATE_MAX - 1);
       songIdx = (songIdx + 1) % SONGS.length;
       central = Object.assign({}, SONGS[songIdx], { at: Date.now() });
       pending = pending.slice(3);
+      if (live !== true) return;
+      const used = central.wordsUsed;
+      const k = (liveN++ * 2) % used.length;
+      [used[k], used[(k + 1) % used.length]].forEach((han, i) => {
+        const p = POOL.find((w) => w.han === han);
+        words.unshift(Object.assign({}, p || W(han, '', han), { at: central.at - 1500 - i * 700 }));
+        total++;
+      });
+      if (words.length > 40) words.length = 40;
+      rev++;
     };
     if (mode !== 'empty') {
       // ?demo=full：這一壺已經有 36 片葉子（看滿壺的樣子）；其他：10 片
@@ -2815,7 +3002,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
         if (busyNext) {
           busyNext = false;
           lockUntil = Date.now() + 9000;
-          setTimeout(compose, 9000);
+          setTimeout(() => compose(true), 9000);
           return { status: 202, body: { generating: true } };
         }
         await wait(6500 + Math.random() * 3500);
@@ -2823,7 +3010,7 @@ html.half .leafbed .leaf-spout { position: absolute; box-sizing: border-box; bor
           failNext = false;
           return { status: 500, body: { error: '精靈這次沒唱好' } };
         }
-        compose();
+        compose(true);
         return { status: 200, body: Object.assign(snapshot(), { generated: true }) };
       },
     };
