@@ -1820,7 +1820,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
   // 只放右半邊：歌紙下面還有空的時候，翻譯的字放大一點（--tr，1–TR_MAX），和參考那一行之間至少留一個翻譯的字高，翻譯也不能被截掉。
   // 2026-12-04 使用者：「翻譯可以往上一點填補空白，字體稍微大一點 目前太小了」。量的是排版的位置（offsetTop），不受浮現動畫的位移影響
   // 翻譯太長、4 行放不下（被截掉）時：下面還有空就多放幾行（--tr-lines，最多 TR_LINES_MAX），字不放大
-  const TR_MAX = 1.6, TR_LINES_MAX = 12;
+  const TR_MAX = 1.6, TR_LINES_MAX = 12, TR_SHRINK_PX = 4;
   function growTranslation() {
     const box = $('#song'), area = box.parentElement;
     const tr = box.querySelector('.notes .translation');
@@ -1850,7 +1850,11 @@ html.half .qrcard.bare .qr-cap { display: none; }
       if (ok()) lo = mid;
       else hi = mid;
     }
-    if (lo > 1) box.style.setProperty('--tr', lo.toFixed(3));
+    // 2026-12-05 使用者：「把翻譯弄小一點點 可能幾個 px」：放到最大之後再小 TR_SHRINK_PX（不會小過基本字級）
+    box.style.setProperty('--tr', '1');
+    const base = parseFloat(getComputedStyle(tr).fontSize) || 0;
+    const fit = base ? Math.max(1, lo - TR_SHRINK_PX / base) : lo;
+    if (fit > 1) box.style.setProperty('--tr', fit.toFixed(3));
     else box.style.removeProperty('--tr');
   }
   // 只放右半邊：歌區只有半個畫面寬，一句 8、9 個字可能比歌區寬：再照寬度等比例縮

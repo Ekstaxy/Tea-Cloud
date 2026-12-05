@@ -572,7 +572,9 @@ test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，�
   };
   assert.match(fn('fitSong'), /box\.style\.removeProperty\('--tr'\);\s*box\.style\.removeProperty\('--tr-lines'\);[\s\S]*if \(HALF\.on\) fitSongWidth\(fit\);\s*if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
   const grow = fn('growTranslation');
-  assert.match(STAGE, /const TR_MAX = 1\.6, TR_LINES_MAX = 12;/);
+  assert.match(STAGE, /const TR_MAX = 1\.6, TR_LINES_MAX = 12, TR_SHRINK_PX = 4;/);
+  // 2026-12-05 使用者：翻譯小幾個 px：放到最大之後再小 4px，不小過基本字級
+  assert.match(grow, /Math\.max\(1, lo - TR_SHRINK_PX \/ base\)/);
   // 放大的條件：整首不超出歌區、翻譯沒被截掉、和參考那一行之間至少一個翻譯的字高（量 offsetTop，不受浮現動畫影響）
   assert.match(grow, /const clamped = \(\) => tr\.scrollHeight > tr\.clientHeight \+ 1;/);
   assert.match(grow, /box\.offsetHeight <= area\.clientHeight \+ 1\s*&& \(!meta \|\| meta\.offsetTop - \(tr\.offsetTop \+ tr\.offsetHeight\) >= \(parseFloat\(getComputedStyle\(tr\)\.fontSize\) \|\| 0\)\)/);
