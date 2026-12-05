@@ -3,13 +3,13 @@
  *
  *   layout(data, opts?)  → 純資料：這張圖上每一樣東西畫在哪裡、多大（不碰 DOM、不碰 canvas，同樣的輸入一定得到同樣的結果）。
  *                          量字寬的函式從 opts.measure 傳進來（瀏覽器裡是 canvas 的 measureText；沒給就用內建的估算，Node 裡也能跑）。
- *                          「放不放得下」的判斷都在這裡：台羅縮到多小、要不要改成整行台羅、你的回答與白話在哪裡換行。
+ *                          「放不放得下」的判斷都在這裡：台羅縮到多小、要不要改成上下兩排交錯或整行台羅、你的回答與白話在哪裡換行。
  *   render(data, opts?)  → Promise<HTMLCanvasElement>：先等需要的字型（document.fonts.load，有時限，字型載不到就用備用字型畫），
  *                          再用 Canvas 2D 照 layout() 的結果畫。不用任何函式庫、不畫外部圖片（canvas 不會被污染，toBlob 一定拿得到）。
  *   picture(data, opts?) → Promise<{ blob, width, height, fontsReady }>：PNG（image/png）連同這張圖的狀況。
  *                          fontsReady 是 false：字型沒有載到（逾時或失敗）、用備用字型畫的（不要當成定稿留著，下次再畫一次）
  *   blob(data, opts?)    → Promise<Blob>（只要圖的時候；同 picture() 的 blob）
- *   filename(data)       → '茶園相褒-採茶阿妹.png'
+ *   filename(data)       → '茶園相褒-採茶姑娘.png'
  *   share(blob, name)    → Promise<'shared' | 'downloaded' | 'cancelled' | 'unsupported'>
  *                          能分享檔案（navigator.canShare({ files })）就開分享選單；不能就用 <a download>；
  *                          觀眾自己關掉分享選單是 'cancelled'，不是錯誤；分享選單還開著又呼叫一次也是 'cancelled'（不會另外下載）。
@@ -17,11 +17,11 @@
  *   fromStanza(s, opener?) → 把頁面上的字卡資料（meet.html 的 mineStanza()）和對面那首老歌（state.opener）接成 data
  *
  * data：
- *   { role: '哥' | '妹',                      這一葩是誰唱的（紙的顏色：阿哥茶菁綠、阿妹蜜桃粉）
+ *   { role: '哥' | '妹',                      這一葩是誰唱的（紙的顏色：阿兄茶菁綠、姑娘蜜桃粉）
  *     n: 2,                                   圖釘裡的數字（第幾葩）
  *     label: '你唱的',                        藥丸標籤
  *     said: '你的回答：焦慮・一起去看海・茶', 螢光筆那一行（沒有就不畫）
- *     lines: [{ han, tailo } ×4],             tailo 是空白隔開的音節，一個漢字一個（和頁面上一樣；對不上的那一句改成整行台羅）
+ *     lines: [{ han, tailo } ×4],             tailo 是空白隔開的音節，一個漢字一個（標點不算字；和頁面上一樣，對不上的那一句改成整行台羅）
  *     rhymingLines: [1, 2, 3, 4],             押韻的是第幾句（1 起算）：句尾的字後面墊一塊米白
  *     rhymePattern: 'AABB',                   （可省略）AABB 時第 3、4 句的韻腳改用墨線框，和頁面一樣
  *     translation: '白話……',                  （沒有就不畫虛線與白話）
@@ -38,7 +38,7 @@
 
   const TITLE = '茶園相褒';                 // meet.html 的 <title> 與首頁標題
   const FOOTER = '聽！來自坪林的聲音';      // 展覽的名字（原本也是測驗頁、demo 頁的標題；那兩頁 2026-12-04 拿掉了）
-  const NAME = { 哥: '採茶阿哥', 妹: '採茶阿妹' };
+  const NAME = { 哥: '採茶阿兄', 妹: '採茶姑娘' };
 
   // 顏色：和每一頁 :root 的名字、數值相同
   const C = {
@@ -71,7 +71,7 @@
   const CUT_TITLE = [[12, 0], [20, 0], [0, 14], [0, 10], [12, 0], [18, 0], [0, 16], [0, 10]];
   const CELL = { gap: 6, max: 156, hanMax: 124, hanRatio: 0.82 };   // 一格最寬、漢字最大（一句只有五、六個字時）、漢字佔一格的比例（同頁面的 0.82）
   // 字級的下限照「這張圖在手機上滿版看」（1080 → 約 390px，0.36 倍）算：白話 42px ≈ 15px、小標 34px ≈ 12px、台羅 29px ≈ 10.5px（頁面的下限）
-  const TAILO = { max: 36, min: 29, whole: 34, air: 0.4, over: 8 };   // 字下面的台羅最大、最小；整行台羅的字級；相鄰音節至少隔幾個 em；最旁邊的音節最多超出字的那一欄幾 px
+  const TAILO = { max: 36, min: 29, whole: 34, air: 0.4, over: 14 };   // 字下面的台羅最大、最小；整行台羅的字級；相鄰音節至少隔幾個 em；最旁邊的音節最多超出字的那一欄幾 px（內距 56，離紙的邊還有 42px）
   const SAID = { sizes: [40, 38, 36, 34], lh: 1.6, padX: 20, padY: 6 };
   const TRANS = { sizes: [42, 40], lh: 1.7 };   // 白話：42px；小一級（40px）能少一行才用 40
   const SMALL = { prev: 34, label: 34, footer: 32 };   // 茶褐底上的兩行小字、藥丸裡的字
@@ -109,9 +109,9 @@
   function syllables(tailo) {
     return String(tailo || '').trim().split(/[\s\-\u2010-\u2015]+/).filter(Boolean);
   }
-  /** 一句漢字 → 一個字一格（空白不算；𬦰 這種補充區的字算一個） */
+  /** 一句漢字 → 一個字一格（空白、標點、符號不算，和伺服器 lib/spirit/check.js、meet.html 的 hanCells 一樣；𬦰 這種補充區的字算一個） */
   function hanChars(han) {
-    return Array.from(String(han || '')).filter(function (c) { return c.trim(); });
+    return Array.from(String(han || '')).filter(function (c) { return c.trim() && !/[\p{P}\p{S}]/u.test(c); });
   }
 
   // 避頭尾：這些不能放在行首（前面不能斷）、這些不能放在行尾（後面不能斷）
@@ -425,7 +425,7 @@
       y += rowH + 26;
     }
 
-    // 你的回答：螢光筆（阿哥的綠紙上用蜜桃粉，阿妹的粉紙上用米白）
+    // 你的回答：螢光筆（阿兄的綠紙上用蜜桃粉，姑娘的粉紙上用米白）
     let saidSize = 0;
     if (d.said) {
       const maxW = iw - 2 * SAID.padX;
@@ -455,17 +455,20 @@
     const hanFont = F('song', 900, hanSize);
     const hanLh = Math.round(hanSize * 1.25);
 
-    // 台羅的字級：音節在格子裡置中、可以往兩邊超出去，只要相鄰的兩個不碰到（中間至少留 TAILO.air 個 em），
-    // 最左、最右的音節最多超出字的那一欄 TAILO.over px（離紙的邊還很遠）。
-    // 量出來要小於 TAILO.min 才放得下的話，整張改成「整行台羅寫在那一句下面」
+    // 台羅的字級：音節在格子裡置中、可以往兩邊超出去，只要不碰到同一排的音節（中間至少留 TAILO.air 個 em），
+    // 最左、最右的音節最多超出字的那一欄 TAILO.over px（離紙的邊還很遠）。一張卡只用一種排法，每個音節都在自己那個字的正下面：
+    //   'cells'：音節排成一排（step 1：比相鄰的兩個），TAILO.max 到 TAILO.min 挑放得下的最大字級；
+    //   'stagger'：一排放不下時上下兩排交錯——第 1、3、5…個音節在上排、第 2、4、6…個在下排（上排那一格空著），
+    //              同一排的音節隔一格（step 2：比隔一個的兩個），一樣從大到小挑字級；
+    //   'whole'：連兩排都放不下（例如一句十個字、每個音節都很長）才整張改成「整行台羅寫在那一句下面」
     const aligned = d.lines.filter(function (l) { return l.aligned; });
-    const fits = function (size) {
+    const fits = function (size, step) {
       const font = F('latin', 400, size);
       const air = TAILO.air * size;
       return aligned.every(function (l) {
         const ws = l.syl.map(function (s) { return measure(s, font); });
         for (let k = 0; k < ws.length; k++) {
-          if (k && (ws[k] + ws[k - 1]) / 2 + air > pitch) return false;
+          if (k >= step && (ws[k] + ws[k - step]) / 2 + air > step * pitch) return false;
           const over = (ws[k] - cw) / 2;   // 超出自己那一格多少
           if (k === 0 && over > TAILO.over) return false;
           if (ix + k * pitch + cw + over > ix + iw + TAILO.over) return false;
@@ -474,10 +477,15 @@
       });
     };
     let tailoSize = 0;
-    for (let s = TAILO.max; s >= TAILO.min; s -= 1) {
-      if (fits(s)) { tailoSize = s; break; }
+    let mode = 'whole';
+    if (aligned.length) {
+      [['cells', 1], ['stagger', 2]].some(function (m) {
+        for (let s = TAILO.max; s >= TAILO.min; s -= 1) {
+          if (fits(s, m[1])) { tailoSize = s; mode = m[0]; return true; }
+        }
+        return false;
+      });
     }
-    const mode = aligned.length && tailoSize ? 'cells' : 'whole';
     if (mode === 'whole') {
       // 整行台羅：挑每一句都排得進一行的最大字級；最小的字級還是排不進一行就在空白換行
       tailoSize = TAILO.whole - 2;
@@ -487,7 +495,7 @@
       }
     }
     const tailoFont = F('latin', 400, tailoSize);
-    const tailoLh = Math.round(tailoSize * (mode === 'cells' ? 1.35 : 1.5));
+    const tailoLh = Math.round(tailoSize * (mode === 'whole' ? 1.5 : 1.35));
     const rowGap = mode === 'cells' ? 18 : 22;
     const rows = [];
 
@@ -513,11 +521,16 @@
       y += hanLh;
       const wholeLine = mode === 'whole' || !l.aligned;
       if (!wholeLine) {
+        // 'stagger'：第 2、4、6…個音節（k 是單數）放下排，上排那一格空著（不畫線：看起來像上排音節之間的分隔線）
+        const two = mode === 'stagger' && l.syl.length > 1;
         l.syl.forEach(function (s, k) {
-          const it = put(s, tailoFont, ix + k * pitch + cw / 2, y, tailoLh, C.ink, { align: 'center', zone: 'card', kind: 'tailo' });
+          const cx = ix + k * pitch + cw / 2;
+          const low = two && k % 2 === 1;
+          const it = put(s, tailoFont, cx, low ? y + tailoLh : y, tailoLh, C.ink, { align: 'center', zone: 'card', kind: 'tailo' });
           it.line = li + 1;
+          if (two) it.tier = low ? 1 : 0;
         });
-        y += tailoLh;
+        y += two ? 2 * tailoLh : tailoLh;
       } else if (l.tailo) {
         // 整行台羅：字級和這張卡其他句子一樣（都對得上、只有這一句對不上時），放不下就在空白換行
         const font = mode === 'whole' ? tailoFont : F('latin', 400, Math.max(tailoSize, 30));
@@ -574,7 +587,7 @@
     return {
       width: W, height: Math.ceil(y), background: C.ground, role: d.role,
       card: card, inner: { x: ix, w: iw },
-      mode: mode,                                   // 'cells'：台羅在每個字下面；'whole'：整行台羅寫在那一句下面
+      mode: mode,                                   // 'cells'：台羅在每個字下面排成一排；'stagger'：每個字下面、上下兩排交錯；'whole'：整行台羅寫在那一句下面
       n: n, cell: { w: cw, gap: CELL.gap, pitch: pitch },
       sizes: { han: hanSize, tailo: tailoSize, said: saidSize, translation: transSize },
       rows: rows, items: items
@@ -1023,6 +1036,7 @@
     // 排版用的小工具（測試會用到）
     estimate: estimate,
     syllables: syllables,
+    hanChars: hanChars,
     units: units,
     wrap: wrap,
     wrapBalanced: wrapBalanced,

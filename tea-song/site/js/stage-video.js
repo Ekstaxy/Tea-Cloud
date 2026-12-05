@@ -24,9 +24,13 @@
  *   previewWanted(s)                → 後台現在要不要送即時預覽
  *   filmState(s)                    → 'off' | 'loading' | 'saving' | 'full' | 'sound' | 'muted' | 'blocked' | 'paused' | 'error'
  *   pauseAction(s)                  → 'ignore' | 'resume' | 'block'：影片自己停下來時投影幕該怎麼辦
+ *   watchAction(s)                  → 'none' | 'play' | 'nudge' | 'reload' | 'audio' | 'unblock' | 'sound'：投影幕的看門狗（每 STATUS_MS 一次）該做什麼
+ *   retryOk(now, lastRetryAt)       → 影片出錯時要不要馬上重新載入一次（上次重試 RETRY_GAP_MS 以前才再試）
+ *   retryIn(now, lastRetryAt, played) → 出錯後幾毫秒再重新載入：0 馬上、-1 不再試（這支影片從來沒放出來過＝檔案本身不行）
  *   isVideoFile(file)               → 看起來是不是影片檔（type 或副檔名）
  *   viewPx(view)                    → 投影幕視窗的實際像素（CSS px × devicePixelRatio）
- *   statusText(status, now, count)  → { text, kind, time }：後台「左邊的影片」那一行（time：播到哪裡，另外放、不唸出來）
+ *   statusText(status, now, count)  → { text, kind, time, alert }：後台「左邊的影片」那一行（time：播到哪裡，另外放、不唸出來；
+ *                                     alert：要工作人員馬上處理時，後台最上面狀態列的一句短話，沒事是 ''）
  *   errorText(code, info)           → 出錯時給工作人員看的一句話
  *   fmtBytes(n) / fmtDur(s)         → '345 MB' / '4:44'
  *   chunkRanges(size, chunk)        → [[0, 8M], [8M, 16M], …]
@@ -58,6 +62,9 @@
   const PREVIEW_KEEP_MS = 4000;          // 後台：預覽中多久再送一次
   const PREVIEW_IDLE_MS = 180000;        // 後台：滑桿三分鐘沒動、也沒套用 → 收掉預覽
   const PROBE_TIMEOUT_MS = 20000;
+  const STUCK_MS = 8000;                 // 投影幕：說在放、時間（或聲音的資料）這麼久沒動 → 算卡住
+  const AUDIO_NUDGE_GAP_MS = 60000;      // 投影幕：聲音卡住時原地跳一下，最多這麼久一次
+  const RETRY_GAP_MS = 60000;            // 投影幕：影片出錯時重新載入；上次重試這麼久以前才再試（再錯就照實說放不出來）
   const ORPHAN_MS = 10 * 60000;          // 沒存完的塊放了這麼久才清（避免清到另一個正在存的）
   const STATES = ['off', 'loading', 'saving', 'full', 'sound', 'muted', 'blocked', 'paused', 'error'];
   const LOCK_NAME = 'xb-stage-video';    // Web Locks：同一個瀏覽器裡同時只有一個頁面在存、拿掉影片
@@ -153,6 +160,53 @@
     if (!s.half || s.wantPause || !s.hasSrc || s.hidden) return 'ignore';
     if (!s.muted && !s.unlocked) return 'block';
     return 'resume';
+  }
+
+  /**
+   * 投影幕的看門狗（stage.html 的 filmWatch，每 STATUS_MS 一次）：影片本來就該在放的時候，看要不要救一下。
+   * 2026-12-05 使用者：「會有播一播聲音被卡掉的問題……像現在就沒有聲音」——pause 事件那一條路（pauseAction，十秒內最多接著放五次）
+   * 放棄了、卡在讀取或解碼、聲音被我們改成靜音後沒改回來，以前就一直那樣；現在每兩秒再看一次。
+   *   'none'   ：不該放（全螢幕版面、換影片中、讀影片中、這一頁看不到、出了放不出來的錯）或一切正常
+   *   'unblock'：Chrome 擋著聲音（blocked），但這一頁其實已經有人按過了 → 開聲音
+   *   'play'   ：右半邊卻停著 → 再放一次（不管 pauseAction 的次數上限；Chrome 不准出聲的話 filmPlay 會改成靜音放）
+   *   'nudge'  ：說在放，時間卻 STUCK_MS 沒動 → 原地跳一下（currentTime 設回同一個地方，讀取、解碼、聲音都從那裡重來）
+   *   'reload' ：跳過了還是不動（2 × STUCK_MS）→ 同一個網址重新載入，從卡住的地方接著放
+   *   'sound'  ：沒被擋，影片的靜音、音量卻和工作人員要的（film.snd）不一樣 → 改回來
+   *   'audio'  ：有聲音、畫面在走，聲音的資料卻 STUCK_MS 沒進來 → 原地跳一下讓聲音重來（AUDIO_NUDGE_GAP_MS 內最多一次）；
+   *              只看有聲軌的影片（hasAudio：這支影片解出過聲音）——沒有聲軌的影片聲音的資料本來就一直是 0，跳了也沒用，只會讓畫面頓一下
+   * s = { half, hasSrc, wantPause, hidden, loading, error, paused, stuckMs, nudged, audioMs, sinceAudioNudge, hasAudio,
+   *       muted, wantMuted, volume, wantVolume, blocked, unlocked }
+   *   stuckMs：在放、時間沒動多久了；nudged：這次卡住已經跳過一下；audioMs：在放、有聲音、時間在走，聲音的資料沒進來多久了（不知道就 0）
+   */
+  function watchAction(s) {
+    if (!s.half || !s.hasSrc || s.wantPause || s.hidden || s.loading) return 'none';
+    if (s.error && s.error !== 'play') return 'none';   // 'play'（開始不了）可以再試；檔案壞了、格式不支援的不試
+    if (s.blocked && s.unlocked) return 'unblock';
+    if (s.paused) return 'play';
+    if (numOr(s.stuckMs, 0) >= STUCK_MS) {
+      if (!s.nudged) return 'nudge';
+      return s.stuckMs >= 2 * STUCK_MS ? 'reload' : 'none';
+    }
+    if (!s.blocked && (Boolean(s.muted) !== Boolean(s.wantMuted) ||
+      (isNum(s.volume) && isNum(s.wantVolume) && Math.abs(s.volume - s.wantVolume) > 0.001))) return 'sound';
+    if (s.hasAudio && numOr(s.audioMs, 0) >= STUCK_MS && !s.muted && s.volume > 0 && numOr(s.sinceAudioNudge, Infinity) >= AUDIO_NUDGE_GAP_MS) return 'audio';
+    return 'none';
+  }
+
+  /** 影片出錯（error 事件）時要不要重新載入一次：從來沒試過、或上次試是 RETRY_GAP_MS 以前（以前只試一次，之後再出一次錯就整場全黑） */
+  function retryOk(now, lastRetryAt) {
+    return !isNum(lastRetryAt) || lastRetryAt <= 0 || now - lastRetryAt >= RETRY_GAP_MS;
+  }
+
+  /**
+   * 影片出錯後幾毫秒再重新載入：retryOk → 0（馬上，stage.html 再等三秒）；剛試過又錯 →
+   *   放出來過（played）：等到上次重試的 RETRY_GAP_MS 以後再試（一時的錯，例如 GPU 重開中；以前就整場全黑到有人重新整理）
+   *   從來沒放出來過：-1 不再試（檔案或格式本身不行，照實說放不出來，等工作人員換影片）
+   */
+  function retryIn(now, lastRetryAt, played) {
+    if (retryOk(now, lastRetryAt)) return 0;
+    if (!played) return -1;
+    return Math.max(0, RETRY_GAP_MS - (now - lastRetryAt));
   }
 
   /** 投影幕報的影片資料（只留看得懂的欄位） */
@@ -329,14 +383,15 @@
   /**
    * 後台「左邊的影片」那一行（前面接「投影幕：」）→ { text, kind: ok | warn | err | idle, time }
    * status 是最近收到的投影幕狀態（parseMsg 整理過，另外帶 at：收到的時間），沒有投影幕時是 null；count：同一個瀏覽器開著幾個投影幕。
-   * text 只在狀態變了才變（後台放在會唸出來的 role=status 裡）；time 是「播到 1:23 / 4:44」，每秒都在變，另外放
+   * text 只在狀態變了才變（後台放在會唸出來的 role=status 裡）；time 是「播到 1:23 / 4:44」，每秒都在變，另外放；
+   * alert 是後台最上面狀態列（一直看得到）的一句短話：投影幕沒有聲音、影片停住了、放不出來時才有，其他是 ''
    */
   function statusText(status, now, count) {
     if (!status) {
-      return { kind: 'idle', time: '', text: '這個瀏覽器裡沒看到開著的投影幕視窗。投影幕要用同一個 Chrome 開 /stage，這裡才看得到、調得到；影片已經存好的話，投影幕一打開就會放。' };
+      return { kind: 'idle', time: '', alert: '', text: '這個瀏覽器裡沒看到開著的投影幕視窗。投影幕要用同一個 Chrome 開 /stage，這裡才看得到、調得到；影片已經存好的話，投影幕一打開就會放。' };
     }
     const s = status;
-    let text, kind = 'idle', time = '';
+    let text, kind = 'idle', time = '', alert = '';
     switch (s.state) {
       case 'off': text = '沒有影片，右半邊版面時左邊是全黑的。'; break;
       case 'loading': text = '正在讀影片…'; break;
@@ -354,12 +409,17 @@
       }
       case 'muted': text = '正在放，靜音。'; kind = 'ok'; break;
       case 'blocked':
-        text = '正在放，但沒有聲音：瀏覽器要有人在投影幕視窗上按一下或按任一鍵（按 F 全螢幕也算）。按過一次就好，重新整理投影幕才要再按。';
-        kind = 'warn';
+        // 2026-12-05：工作人員在筆電上看不到投影幕上的小紙條，一直沒發現沒聲音 → 紅字、放最前面說要做什麼
+        text = '沒有聲音！請到投影幕畫面上按一下滑鼠（或按任一鍵，按 F 全螢幕也算），影片正在靜音放。' +
+          'Chrome 要有人在投影幕視窗上按過才准出聲；這裡按「開聲音」不算。重新整理投影幕以後要再按一次——' +
+          '不想每次都按，請照 README 用 --autoplay-policy=no-user-gesture-required 開 Chrome。';
+        kind = 'err';
+        alert = '投影幕沒有聲音：請在投影幕畫面上按一下';
         break;
       case 'paused':
         text = '影片停住了，正在試著接著放。一直停著的話，在投影幕視窗上按一下。';
         kind = 'warn';
+        alert = '投影幕的影片停住了';
         break;
       case 'error':
         if (s.error === 'store' && !s.video) {
@@ -368,6 +428,7 @@
         } else {
           text = '放不出影片：' + errorText(s.error);
           kind = 'err';
+          alert = '投影幕的影片放不出來';
         }
         break;
       default: text = '';
@@ -377,7 +438,7 @@
       text += '（同一個瀏覽器開著 ' + count + ' 個投影幕視窗，每一個都會出聲音、各放各的：請關掉多的，只留投影機上那一個）';
       if (kind !== 'err') kind = 'warn';
     }
-    return { text, kind, time };
+    return { text, kind, time, alert };
   }
 
   /** 檔案大小 → 每一塊的 [開始, 結束)（連續、最後一塊到檔尾；空檔案 → []） */
@@ -634,7 +695,8 @@
   const api = {
     CHANNEL, DB_NAME, DB_VERSION, STORE_META, STORE_CHUNKS, META_KEY, CHUNK_BYTES, SOUND_KEY,
     STATUS_MS, LOST_MS, PREVIEW_TTL_MS, PREVIEW_KEEP_MS, PREVIEW_IDLE_MS, PROBE_TIMEOUT_MS, STATES, ERRORS,
-    FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, qrOf, QR_MIN, QR_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
+    STUCK_MS, AUDIO_NUDGE_GAP_MS, RETRY_GAP_MS,
+    FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, watchAction, retryOk, retryIn, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, qrOf, QR_MIN, QR_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
     fmtBytes, fmtDur, chunkRanges, spaceCheck,
     open, info, probe, save, load, remove, persisted,
   };

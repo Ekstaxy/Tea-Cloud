@@ -465,7 +465,7 @@ test('押韻（E）：給精靈的訊息——開場老歌與參考歌標出「�
     const easy = ask.match(/（例如 ([a-z、]+)）/)[1].split('、');
     assert.ok(easy.length >= 4 && !easy.includes(cls), ask);
   }
-  assert.ok(duet.NARROW_RHYMES.has('iu'), '阿哥唱的 pinglin-055 押 iu');
+  assert.ok(duet.NARROW_RHYMES.has('iu'), '阿兄唱的 pinglin-055 押 iu');
   // 系統指示一個字都不動（三種玩法共用）
   assert.ok(!/rhyme 填|mine 的押韻/.test(duet.duetSystemPrompt(data)));
 });

@@ -5,13 +5,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
 <style>
 /* 手機端「茶園相褒」（版本 E，第三組「以歌相應」，見 ../CONCEPT.md）：
-   開場 → 選採茶阿妹或阿哥 → 對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
+   開場 → 選採茶姑娘或阿兄 → 對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
    → 回答三個問題（題目卡下面「他唱了什麼？」可以再看一次對方的字卡）→ 等精靈 → 你的剪影從另一邊跳出來褒回去
    （一樣只留字卡；字卡正下面可以「把字卡存成圖片」，見 XB.meetCard）→ 寫一片茶葉送進茶壺（一定要送一片才往下走）
    → 另一個畫面「玩完了！」：你寫的字、葉子送出去、等一下飄上大螢幕、請觀眾把這個畫面拿給現場的工作人員看；最下面再褒一首／從頭開始。
    同一頁，畫面全由 state → render() 決定。題目與開場的老歌都從 XB.meet 讀（js/meet.js、js/meet-openers.js），頁面裡不另外寫一份。
    ?demo=1（用 file: 開啟時自動）：回褒用內建的範例歌，不連伺服器；?demo=fast｜fail｜long｜nokeys；?role=妹｜哥；?nomotion=1；?opener=（指定第一首開場歌）。畫面上不出現「AI」。
-   美術：見 ART-DIRECTION.md「摺過的展覽海報」。阿妹＝蜜桃粉、阿哥＝茶菁綠；唱歌的場景（.sc-*，前後有 scene 的記號）是平的單色剪影，
+   美術：見 ART-DIRECTION.md「摺過的展覽海報」。姑娘＝蜜桃粉、阿兄＝茶菁綠；唱歌的場景（.sc-*，前後有 scene 的記號）是平的單色剪影，
    直接站在頁面的底色上，沒有背景、沒有臉、沒有漸層。
    開場、題目卡、等精靈的畫面搬自 spirit.html；字卡（一葩）、茶葉搬自 duet.html。 */
 :root {
@@ -360,7 +360,7 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
 .chip:active { transform: scale(0.97); }
 .chip[aria-pressed="true"] { --fill: var(--green); background: var(--ink); font-weight: 900; }
 .chip[aria-pressed="true"]::before { content: "✓ "; }
-/* 選角色：阿妹是蜜桃粉、阿哥是茶菁綠 */
+/* 選角色：姑娘是蜜桃粉、阿兄是茶菁綠 */
 .chip[data-role] {
   min-height: 104px; font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.1em;
   clip-path: var(--cut-a);
@@ -503,7 +503,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 
 /* scene:start */
 /* ══ 唱歌的場景（.sc-*）：隔著茶行喊歌的人。半身、平的、單色的剪影，輪廓照真人逆光的樣子畫：斗笠戴在頭上、側臉、脖子、肩膀、有拇指的手
-   （阿哥一手張開舉在嘴的前下方喊；阿妹包頭巾、甩著編起來的辮子、用拇指和食指捏一枝茶芽），
+   （阿兄一手張開舉在嘴的前下方喊；姑娘包頭巾、甩著編起來的辮子、用拇指和食指捏一枝茶芽），
    直接站在頁面自己的底色上；字從嘴巴吐出來，嘴前有幾道往外送的喊聲線（弧線＋短線）。
    這一段連同下面的 HTML、JS（前後都有一樣的記號）是一整組，可以整組換掉；頁面只認規格（390×360、class、SilScene 的函式），不認裡面怎麼畫。
    沒有臉、沒有背景、沒有漸層、沒有濾鏡；人身上只有一個顏色，裡面什麼都不畫。 ══ */
@@ -518,7 +518,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
   .sc-scene.sc-who-girl{--sc-off:28px}
 }
 
-/* ── 歌者：一個顏色的剪影，沒有別的。阿哥在左邊、臉朝右；阿妹在右邊、臉朝左 ── */
+/* ── 歌者：一個顏色的剪影，沒有別的。阿兄在左邊、臉朝右；姑娘在右邊、臉朝左 ── */
 .sc-figure{position:absolute;bottom:0;width:208px;height:204.5px;display:none;opacity:0;pointer-events:none;
   /* 腳下那條線以下不畫（跳起來、沉下去的時候不露出腰部的切口，也不會蓋到場景下面的東西）；上、左、右都不切。
      這個元素自己只做水平的移動，這條線才不會跟著上下跑 */
@@ -557,7 +557,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 @keyframes sc-out-y{from{transform:none}to{transform:translateY(26px) rotate(calc(var(--sc-dir)*-5deg))}}
 
 /* ── 喊聲的線：以嘴為圓心，一圈一圈往外送的弧線，最外面三道往外伸的短線。
-   弧線張開的範圍：上緣讓開飛出去的字，下緣讓開阿哥的手、阿妹的茶芽（兩個人的角度不一樣，寫在各自的 path 裡） ── */
+   弧線張開的範圍：上緣讓開飛出去的字，下緣讓開阿兄的手、姑娘的茶芽（兩個人的角度不一樣，寫在各自的 path 裡） ── */
 .sc-voice path{fill:none;stroke:var(--paper);stroke-width:4;stroke-linecap:round;opacity:0;transform-origin:0 0;transition:opacity .2s}
 .is-singing .sc-voice path{animation:sc-call 1s cubic-bezier(.3,.6,.4,1) infinite;animation-delay:var(--d,0s)}
 @keyframes sc-call{0%{opacity:0;transform:scale(.88)}14%{opacity:1}34%{transform:scale(1)}74%{opacity:1;transform:scale(1.03)}90%,100%{opacity:0;transform:scale(1.07)}}
@@ -606,7 +606,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 }
 /* scene:end */
 
-/* ---------- 字卡（一葩一張紙：阿妹蜜桃粉、阿哥茶菁綠）。搬自 duet.html；這裡一張佔整欄寬，
+/* ---------- 字卡（一葩一張紙：姑娘蜜桃粉、阿兄茶菁綠）。搬自 duet.html；這裡一張佔整欄寬，
    每個字的格子照這一葩最長的那一句算（老歌一句可能 7–9 個字），字太多時整張一起縮小，不會把最後一個字擠到下一行 ---------- */
 .stanza {
   position: relative; box-sizing: border-box; width: 100%; padding: 16px 12px 20px; color: var(--ink);
@@ -625,10 +625,10 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 }
 .who b { font-family: var(--font-display); font-weight: 900; font-size: 1.05rem; letter-spacing: 0.1em; }
 .tag { font-size: 0.75rem; padding: 2px 12px; border-radius: 999px; background: var(--paper); color: var(--ink-2); font-weight: 700; letter-spacing: 0.08em; }
-/* 你的回答：螢光筆（阿哥的綠紙上用蜜桃粉，阿妹的粉紙上用米白） */
+/* 你的回答：螢光筆（阿兄的綠紙上用蜜桃粉，姑娘的粉紙上用米白） */
 .said { justify-self: start; max-width: 100%; box-sizing: border-box; padding: 2px 8px; background: var(--paper); font-family: var(--font-song); font-weight: 700; font-size: 0.95rem; line-height: 1.6; overflow-wrap: anywhere; }
 .r-哥 .said { background: var(--peach); }
-/* --n：最長的一句幾個字；--lw：相鄰兩個台羅音節平均起來最寬的那一對，大約幾個 em（都是 JS 設的）。--cw：一格的寬度。
+/* --n：最長的一句幾個字；--lw：相鄰兩個台羅音節平均起來最寬的那一對，大約幾個 em；--lw2：上下兩排交錯時（li.stagger）隔一個的兩個音節的（都是 JS 設的）。--cw：一格的寬度。
    不認得 cqi 的舊瀏覽器（iOS 15）先用畫面的寬度估：欄寬最多 560px，56px 是兩邊的留白（2×16）加字卡的內距（2×12） */
 .lines {
   list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 6px;
@@ -641,8 +641,9 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 /* 寬的畫面（平板、電腦）：格子與字放大一點，字卡右邊才不會空一大塊 */
 @media (min-width: 520px) { .lines { --cmax: 60px; --hmax: 2.25rem; --tmax: 0.95rem; } }
 .cells { display: flex; gap: var(--gap); justify-content: flex-start; }
-/* 格子裡的欄寬釘在格子的寬度（minmax(0, 1fr)）：台羅比格子寬的時候往兩邊均分地超出去，不會把上面的字推歪 */
-.cell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; flex: none; width: var(--cw); min-width: 0; }
+/* 格子裡的欄寬釘在格子的寬度（minmax(0, 1fr)）：台羅比格子寬的時候往兩邊均分地超出去，不會把上面的字推歪。
+   align-content: start：同一句裡有的格子比較高（兩排交錯時下排的格子）也不把多的高度分給字與台羅，上排的台羅貼著字 */
+.cell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; flex: none; width: var(--cw); min-width: 0; }
 .cell .h { font-family: var(--font-song); font-weight: 900; font-size: min(var(--hmax), calc(var(--cw) * 0.82)); line-height: 1.25; padding: 0 0.1em; }
 .cell .t {
   font-family: var(--font-latin); font-size: clamp(10.5px, calc((var(--cw) - 2px) / var(--lw, 3)), var(--tmax));
@@ -655,7 +656,14 @@ body[data-step="throw"] .scene > * { opacity: 0; }
 .cell.join { width: calc(var(--cw) * 2 + var(--gap)); }
 .cell.join .h { display: flex; gap: var(--gap); padding: 0; }
 .cell.join .hc { width: var(--cw); text-align: center; }
-/* 台羅和格子數對不上、或是音節擠在一起時（li.whole）：整句台羅寫在那一行字下面，字下面那排空的不留。
+/* 音節排成一排會碰到時（li.stagger，fitStanzas）：上下兩排交錯，每個音節還是置中在自己那個字下面。
+   第 2、4、6…個音節往下一排（前面墊一塊看不見的空，剛好一行台羅高；2026-12-05 拿掉原本畫在那裡的細線：看起來像上排音節之間的分隔線）；同一排的音節隔一格，字級照 --lw2（隔一個的兩個音節）算，可以大一點 */
+.lines li.stagger { padding-bottom: 4px; }
+.lines li.stagger .cell .t { font-size: clamp(10.5px, calc((var(--cw) - 2px) / var(--lw2, 3)), var(--tmax)); }
+.lines li.stagger .cell:nth-child(even) .t::before {
+  content: ''; display: block; width: 1.5px; height: 0.8em; margin: 0.25em auto 0.3em;
+}
+/* 台羅和格子數對不上、或是連上下兩排都擠在一起時（li.whole）：整句台羅寫在那一行字下面，字下面那排空的不留。
    不擠成一串：一個音節一塊，平均鋪滿這一句字的寬（--k：這一句幾個字），字級和字下面的台羅一樣；真的放不下才換行 */
 .tl-line {
   display: none; box-sizing: border-box; max-width: 100%;
@@ -823,6 +831,10 @@ body[data-step="throw"] .scene > * { opacity: 0; }
   font-size: 3.6rem; line-height: 1; letter-spacing: 0.04em; transform: rotate(-6deg);
 }
 .done-word.is-two { font-size: 3rem; }
+.done-word.is-three { font-size: 2.4rem; }
+/* 寫華語、換成台語的講法時：葉子下面一行米白的字，台羅另起一行 */
+.done-tw { margin: -6px 0 0; color: var(--paper); font-weight: 700; line-height: 1.6; text-wrap: balance; }
+.done-tl { display: block; font-family: var(--font-latin); font-weight: 500; color: var(--ochre-light); }
 .done-pot { display: flex; gap: 12px; align-items: center; max-width: 23em; text-align: left; }
 .done-pot svg { flex: none; width: 40px; height: 40px; fill: none; stroke: var(--green); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .done-pot p { font-weight: 700; line-height: 1.6; color: var(--paper); text-wrap: balance; }
@@ -842,6 +854,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
   .done-leaf { width: 130px; margin-top: 0; }
   .done-word { font-size: 2.2rem; }
   .done-word.is-two { font-size: 1.8rem; }
+  .done-word.is-three { font-size: 1.5rem; }
   .staff { padding: 10px 22px 12px; }
 }
 
@@ -916,7 +929,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
       <h1 id="intro-title" tabindex="-1">茶園相褒</h1>
       <div class="leads">
         <p class="lead">相褒歌是茶山上兩人即興對褒的歌謠，<span class="nb">你一葩、</span><span class="nb">我一葩，</span>互相傳遞心意。</p>
-        <p class="lead">走進茶園，扮成採茶的阿哥或阿妹。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。</p>
+        <p class="lead">走進茶園，扮成採茶的阿兄或姑娘。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。</p>
       </div>
       <button class="btn gold big" id="start" type="button">走進茶園</button>
     </div>
@@ -928,8 +941,8 @@ body[data-step="throw"] .scene > * { opacity: 0; }
       <div class="q-pane in-fade">
         <div class="q-head"><h2 class="q-text" id="role-title" tabindex="-1">走進茶園，<span class="nb">你想當採茶的誰？</span></h2></div>
         <div class="chips" id="roles" role="group" aria-labelledby="role-title">
-          <button class="chip" type="button" data-role="妹">採茶阿妹</button>
-          <button class="chip" type="button" data-role="哥">採茶阿哥</button>
+          <button class="chip" type="button" data-role="妹">採茶姑娘</button>
+          <button class="chip" type="button" data-role="哥">採茶阿兄</button>
         </div>
       </div>
     </div>
@@ -944,7 +957,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
       <div class="sc-stage" id="stage">
         <!-- scene:start -->
         <div class="sc-scene sc-who-boy" id="scene" aria-hidden="true">
-          <!-- 採茶阿哥：從左邊來、臉朝右。斗笠戴在頭上（頂上一個小尖鈕），跟著抬起來的下巴往後仰；側臉看得出鼻樑、鼻尖、上下唇、下巴，張開的嘴是輪廓上的缺口；粗脖子、後頸立起來的衣領、前面領口一個小尖角、圓圓往下斜的肩膀，近側的袖口在背後收一階。遠側那隻手張開、舉在嘴的前下方喊（不擋在嘴前）：四指併得近、指尖圓，拇指朝臉斜斜翹起；手肘在腳下那條線以下，手臂和胸口中間是透空的。一個顏色，裡面什麼都不畫 -->
+          <!-- 採茶阿兄：從左邊來、臉朝右。斗笠戴在頭上（頂上一個小尖鈕），跟著抬起來的下巴往後仰；側臉看得出鼻樑、鼻尖、上下唇、下巴，張開的嘴是輪廓上的缺口；粗脖子、後頸立起來的衣領、前面領口一個小尖角、圓圓往下斜的肩膀，近側的袖口在背後收一階。遠側那隻手張開、舉在嘴的前下方喊（不擋在嘴前）：四指併得近、指尖圓，拇指朝臉斜斜翹起；手肘在腳下那條線以下，手臂和胸口中間是透空的。一個顏色，裡面什麼都不畫 -->
           <div class="sc-figure sc-figure-boy"><div class="sc-hop">
             <svg viewBox="-16 14 236 232" focusable="false"><g class="sc-body">
             <path d="M105.3,21.8Q107.1,18.2 110.1,20.9C136.8,30.1 166.3,41.2 190.2,47.4Q195.1,48.8 191.4,51.5Q117.7,72.8 41.4,80.7Q36.9,79.5 41,76.4C60.8,61.7 84,40.4 105.3,21.8Z"/>
@@ -955,7 +968,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
             <svg class="sc-voice" viewBox="-16 14 236 232" focusable="false"><g transform="translate(158.1 99.9)"><path style="--d:0.00s" d="M43,-9.1A44,44 0 0 1 39.9,18.6"/><path style="--d:0.10s" d="M58.7,-12.5A60,60 0 0 1 54.4,25.4"/><path style="--d:0.20s" d="M74.3,-15.8A76,76 0 0 1 68.9,32.1"/><path class="sc-dash" style="--d:0.30s" d="M86.4,-10.3L105.2,-12.6"/><path class="sc-dash" style="--d:0.30s" d="M86.4,9.8L105.3,12"/><path class="sc-dash" style="--d:0.30s" d="M81.8,29.5L99.7,35.9"/></g></svg>
             <i class="sc-mouth"></i>
           </div></div>
-          <!-- 採茶阿妹：從右邊來、臉朝左（畫的時候朝右，整組左右對調）。斗笠底下包著頭巾，蓋住後腦、在後頸收成兩個尖尖的布角；辮子從頭巾底下甩到背後，兩邊一節一節錯開的缺口是編紋，尾端紮起來散成一撮；額頭圓、鼻子小、下巴小的側臉，細長的脖子、小立領；肩膀窄，從後頸斜斜滑下去，背往下微微收，胸線不誇張。遠側那隻手從胸前斜斜舉起，小小的手輕輕握著，拇指和彎起來的食指捏住一枝茶芽（一心二葉）的梗。一個顏色，裡面什麼都不畫 -->
+          <!-- 採茶姑娘：從右邊來、臉朝左（畫的時候朝右，整組左右對調）。斗笠底下包著頭巾，蓋住後腦、在後頸收成兩個尖尖的布角；辮子從頭巾底下甩到背後，兩邊一節一節錯開的缺口是編紋，尾端紮起來散成一撮；額頭圓、鼻子小、下巴小的側臉，細長的脖子、小立領；肩膀窄，從後頸斜斜滑下去，背往下微微收，胸線不誇張。遠側那隻手從胸前斜斜舉起，小小的手輕輕握著，拇指和彎起來的食指捏住一枝茶芽（一心二葉）的梗。一個顏色，裡面什麼都不畫 -->
           <div class="sc-figure sc-figure-girl"><div class="sc-hop">
             <svg viewBox="0 14 236 232" focusable="false"><g class="sc-body" transform="translate(220 0) scale(-1 1)">
             <path d="M101.7,24.7Q103.3,21 106.4,23.6C132.6,31.6 161.8,41.5 185.2,46.7Q190.2,47.9 186.6,50.8Q115.6,74.2 41.6,84.3Q37,83.3 41,80C59.7,65 81.6,43.4 101.7,24.7Z"/>
@@ -1039,7 +1052,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
   <section class="paper" id="leaf" hidden aria-labelledby="leaf-h">
     <svg class="paper-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
     <h2 id="leaf-h" tabindex="-1"><span class="nb">寫一片茶葉，</span><span class="nb">送進茶壺</span></h2>
-    <p>在茶葉上寫一個字（最多兩個字），留下這段情。大螢幕上的茶壺會把大家的葉子泡成一首歌。</p>
+    <p>在茶葉上寫一個字（最多兩個字），留下這段情。大螢幕上的茶壺會把大家的葉子泡成一首歌。寫華語也可以，常用的詞會換成台語的講法。</p>
     <div class="leaf-chips" id="leaf-chips" role="group" aria-label="可以寫的字"></div>
     <div class="leaf-row" id="leaf-row">
       <label class="leaf-label" for="leaf-input">茶葉上寫：</label>
@@ -1055,8 +1068,9 @@ body[data-step="throw"] .scene > * { opacity: 0; }
     <h2 class="done-h" id="done-h" tabindex="-1"></h2>
     <div class="done-leaf">
       <svg class="done-leaf-art" viewBox="0 0 220 132" aria-hidden="true" focusable="false"><path class="done-leaf-body" d="M14 74 C 48 22 128 4 212 22 C 184 96 104 130 24 86 Z"/><path class="done-leaf-stem" d="M24 86 q -10 2 -20 12"/></svg>
-      <p class="done-word" id="done-word" tabindex="-1"><span class="sr-only">你寫的字：</span><span id="done-text"></span></p>
+      <p class="done-word" id="done-word" tabindex="-1"><span class="sr-only" id="done-sr">你寫的字：</span><span id="done-text"></span></p>
     </div>
+    <p class="done-tw" id="done-tw" hidden></p>
     <div class="done-pot" id="done-pot">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 22h24v9c0 5-4 9-9 9h-6c-5 0-9-4-9-9z"/><path d="M35 25h3c3 0 5 2 5 4.5s-2 4.5-5 4.5h-3.4"/><path d="M11 26 4 21"/><path d="M15 22c0-3 3.6-5 8-5s8 2 8 5"/><path d="M23 17v-3"/><path d="M27 10c2.6-.4 4.6-2.2 5.4-5-2.8.2-4.8 2-5.4 5z"/></svg>
       <div><p id="done-sent"></p><p class="fine" id="leaf-total"></p></div>
@@ -1116,7 +1130,7 @@ body[data-step="throw"] .scene > * { opacity: 0; }
   var IN_MS = 950, OUT_MS = 420;
   // 字從嘴巴出去的路（場景的座標，以嘴為原點；x 是「往前」）：先從手和斗笠的帽緣中間出去（GATE），
   // 帽緣的尖端在嘴的前上方（大約往前 34、往上 45），所以出去的角度比它低；喊聲的線在更下面（上緣在水平線上面 12 度），兩邊不相碰；
-  // 阿哥張開的手在嘴的前下方（往前 12–43、往下 25 以下），阿妹的茶芽更低（往前 27–54、往下 35 以下），都碰不到這條路
+  // 阿兄張開的手在嘴的前下方（往前 12–43、往下 25 以下），姑娘的茶芽更低（往前 27–54、往下 35 以下），都碰不到這條路
   var GATE_X = 62, GATE_Y = 40, LIP = 12;
   // 格子在斗笠上面的字（格子的正下方比出口往前不到 OVER）：先到帽緣尖端前上方的一點（從出口再往前 CLEAR_X、往上 CLEAR_Y）才往回走。
   // UNDER：進格子之前先到格子正下方這麼遠的地方（差不多低一行）
@@ -1487,8 +1501,8 @@ const CLIENT_TIMEOUT_MS = 130000;        // 伺服器最多寫兩分鐘左右（
 const DEVICE_KEY = 'xb-spirit-device';   // 和 spirit.html、duet.html 同一支手機 id（頻率限制以手機為單位）
 const LAST_KEY = 'xb-meet-opener';       // 上一次聽到的開場歌（sessionStorage），下一次避開
 const LEAF_TRIES = 2;                    // 茶葉連著送不出去這麼多次，照樣到「玩完了」（現場網路斷了也不會卡住）
-const NAME = { 哥: '採茶阿哥', 妹: '採茶阿妹' };
-const WHO = { 哥: 'boy', 妹: 'girl' };   // 場景裡的歌者（SilScene 的 who）：阿哥從左邊跳出來、阿妹從右邊
+const NAME = { 哥: '採茶阿兄', 妹: '採茶姑娘' };
+const WHO = { 哥: 'boy', 妹: 'girl' };   // 場景裡的歌者（SilScene 的 who）：阿兄從左邊跳出來、姑娘從右邊
 const other = (r) => (r === '哥' ? '妹' : '哥');
 const HAN = 'nan-Hant-TW';
 const TL = 'nan-Latn-TW';
@@ -1617,9 +1631,29 @@ function pickOpener(list, lastId, rnd) {
   const x = Number((typeof rnd === 'function' ? rnd : Math.random)());
   return pool[Math.min(pool.length - 1, Math.max(0, Math.floor((x >= 0 && x < 1 ? x : 0) * pool.length)))];
 }
-/** 一句台羅 → 音節（空白或連字號隔開） */
+/** 一句台羅 → 音節（空白、連字號、輕聲的 -- 都當分隔；和伺服器 lib/spirit/tailo-ext.js 的 splitSyllables 一樣） */
 function syllables(tailo) {
   return String(tailo || '').trim().split(/[\s\-‐-―]+/).filter(Boolean);
+}
+/**
+ * 一句的漢字 → 字卡上的字（一個字一格）：空白、標點、符號不算。和伺服器（lib/spirit/check.js）數字的方法一樣——
+ * 一個漢字對一個音節，標點不佔音節；不然句子裡多一個「，」就和台羅對不上，整句被當成對不上的那一句
+ */
+function hanCells(han) {
+  return Array.from(String(han || '')).filter((c) => c.trim() && !/[\p{P}\p{S}]/u.test(c));
+}
+/**
+ * 字卡上一句的台羅音節會不會碰到（fitStanzas 用排好的寬度量）。cells：每一格的寬（px；合音那一格比較寬），ts：每個音節的寬，
+ * gap：格子的間隔，step：跟隔幾個的音節比（1：音節排成一排，比相鄰的兩個；2：上下兩排交錯，同一排的是隔一個的兩個），
+ * air：中間至少留多少（px）。音節在自己那一格置中：兩個音節各佔一半的寬，加起來超過兩格中心的距離減 air 就是碰到了
+ */
+function tlCrowded(cells, ts, gap, step, air) {
+  for (let k = step; k < ts.length && k < cells.length; k++) {
+    let dist = (cells[k - step] + cells[k]) / 2 + step * gap;
+    for (let j = k - step + 1; j < k; j++) dist += cells[j];
+    if ((ts[k] + ts[k - step]) / 2 > dist - air) return true;
+  }
+  return false;
 }
 /**
  * 一句的字 → 字卡的格子（每一格是一個音節的字：平常一個字，合音兩個字）。
@@ -2368,12 +2402,12 @@ async function sendLeaf() {
   let out;
   try {
     // 這一葩的茶葉沒有存起來（沒有 offerId）：送了也進不了茶壺，直接當成送不出去（不讓觀眾卡在這裡）
-    out = DEMO ? await demoLeaf() : offerId ? await postLeaf(offerId, text) : { ok: false, lost: true };
+    out = DEMO ? await demoLeaf(text) : offerId ? await postLeaf(offerId, text) : { ok: false, lost: true };
   } catch (e) {
     out = { ok: false, message: MSG.leafNet };
   }
   if (state.leaf !== L || state.phase !== 'leaf') return; // 送出的時候已經離開這個畫面了
-  if (out.ok) Object.assign(L, { status: 'sent', total: typeof out.total === 'number' ? out.total : null });
+  if (out.ok) Object.assign(L, { status: 'sent', total: typeof out.total === 'number' ? out.total : null, tw: taigiOf(out.word, text) });
   else if (out.rejected) Object.assign(L, { status: 'idle', message: out.message, fails: 0 });   // 字不收：茶壺連得上，換一個字再送，不算送不出去
   else if (out.busy) Object.assign(L, { status: 'idle', message: out.message });                 // 送得太快（429）：等一下就送得出去，不算送不出去
   else if (out.lost || L.fails + 1 >= LEAF_TRIES) Object.assign(L, { status: 'lost', fails: L.fails + 1 });
@@ -2463,6 +2497,16 @@ async function streamDuet(payload, controller, emit) {
   }
   if (!finished) emit({ stage: 'error', code: 'failed' });
 }
+/**
+ * 伺服器存起來的那個詞（/api/word 回的 word）→ 換成台語的講法時 { han, tailo }，沒換就是 null。
+ * 觀眾寫華語（開心），伺服器照華語→台語對照表存成台語（歡喜 huann-hí），大螢幕和歌裡都是台語的那個
+ */
+function taigiOf(word, text) {
+  if (!word || typeof word.han !== 'string') return null;
+  const han = word.han.trim();
+  if (!han || han === String(text || '').trim() || Array.from(han).length > 4) return null;
+  return { han, tailo: typeof word.tailo === 'string' ? word.tailo.trim().slice(0, 60) : '' };
+}
 async function postLeaf(offerId, text) {
   const res = await fetch('/api/word', {
     method: 'POST',
@@ -2471,7 +2515,7 @@ async function postLeaf(offerId, text) {
   });
   let data = null;
   try { data = await res.json(); } catch (e) { /* 不是 JSON */ }
-  if (res.ok && data && data.ok) return { ok: true, total: data.total };
+  if (res.ok && data && data.ok) return { ok: true, total: data.total, word: data.word };
   const message = data && typeof data.error === 'string' && data.error.trim() ? data.error.trim().slice(0, 120) : MSG.leafFail;
   // 422：茶壺收到了、但這個字不收（不適合的字、太長……）：要換一個字，不算「送不出去」。
   // 429：送得太快，等一下再送（也不算）。410：這一葩的茶葉已經收不了（上傳過、過期）：再送也一樣，直接當成沒送進去
@@ -2541,8 +2585,10 @@ function playDemo(emit, cancelled) {
     waitTimers.push(setTimeout(() => { if (!cancelled()) emit(JSON.parse(JSON.stringify(ev))); }, t));
   }
 }
-function demoLeaf() {
-  return new Promise((resolve) => setTimeout(() => resolve({ ok: true, total: 128 }), 600));
+function demoLeaf(text) {
+  // 示範模式沒有伺服器的華語→台語對照表（lib/spirit/taigi-words.js）：只示範「開心」→「歡喜」
+  const word = text === '開心' ? { han: '歡喜', tailo: 'huann-hí', mandarin: '開心' } : null;
+  return new Promise((resolve) => setTimeout(() => resolve({ ok: true, total: 128, word }), 600));
 }
 
 // ---------- 畫面 ----------
@@ -2583,8 +2629,21 @@ function renderIntro(entering) {
 function renderDone(entering) {
   const L = state.leaf;
   const word = $('#done-word');
-  setText($('#done-text'), L.text);
-  word.classList.toggle('is-two', Array.from(L.text).length > 1);
+  // 寫的是華語、伺服器換成台語的講法：葉子上寫台語的那個（和大螢幕一樣），下面一行說「開心」台語講「歡喜」
+  const tw = L.status === 'sent' && L.tw ? L.tw : null;
+  const shown = tw ? tw.han : L.text;
+  setText($('#done-text'), shown);
+  setText($('#done-sr'), tw ? '送上大螢幕的字：' : '你寫的字：');
+  const n = Array.from(shown).length;
+  word.classList.toggle('is-two', n === 2);
+  word.classList.toggle('is-three', n > 2);
+  const twLine = $('#done-tw');
+  twLine.hidden = !tw;
+  if (tw) {
+    const roman = el('span', 'done-tl', tw.tailo);
+    roman.lang = TL;
+    twLine.replaceChildren(`「${L.text}」台語講「${tw.han}」`, ...(tw.tailo ? [roman] : []));
+  } else twLine.replaceChildren();
   const lost = L.status !== 'sent';
   $('#done-pot').classList.toggle('is-lost', lost);
   setText($('#done-sent'), lost ? LEAF_LOST : LEAF_IN);
@@ -2662,7 +2721,7 @@ function stanzaEl(s, arrive) {
   const rows = s.lines.slice(0, 4).map((line) => {
     const han = String(line.han || '').trim();
     const tailo = String(line.tailo || '').normalize('NFC').trim();
-    const chars = Array.from(han).filter((c) => c.trim());
+    const chars = hanCells(han);
     const syl = syllables(tailo);
     // 合音（開場老歌的 join：第 k、k+1 個字共用一個音節）兩個字算一格；對不上就照一個字一格
     const joined = cellGroups(chars, line.join);
@@ -2670,15 +2729,26 @@ function stanzaEl(s, arrive) {
     return { han, tailo, chars, syl, groups, aligned: syl.length === groups.length };
   });
   const ol = el('ol', 'lines');
-  // 格子照最長的那一句算，每一句的字才會上下對齊。台羅的字級照「相鄰的兩個音節」最擠的那一對算：
-  // 音節在格子裡置中、可以往兩邊超出去，只要不碰到隔壁（兩個音節的寬加起來不超過兩格中心的距離；合音那一格有兩個字寬）
-  const pairEm = (r) => {
+  // 格子照最長的那一句算，每一句的字才會上下對齊。台羅的字級照「會碰到的兩個音節」最擠的那一對算：
+  // 音節在格子裡置中、可以往兩邊超出去，只要不碰到旁邊的（兩個音節的寬加起來不超過兩格中心距離的兩倍；合音那一格有兩個字寬）。
+  // step 1：一排，比相鄰的兩個（--lw）；step 2：上下兩排交錯（li.stagger），比同一排隔一個的兩個（--lw2）。
+  // 兩排的字級比較大，所以頭尾那兩個音節也算進去：最多是自己那一格的 1.4 倍寬，不會超出紙的內距
+  const pairEm = (r, step) => {
     const w = r.syl.map(sylEm);
     const span = r.groups.map((g) => g.length);
-    return w.length > 1 ? Math.max(...w.slice(1).map((x, k) => (x + w[k]) / (span[k + 1] + span[k]))) : (w[0] || 1) / (span[0] || 1);
+    const out = [];
+    for (let k = step; k < w.length; k++) {
+      let dist = (span[k - step] + span[k]) / 2;
+      for (let j = k - step + 1; j < k; j++) dist += span[j];
+      out.push((w[k] + w[k - step]) / (2 * dist));
+    }
+    if (step > 1 && w.length) out.push(w[0] / (1.4 * span[0]), w[w.length - 1] / (1.4 * span[w.length - 1]));
+    return out.length ? Math.max(...out) : (w[0] || 1) / (span[0] || 1);
   };
+  const okRows = rows.filter((r) => r.aligned);
   ol.style.setProperty('--n', String(Math.max(7, ...rows.map((r) => r.chars.length))));
-  ol.style.setProperty('--lw', Math.max(1, ...rows.filter((r) => r.aligned).map(pairEm)).toFixed(2));
+  ol.style.setProperty('--lw', Math.max(1, ...okRows.map((r) => pairEm(r, 1))).toFixed(2));
+  ol.style.setProperty('--lw2', Math.max(1, ...okRows.map((r) => pairEm(r, 2))).toFixed(2));
   rows.forEach((r, li) => {
     const item = el('li');
     item.style.setProperty('--k', String(r.chars.length));   // 這一句幾個字（整行台羅照這一句的寬鋪開）
@@ -2705,7 +2775,7 @@ function stanzaEl(s, arrive) {
     });
     item.append(srHan, srTl, row);
     if (r.syl.length) {
-      // 整行的台羅：音節數和格子數對不上的那一句一定用它；其他句子只有音節擠在一起時才換成它（fitStanzas）。
+      // 整行的台羅：音節數和格子數對不上的那一句一定用它；其他句子只有連上下兩排交錯（li.stagger）都還碰在一起時才換成它（fitStanzas）。
       // 不是擠成一串：一個音節一塊，平均鋪滿這一句字的寬（太長才換行）
       const whole = el('span', 'tl-line');
       whole.setAttribute('aria-hidden', 'true');
@@ -2723,23 +2793,55 @@ function stanzaEl(s, arrive) {
   if (s.old && s.old.source && s.old.source.book) box.append(el('p', 'fine', `出處：《${s.old.source.book}》${s.old.region ? '・' + s.old.region : ''}`));
   return box;
 }
-/** 字卡排好之後量一次：只要有一句的台羅音節互相碰到，這一葩對得上的句子就全部改成整行台羅（一張卡只用一種排法） */
+/**
+ * 字卡排好之後量一次，一張卡（一葩）只用一種排法，每個音節都留在自己那個字的正下面：
+ *   1. 音節排成一排（平常的樣子）；有一句的相鄰兩個音節碰到，
+ *   2. 這一葩對得上的句子全部改成上下兩排交錯（li.stagger：第 1、3、5…個音節在上排，第 2、4、6…個在下排，
+ *      還是各自置中在自己那個字下面；同一排的音節隔一格，比較寬的音節也放得下，字級照 --lw2 可以大一點）；
+ *   3. 兩排還是碰到（例如一句十個字、每個音節都很長）才改成整行台羅（li.whole）。
+ */
+const fitTried = new Set();   // 等過台羅字型的卡（字型＋那張卡的台羅）
+let fitHeard = false;         // 已經在聽「字型載完了」（loadingdone）
 function fitStanzas() {
   const wide = (n) => parseFloat(getComputedStyle(n).width) || 0;
   for (const ol of document.querySelectorAll('#sing .lines, #peek .lines')) {
     // 音節數和字數對不上的那一句（data-whole）本來就是整行台羅，不用量
     const items = Array.from(ol.children).filter((li) => li.dataset.whole !== '1');
-    for (const li of items) li.classList.remove('whole');
-    // 用排版算出來的寬度（不受動畫的位移影響）：音節在格子裡置中，相鄰兩個各佔一半，
-    // 加起來超過兩格中心的距離（兩格各一半＋間隔；合音那一格比較寬）就是碰到了；至少要留 2.5px 才分得開
-    const squeezed = items.some((li) => {
+    for (const li of items) li.classList.remove('whole', 'stagger');
+    // 用排版算出來的寬度（不受動畫的位移影響；換了 class 之後再量，字級會跟著變）。中間至少留 0.25 個字（最少 2.5px）才分得開
+    const crowded = (step) => items.some((li) => {
       const cells = Array.from(li.querySelectorAll('.cell'), wide);
       if (!cells.length || !(cells[0] > 0)) return false; // 還沒顯示
       const gap = parseFloat(getComputedStyle(li.querySelector('.cells')).columnGap) || 0;
-      const ws = Array.from(li.querySelectorAll('.t'), wide);
-      return ws.some((w, k) => k && (w + ws[k - 1]) / 2 > (cells[k] + cells[k - 1]) / 2 + gap - 2.5);
+      const ts = Array.from(li.querySelectorAll('.cell .t'));
+      const fs = ts.length ? parseFloat(getComputedStyle(ts[0]).fontSize) || 0 : 0;
+      return tlCrowded(cells, ts.map(wide), gap, step, Math.max(2.5, 0.25 * fs));
     });
-    if (squeezed) for (const li of items) li.classList.add('whole');
+    // 台羅的字型（Noto Sans）要等台羅第一次出現在畫面上才開始下載：這一次量到的可能是備用字型的寬
+    // （頁面一開始的 document.fonts.ready 早就過了）。先照現在量到的排，字型載到之後再量一次；載不到（離線）就照備用字型。
+    // 不先問 document.fonts.check：它對一串字型的回答各家瀏覽器不一樣（Chrome 連備用的 Noto Sans TC 沒載到也算沒載到），
+    // 每張卡直接 load 一次（已經載到的話馬上回來，多量一次、排法一樣）。只 load 第一個字型（Noto Sans），不連備用的一起下載。
+    // 同一張卡只等一次（fitTried），不會一直重排。另外任何字型載完（loadingdone）也再量一次，接住 load 沒等到的情況
+    const t0 = ol.querySelector('.cell .t');
+    if (t0 && wide(t0) > 0 && document.fonts && document.fonts.load) {
+      const family = getComputedStyle(t0).fontFamily.split(',')[0].trim();
+      const sample = Array.from(ol.querySelectorAll('.cell .t'), (t) => t.textContent).join(' ');
+      const key = family + '|' + sample;
+      if (!fitTried.has(key)) {
+        fitTried.add(key);
+        try {
+          document.fonts.load(`16px ${family}`, sample).then((faces) => { if (faces && faces.length) fitStanzas(); }, () => {});
+        } catch (e) { /* 舊瀏覽器不認得這個字型的寫法：照現在量的 */ }
+      }
+      if (!fitHeard && document.fonts.addEventListener) {
+        fitHeard = true;
+        document.fonts.addEventListener('loadingdone', () => { if (!$('#sing').hidden || !$('#peek').hidden) fitStanzas(); });
+      }
+    }
+    if (!crowded(1)) continue;
+    for (const li of items) li.classList.add('stagger');
+    if (!crowded(2)) continue;
+    for (const li of items) { li.classList.remove('stagger'); li.classList.add('whole'); }
   }
 }
 /** was：上一次畫的是哪個畫面（從別的畫面過來，或換了一首歌、換了人唱，才捲動與移焦點） */

@@ -127,6 +127,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .bar-title { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.12em; margin-right: 4px; font-size: 1.05rem; }
 .bar .tag.gen { background: var(--green); color: var(--ink); }
 .bar .tag.cool { background: var(--peach); color: var(--ink); }
+/* 投影幕的影片要人處理（沒有聲音、停住了、放不出來）：狀態列上一直看得到，點了跳到「左邊的影片」那張卡 */
+.bar .tag.film-alert { background: var(--rose); color: var(--paper); text-decoration: none; white-space: normal; }
+.bar .tag.film-alert:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 .bar .updated { color: var(--ochre-light); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .bar .spacer { flex: 1; }
 .banner { max-width: 1280px; margin: 6px auto 0; background: var(--paper); color: var(--rose); font-weight: 700; padding: 6px 14px; font-size: 0.92rem; }
@@ -226,6 +229,8 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .words .w { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .words .han { font-family: var(--font-song); font-weight: 900; font-size: 1.25rem; letter-spacing: 0.08em; color: var(--ink); overflow-wrap: anywhere; }
 .words .tl { font-family: var(--font-latin); color: var(--ink-2); font-size: 0.85rem; }
+/* 寫華語、換成台語詞的：原本寫的字 */
+.words .typed { color: var(--ink-2); font-size: 0.8rem; }
 .words .meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 0.85rem; color: var(--ink-2); }
 .words .x { font-family: var(--font-latin); font-weight: 600; color: var(--ink); }
 /* 觀眾剛送來、還在等的詞：倒數＋取消（一鍵）＋拿掉 */
@@ -340,6 +345,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       <span class="tag" id="bar-status">讀取中…</span>
       <span class="tag" id="bar-display"></span>
       <span class="tag" id="bar-total"></span>
+      <a class="tag film-alert" id="bar-film" href="#sec-film" hidden></a>
       <span class="spacer"></span>
       <span class="updated" id="bar-updated"></span>
       <button class="pill-btn small" id="logout" type="button">登出</button>
@@ -1093,7 +1099,8 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     if (r.status === 200) {
       say(msg, '送進茶壺了：' + b.added.length + ' 個詞' + (rejected.length ? '；有 ' + rejected.length + ' 個不能用，留在框裡' : '') + '。', 'ok');
       const chips = el('div', 'chips');
-      for (const a of b.added) chips.append(el('span', 'chip', a.han));
+      // 寫華語、照對照表換成台語的詞：寫「開心 → 歡喜」，工作人員才知道為什麼變了
+      for (const a of b.added) chips.append(el('span', 'chip', a.typed ? a.typed + ' → ' + a.han : a.han));
       box.append(chips);
     } else if (r.status === 0) {
       say(msg, '連不上伺服器，詞還在框裡，等一下再送。', 'err');
@@ -1408,6 +1415,27 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     lab.append(cb);
     return lab;
   }
+  /** 換成台語詞以前觀眾或工作人員寫的華語詞（伺服器的 typed：字串或陣列）→「寫的是：開心、高興」；沒換過是 null */
+  function typedNote(typed) {
+    const list = (Array.isArray(typed) ? typed : [typed]).filter((t) => typeof t === 'string' && t);
+    return list.length ? el('span', 'typed', '寫的是：' + list.join('、')) : null;
+  }
+  /** 詞庫那一行字下面：台羅、原本寫的華語詞 */
+  function wordExtra(w) {
+    const tl = w.tailo ? el('span', 'tl', w.tailo) : null;
+    const typed = typedNote(w.typed);
+    if (!typed) return tl;
+    const box = el('span', 'extra');
+    if (tl) box.append(tl, ' ');
+    box.append(typed);
+    return box;
+  }
+  /** 還在等的詞裡這個詞原本寫的華語詞（held 的 typed） */
+  function heldTypedOf(st, han) {
+    const out = [];
+    for (const h of (st && st.held) || []) if (h && h.han === han && typeof h.typed === 'string' && !out.includes(h.typed)) out.push(h.typed);
+    return out;
+  }
   function wordRow(idx, han, extra, tags, heldUntil, pickable) {
     const li = el('li');
     if (pickable) li.append(pickBox(han));
@@ -1519,7 +1547,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       pending.forEach((han, i) => {
         const tags = [];
         if (next.includes(han)) tags.push(el('span', 'tag green', '下一首'));
-        ul.append(wordRow(String(i + 1), han, null, tags, heldUntilOf(st, han)));
+        ul.append(wordRow(String(i + 1), han, typedNote(heldTypedOf(st, han)), tags, heldUntilOf(st, han)));
       });
       if (!pending.length) return list.append(el('p', 'empty', '沒有等著寫的詞。觀眾送的詞、這裡給的詞都會先排在這裡。'));
     } else if (tab === 'words') {
@@ -1528,7 +1556,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         const tags = [el('span', 'x', '×' + w.count), el('span', null, fmtWhen(w.lastAt, Date.now()))];
         if (w.onStage) tags.push(el('span', 'tag green', '投影幕上'));
         if (w.staff) tags.push(el('span', 'tag line', w.staffCount && w.staffCount < w.count ? '工作人員 ' + w.staffCount + ' 筆' : '工作人員'));
-        ul.append(wordRow(String(i + 1), w.han, w.tailo ? el('span', 'tl', w.tailo) : null, tags, w.heldUntil || 0, true));
+        ul.append(wordRow(String(i + 1), w.han, wordExtra(w), tags, w.heldUntil || 0, true));
       });
       if (!words.length) return list.append(el('p', 'empty', '詞庫是空的。'));
       if (!showAll && words.length > WORDS_SHOWN) {
@@ -1889,7 +1917,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   }
   /** 「投影幕：」那一行（role=status：字變了才寫，才不會一直唸）；播到哪裡每秒變，放在旁邊不唸的地方 */
   function renderFilmNow() {
-    let kind = '', text, time = '';
+    let kind = '', text, time = '', alert = '';
     if (!SV) {
       kind = 'err';
       text = '這一頁少了放影片的程式（js/stage-video.js），請重新整理。';
@@ -1901,12 +1929,17 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       kind = r.kind === 'idle' ? '' : r.kind;
       text = '投影幕：' + r.text;
       time = r.time;
+      alert = r.alert || '';
     }
     const box = $('#film-now-box'), node = $('#film-now'), t = $('#film-time');
     const cls = 'now-display' + (kind ? ' ' + kind : '');
     if (box.className !== cls) box.className = cls;
     if (node.textContent !== text) node.textContent = text;
     if (t.textContent !== time) t.textContent = time;
+    // 最上面的狀態列：投影幕沒有聲音、影片停住了、放不出來時一直看得到（捲到哪裡都看得到；點了跳到這張卡）
+    const bar = $('#bar-film');
+    if (bar.textContent !== alert) bar.textContent = alert;
+    bar.hidden = !alert;
   }
   /** 存好的影片（讀 IndexedDB 的 meta，不讀影片本身） */
   async function renderFilmFile() {

@@ -8,8 +8,11 @@
  *   xb:words             list：上傳的詞 {"han","tailo","mandarin","at","showAt"?}（JSON），新的在前，最多 500 個。
  *                        觀眾送的詞多一個 showAt（at＋15 秒，WORD_HOLD_MS）：在那之前只有後台看得到（可以取消），
  *                        投影端、待寫、累計數與寫歌的素材都當它還沒送來（讀的時候照 now 濾，Redis 不用多存東西）。
- *                        後台給的詞與以前的詞沒有 showAt，馬上看得到
- *   xb:words:total       counter：累計上傳數
+ *                        後台給的詞與以前的詞沒有 showAt，馬上看得到。
+ *                        觀眾、工作人員寫的華語詞（開心）換成台語詞（歡喜）再存（leafWord、lib/spirit/taigi-words.js）：
+ *                        han、tailo 是台語詞的，mandarin 是原本寫的；其他的詞 mandarin 和 han 一樣。
+ *                        表裡沒有的「…們」去掉「們」再查（朋友們 → 朋友、孩子們 → 囡仔；台語不用「們」）
+ *   xb:words:total      counter：累計上傳數
  *   xb:words:rev         counter：詞庫的版本，送上一個詞或工作人員拿掉一個詞就加一（投影端靠它分辨 CDN 的舊快取）
  *   xb:wordfreq          sorted set：詞（han）→ 次數
  *   xb:words:pending     list：送上來、還沒寫進中央歌的詞（只存漢字），新的在前，最多 30 筆；
@@ -55,6 +58,8 @@ const { SpiritError } = require('./claude.js');
 const { isBlockedWord, normalizeChars, nfkc } = require('./blocklist.js');
 const { renderable } = require('./glyphs.js');
 const { shownProblem } = require('./check.js');
+const { taigiWord, taigiTailo } = require('./taigi-words.js');
+const { mandarinWords, isMandarinWord } = require('./mandarin.js');
 const { VISITOR_ANSWER_CHARS } = require('./filter.js');
 
 const KEY = {
@@ -344,6 +349,8 @@ const LEAF_EXACT_OK = ['目屎', '能幹', '樹幹', '骨幹', '才幹', '主幹
 // 茶葉只有一兩個字、直接上投影幕：這些整片剛好是它就不收（當答案、寫在句子裡不一定是那個意思，所以不放進 blocklist.js）
 const LEAF_BAD = ['舔', '屁', '尿', '臀', '老二', '內褲', '胸部', '胸罩', '奶罩', '內衣', '好色', '性感', '鳥鳥', '咪咪', '屁股', '屁屁', '放屁', '大便',
   '下體', '私處', '色圖', '上床', '硬了', '濕了', '強上', '被操', '操爆', '老母', '波霸'];
+// 華語的複數詞尾：台語不用（「們」單獨出現、或接在詞後面，寫歌檢查 lib/spirit/mandarin.js 一律算華語詞）
+const PLURAL_MEN = ['們', '们'];
 
 /** 觀眾寫的字 → 要存的寫法（去掉空白、NFKC；簡體照原樣） */
 function leafText(text) {
@@ -352,7 +359,9 @@ function leafText(text) {
 
 /**
  * 觀眾寫的字 → null（可以收）｜'empty'｜'not_han'（不是漢字）｜'glyph'（投影幕的字型畫不出來）｜'too_long'（超過 max 個字，預設兩個）｜'blocked'
- * 後台給的詞也用這個檢查，max 是 4（STAFF_WORD_MAX_CHARS）。含「幹」「屎」的詞只收 LEAF_EXACT_OK 裡的，所以三個字以上的（例如「目屎流」）一律不收
+ * 後台給的詞也用這個檢查，max 是 4（STAFF_WORD_MAX_CHARS）。含「幹」「屎」的詞只收 LEAF_EXACT_OK 裡的，所以三個字以上的（例如「目屎流」）一律不收。
+ * 「們」：只有「們」（們、們們）→ 'blocked'（不是一個詞，寫歌檢查又一定算華語詞）；「…們」去掉「們」照樣要過得了這些檢查
+ * （leafWord 會換成去掉「們」的詞：「屁們」→ 'blocked'）
  */
 function leafProblem(text, max) {
   const t = leafText(text);
@@ -367,6 +376,10 @@ function leafProblem(text, max) {
   // 「干」不當「幹」看（豆干、筍干、干焦、若干、相干；單獨的「干」「干你」blocklist.js 已經擋了）
   const strict = chars.map((c, i) => (nfkc(c) === '干' ? '干' : norm[i]));
   if (strict.some((c) => LEAF_STRICT.includes(c)) && !LEAF_EXACT_OK.includes(norm.join(''))) return 'blocked';
+  if (PLURAL_MEN.includes(chars[chars.length - 1])) {
+    if (chars.every((c) => PLURAL_MEN.includes(c))) return 'blocked';
+    return leafProblem(chars.slice(0, -1).join(''), max);
+  }
   return null;
 }
 
@@ -378,8 +391,38 @@ function leafTailo(text, data) {
 }
 
 /**
+ * 寫的字（leafText 之後）要換成的台語詞 → { han, tailo }（tailo 是 null：照讀音表查）｜null（不用換）：
+ *   1. 整個詞是 lib/spirit/taigi-words.js 表裡的華語詞 → 表裡的台語詞（開心 → 歡喜 huann-hí；他們 → 怹 in）
+ *   2. 表裡沒有的「…們」→ 去掉「們」，剩下的再查表（孩子們 → 囡仔），查不到就是剩下的字（朋友們 → 朋友、人們 → 人）。
+ *      剩下的字 leafProblem 已經檢查過（「…們」的規則）
+ */
+function leafTaigi(typed) {
+  const tw = taigiWord(typed);
+  if (tw) return tw;
+  const chars = Array.from(typed);
+  if (chars.length < 2 || !PLURAL_MEN.includes(chars[chars.length - 1]) || PLURAL_MEN.includes(chars[chars.length - 2])) return null;
+  const base = chars.slice(0, -1).join('');
+  return taigiWord(base) || { han: base, tailo: null };
+}
+
+/**
+ * 觀眾或工作人員寫的字（已經過 leafProblem 檢查）→ 要存的詞 { han, tailo, mandarin }：
+ * 華語詞換成台語詞（leafTaigi：開心 → 歡喜 huann-hí，台羅照表；朋友們 → 朋友，台羅從讀音表查）；
+ * 其他的照原樣：寫的本來就是表裡的台語詞（歡喜、這个）台羅照表（taigiTailo，和換過來的同一個寫法），不然從讀音表查（leafTailo）。mandarin 一律是原本寫的（leafText 之後的寫法），
+ * 寫歌時當作這個詞的華語意思給精靈看（例如「huann-hí（開心）」）
+ */
+function leafWord(text, data) {
+  const typed = leafText(text);
+  const tw = leafTaigi(typed);
+  const han = tw ? tw.han : typed;
+  return { han, tailo: (tw && tw.tailo) || taigiTailo(han) || leafTailo(han, data || DATA), mandarin: typed };
+}
+
+/**
  * 上傳觀眾自己寫的字（offer 只用來證明他真的寫過一首歌，一份 offer 只能送一次）：
  *   offer 不存在、過期或已經用過 → null；字不合格 → { problem }（offer 放回去，可以改字再送）；成功 → { word, total }
+ * 華語詞換成台語詞（leafWord：開心 → 歡喜），word.han 是換過的、word.mandarin 是觀眾寫的。
+ * 工作人員 2 小時內拿掉、取消過的詞不收（換過的台語詞或觀眾寫的那個，有一個是就不收：拿掉「歡喜」以後送「開心」也不收）
  * opts.holdMs：等多久才上投影幕（預設 WORD_HOLD_MS）
  */
 async function takeText(store, offerId, text, now, data, opts) {
@@ -391,13 +434,18 @@ async function takeText(store, offerId, text, now, data, opts) {
     await restoreOffer(store, offerId, raw, offer, now);
     return { problem };
   }
-  const han = leafText(text);
+  const word = leafWord(text, data);
+  // 換完還有華語詞（表裡沒有、也不是「…們」的，例如「們好」）：不收，請觀眾換台語的講法（和 addStaffWords 的 'mandarin' 同一個檢查）
+  if (mandarinWords(word.han).some(([m]) => isMandarinWord(m))) {
+    await restoreOffer(store, offerId, raw, offer, now);
+    return { problem: 'mandarin' };
+  }
   try {
-    if (await removedRecently(store, han, now)) {
+    if (await removedRecently(store, [word.han, word.mandarin], now)) {
       await restoreOffer(store, offerId, raw, offer, now);
       return { problem: 'blocked' };
     }
-    return await addWord(store, { han, tailo: leafTailo(han, data || DATA), mandarin: han }, now, { holdMs: holdOf(opts) });
+    return await addWord(store, word, now, { holdMs: holdOf(opts) });
   } catch (err) {
     await restoreOffer(store, offerId, raw, offer, now);
     throw err;
@@ -442,7 +490,11 @@ function adminLogCommands(entry) {
  * 待寫只給到 30 − 5 筆（staffRoom：留 5 個空位給觀眾，不然 LTRIM 會把排最久的觀眾的詞擠掉）：
  *   一個空位都沒有 → { full: true, room: 0, rejected }
  *   空位比詞少 → 先收前面幾個，其他的退回（problem 'no_room'）
- * → { added: [{ han, tailo, at }], rejected: [{ text, problem }], total, rev, room（加完還剩幾個空位） }
+ * 華語詞和觀眾的茶葉一樣換成台語詞（leafWord：開心 → 歡喜；換過以後一樣的詞只收一次），存的 mandarin 是工作人員寫的。
+ * 換過以後裡面還有華語詞的（三、四個字的詞只有一部分是華語：「我們的茶」）→ 退回（problem 'mandarin'，word 是那個華語詞、
+ * tw 是 lib/spirit/mandarin.js 給的台語說法）：不然投影幕上是華語詞，下一首歌又非用它不可，check.js 一定挑出 mandarin_word。
+ * 觀眾的茶葉最多兩個字，整個詞換完就不會有（test/taigi-words.test.js 檢查），所以只有後台要擋。
+ * → { added: [{ han, tailo, at, typed?（換過的才有：工作人員原本寫的） }], rejected: [{ text, problem, word?, tw? }], total, rev, room（加完還剩幾個空位） }
  * 沒有一個能收的 → added 是空的，不碰 Redis
  */
 async function addStaffWords(store, input, now, data) {
@@ -450,23 +502,25 @@ async function addStaffWords(store, input, now, data) {
   const valid = [];
   for (const text of splitStaffWords(input)) {
     const problem = staffProblem(text);
-    const han = leafText(text);
-    if (problem) rejected.push({ text, problem });
-    else if (valid.includes(han)) continue;
-    else if (valid.length >= STAFF_MAX_WORDS) rejected.push({ text, problem: 'too_many' });
-    else valid.push(han);
+    if (problem) { rejected.push({ text, problem }); continue; }
+    const w = leafWord(text, data);
+    const mw = mandarinWords(w.han).find(([m]) => isMandarinWord(m));
+    if (mw) { rejected.push({ text, problem: 'mandarin', word: mw[0], tw: mw[1] }); continue; }
+    if (valid.some((v) => v.han === w.han)) continue;
+    if (valid.length >= STAFF_MAX_WORDS) rejected.push({ text, problem: 'too_many' });
+    else valid.push(w);
   }
   if (!valid.length) return { added: [], rejected, total: null, rev: null, room: null };
   const room = staffRoom(await store.llen(KEY.pending));
   if (!room) return { full: true, room, rejected };
-  for (const han of valid.splice(room)) rejected.push({ text: han, problem: 'no_room' });
-  const entries = valid.map((han) => ({ han, tailo: leafTailo(han, data || DATA), mandarin: han, at: now }));
+  for (const w of valid.splice(room)) rejected.push({ text: w.mandarin, problem: 'no_room' });
+  const entries = valid.map((w) => Object.assign({}, w, { at: now }));
   const cmds = entries.flatMap(addCommands);
-  cmds.push(...adminLogCommands({ act: 'add', words: valid, at: now }));
+  cmds.push(...adminLogCommands({ act: 'add', words: entries.map((e) => e.han), at: now }));
   const res = await store.batch(cmds, { atomic: true });
   const last = (entries.length - 1) * 7;
   return {
-    added: entries.map((e) => ({ han: e.han, tailo: e.tailo, at: e.at })),
+    added: entries.map((e) => Object.assign({ han: e.han, tailo: e.tailo, at: e.at }, e.mandarin !== e.han ? { typed: e.mandarin } : {})),
     rejected,
     total: Number(res[last + 2]),
     rev: Number(res[last + 6]),
@@ -491,10 +545,12 @@ function droppedOf(raw) {
 }
 /**
  * 工作人員 REMOVED_BLOCK_MS 內拿掉或取消過這個詞嗎（觀眾再送一次時看；多 1 個 GET）。
+ * han 可以是一個詞或幾個寫法的陣列（換過的台語詞＋觀眾寫的華語詞），有一個拿掉過就算。
  * 後台一次拿掉勾選的詞時沒勾「兩小時內觀眾再送也不收」的（only: 'song'）不算：只擋正在寫的歌，觀眾馬上可以再送（測試用，2026-12-05）
  */
 async function removedRecently(store, han, now) {
-  return removedOf(await store.get(KEY.removed)).some((r) => r.han === han && r.only !== 'song' && now - r.at < REMOVED_BLOCK_MS);
+  const hans = (Array.isArray(han) ? han : [han]).filter(Boolean);
+  return removedOf(await store.get(KEY.removed)).some((r) => hans.includes(r.han) && r.only !== 'song' && now - r.at < REMOVED_BLOCK_MS);
 }
 /** 記進 xb:words:removed 的新清單：新的放前面，同一個詞舊的那筆拿掉，過了 REMOVED_BLOCK_MS 的也拿掉（一次拿掉 50 個時才不會把還在擋的擠掉），最多 REMOVED_MAX 筆 */
 function removedListWith(removedRaw, add, now) {
@@ -786,11 +842,22 @@ function pendingOf(raws, entries, now) {
   return out;
 }
 
-/** xb:words 讀到的那一段（已 parse）裡還在等的詞 → [{ han, at, showAt }]，最舊的在前 */
+/** xb:words 讀到的那一段（已 parse）裡還在等的詞 → [{ han, at, showAt, typed? }]，最舊的在前（typed：換成台語詞以前觀眾寫的，見 typedOf） */
 function heldOf(entries, now) {
   return (entries || []).filter((w) => w && w.han && !visible(w, now) && !wordProblem(w))
-    .map((w) => ({ han: w.han, at: Number(w.at) || 0, showAt: Number(w.showAt) }))
+    .map((w) => Object.assign({ han: w.han, at: Number(w.at) || 0, showAt: Number(w.showAt) }, typedOf(w) ? { typed: typedOf(w) } : {}))
     .reverse();
+}
+
+/**
+ * 詞庫的一筆是從華語詞換成台語詞的嗎 → 原本寫的華語詞（開心）；不是 → null。
+ * 只認得 leafTaigi 換得出來的（mandarin 換過剛好是 han）：以前精靈給的詞 mandarin 是華語意思（「雲和霧」），不算
+ */
+function typedOf(w) {
+  const m = str(w && w.mandarin);
+  if (!m || m === w.han) return null;
+  const tw = leafTaigi(m);
+  return tw && tw.han === w.han ? m : null;
 }
 
 /** 投影端輪流顯示的一首（存進 xb:central:recent）：只留畫面用得到的，一首不到 1 KB */
@@ -1276,13 +1343,15 @@ async function runCentral(store, opts) {
 
 const ADMIN_WORDS = 100;   // 後台詞庫最多列幾個不同的詞
 const ADMIN_TOP = 20;
+const ADMIN_TYPED = 5;     // 後台詞庫一個詞最多列幾個原本寫的華語詞（typed）
 const ADMIN_LOG_SHOWN = 20;
 
 /**
  * GET /api/admin 的狀態：一個 pipeline、5 個 Redis 指令（MGET 8 個 key、LRANGE xb:words 0 499、LRANGE pending 0 29、
  * ZTOP wordfreq 20、LRANGE xb:admin:log 0 99）。
  * words：詞庫照詞合起來（新的在前，最多 100 個）{ han, tailo, count, lastAt, onStage（在投影端那 40 個裡、已經上投影幕）, staff, staffCount,
- *   heldUntil（還在等的那幾筆裡最晚上投影幕的時間；沒有在等的是 0） }；
+ *   heldUntil（還在等的那幾筆裡最晚上投影幕的時間；沒有在等的是 0）, typed?（換成台語詞以前原本寫的華語詞，例如歡喜的 ['開心', '高興']；
+ *   沒有換過的詞不帶，見 typedOf） }；
  * staff 是從後台紀錄的 (han, at) 認出來的（詞庫本身不標記）。
  * held：還在等的觀眾詞 [{ han, at, showAt }]（最舊的在前）；pending 列出全部的待寫（含還在等的），next、due、dueAt、total 只算看得到的。
  * dueAt：投影端下一首最早什麼時候開始寫（dueAtOf；沒有就是 null）。opts.gapMs：兩首至少隔多久（centralGapOf(env)，沒給就是 2 分鐘）
@@ -1314,6 +1383,8 @@ async function readAdmin(store, now, opts) {
       byHan.set(w.han, row);
     }
     row.count++;
+    const typed = typedOf(w);
+    if (typed && !(row.typed || []).includes(typed)) row.typed = (row.typed || []).concat(typed).slice(0, ADMIN_TYPED);
     if (!visible(w, now)) row.heldUntil = Math.max(row.heldUntil, Number(w.showAt));
     else if (i < STAGE_WORDS) row.onStage = true;
     if (staffKeys.has(w.han + '\u0000' + w.at)) { row.staff = true; row.staffCount++; }
@@ -1526,7 +1597,7 @@ module.exports = {
   displayOf, displayInput, saveDisplay, readAdmin, readSongs,
   resetCentral, resetOf, BACKUP_TTL_S, BACKUP_CHUNK, RESET_KEYS,
   CENTRAL_REFERENCES, CENTRAL_EXCLUDE, EXCLUDED_MOODS, referencePool, pickReferences, rhymingStanza, referenceFor,
-  saveOffer, isOfferId, wordProblem, addWord, takeWord, removeWord, removeWords, leafProblem, leafText, leafTailo, takeText, LEAF_MAX_CHARS,
+  saveOffer, isOfferId, wordProblem, addWord, takeWord, removeWord, removeWords, leafProblem, leafText, leafTailo, leafWord, typedOf, takeText, LEAF_MAX_CHARS,
   readState, isDue, publicState, pendingOf, stageSong, buildMaterial, failCooldownMs, nextFail,
   prepareCentral, writeCentral, saveCentral, generateCentral, runCentral,
 };

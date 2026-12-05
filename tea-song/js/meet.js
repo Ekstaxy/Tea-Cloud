@@ -1,12 +1,12 @@
 /*
  * XB.meet — 版本 E「茶園相逢」（手機畫面與 api/duet.js 的 answer 玩法共用）
  *
- * 流程：觀眾選採茶阿妹或阿哥 → 系統扮另一方，先唱一葩老情歌給觀眾聽（OPENERS）→ 觀眾回答三個問題
+ * 流程：觀眾選採茶姑娘或阿兄 → 系統扮另一方，先唱一葩老情歌給觀眾聽（OPENERS）→ 觀眾回答三個問題
  *       → 精靈替觀眾褒回去（一葩四句，接住那首老歌、把三個答案唱進去）→ 送一個詞到茶山。
  *
  * POOL：可以問的題目（XB.spirit 裡現行版不能略過的 12 題），每位觀眾隨機問 PICK 題。
  * PROMPTS：同一題在這裡的問法——改成對著「剛剛唱歌給你聽的那個人」說；選項不變，照 XB.spirit.question(id).chips。
- *   {ta} 是對方：觀眾當採茶阿妹時是「他」，當採茶阿哥時是「她」。
+ *   {ta} 是對方：觀眾當採茶姑娘時是「他」，當採茶阿兄時是「她」。
  * OPENERS：開場的老歌（js/meet-openers.js，由 tools/build-meet-openers.js 產生）；role 是唱的人，觀眾是另一方。
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入（先載入 spirit-questions.js、meet-openers.js），Node 以 require 載入。
@@ -37,7 +37,7 @@
 
   function isRole(role) { return role === '哥' || role === '妹'; }
 
-  /** 觀眾的角色 → 怎麼稱呼對方：觀眾是阿妹，對方是「他」；觀眾是阿哥，對方是「她」 */
+  /** 觀眾的角色 → 怎麼稱呼對方：觀眾是姑娘，對方是「他」；觀眾是阿兄，對方是「她」 */
   function ta(role) {
     return role === '哥' ? '她' : '他';
   }
@@ -68,7 +68,7 @@
     return POOL.filter(function (id) { return chosen.indexOf(id) >= 0; });
   }
 
-  /** 這個角色唱的開場老歌（系統扮的那一方）：觀眾選阿妹 → openersFor('哥') */
+  /** 這個角色唱的開場老歌（系統扮的那一方）：觀眾選姑娘 → openersFor('哥') */
   function openersFor(singerRole) {
     return OPENERS.filter(function (e) { return e.role === singerRole; });
   }

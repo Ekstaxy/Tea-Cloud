@@ -112,7 +112,8 @@ h1, h2, p { margin: 0; }
   margin: 0; padding: 0.35em 1em; border-radius: 999px; background: var(--ground-dark); color: var(--paper);
   font-size: clamp(12px, 1.7vh, 22px); letter-spacing: 0.08em; line-height: 1.5; white-space: nowrap;
 }
-.film-tip { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); opacity: 0.85; }
+/* 「開聲音」那一張比較大、不透明（2026-12-05：太小，工作人員一直沒發現投影幕沒有聲音）；按一下就收起來 */
+.film-tip { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); font-size: clamp(16px, 3.4vh, 44px); padding: 0.45em 1.3em; }
 .film-note { position: fixed; left: 16px; bottom: 16px; z-index: 10; }
 /* 左邊影片上面寫歌的毛筆字（.brush）、影片底下觀眾的葉子（.leafbed）：只在只放右半邊時出現（規則在那一段）；平常不顯示 */
 .brush, .leafbed { display: none; }
@@ -233,7 +234,7 @@ h1, h2, p { margin: 0; }
   box-sizing: border-box; width: calc(var(--han) * 0.13); height: calc(var(--han) * 0.13); margin-left: calc(var(--han) * -0.065);
   background: transparent; border: max(2px, calc(var(--han) * 0.03)) solid var(--tea);
 }
-/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。顏色只分新舊，不分是誰送的：觀眾在手機上選採茶阿哥（綠）或阿妹（粉）
+/* 觀眾送上來的詞：螢光筆（字後面墊一塊茶菁綠）＋「來自觀眾」。顏色只分新舊，不分是誰送的：觀眾在手機上選採茶阿兄（綠）或姑娘（粉）
    和這裡無關（2026-12-04 使用者：「確保來自觀眾的詞不要有顏色區分 或是當初玩遊戲選採茶阿哥跟阿妹用不同顏色的字」）。
    蜜桃粉只給「新採的詞」（.fresh）：最新的一泡裡、上一首之後才有人送的詞，和這台看過的更早的歌都沒用過的詞，最多 5 個、挑最新的（freshWords），
    掛一個「新採的詞」——「那個粉紅要特地標"新詞"或是其他更符合整體氣氛的字眼，讓觀眾知道最新的字詞上去了」（同一天）。
@@ -791,7 +792,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
       <span class="mark" aria-hidden="true">相褒</span>
       <h1>大家泡的相褒歌</h1>
     </div>
-    <!-- 細線稿：一來一往的兩個對話框（相褒），阿妹那一個裡面是一顆心 -->
+    <!-- 細線稿：一來一往的兩個對話框（相褒），姑娘那一個裡面是一顆心 -->
     <svg class="head-art" viewBox="0 0 96 56" aria-hidden="true">
       <path d="M10 4h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H22l-9 8v-8h-3a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z"/>
       <path d="M13 13h24M13 20h15"/>
@@ -2385,6 +2386,11 @@ html.half .qrcard.bare .qr-cap { display: none; }
   // 沒選影片就是原本的全黑。換黑色寬度只改區塊大小，影片不會重頭放（filmSync 從不換 src）。
   // 聲音：Chrome 要有人在這個視窗上按過一下才給出聲。先試有聲音的；不給就靜音放，左邊下方貼一張小紙條給工作人員，
   // 按一下或按任一鍵（按 F 全螢幕也算）就有聲音。按過一次，這一頁之後換影片、換版面都不用再按；重新整理才要再按。
+  // 看門狗（filmWatch，每 SV.STATUS_MS 一次；規則是 SV.watchAction）：該放卻停著就再放、時間不動就原地跳一下（再不動就重新載入）、
+  // 聲音的資料不進來就跳一下、靜音或音量和工作人員要的不一樣就改回來。2026-12-05 使用者：「會有播一播聲音被卡掉的問題……像現在就沒有聲音」。
+  // 聲音的資料只看有聲軌的影片（這支解出過聲音才算；沒有聲軌的影片不會每分鐘被跳一下）。
+  // 出錯（error 事件）時重新載入同一個網址接著放；剛試過又錯：放出來過的影片先回到全黑，等上次重試 SV.RETRY_GAP_MS 以後再試
+  // （SV.retryIn；以前只試一次、或馬上又錯就整場全黑到有人重新整理），從來沒放出來過的照實說放不出來、不再試。
   // 同一個瀏覽器的後台用 BroadcastChannel（SV.CHANNEL）調音量、靜音、即時預覽黑色寬度、看這裡的狀態；
   // 預覽只在記憶體裡，不改 HALF.black、不寫 localStorage，後台 SV.PREVIEW_TTL_MS 沒再送就回到存好的寬度。
   //   V：選影片　M：靜音／開聲音　任一鍵或按一下：開聲音（沒被擋就沒事）　[ ]（- =）：左上毛筆字小一點／大一點（在下面「左邊的葉子、毛筆字」）
@@ -2401,7 +2407,10 @@ html.half .qrcard.bare .qr-cap { display: none; }
     const f = {
       box: $('#film'), video: $('#film-video'), tip: $('#film-tip'), note: $('#film-note'), pick: $('#film-pick'),
       url: '', meta: null, stored: false, loading: false, saving: null, error: null,
-      blocked: false, soundOk: false, wantPause: false, retried: false, lastT: 0, loadSeq: 0, playSeq: 0,
+      blocked: false, soundOk: false, wantPause: false, retryAt: 0, retryTimer: 0, played: false, lastT: 0, loadSeq: 0, playSeq: 0,
+      // 看門狗（filmWatch）：時間上次變的時候、那時的時間、這次卡住跳過了沒；聲音的資料上次變的時候、那時的量、上次為了聲音跳一下的時候、
+      // 這支影片解出過聲音沒有（沒有聲軌的影片一直是 0，不去救它的聲音）
+      stuckAt: 0, stuckT: -1, nudged: false, audAt: 0, aud: -1, audNudgedAt: 0, hasAudio: false, audNudgeT: null, audNudgeAud: -1, audEndT: null,
       preview: null, previewAt: 0, shown: HALF.on ? HALF.black : null, chan: null, snd,
       id: 's-' + Math.random().toString(36).slice(2, 10), noteTimer: 0,
       gone: false, unblockedBy: null, resumes: [],
@@ -2411,6 +2420,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
     v.muted = snd.muted;
     film = f;
     v.addEventListener('timeupdate', () => { film.lastT = v.currentTime; });
+    v.addEventListener('playing', () => { film.played = true; });   // 這支影片放出來過（出錯時 SV.retryIn 照這個決定要不要隔一陣子再試）
     for (const t of ['play', 'playing', 'volumechange']) v.addEventListener(t, () => filmStatus());
     v.addEventListener('pause', filmPaused);
     v.addEventListener('error', filmError);
@@ -2459,7 +2469,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
       film.gone = false;
       filmSync();
     });
-    setInterval(() => { filmBlack(); filmStatus(); }, SV.STATUS_MS);
+    setInterval(() => { filmBlack(); filmWatch(); filmStatus(); }, SV.STATUS_MS);
     filmLoad();
   }
   const filmIsVideo = (f) => SV.isVideoFile(f);
@@ -2472,7 +2482,8 @@ html.half .qrcard.bare .qr-cap { display: none; }
   /**
    * 影片自己停了（SV.pauseAction）：
    *   Chrome 不准沒按過的頁面出聲 → 改回靜音接著放、貼紙條；
-   *   被外面停掉（媒體鍵、Windows 的媒體控制…）→ 照原本的樣子接著放（十秒內停了五次以上就不再試，後台會看到「停住了」）
+   *   被外面停掉（媒體鍵、Windows 的媒體控制…）→ 照原本的樣子接著放（十秒內停了五次以上這裡就不馬上試，後台會看到「停住了」，
+   *   之後由看門狗 filmWatch 每兩秒再試）
    */
   function filmPaused() {
     const v = film.video;
@@ -2547,6 +2558,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (!p || !p.then) return;
     p.then(() => {
       if (!v.muted) film.soundOk = true;
+      if (film.error === 'play') film.error = null;   // 看門狗再試成功了
       filmTip();
       filmStatus();
     }, (e) => {
@@ -2555,7 +2567,10 @@ html.half .qrcard.bare .qr-cap { display: none; }
         v.muted = true;
         film.blocked = true;
         filmTip();
-        v.play().then(() => filmStatus(), (e2) => {
+        v.play().then(() => {
+          if (film.error === 'play') film.error = null;
+          filmStatus();
+        }, (e2) => {
           if (e2 && e2.name === 'AbortError') return;
           film.error = 'play';
           filmStatus();
@@ -2656,7 +2671,8 @@ html.half .qrcard.bare .qr-cap { display: none; }
     const v = film.video;
     const old = film.url;
     const url = URL.createObjectURL(blob);
-    Object.assign(film, { url, meta, stored, retried: false, error: null, loading: true, wantPause: true, lastT: 0 });
+    clearTimeout(film.retryTimer);
+    Object.assign(film, { url, meta, stored, retryAt: 0, nudged: false, error: null, loading: true, wantPause: true, lastT: 0, played: false, hasAudio: false, audNudgeT: null, audEndT: null });
     v.addEventListener('loadeddata', () => {
       if (film.url !== url) return;
       film.loading = false;
@@ -2678,6 +2694,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
     const v = film.video;
     film.loadSeq++;
     film.wantPause = true;
+    clearTimeout(film.retryTimer);
     film.box.classList.remove('on');
     filmAspect(0, 0);
     if (v.getAttribute('src')) {
@@ -2691,17 +2708,16 @@ html.half .qrcard.bare .qr-cap { display: none; }
   function filmError() {
     const v = film.video;
     if (!v.getAttribute('src') || !film.url) return;
-    if (!film.retried) {   // 重試一次：同一個網址重新載入，從壞掉的地方接著放
-      film.retried = true;
-      const url = film.url, t = film.lastT;
-      setTimeout(() => {
-        if (film.url !== url) return;
-        v.addEventListener('loadedmetadata', () => {
-          try { v.currentTime = t; } catch (e) { /* 算了 */ }
-          filmSync();
-        }, { once: true });
-        v.src = url;
+    const now = Date.now(), url = film.url, t = film.lastT;
+    const wait = SV.retryIn(now, film.retryAt, film.played);
+    clearTimeout(film.retryTimer);
+    if (wait === 0) {   // 同一個網址重新載入，從壞掉的地方接著放（上次重試 SV.RETRY_GAP_MS 以前才馬上再試）
+      film.retryAt = now;
+      film.loading = true;                 // 等重新載入的這幾秒：看門狗不去按 play，後台看到「正在讀影片」
+      film.retryTimer = setTimeout(() => {
+        if (film.url === url) filmReload(t);
       }, 3000);
+      filmStatus();
       return;
     }
     film.error = v.error && v.error.code === 4 ? 'codec' : 'decode';
@@ -2710,6 +2726,107 @@ html.half .qrcard.bare .qr-cap { display: none; }
     filmAspect(0, 0);
     filmTip();
     filmStatus();
+    // 放出來過的影片（SV.retryIn > 0）：一時的錯（例如 GPU 重開中），隔一陣子再試；從來沒放出來過的（-1）就停在這裡，等工作人員換影片
+    if (wait > 0) {
+      film.retryTimer = setTimeout(() => {
+        if (film.url !== url || !film.error) return;
+        film.retryAt = Date.now();
+        film.error = null;
+        filmReload(t);
+      }, wait);
+    }
+  }
+  /** 同一個網址重新載入，從 t 接著放（出錯、卡住時；filmSync 自己從不換 src；出錯回到全黑的，讀好了再亮出來）。20 秒還沒讀好就不等了，交給看門狗 */
+  function filmReload(t) {
+    const v = film.video, url = film.url;
+    if (!url) return;
+    film.loading = true;
+    film.nudged = false;
+    v.addEventListener('loadedmetadata', () => {
+      if (film.url !== url) return;
+      film.loading = false;
+      try { v.currentTime = t; } catch (e) { /* 算了 */ }
+      filmAspect(v.videoWidth, v.videoHeight);
+      film.box.classList.add('on');
+      filmSync();
+    }, { once: true });
+    v.src = url;
+    setTimeout(() => {
+      if (film.url === url && film.loading && v.readyState < 1) {
+        film.loading = false;
+        // 出錯回到全黑的那一次（沒有 'on'）：看門狗看不到它，在這裡記成出錯（後台看得到）、隔 SV.RETRY_GAP_MS 再試
+        if (!film.box.classList.contains('on')) {
+          film.error = 'decode';
+          clearTimeout(film.retryTimer);
+          film.retryTimer = setTimeout(() => {
+            if (film.url !== url || film.error !== 'decode') return;
+            film.retryAt = Date.now();
+            film.error = null;
+            filmReload(t);
+          }, SV.RETRY_GAP_MS);
+        }
+        filmStatus();
+      }
+    }, 20000);
+    filmStatus();
+  }
+  /**
+   * 看門狗（每 SV.STATUS_MS 一次；該做什麼由 SV.watchAction 決定，見那裡的說明）：
+   * 量時間有沒有在走（stuckAt）、聲音的資料有沒有進來（只有 Chrome 有 webkitAudioDecodedByteCount；只在有聲音、時間在走的時候量；
+   * 解出過聲音（> 0）才算有聲軌——靜音時 Chrome 一樣解，所以靜音放著也認得出來；重新載入後歸零也還是同一支有聲軌的影片）
+   */
+  function filmWatch() {
+    if (!film) return;
+    try {
+      const v = film.video, now = Date.now(), t = v.currentTime;
+      const playing = !v.paused;   // 跳到一半（seeking）不動也算：一直跳不完一樣要救
+      const advancing = playing && t !== film.stuckT;
+      if (!playing || advancing) {
+        if (advancing) film.nudged = false;   // 時間在走：這次沒卡住
+        film.stuckT = t;
+        film.stuckAt = now;
+      }
+      const aud = typeof v.webkitAudioDecodedByteCount === 'number' ? v.webkitAudioDecodedByteCount : -1;
+      if (aud > 0) film.hasAudio = true;
+      // 原地跳過一下（'audio'）之後聲音的資料還是沒進來：聲軌在這裡就結束了（片尾沒有聲音），這支影片從這裡以後不再為了聲音跳
+      if (film.audNudgeT != null && advancing && t > film.audNudgeT + 3) {
+        if (aud === film.audNudgeAud) film.audEndT = Math.min(film.audEndT == null ? Infinity : film.audEndT, film.audNudgeT - SV.STUCK_MS / 1000 - 2);
+        film.audNudgeT = null;
+      }
+      if (!advancing || v.muted || !(v.volume > 0) || aud < 0 || aud !== film.aud) {
+        film.aud = aud;
+        film.audAt = now;
+      }
+      const act = SV.watchAction({
+        half: HALF.on, hasSrc: Boolean(v.getAttribute('src')) && film.box.classList.contains('on'), wantPause: film.wantPause,
+        hidden: document.hidden, loading: film.loading, error: film.error, paused: v.paused,
+        stuckMs: now - film.stuckAt, nudged: film.nudged, audioMs: now - film.audAt, sinceAudioNudge: now - film.audNudgedAt, hasAudio: film.hasAudio && !(film.audEndT != null && t >= film.audEndT),
+        muted: v.muted, wantMuted: film.snd.muted, volume: v.volume, wantVolume: film.snd.volume,
+        blocked: film.blocked, unlocked: filmUnlocked(),
+      });
+      if (act === 'none') return;
+      if (act === 'play') {
+        filmPlay();
+      } else if (act === 'nudge' || act === 'audio') {
+        if (act === 'nudge') film.nudged = true;   // stuckAt 不重算：跳了以後再 SV.STUCK_MS 還不動就重新載入
+        else Object.assign(film, { audNudgedAt: now, audNudgeT: t, audNudgeAud: aud });
+        film.audAt = now;
+        v.currentTime = t;   // 原地跳一下：讀取、解碼、聲音都從這裡重來
+      } else if (act === 'reload') {
+        filmReload(t);
+      } else if (act === 'unblock') {
+        // 這一頁其實有人按過了（filmGesture 沒接到）：和按一下一樣開聲音
+        film.blocked = false;
+        v.muted = film.snd.muted;
+        if (!v.muted) film.soundOk = true;
+        if (v.paused) filmPlay();
+      } else if (act === 'sound') {
+        // 沒被擋，靜音、音量卻不是工作人員要的：改回來（Chrome 不准出聲的話會停下影片，filmPaused 改回靜音、貼紙條）
+        v.volume = film.snd.volume;
+        v.muted = film.snd.muted;
+      }
+      filmTip();
+    } catch (e) { /* 下一次再看 */ }
   }
   /** 投影幕上按 V、拖進來的檔案：存進這台瀏覽器；存不了就只放到這次關掉為止 */
   async function filmSave(file) {

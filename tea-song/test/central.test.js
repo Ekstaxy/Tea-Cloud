@@ -241,7 +241,7 @@ function ndjson(text) {
   return text.trim().split('\n').map((l) => JSON.parse(l));
 }
 
-// 手機（/meet，版本 E）送的請求：阿哥唱的開場歌，觀眾（阿妹）答三題
+// 手機（/meet，版本 E）送的請求：阿兄唱的開場歌，觀眾（姑娘）答三題
 const MEET_OPENER = meet.openersFor('哥')[0];
 const MEET_ANSWERS = [{ id: 'mood', answer: '開心' }, { id: 'wish', answer: '去旅行' }, { id: 'gift', answer: '茶' }];
 /** 精靈替觀眾寫的那一葩（照 /api/duet answer 的 schema；SONG_A 四句同韻，一次就合格） */

@@ -423,7 +423,11 @@ test('後台頁面：詞庫一次勾好幾個拿掉——詞庫分頁才有勾�
   assert.ok(PAGE.indexOf('id="sec-reset"') > 0);
   // 勾：只有詞庫分頁；全選只選列出來的；部分勾是 indeterminate；超過 50 個按鈕按不下去
   assert.match(PAGE, /\$\('#pick-bar'\)\.hidden = !\(tab === 'words' && words\.length\);/);
-  assert.match(PAGE, /ul\.append\(wordRow\(String\(i \+ 1\), w\.han, w\.tailo \? el\('span', 'tl', w\.tailo\) : null, tags, w\.heldUntil \|\| 0, true\)\);/);
+  assert.match(PAGE, /ul\.append\(wordRow\(String\(i \+ 1\), w\.han, wordExtra\(w\), tags, w\.heldUntil \|\| 0, true\)\);/);
+  // 換成台語詞的：台羅後面寫「寫的是：開心、高興」；等著寫的、剛給的詞也一樣
+  assert.match(PAGE, /function typedNote\(typed\) \{[\s\S]*?'寫的是：' \+ list\.join\('、'\)/);
+  assert.match(PAGE, /wordRow\(String\(i \+ 1\), han, typedNote\(heldTypedOf\(st, han\)\), tags, heldUntilOf\(st, han\)\)/);
+  assert.match(PAGE, /a\.typed \? a\.typed \+ ' → ' \+ a\.han : a\.han/);
   assert.equal((PAGE.match(/wordRow\([^\n]*, true\)\);/g) || []).length, 1, '待寫、最常出現沒有勾');
   assert.match(PAGE, /all\.indeterminate = s\.some;/);
   assert.match(PAGE, /btn\.disabled = !s\.n \|\| s\.n > REMOVE_MANY_MAX;/);

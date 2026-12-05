@@ -33,7 +33,7 @@ const PAGES = [
     src: 'meet.html',
     out: 'meet.html',
     dev: 'dev-meet.html',
-    description: '扮成採茶的阿哥或阿妹，先聽對面唱一首老相褒歌，回答三個問題，茶山精靈替你用台語褒回去。',
+    description: '扮成採茶的阿兄或姑娘，先聽對面唱一首老相褒歌，回答三個問題，茶山精靈替你用台語褒回去。',
   },
   {
     src: 'admin.html',

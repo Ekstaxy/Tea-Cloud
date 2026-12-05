@@ -107,7 +107,14 @@ const PROBLEM = {
   glyph: '投影幕顯示不出來',
   too_many: `一次最多 ${central.STAFF_MAX_WORDS} 個`,
   no_room: '待寫快滿了，晚點再送',
+  mandarin: '裡面有華語詞，請改成台語的說法',
 };
+
+/** 退回的詞（central.addStaffWords 的 rejected）→ 給工作人員看的原因；有華語詞的說出是哪個詞、台語怎麼說 */
+function reasonOf(r) {
+  if (r.problem === 'mandarin' && r.word && r.tw) return `裡面有華語詞「${r.word}」，台語說「${r.tw}」`;
+  return PROBLEM[r.problem] || PROBLEM.blocked;
+}
 
 function sha(s) {
   return crypto.createHash('sha256').update(String(s), 'utf8').digest();
@@ -209,7 +216,7 @@ function createHandler(opts) {
     } catch (err) {
       return down(res, 'add', err);
     }
-    const rejected = out.rejected.map((r) => Object.assign({}, r, { reason: PROBLEM[r.problem] || PROBLEM.blocked }));
+    const rejected = out.rejected.map((r) => Object.assign({}, r, { reason: reasonOf(r) }));
     if (out.full) return sendJson(res, 409, { error: MSG.full, room: out.room, rejected });
     if (!out.added.length) return sendJson(res, 422, { error: MSG.noneValid, rejected });
     act('add', { n: out.added.length, rejected: rejected.length });

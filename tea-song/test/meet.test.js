@@ -112,8 +112,8 @@ function seeded(seed) {
 
 const songOf = (opener) => data.songs.find((s) => 'song:' + s.id === opener.id);
 const ANSWERS = [{ id: 'mood', answer: '開心' }, { id: 'wish', answer: '去旅行' }, { id: 'gift', answer: '茶' }];
-const MALE = meet.openersFor('哥')[0];     // 阿哥唱的 → 觀眾是阿妹
-const FEMALE = meet.openersFor('妹')[0];   // 阿妹唱的 → 觀眾是阿哥
+const MALE = meet.openersFor('哥')[0];     // 阿兄唱的 → 觀眾是姑娘
+const FEMALE = meet.openersFor('妹')[0];   // 姑娘唱的 → 觀眾是阿兄
 
 /* ---------- XB.meet：題目 ---------- */
 
@@ -141,7 +141,7 @@ test('茶園相逢：題目池是現行版不能略過的題目，問法改成�
   assert.deepEqual(meet.POOL, full);
 });
 
-test('茶園相逢：觀眾當阿妹，對方是「他」；當阿哥，對方是「她」', () => {
+test('茶園相逢：觀眾當姑娘，對方是「他」；當阿兄，對方是「她」', () => {
   assert.equal(meet.ta('妹'), '他');
   assert.equal(meet.ta('哥'), '她');
   const girl = meet.prompt('wish', '妹');
@@ -183,8 +183,8 @@ test('茶園相逢：pick 隨機挑三題，不重複、照 POOL 的順序；每
 
 test('茶園相逢：開場老歌兩種口吻都有；歌詞和 data.json 一字不差，白話四句，沒有不雅詞', () => {
   assert.equal(meet.OPENERS.length, openersList.length);
-  assert.ok(meet.openersFor('哥').length > 0, '觀眾選阿妹時，要有阿哥唱的歌');
-  assert.ok(meet.openersFor('妹').length > 0, '觀眾選阿哥時，要有阿妹唱的歌');
+  assert.ok(meet.openersFor('哥').length > 0, '觀眾選姑娘時，要有阿兄唱的歌');
+  assert.ok(meet.openersFor('妹').length > 0, '觀眾選阿兄時，要有姑娘唱的歌');
   assert.equal(meet.openersFor('哥').length + meet.openersFor('妹').length, meet.OPENERS.length);
   assert.deepEqual(meet.openersFor('爸'), []);
   assert.equal(new Set(meet.OPENERS.map((e) => e.id)).size, meet.OPENERS.length, 'id 不重複');
@@ -215,10 +215,10 @@ test('茶園相逢：開場老歌兩種口吻都有；歌詞和 data.json 一字
     assert.equal(duet.findOpener(e.id), e);
     assert.deepEqual(duet.publicEntry(e), { id: e.id, role: e.role, roleName: duet.ROLES[e.role].name, lines: e.lines, translation: e.translation, old: e.old });
   });
-  // 至少十二首（2026-12-04 加到阿哥 4、阿妹 8）；觀眾選哪一邊都有好幾首可以挑（避開上一次那首之後還有得換）
+  // 至少十二首（2026-12-04 加到阿兄 4、姑娘 8）；觀眾選哪一邊都有好幾首可以挑（避開上一次那首之後還有得換）
   assert.ok(meet.OPENERS.length >= 12, `${meet.OPENERS.length} 首`);
   for (const r of ['哥', '妹']) assert.ok(meet.openersFor(r).length >= 4, `${r}唱的歌 ${meet.openersFor(r).length} 首`);
-  assert.ok(meet.openersFor('妹').length >= 8, `阿妹唱的歌 ${meet.openersFor('妹').length} 首`);
+  assert.ok(meet.openersFor('妹').length >= 8, `姑娘唱的歌 ${meet.openersFor('妹').length} 首`);
   // 「下昏」念一個音節（i̋ng）：用 join 標出來，字卡把兩個字畫成一格
   assert.deepEqual(meet.opener('song:pinglin-058').lines[3].join, [0]);
   assert.equal(meet.OPENERS.filter((e) => e.lines.some((l) => l.join)).length, openersList.filter((o) => o.join).length, '只有清單上標了 join 的歌有合音');
@@ -444,7 +444,7 @@ test('茶園相逢流程：只寫觀眾的那一葩（mine）；同一首開場�
   assert.equal(r.mode, 'answer');
   assert.equal(r.role, '妹');
   assert.equal(r.mine.role, '妹');
-  assert.equal(r.mine.roleName, '採茶阿妹');
+  assert.equal(r.mine.roleName, '採茶姑娘');
   assert.equal(r.mine.lines.length, 4);
   assert.deepEqual(Object.keys(r.mine.lines[0]), ['han', 'tailo']);
   assert.equal(r.mine.rhymePattern, 'AAAA');
@@ -713,7 +713,7 @@ function pagePure() {
   const a = PAGE_SCRIPT.indexOf('// ---------- 純函式（');
   const b = PAGE_SCRIPT.indexOf('// ---------- 純函式到這裡');
   assert.ok(a >= 0 && b > a, 'meet.html 要有「純函式」那一段');
-  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, cellGroups, endStop, gameKeys, leafBox, leafArt, nearSlot, rectDist, dropHit, holeLines, LEAF_OF, LEAF_PAD, LEAF_H, CELL_EM };`)();
+  return new Function(`'use strict';\n${PAGE_SCRIPT.slice(a, b)}\nreturn { MSG, ERROR_TEXT, errorOf, LEAF_IDEAS, leafHint, leafIdeas, pickOpener, syllables, hanCells, tlCrowded, cellGroups, endStop, gameKeys, leafBox, leafArt, nearSlot, rectDist, dropHit, holeLines, LEAF_OF, LEAF_PAD, LEAF_H, CELL_EM };`)();
 }
 
 test('meet.html：Artifact 格式；裡面的程式解析得了；依序載入三個 js，題目與開場歌不另外寫一份', () => {
@@ -781,12 +781,12 @@ test('meet.html：唱歌的場景只有一個，CSS、HTML、JS 各用一對 sce
   assert.match(PAGE, /<div class="sc-stage" id="stage">\s*<!-- scene:start -->/, '場景直接放在會縮放的外框裡');
   assert.match(PAGE, /<p class="sr-only" id="sing-sr" role="status"><\/p>/, '另外有一行 sr-only 的字念誰唱、唱了什麼');
 
-  // 規格：兩個歌者（阿哥在前、阿妹在後），各有嘴的記號與喊聲的線；歌詞與飛行中的字是空的，程式才放進來
+  // 規格：兩個歌者（阿兄在前、姑娘在後），各有嘴的記號與喊聲的線；歌詞與飛行中的字是空的，程式才放進來
   const boy = SCENE_HTML.indexOf('<div class="sc-figure sc-figure-boy">');
   const girl = SCENE_HTML.indexOf('<div class="sc-figure sc-figure-girl">');
   const lyrics = SCENE_HTML.search(/<div class="sc-lyrics"[^>]*><\/div>/);
   const fly = SCENE_HTML.search(/<div class="sc-fly"[^>]*><\/div>/);
-  assert.ok(boy > 0 && girl > boy && lyrics > girl && fly > lyrics, '順序：阿哥 → 阿妹 → .sc-lyrics → .sc-fly');
+  assert.ok(boy > 0 && girl > boy && lyrics > girl && fly > lyrics, '順序：阿兄 → 姑娘 → .sc-lyrics → .sc-fly');
   for (const part of [SCENE_HTML.slice(boy, girl), SCENE_HTML.slice(girl, lyrics)]) {
     assert.match(part, /class="sc-hop"[\s\S]*<svg[\s>]/);
     assert.match(part, /class="sc-mouth"/);
@@ -1462,7 +1462,7 @@ function keepSandbox(opt) {
   const state = { role: '妹', step: 'card', plays: 1, opener: { id: 'song:a' }, leaf: { status: 'idle' }, result: { mine: { lines: ['一', '二', '三', '四'].map((han) => ({ han })) } } };
   const timers = [];
   const env = {
-    $: el, state, CARD: 'card' in opt ? opt.card : card, NAME: { 哥: '採茶阿哥', 妹: '採茶阿妹' }, URL: URLfake, document: doc, window: { innerWidth: 375, innerHeight: 812 },
+    $: el, state, CARD: 'card' in opt ? opt.card : card, NAME: { 哥: '採茶阿兄', 妹: '採茶姑娘' }, URL: URLfake, document: doc, window: { innerWidth: 375, innerHeight: 812 },
     navigator: opt.navigator || {}, File: function File(parts, name, o) { this.name = name; this.type = o && o.type; },
     mineStanza: () => ({ role: state.role }),
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
@@ -1493,7 +1493,7 @@ test('meet.html 字卡的圖：按了畫一張、開預覽（焦點進去、後�
   assert.equal(el('#keep').textContent, '把字卡存成圖片');
   assert.equal(el('#keep-dialog').hidden, false);
   assert.equal(el('#keep-img').src, 'blob:test/1');
-  assert.equal(el('#keep-img').alt, '採茶阿妹的字卡：一，二，三，四');
+  assert.equal(el('#keep-img').alt, '採茶姑娘的字卡：一，二，三，四');
   assert.equal(el('#keep-share').textContent, '下載圖片', '不能分享檔案的瀏覽器');
   assert.equal(el('#keep-status').textContent, '');
   assert.equal(s.doc.activeElement, el('#keep-h'), '焦點移進預覽');
@@ -1819,13 +1819,13 @@ function leafSandbox(opt) {
   const { leafHint, MSG } = pagePure();
   const consts = [/\nconst LEAF_TRIES = \d+;/, /\nconst LEAF_IN = '[^'\n]*';/, /\nconst LEAF_LOST = '[^'\n]*';/, /\nconst newLeaf = [^\n]*;\n/]
     .map((re) => { const m = PAGE_SCRIPT.match(re); assert.ok(m, `頁面要有 ${re}`); return m[0]; });
-  const fns = ['setText', 'sendLeaf', 'renderDone', 'again', 'restart'].map(pageFn);
+  const fns = ['setText', 'taigiOf', 'sendLeaf', 'renderDone', 'again', 'restart'].map(pageFn);
   const els = new Map();
   const doc = { activeElement: null };
   const el = (sel) => {
     if (!els.has(sel)) {
       const set = new Set();
-      els.set(sel, { sel, hidden: false, value: '', textContent: '', classList: { toggle: (c, on) => (on ? set.add(c) : set.delete(c)), contains: (c) => set.has(c) }, focus() { doc.activeElement = this; } });
+      els.set(sel, { sel, hidden: false, value: '', textContent: '', kids: [], replaceChildren(...k) { this.kids = k; }, classList: { toggle: (c, on) => (on ? set.add(c) : set.delete(c)), contains: (c) => set.has(c) }, focus() { doc.activeElement = this; } });
     }
     return els.get(sel);
   };
@@ -1836,10 +1836,11 @@ function leafSandbox(opt) {
     $: el, leafHint, MSG, DEMO: opt.demo || '', document: doc, Date,
     window: { scrollTo: () => { calls.scroll++; } },
     demoLeaf: () => Promise.resolve({ ok: true, total: 128 }),
+    el: (tag, cls, text) => ({ tag, cls, textContent: text, lang: '' }), TL: 'nan-Latn-TW',
     postLeaf: (offerId, text) => { posts.push([offerId, text]); const o = outs.shift(); return o instanceof Error ? Promise.reject(o) : Promise.resolve(o); },
   };
   const api = new Function('env', `'use strict';
-    const { $, leafHint, MSG, DEMO, document, window, demoLeaf, postLeaf, Date } = env;
+    const { $, leafHint, MSG, DEMO, document, window, demoLeaf, postLeaf, Date, el, TL } = env;
     let tapLock = 0;
     ${consts.join('\n')}
     const state = { phase: 'leaf', role: '妹', plays: 1, result: { offerId: ${JSON.stringify('offerId' in opt ? opt.offerId : 'offer-1')} } };
@@ -1967,7 +1968,7 @@ test('meet.html：回答的時候「他唱了什麼？」——題目卡下面�
   assert.ok(question.indexOf('id="q-stage"') < question.indexOf('class="q-peek"'), '在題目卡下面');
   assert.match(question, /<div class="q-peek"><button class="btn line" id="peek-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="peek"><\/button><\/div>/);
   assert.match(pageFn('renderQuestion'), /setText\(\$\('#peek-open'\), `\$\{MEET\.ta\(state\.role\)\}唱了什麼？`\);/);
-  assert.equal(`${meet.ta('妹')}唱了什麼？`, '他唱了什麼？', '你是阿妹：唱的是阿哥');
+  assert.equal(`${meet.ta('妹')}唱了什麼？`, '他唱了什麼？', '你是姑娘：唱的是阿兄');
   assert.equal(`${meet.ta('哥')}唱了什麼？`, '她唱了什麼？');
   // 跳出來的那一層：放在 main 外面（main 會被設成 inert），是一個對話框
   assert.ok(PAGE.indexOf('</main>') < PAGE.indexOf('<div class="peek" id="peek"'));
@@ -1991,7 +1992,7 @@ test('meet.html：回答的時候「他唱了什麼？」——題目卡下面�
   const made = [];
   const state = { phase: 'q', role: '妹', opener: { id: 'song:a' }, answers: { x: '開心' }, index: 1 };
   const env = {
-    $: el, state, document: doc, window: { innerWidth: 375 }, NAME: { 哥: '採茶阿哥', 妹: '採茶阿妹' }, other: (r) => (r === '哥' ? '妹' : '哥'),
+    $: el, state, document: doc, window: { innerWidth: 375 }, NAME: { 哥: '採茶阿兄', 妹: '採茶姑娘' }, other: (r) => (r === '哥' ? '妹' : '哥'),
     drawn: { peek: '' }, stanzaEl: (st, arrive) => { made.push([st, arrive]); return { stanza: st }; }, openerStanza: () => ({ n: 1, role: '哥', label: '老歌手唱過的' }),
     fitStanzas: () => { env.fitted = (env.fitted || 0) + 1; },
   };
@@ -2004,7 +2005,7 @@ test('meet.html：回答的時候「他唱了什麼？」——題目卡下面�
   el('#question').hidden = false;
   api.openPeek();
   assert.equal(el('#peek').hidden, false);
-  assert.equal(el('#peek-h').textContent, '採茶阿哥對你唱：');
+  assert.equal(el('#peek-h').textContent, '採茶阿兄對你唱：');
   assert.deepEqual(made, [[{ n: 1, role: '哥', label: '老歌手唱過的' }, false]], '對方的那張字卡（和聽歌時同一張），不播淡入');
   assert.equal(el('#app').inert, true, '後面的頁面不能操作');
   assert.ok(doc.documentElement.classList.has('peek-open'), '後面的頁面不能捲');
@@ -2058,7 +2059,7 @@ test('meet.html：回答的時候「他唱了什麼？」——題目卡下面�
 });
 
 test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節數和格子數對不上的那一句，音節平均鋪滿那一句的寬，不擠成一串', () => {
-  const { cellGroups, syllables } = pagePure();
+  const { cellGroups, syllables, hanCells } = pagePure();
   // cellGroups：join 的 k 是「第 k、k+1 個字共用一個音節」；不合理的編號不管
   const abc = ['甲', '乙', '丙', '丁'];
   assert.deepEqual(cellGroups(abc, [0]), [['甲', '乙'], ['丙'], ['丁']]);
@@ -2083,12 +2084,12 @@ test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節�
   const text = (n) => n.textContent + n.children.map(text).join('');
   const block = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('// Noto Sans 小寫字母的寬度'), PAGE_SCRIPT.indexOf('\nfunction stanzaEl('));
   const stanzaEl = new Function('env', `'use strict';
-    const { el, motionless, NAME, HAN, TL, syllables, cellGroups } = env;
+    const { el, motionless, NAME, HAN, TL, syllables, hanCells, cellGroups } = env;
     ${block}
     ${pageFn('stanzaEl')}
     return stanzaEl;`)({
     el: (tag, cls, t) => { const n = node(tag); if (cls) n.className = cls; if (t != null) n.textContent = t; return n; },
-    motionless: () => true, NAME: { 哥: '採茶阿哥', 妹: '採茶阿妹' }, HAN: 'nan-Hant-TW', TL: 'nan-Latn-TW', syllables, cellGroups,
+    motionless: () => true, NAME: { 哥: '採茶阿兄', 妹: '採茶姑娘' }, HAN: 'nan-Hant-TW', TL: 'nan-Latn-TW', syllables, hanCells, cellGroups,
   });
   const card = (lines) => {
     const box = stanzaEl({ n: 1, role: '妹', label: '老歌手唱過的', lines, translation: '白話。' }, false);
@@ -2102,6 +2103,8 @@ test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節�
   const J = card(o.lines);
   assert.equal(J.ol.style.props['--n'], '7', '格子照七個字算，和別句對齊');
   assert.ok(Number(J.ol.style.props['--lw']) >= 1);
+  assert.ok(Number(J.ol.style.props['--lw2']) >= 1, '上下兩排交錯時的字級（隔一個的兩個音節）也先估好');
+  assert.ok(J.items.every((li) => !has(li, 'stagger')), '兩排交錯是 fitStanzas 量過之後才換的');
   assert.ok(J.items.every((li) => !has(li, 'whole') && li.dataset.whole !== '1'), '每一句都對得上，沒有整行台羅');
   const last = all(J.items[3], 'cell');
   assert.equal(last.length, 6);
@@ -2133,8 +2136,15 @@ test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節�
   assert.equal(line.textContent, '', '不是一整串字');
   assert.deepEqual(line.children.map(text), tl(o.lines[3]), '一個音節一塊');
   assert.equal(odd.style.props['--k'], '7');
-  // 每一句都有備用的整行台羅（fitStanzas 發現音節擠在一起時整張卡換成它），也是一個音節一塊
+  // 每一句都有備用的整行台羅（fitStanzas 發現連上下兩排交錯都擠在一起時整張卡換成它），也是一個音節一塊
   for (const li of W.items) assert.equal(all(li, 'tl-line')[0].children.length, syllables(text(all(li, 'sr-only')[1]).slice(1, -1)).length);
+
+  // 句子裡有標點（「，」「。」）：標點不算字、不畫格子，還是一個字一個音節（和伺服器一樣），不會變成整行台羅
+  const P = card(meet.OPENERS[0].lines.map((l, i) => (i === 1 ? { han: Array.from(l.han).slice(0, 3).join('') + '，' + Array.from(l.han).slice(3).join('') + '。', tailo: l.tailo } : l)));
+  assert.ok(P.items.every((li) => !has(li, 'whole') && li.dataset.whole !== '1'));
+  assert.deepEqual(all(P.items[1], 'h').map(text).join(''), meet.OPENERS[0].lines[1].han);
+  assert.deepEqual(all(P.items[1], 't').map(text), tl(meet.OPENERS[0].lines[1]));
+  assert.deepEqual(hanCells(' 一、二；三「四」𬦰 五！'), ['一', '二', '三', '四', '𬦰', '五']);
 
   // join 標了、但台羅和合音後的格子數對不上：不合音，照一個字一格
   const wrong = card(meet.OPENERS[0].lines.map((l, i) => (i ? l : Object.assign({}, l, { join: [0] }))));
@@ -2153,13 +2163,153 @@ test('meet.html 字卡的台羅：合音兩個字一格、音節置中；音節�
   assert.ok(!/overflow-wrap/.test(tlCss), '不是一整串換行的字');
   assert.equal(tlCss.match(/font-size: ([^;]+);/)[1], style.match(/\.cell \.t \{[^}]*font-size: ([^;]+);/)[1], '字級和字下面的台羅一樣');
   assert.match(style, /\.tl-line > span \{ white-space: nowrap; \}/);
-  // fitStanzas：相鄰兩格中心的距離照兩格各自的寬算（合音那一格比較寬）
-  assert.match(pageFn('fitStanzas'), /\(w \+ ws\[k - 1\]\) \/ 2 > \(cells\[k\] \+ cells\[k - 1\]\) \/ 2 \+ gap - 2\.5/);
+  // fitStanzas：先量一排（step 1），碰到就整葩換成上下兩排交錯（stagger）再量（step 2），還是碰到才換成整行台羅
+  const fit = pageFn('fitStanzas');
+  assert.match(fit, /li\.classList\.remove\('whole', 'stagger'\)/);
+  assert.match(fit, /if \(!crowded\(1\)\) continue;\s*for \(const li of items\) li\.classList\.add\('stagger'\);\s*if \(!crowded\(2\)\) continue;\s*for \(const li of items\) \{ li\.classList\.remove\('stagger'\); li\.classList\.add\('whole'\); \}/);
+  assert.match(fit, /tlCrowded\(cells, ts\.map\(wide\), gap, step, Math\.max\(2\.5, 0\.25 \* fs\)\)/);
+  // CSS：兩排交錯——第 2、4、6…個音節前面墊一塊看不見的空，加起來剛好一行台羅（1.35em），所以下排正好在上排下面一行；字級照 --lw2
+  assert.match(style, /\.lines li\.stagger \.cell \.t \{ font-size: clamp\(10\.5px, calc\(\(var\(--cw\) - 2px\) \/ var\(--lw2, 3\)\), var\(--tmax\)\); \}/);
+  const tick = style.match(/\.lines li\.stagger \.cell:nth-child\(even\) \.t::before \{([^}]*)\}/);
+  assert.ok(tick, '下排的音節前面墊一塊空');
+  assert.ok(!/background|border/.test(tick[1]), '看不見：不畫細線（看起來像上排音節之間的分隔線）');
+  assert.match(tick[1], /content: ''; display: block;/);
+  const h = Number(tick[1].match(/height: ([\d.]+)em;/)[1]);
+  const [m1, m2] = tick[1].match(/margin: ([\d.]+)em auto ([\d.]+)em;/).slice(1).map(Number);
+  const lh = Number(style.match(/\.cell \.t \{[^}]*line-height: ([\d.]+);/)[1]);
+  assert.ok(Math.abs(h + m1 + m2 - lh) < 1e-9, '墊的空＝一行台羅的高');
+  assert.ok(!/gradient|box-shadow|filter:/.test(tick[1]));
+  // 下排的格子比較高：多的高度不分給字與台羅，上排的台羅還是貼著字
+  assert.match(style, /\n\.cell \{[^}]*align-content: start;/);
+  // 台羅的字型第一次出現時才下載：每張卡 load 一次、載到再量一次；任何字型載完（loadingdone）也再量一次（實際跑一次見下一個測試）
+  assert.ok(!/fonts\.check\(/.test(fit),'不靠 document.fonts.check（對一串字型各家的回答不一樣）');
+  assert.match(PAGE_SCRIPT, /\nconst fitTried = new Set\(\);[^\n]*\nlet fitHeard = false;[^\n]*\nfunction fitStanzas\(\) \{/);
+});
+
+/**
+ * 用假的 DOM 實際跑 fitStanzas：音節的寬照「字型載到了沒」變，看字型晚到的時候排法會不會跟著換。
+ * 一句三格（30px、間隔 2px，兩格中心距離 32px；字級 12px，中間至少留 3px）：
+ * 備用字型的音節 20px（一排放得下），Noto Sans 的音節 40px（一排會碰到，上下兩排交錯放得下）
+ */
+function fakeFit({ loadResult = 'faces', loadThrows = false } = {}) {
+  const font = { loaded: false };
+  const loads = [];
+  const listeners = [];
+  let release;
+  const arrived = new Promise((res) => { release = res; });
+  const classList = () => {
+    const s = new Set();
+    return { add: (...c) => c.forEach((x) => s.add(x)), remove: (...c) => c.forEach((x) => s.delete(x)), contains: (c) => s.has(c), get value() { return [...s].sort().join(' '); } };
+  };
+  const mkT = () => ({ kind: 't', textContent: 'tshiūnn' });
+  const items = [0, 1].map(() => {
+    const cells = [0, 1, 2].map(() => ({ kind: 'cell' }));
+    const ts = cells.map(mkT);
+    const row = { kind: 'cells' };
+    return { dataset: {}, classList: classList(), ts, querySelectorAll: (q) => (q === '.cell' ? cells : ts), querySelector: () => row };
+  });
+  const allTs = items.flatMap((li) => li.ts);
+  const ol = { children: items, querySelector: () => allTs[0], querySelectorAll: () => allTs };
+  const getComputedStyle = (n) => {
+    if (n.kind === 'cell') return { width: '30px' };
+    if (n.kind === 'cells') return { columnGap: '2px' };
+    return { width: (font.loaded ? 40 : 20) + 'px', fontSize: '12px', fontFamily: '"Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif' };
+  };
+  const document = {
+    querySelectorAll: () => [ol],
+    fonts: {
+      load(spec, text) {
+        loads.push([spec, text]);
+        if (loadThrows) throw new SyntaxError('bad font');
+        return arrived.then(() => (loadResult === 'faces' ? [{ family: 'Noto Sans' }] : []));
+      },
+      addEventListener: (type, fn) => listeners.push([type, fn]),
+    },
+  };
+  const $ = () => ({ hidden: false });
+  const { tlCrowded } = pagePure();
+  const fitStanzas = new Function('document', 'getComputedStyle', '$', 'tlCrowded',
+    `'use strict';\nconst fitTried = new Set();\nlet fitHeard = false;\n${pageFn('fitStanzas')}\nreturn fitStanzas;`)(document, getComputedStyle, $, tlCrowded);
+  const modes = () => items.map((li) => li.classList.value || 'row');
+  const arrive = async () => { font.loaded = true; release(); await arrived; await new Promise((r) => setTimeout(r, 0)); };
+  return { fitStanzas, modes, loads, listeners, arrive, font };
+}
+
+test('meet.html fitStanzas：台羅的字型晚到，第一次照備用字型排，字型載到之後重量、換成對的排法（每張卡只等一次）', async () => {
+  const f = fakeFit();
+  f.fitStanzas();
+  assert.deepEqual(f.modes(), ['row', 'row'], '備用字型：一排放得下');
+  assert.equal(f.loads.length, 1, '這張卡 load 一次');
+  assert.equal(f.loads[0][0], '16px "Noto Sans"', '只等第一個字型（不連備用的 Noto Sans TC 一起下載）');
+  assert.match(f.loads[0][1], /tshiūnn/);
+  assert.deepEqual(f.listeners.map((l) => l[0]), ['loadingdone']);
+  f.fitStanzas();   // 字型還沒到又量一次（例如視窗改變大小）：不再 load、不再多聽一次
+  assert.equal(f.loads.length, 1);
+  assert.equal(f.listeners.length, 1);
+  await f.arrive();
+  assert.deepEqual(f.modes(), ['stagger', 'stagger'], 'Noto Sans 到了：一排會碰到，換成上下兩排交錯');
+  assert.equal(f.loads.length, 1, '重量的那一次不再 load（不會一直重排）');
+  // 任何字型載完（loadingdone）也重量：照現在的字型排，結果一樣
+  f.listeners[0][1]();
+  assert.deepEqual(f.modes(), ['stagger', 'stagger']);
+  assert.equal(f.loads.length, 1);
+});
+
+test('meet.html fitStanzas：只靠 loadingdone 也接得住；字型載不到、load 丟錯都照備用字型排，不會一直重試', async () => {
+  // load 回來是空的（例如那時字型還沒宣告）：不靠它重量；之後字型自己載完（loadingdone）才重量
+  const a = fakeFit({ loadResult: 'none' });
+  a.fitStanzas();
+  await a.arrive();
+  assert.deepEqual(a.modes(), ['row', 'row'], 'load 沒等到字型：先不動');
+  a.listeners[0][1]();
+  assert.deepEqual(a.modes(), ['stagger', 'stagger'], 'loadingdone：重量');
+  // load 丟錯（舊瀏覽器不認得這個字型的寫法）：照現在量的，不會壞
+  const b = fakeFit({ loadThrows: true });
+  assert.doesNotThrow(() => b.fitStanzas());
+  assert.deepEqual(b.modes(), ['row', 'row']);
+  b.fitStanzas();
+  assert.equal(b.loads.length, 1, '同一張卡不再試');
+});
+
+test('meet.html 字卡的台羅會不會碰到（tlCrowded）：一排比相鄰的兩個，上下兩排交錯比同一排隔一個的兩個', () => {
+  const { tlCrowded } = pagePure();
+  const cells = [36, 36, 36, 36, 36, 36, 36];
+  // 兩格中心相距 38px（36＋間隔 2）：兩個音節各佔一半的寬，加起來超過 38 − air 就是碰到
+  assert.equal(tlCrowded(cells, [30, 30, 30, 30, 30, 30, 30], 2, 1, 3), false);
+  assert.equal(tlCrowded(cells, [30, 44, 30, 30, 30, 30, 30], 2, 1, 3), true, '30＋44 的一半是 37 > 35');
+  assert.equal(tlCrowded(cells, [30, 40, 30, 30, 30, 30, 30], 2, 1, 3), false, '35 剛好不碰到');
+  // 兩排交錯：同一排隔一格，中心相距 76px
+  assert.equal(tlCrowded(cells, [30, 44, 30, 44, 30, 44, 30], 2, 2, 3), false, '一排會碰到的，兩排就放得下');
+  assert.equal(tlCrowded(cells, [80, 20, 70, 20, 30, 20, 30], 2, 2, 3), true, '80＋70 的一半是 75 > 73');
+  // 合音那一格兩個字寬：中心離得比較遠
+  assert.equal(tlCrowded([74, 36, 36], [60, 44, 20], 2, 1, 3), false, '(74＋36)/2＋2＝57，(60＋44)/2＝52');
+  assert.equal(tlCrowded([36, 36, 36], [60, 44, 20], 2, 1, 3), true);
+  // 一個音節、或是兩排時只有兩個音節：沒有可以碰到的
+  assert.equal(tlCrowded([36], [90], 2, 1, 3), false);
+  assert.equal(tlCrowded([36, 36], [90, 90], 2, 2, 3), false);
+});
+
+test('meet.html 字卡：每一首開場老歌、示範的回褒，照頁面的數法（標點不算字、合音兩個字一格）都是一格一個音節，和伺服器的數法一樣', () => {
+  const { syllables, hanCells, cellGroups } = pagePure();
+  const { splitSyllables } = require(path.join(ROOT, 'lib', 'spirit', 'tailo-ext.js'));
+  const block = PAGE_SCRIPT.slice(PAGE_SCRIPT.indexOf('const K = (q, line, at, text) =>'), PAGE_SCRIPT.indexOf('/** 和伺服器一樣形狀的結果'));
+  const DEMO_STANZAS = new Function(`const S = (han, tailo) => ({ han, tailo });\n${block}\nreturn DEMO_STANZAS;`)();
+  const songs = meet.OPENERS.map((o) => [o.id, o.lines]).concat(...['哥', '妹'].map((r) => DEMO_STANZAS[r].map((st, i) => [`示範 ${r} ${i + 1}`, st.lines])));
+  for (const [id, lines] of songs) {
+    for (const l of lines) {
+      const tailo = l.tailo.normalize('NFC');
+      const groups = cellGroups(hanCells(l.han), l.join);
+      assert.equal(syllables(tailo).length, groups.length, `${id}：「${l.han}」`);
+      assert.deepEqual(syllables(tailo), splitSyllables(tailo), `${id}：「${l.han}」的音節和伺服器拆的一樣`);
+      assert.equal(hanCells(l.han).length, Array.from(l.han).filter((c) => /\p{Script=Han}/u.test(c)).length, `${id}：「${l.han}」的字數和伺服器數的一樣`);
+    }
+  }
+  assert.deepEqual(syllables('tsa̍p--ê  tshin-tshiūnn'), splitSyllables('tsa̍p--ê  tshin-tshiūnn'), '輕聲的 --、連字號');
 });
 
 test('meet.html 開場：先說相褒歌是什麼，再說怎麼玩', () => {
   const intro = PAGE.slice(PAGE.indexOf('<section class="screen intro" id="intro"'), PAGE.indexOf('<!-- 選角色'));
-  assert.match(intro, /<div class="leads">\s*<p class="lead">相褒歌是茶山上兩人即興對褒的歌謠，<span class="nb">你一葩、<\/span><span class="nb">我一葩，<\/span>互相傳遞心意。<\/p>\s*<p class="lead">走進茶園，扮成採茶的阿哥或阿妹。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。<\/p>\s*<\/div>\s*<button class="btn gold big" id="start" type="button">走進茶園<\/button>/);
+  assert.match(intro, /<div class="leads">\s*<p class="lead">相褒歌是茶山上兩人即興對褒的歌謠，<span class="nb">你一葩、<\/span><span class="nb">我一葩，<\/span>互相傳遞心意。<\/p>\s*<p class="lead">走進茶園，扮成採茶的阿兄或姑娘。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。<\/p>\s*<\/div>\s*<button class="btn gold big" id="start" type="button">走進茶園<\/button>/);
   assert.match(PAGE, /\.lead \.nb \{ display: inline-block; \}/, '「你一葩、我一葩」不從中間斷開');
 });
 
@@ -2389,4 +2539,29 @@ test('精靈判斷好幾個答案不適合：一次帶回每一題（questions�
   err = null;
   try { duet.screenReply({ unsuitable: [2] }, 'answer', answers); } catch (e) { err = e; }
   assert.deepEqual(err.detail, { question: 2 });
+});
+
+test('meet.html 茶葉：寫華語（開心），伺服器換成台語（歡喜）→ 葉子上寫歡喜，下面一行「開心」台語講「歡喜」與台羅；沒換就照寫的', async () => {
+  const s = leafSandbox({ out: [{ ok: true, total: 9, word: { han: '歡喜', tailo: 'huann-hí', mandarin: '開心' } }] });
+  await s.send('開心');
+  assert.equal(s.api.state.phase, 'done');
+  assert.equal(s.el('#done-text').textContent, '歡喜', '葉子上和大螢幕一樣是台語');
+  assert.equal(s.el('#done-sr').textContent, '送上大螢幕的字：');
+  assert.equal(s.el('#done-tw').hidden, false);
+  assert.equal(s.el('#done-tw').kids[0], '「開心」台語講「歡喜」');
+  assert.equal(s.el('#done-tw').kids[1].textContent, 'huann-hí');
+  assert.equal(s.el('#done-tw').kids[1].lang, 'nan-Latn-TW');
+  const t = leafSandbox({ out: [{ ok: true, total: 9, word: { han: '今仔日', tailo: 'kin-á-ji̍t', mandarin: '今天' } }] });
+  await t.send('今天');
+  assert.ok(t.el('#done-word').classList.contains('is-three'), '換成三個字：字再小一點');
+  assert.ok(!t.el('#done-word').classList.contains('is-two'));
+  const u = leafSandbox({ out: [{ ok: true, total: 9, word: { han: '想你', tailo: 'siūnn-lí', mandarin: '想你' } }] });
+  await u.send('想你');
+  assert.equal(u.el('#done-text').textContent, '想你');
+  assert.equal(u.el('#done-tw').hidden, true, '沒換：沒有那一行');
+  assert.equal(u.el('#done-sr').textContent, '你寫的字：');
+  const v = leafSandbox({ out: [{ ok: true, total: 9 }] });
+  await v.send('茶');
+  assert.equal(v.el('#done-text').textContent, '茶', '舊的伺服器沒回 word：照寫的');
+  assert.equal(v.el('#done-tw').hidden, true);
 });

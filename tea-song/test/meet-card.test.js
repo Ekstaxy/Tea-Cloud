@@ -37,16 +37,21 @@ const TEN = [S('講欲用網拋咧較快著啦', 'kóng berh iōng bāng pha ler
   S('有心欲娘兜是無嫌遠啊', 'ū sim berh niû tau sī bô hiâm hn̄g ah'), S('無嫌山嶺彎彎透天長啦', 'bô hiâm suann niá uan uan thàu thinn tn̂g lah')];
 const TEN_WIDE = [S('親像親像看著唱歌親像', 'tshin tshiūnn tshin tshiūnn khuànn tio̍h tshiùnn kua tshin tshiūnn'), S('看看唱唱親像竹紙包紅', 'khuànn khuànn tshiùnn tshiùnn tshin tshiūnn tik tsuá pau âng'),
   S('阿娘生媠白佮幼親像花', 'a niû sinn suí pe̍h kah iù tshin tshiūnn hue'), S('親像竹紙包紅綢媠噹噹', 'tshin tshiūnn tik tsuá pau âng tiû suí tang tang')];
+// 九個字一句、音節很長：一排放不下（相鄰的兩個會碰到），上下兩排交錯就放得下
+const NINE_WIDE = [S('親像唱歌看著親像花', 'tshin tshiūnn tshiùnn kua khuànn tio̍h tshin tshiūnn hue'), S('阿娘生媠白佮幼親像', 'a niû sinn suí pe̍h kah iù tshin tshiūnn'),
+  S('親像竹紙包紅綢媠噹', 'tshin tshiūnn tik tsuá pau âng tiû suí tang'), S('看看唱唱親像竹紙包', 'khuànn khuànn tshiùnn tshiùnn tshin tshiūnn tik tsuá pau')];
 const FIVE = [S('挽茶過一欉', 'bán tê kèr tsi̍t tsâng'), S('叫哥你無通', 'kiò ko lír bô thang'), S('一把來相送', 'tsi̍t pé lâi sio sàng'), S('來炒重倍芳', 'lâi tshá tîng pēr phang')];
 // 組合用的符號：o͘（o 加右上的點）、a̍（第八聲的直線）、上標的 n
 const MARKS = [S('烏雲罩山落大雨', 'o͘ hûn tà suaⁿ lo̍h tōa hō͘'), S('日頭出來照茶埔', 'ji̍t thâu chhut lâi chiò tê po͘'),
   S('一日思君十二時', 'tsi̍t ji̍t su kun tsa̍p jī sî'), S('毋知阿君佇佗位', 'm̄ tsai a kun tī tó uī')];
 
 const CASES = {
-  '阿妹，示範的回褒': mine('妹'),
-  '阿哥，示範的回褒': mine('哥'),
+  '姑娘，示範的回褒': mine('妹'),
+  '阿兄，示範的回褒': mine('哥'),
   '十個字一句': mine('妹', { lines: TEN }),
   '十個字一句、每個音節都很長': mine('哥', { lines: TEN_WIDE }),
+  '九個字一句、音節很長（上下兩排交錯）': mine('妹', { lines: NINE_WIDE }),
+  '句子裡有標點': mine('哥', { lines: DEMO.lines.map((l, i) => (i === 1 ? S(l.han.slice(0, 2) + '，' + l.han.slice(2) + '。', l.tailo) : l)) }),
   '五個字一句': mine('哥', { lines: FIVE, rhymePattern: 'AAAA' }),
   '三個十個字的回答': mine('妹', { said: '你的回答：每天都在趕報告好焦慮・想跟家人一起去看海邊・一杯熱熱的文山包種茶' }),
   '七十個字的白話': mine('哥', { translation: T70 }),
@@ -94,7 +99,7 @@ function checkLayout(L, label) {
     assert.ok(it.box.x >= 30 && right(it.box) <= L.width - 30, `${label}：「${it.text}」（${it.kind}）沒有超出圖`);
     assert.ok(it.box.y >= 0 && bottom(it.box) <= L.height, `${label}：「${it.text}」上下在圖裡`);
     if (it.zone === 'card') {
-      // 字卡裡的字離紙的邊至少 40px（內距 56，台羅最多超出字的那一欄 8px）
+      // 字卡裡的字離紙的邊至少 40px（內距 56，台羅最多超出字的那一欄 14px）
       assert.ok(it.box.x >= c.x + 40, `${label}：「${it.text}」（${it.kind}）離字卡左邊太近：${it.box.x}`);
       assert.ok(right(it.box) <= right(c) - 40, `${label}：「${it.text}」（${it.kind}）超出字卡右邊：${right(it.box)} > ${right(c) - 40}`);
       assert.ok(it.box.y >= c.y + 40 && bottom(it.box) <= bottom(c) - 40, `${label}：「${it.text}」上下在字卡裡`);
@@ -108,8 +113,8 @@ function checkLayout(L, label) {
       assert.ok(!overlap(flat[i].box, flat[j].box), `${label}：「${flat[i].text}」（${flat[i].kind}）和「${flat[j].text}」（${flat[j].kind}）疊在一起`);
     }
   }
-  // 台羅：字級在範圍裡；同一句相鄰的兩個音節中間至少隔 0.3 個 em（實際留 0.4）
-  assert.ok(['cells', 'whole'].includes(L.mode), label);
+  // 台羅：字級在範圍裡；同一句、同一排相鄰的兩個音節中間至少隔 0.3 個 em（實際留 0.4）；每個音節置中在自己那個字下面
+  assert.ok(['cells', 'stagger', 'whole'].includes(L.mode), label);
   assert.ok(L.sizes.tailo >= card.TAILO.min && L.sizes.tailo <= card.TAILO.max, `${label}：台羅 ${L.sizes.tailo}px`);
   for (const it of texts(L, 'tailo').concat(texts(L, 'tailo-line'))) {
     assert.ok(it.font.size >= card.TAILO.min && it.font.size <= card.TAILO.max, `${label}：「${it.text}」${it.font.size}px`);
@@ -117,11 +122,17 @@ function checkLayout(L, label) {
   }
   for (let line = 1; line <= 4; line++) {
     const syl = texts(L, 'tailo').filter((it) => it.line === line).sort((a, b) => a.x - b.x);
-    for (let k = 1; k < syl.length; k++) {
-      const gap = syl[k].x - right(syl[k - 1].box);
-      assert.ok(gap >= 0.3 * syl[k].font.size, `${label}：第 ${line} 句「${syl[k - 1].text}」和「${syl[k].text}」只隔 ${gap.toFixed(1)}px`);
+    for (const tier of [0, 1]) {
+      const row = syl.filter((it) => (it.tier || 0) === tier);
+      for (let k = 1; k < row.length; k++) {
+        const gap = row[k].x - right(row[k - 1].box);
+        assert.ok(gap >= 0.3 * row[k].font.size, `${label}：第 ${line} 句「${row[k - 1].text}」和「${row[k].text}」只隔 ${gap.toFixed(1)}px`);
+      }
     }
+    const cells = (L.rows.find((r) => r.line === line) || { cells: [] }).cells;
+    syl.forEach((it, k) => assert.ok(Math.abs(it.x + it.w / 2 - (cells[k].x + cells[k].w / 2)) < 0.01, `${label}：第 ${line} 句「${it.text}」在第 ${k + 1} 個字的正下面`));
     if (L.mode === 'whole') assert.equal(syl.length, 0, `${label}：整行台羅的時候字下面不再放音節`);
+    if (L.mode !== 'stagger') assert.ok(syl.every((it) => it.tier === undefined), label);
   }
   // 漢字：一句一列、上下對齊（同一欄的 x 一樣）、大小一致
   const han = texts(L, 'han');
@@ -143,8 +154,8 @@ test('模組：Node 載得進來，掛在 XB.meetCard；沒有「AI」的字樣'
   assert.equal(globalThis.XB.meetCard, card);
   for (const f of ['layout', 'render', 'blob', 'filename', 'share', 'fromStanza']) assert.equal(typeof card[f], 'function', f);
   assert.equal(card.TITLE, '茶園相褒');
-  assert.equal(card.NAME.哥, '採茶阿哥');
-  assert.equal(card.NAME.妹, '採茶阿妹');
+  assert.equal(card.NAME.哥, '採茶阿兄');
+  assert.equal(card.NAME.妹, '採茶姑娘');
   assert.doesNotMatch(SOURCE, /\bAI\b|人工智慧|生成式/, '程式與說明裡都不提 AI');
   assert.doesNotMatch(SOURCE, /html2canvas|foreignObject|drawImage|new Image|https?:\/\//, '不用函式庫、不畫外部圖片、沒有網址（canvas 不會被污染）');
   assert.doesNotMatch(SOURCE, /devicePixelRatio\s*[*/)]|\(\?<[=!]/, '不乘 devicePixelRatio；不用舊 Safari 不認得的 lookbehind');
@@ -200,7 +211,7 @@ test('layout：字卡的樣子照角色——紙的顏色、圖釘、角色、�
     assert.ok(kind('card')[0].pts.every(([x, y]) => x >= L.card.x && x <= L.card.x + L.card.w && y >= L.card.y && y <= L.card.y + L.card.h));
     assert.equal(kind('pin')[0].fill, '#BF9A52');
     assert.equal(kind('pin-n')[0].text, '2');
-    assert.equal(kind('name')[0].text, role === '妹' ? '採茶阿妹' : '採茶阿哥');
+    assert.equal(kind('name')[0].text, role === '妹' ? '採茶姑娘' : '採茶阿兄');
     assert.equal(kind('label')[0].text, '你唱的');
     assert.equal(kind('pill')[0].fill, '#F4F1EA');
     assert.equal(kind('said-box')[0].fill, role === '妹' ? '#F4F1EA' : '#F0B49E', '螢光筆：粉紙上米白、綠紙上蜜桃粉');
@@ -210,7 +221,7 @@ test('layout：字卡的樣子照角色——紙的顏色、圖釘、角色、�
     assert.equal(kind('translation').map((it) => it.text).join(''), DEMO.translation);
     assert.equal(kind('title')[0].text, '茶園相褒');
     assert.equal(kind('title')[0].font.family, 'display');
-    assert.equal(kind('prev')[0].text, `回${role === '妹' ? '採茶阿哥' : '採茶阿妹'}的歌：這爿看過彼爿溪……`);
+    assert.equal(kind('prev')[0].text, `回${role === '妹' ? '採茶阿兄' : '採茶姑娘'}的歌：這爿看過彼爿溪……`);
     assert.equal(kind('footer')[0].text, '聽！來自坪林的聲音');
     assert.equal(kind('han').map((it) => it.text).join(''), DEMO.lines.map((l) => l.han).join(''));
     assert.equal(kind('tailo').map((it) => it.text).join(' '), DEMO.lines.map((l) => l.tailo).join(' '));
@@ -250,6 +261,52 @@ test('layout：韻腳記號畫在押韻那幾句的最後一個字後面；AABB 
   assert.equal(marks(card.layout(mine('哥', { rhymingLines: undefined }))).length, 0);
 });
 
+test('layout：一排的台羅太擠——上下兩排交錯（stagger），每個音節還是在自己那個字的正下面', () => {
+  const L = card.layout(mine('妹', { lines: NINE_WIDE }));
+  assert.equal(L.n, 9);
+  assert.equal(L.mode, 'stagger');
+  assert.ok(L.sizes.tailo >= card.TAILO.min && L.sizes.tailo <= card.TAILO.max);
+  assert.equal(texts(L, 'tailo-line').length, 0, '沒有整行台羅');
+  assert.ok(L.rows.every((r) => !r.whole));
+  const lh = Math.round(L.sizes.tailo * 1.35);
+  for (const row of L.rows) {
+    const syl = texts(L, 'tailo').filter((it) => it.line === row.line).sort((a, b) => a.x - b.x);
+    const want = card.syllables(NINE_WIDE[row.line - 1].tailo.normalize('NFC'));
+    assert.deepEqual(syl.map((it) => it.text), want, '一個音節都沒有少，照順序');
+    // 每個音節的 x（中心）就是那個字的 x（中心）
+    const han = texts(L, 'han').filter((it) => it.line === row.line).sort((a, b) => a.x - b.x);
+    syl.forEach((it, k) => {
+      assert.ok(Math.abs(it.x + it.w / 2 - (han[k].x + han[k].w / 2)) < 0.01, `第 ${row.line} 句「${it.text}」在「${han[k].text}」正下面`);
+      assert.equal(it.tier, k % 2, '第 1、3、5…個在上排，第 2、4、6…個在下排');
+    });
+    // 下排正好在上排下面一行；上排在字的下面
+    const top = syl.filter((it) => it.tier === 0).map((it) => it.box.y);
+    const low = syl.filter((it) => it.tier === 1).map((it) => it.box.y);
+    assert.equal(new Set(top).size, 1);
+    assert.equal(new Set(low).size, 1);
+    assert.equal(low[0] - top[0], lh);
+    assert.ok(top[0] >= bottom(han[0].box) - 0.01);
+    // 上排那一格空著，不畫細線（看起來像分隔線）
+    assert.equal(L.items.filter((it) => it.kind === 'tailo-tick').length, 0);
+    assert.equal(row.h, Math.round(L.sizes.han * 1.25) + 2 * lh, '一句的高：字＋兩排台羅');
+  }
+  // 一排放得下的卡照舊一排（沒有下排、沒有細線）
+  const one = card.layout(mine('妹'));
+  assert.equal(one.mode, 'cells');
+  assert.ok(texts(one, 'tailo').every((it) => it.tier === undefined));
+  assert.equal(one.items.filter((it) => it.kind === 'tailo-tick').length, 0);
+});
+
+test('layout：標點不算字——句子裡多一個「，」「。」還是一個字一個音節，不會變成整行台羅', () => {
+  const lines = DEMO.lines.map((l, i) => (i === 1 ? S('茶園，開滿白茶花。', l.tailo) : l));
+  const L = card.layout(mine('哥', { lines }));
+  assert.equal(L.mode, 'cells');
+  assert.ok(L.rows.every((r) => !r.whole));
+  assert.equal(texts(L, 'han').filter((it) => it.line === 2).map((it) => it.text).join(''), '茶園開滿白茶花');
+  assert.equal(texts(L, 'tailo').filter((it) => it.line === 2).length, 7);
+  assert.deepEqual(card.hanChars('一、二；三「四」𬦰 五'), ['一', '二', '三', '四', '𬦰', '五']);
+});
+
 test('layout：台羅照這張卡量——放得下就在每個字下面，太擠就整張改成整行台羅，不會小到看不清楚', () => {
   const normal = card.layout(mine('妹'));
   assert.equal(normal.mode, 'cells');
@@ -266,8 +323,9 @@ test('layout：台羅照這張卡量——放得下就在每個字下面，太�
   assert.equal(ten.n, 10);
   assert.ok(ten.sizes.han < normal.sizes.han && ten.sizes.han >= 56);
   assert.ok(ten.sizes.tailo <= normal.sizes.tailo && ten.sizes.tailo >= card.TAILO.min);
-  // 十個字、每個音節都很長：放不進格子 → 整行台羅，一句一行（放得下時）
-  const wide = card.layout(mine('哥', { lines: TEN_WIDE }));
+  // 十個字、每個音節都很長：一排放不下 → 上下兩排交錯；量出來的拉丁字母又很寬，連兩排都放不下 → 整行台羅，一句一行（放得下時）
+  assert.equal(card.layout(mine('哥', { lines: TEN_WIDE })).mode, 'stagger');
+  const wide = card.layout(mine('哥', { lines: TEN_WIDE }), { measure: fake(1.04, 0.72) });
   assert.equal(wide.mode, 'whole');
   assert.equal(texts(wide, 'tailo').length, 0);
   assert.ok(texts(wide, 'tailo-line').length >= 4);
@@ -275,7 +333,8 @@ test('layout：台羅照這張卡量——放得下就在每個字下面，太�
   assert.ok(wide.rows.every((r) => r.whole));
   // 量出來的字比較寬的時候，同一張卡的台羅比較小（照量的結果縮，不是寫死的）
   const a = card.layout(mine('妹'), { measure: fake(1, 0.42) });
-  const b = card.layout(mine('妹'), { measure: fake(1, 0.66) });
+  const b = card.layout(mine('妹'), { measure: fake(1, 0.75) });
+  assert.equal(b.mode, 'stagger', '寬到一排放不下：兩排交錯，字級再照量的結果縮');
   assert.equal(a.sizes.tailo, card.TAILO.max);
   assert.ok(b.sizes.tailo < a.sizes.tailo, `${b.sizes.tailo} < ${a.sizes.tailo}`);
   // 五個字一句：字放大，但不會大過上限
@@ -415,14 +474,14 @@ test('資料：fromStanza 把頁面的字卡資料和對面那首老歌接成 da
   // 回誰的歌：第一句太長就切掉，不會超出圖
   const long = card.layout(mine('妹', { prev: { role: '哥', firstLine: '山'.repeat(80) } }));
   const prev = long.items.find((it) => it.kind === 'prev');
-  assert.ok(prev.text.startsWith('回採茶阿哥的歌：山') && prev.text.endsWith('……'));
+  assert.ok(prev.text.startsWith('回採茶阿兄的歌：山') && prev.text.endsWith('……'));
   assert.ok(prev.box.x + prev.box.w <= 1080 - 54);
 });
 
 test('filename：固定的字加角色，可以直接當下載的檔名', () => {
-  assert.equal(card.filename({ role: '妹' }), '茶園相褒-採茶阿妹.png');
-  assert.equal(card.filename({ role: '哥' }), '茶園相褒-採茶阿哥.png');
-  assert.equal(card.filename(mine('妹', { said: '你的回答：a/b\\c:d' })), '茶園相褒-採茶阿妹.png', '觀眾打的字不會進檔名');
+  assert.equal(card.filename({ role: '妹' }), '茶園相褒-採茶姑娘.png');
+  assert.equal(card.filename({ role: '哥' }), '茶園相褒-採茶阿兄.png');
+  assert.equal(card.filename(mine('妹', { said: '你的回答：a/b\\c:d' })), '茶園相褒-採茶姑娘.png', '觀眾打的字不會進檔名');
   assert.equal(card.filename({}), '茶園相褒.png');
   assert.equal(card.filename(null), '茶園相褒.png');
   for (const role of ['妹', '哥', undefined]) assert.match(card.filename({ role }), /^[^\\/:*?"<>|\s]+\.png$/);
@@ -462,13 +521,13 @@ function fakeNav(result) {
 test('share：能分享檔案就開分享選單，回報 shared；不會另外又下載一次', async () => {
   const page = fakePage();
   const nav = fakeNav({});
-  const p = card.share(BLOB, '茶園相褒-採茶阿妹.png', Object.assign({ navigator: nav.navigator }, page));
+  const p = card.share(BLOB, '茶園相褒-採茶姑娘.png', Object.assign({ navigator: nav.navigator }, page));
   assert.equal(nav.calls.share.length, 1, 'navigator.share 在 share() 回傳之前就呼叫了（還在觀眾按下去的那一下）');
   assert.ok(p instanceof Promise);
   assert.equal(await p, 'shared');
   const file = nav.calls.share[0].files[0];
   assert.ok(file instanceof FakeFile);
-  assert.equal(file.name, '茶園相褒-採茶阿妹.png');
+  assert.equal(file.name, '茶園相褒-採茶姑娘.png');
   assert.equal(file.type, 'image/png');
   assert.deepEqual(file.parts, [BLOB]);
   assert.deepEqual(Object.keys(nav.calls.share[0]), ['files'], '只給檔案（多帶文字，有些 App 會把圖丟掉）');
@@ -493,8 +552,8 @@ test('share：不能分享檔案（或分享失敗）就用 <a download>，回�
   };
   for (const [label, nav] of Object.entries(cases)) {
     const page = fakePage();
-    assert.equal(await card.share(BLOB, '茶園相褒-採茶阿哥.png', Object.assign({ navigator: nav.navigator }, page)), 'downloaded', label);
-    assert.deepEqual(page.log.clicked, [{ href: 'blob:fake/1', download: '茶園相褒-採茶阿哥.png' }], label);
+    assert.equal(await card.share(BLOB, '茶園相褒-採茶阿兄.png', Object.assign({ navigator: nav.navigator }, page)), 'downloaded', label);
+    assert.deepEqual(page.log.clicked, [{ href: 'blob:fake/1', download: '茶園相褒-採茶阿兄.png' }], label);
     assert.deepEqual(page.log.created, [BLOB], label);
   }
   // 沒有 File（很舊的瀏覽器）：也是下載

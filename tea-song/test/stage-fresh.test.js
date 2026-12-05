@@ -83,19 +83,19 @@ test('新採的詞：這一首沒有時間（舊的紀錄）就沒有「更早�
   assert.deepEqual(freshWords({ at: 300 }, [], null), []);
 });
 
-test('歌紙：只有最新的一泡算新採的詞；蜜桃粉只給 .fresh（不分阿哥阿妹）；「新採的詞」和「來自觀眾」撞在一起時挪開或藏起來', () => {
+test('歌紙：只有最新的一泡算新採的詞；蜜桃粉只給 .fresh（不分阿兄姑娘）；「新採的詞」和「來自觀眾」撞在一起時挪開或藏起來', () => {
   const css = STAGE.slice(STAGE.indexOf('<style>'), STAGE.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /\.song:not\(\.carry\) \.aud\.fresh::before \{ background: var\(--peach\); \}/);
   assert.match(css, /\.meta \.swatch\.fresh \{ background: var\(--peach\); \}/);
   assert.match(css, /\.aud-tag\.clash \{ visibility: hidden; \}/);
-  // 歌紙上的觀眾詞不看送詞的人選了阿哥還是阿妹（沒有 role、side 之類的欄位，也沒有別的顏色）
+  // 歌紙上的觀眾詞不看送詞的人選了阿兄還是姑娘（沒有 role、side 之類的欄位，也沒有別的顏色）
   const fn = (name) => {
     const a = STAGE.indexOf('function ' + name + '(');
     assert.ok(a > 0, name);
     return STAGE.slice(a, STAGE.indexOf('\n  }\n', a));
   };
   const render = fn('renderSong');
-  assert.ok(!/role|side|阿哥|阿妹|gender/i.test(render), '歌紙不分阿哥阿妹');
+  assert.ok(!/role|side|阿兄|姑娘|gender/i.test(render), '歌紙不分阿兄姑娘');
   assert.ok(!/\.aud[^{]*\{[^}]*var\(--(?:rose|ochre|tea)\)/.test(css), '觀眾詞只有綠、蜜桃粉兩種');
   assert.match(render, /const fresh = latest \? freshWords\(c, knownSongs\(\), view\.words, FRESH_MAX, shownWords\) : \[\];/);
   // 只從歌詞裡標得出來的詞挑（每一句用 marksFor 找一次）

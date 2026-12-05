@@ -456,6 +456,18 @@ test('add：待寫只給到 30 − 5 筆（留 5 個空位給觀眾，不把排�
   });
 });
 
+test('add：華語詞換成台語詞（覺得 → 感覺，added 帶 typed）；換完還有華語詞的（我們的茶）退回，原因說出是哪個詞、台語怎麼說', async () => {
+  const c = clock();
+  const store = createMemoryStore({ now: c.now });
+  await withServer(routes(store, c), async (base) => {
+    const r = await post(base + '/api/admin', { action: 'add', words: '覺得 我們的茶 朋友們 茶' });
+    assert.equal(r.status, 200);
+    const body = await r.json();
+    assert.deepEqual(body.added.map((w) => [w.han, w.typed]), [['感覺', '覺得'], ['朋友', '朋友們'], ['茶', undefined]]);
+    assert.deepEqual(body.rejected, [{ text: '我們的茶', problem: 'mandarin', word: '我們', tw: '阮、咱', reason: '裡面有華語詞「我們」，台語說「阮、咱」' }]);
+  });
+});
+
 /* ------------------------------------------------------------------ */
 /* 拿掉、撤下                                                           */
 /* ------------------------------------------------------------------ */

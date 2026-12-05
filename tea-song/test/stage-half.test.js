@@ -531,6 +531,50 @@ test('左邊的影片：自己停下來時照 SV.pauseAction 決定（Chrome 不
   assert.match(fnBody('filmUse'), /v\.src = url;\s*if \(old\) URL\.revokeObjectURL\(old\);/);
 });
 
+// 2026-12-05 使用者：「會有播一播聲音被卡掉的問題，修復下，像現在就沒有聲音」
+test('左邊的影片：看門狗——每 SV.STATUS_MS 照 SV.watchAction 救一下（停著就放、卡住跳一下或重新載入、聲音改回來）；出錯時隔一分鐘以上可以再重試', () => {
+  assert.match(STAGE, /setInterval\(\(\) => \{ filmBlack\(\); filmWatch\(\); filmStatus\(\); \}, SV\.STATUS_MS\);/);
+  const watch = fnBody('filmWatch');
+  assert.match(watch, /^function filmWatch\(\) \{\s*if \(!film\) return;\s*try \{/, '出事不拖垮投影幕');
+  assert.match(watch, /SV\.watchAction\(\{/);
+  assert.match(watch, /webkitAudioDecodedByteCount/);
+  assert.match(watch, /act === 'play'\) \{\s*filmPlay\(\);/);
+  assert.match(watch, /v\.currentTime = t;/, '原地跳一下');
+  assert.match(watch, /act === 'reload'\) \{\s*filmReload\(t\);/);
+  assert.match(watch, /act === 'unblock'\) \{[\s\S]*?film\.blocked = false;\s*v\.muted = film\.snd\.muted;/);
+  assert.match(watch, /act === 'sound'\) \{[\s\S]*?v\.volume = film\.snd\.volume;\s*v\.muted = film\.snd\.muted;/);
+  // 聲音的資料只看解出過聲音的影片（沒有聲軌的不會每分鐘被跳一下）
+  assert.match(watch, /if \(aud > 0\) film\.hasAudio = true;/);
+  assert.match(watch, /hasAudio: film\.hasAudio && !\(film\.audEndT != null && t >= film\.audEndT\),/);
+  assert.match(fnBody('filmUse'), /played: false, hasAudio: false, audNudgeT: null, audEndT: null \}\);/);
+  // 聲軌比畫面早結束（片尾沒有聲音）：跳過一下聲音還是沒進來，就記下聲軌在哪裡結束，之後每一圈都不再為了聲音跳（不會每一圈片尾頓一下）
+  assert.match(watch, /else Object\.assign\(film, \{ audNudgedAt: now, audNudgeT: t, audNudgeAud: aud \}\);/);
+  assert.match(watch, /if \(film\.audNudgeT != null && advancing && t > film\.audNudgeT \+ 3\) \{\s*if \(aud === film\.audNudgeAud\) film\.audEndT = Math\.min\(/);
+  // 出錯：照 SV.retryIn（以前只試一次、馬上又錯就整場全黑）；重新載入共用 filmReload，從壞掉的地方接著放
+  const err = fnBody('filmError');
+  assert.match(err, /const wait = SV\.retryIn\(now, film\.retryAt, film\.played\);/);
+  assert.match(err, /if \(wait === 0\) \{[^\n]*\n\s*film\.retryAt = now;/);
+  assert.match(err, /if \(wait > 0\) \{\s*film\.retryTimer = setTimeout\(\(\) => \{\s*if \(film\.url !== url \|\| !film\.error\) return;\s*film\.retryAt = Date\.now\(\);\s*film\.error = null;\s*filmReload\(t\);\s*\}, wait\);/, '放出來過的：隔一陣子再試');
+  assert.equal((err.match(/filmReload\(t\)/g) || []).length, 2);
+  assert.match(STAGE, /v\.addEventListener\('playing', \(\) => \{ film\.played = true; \}\);/);
+  assert.match(fnBody('filmUse'), /clearTimeout\(film\.retryTimer\);/, '換影片：舊的重試不再跑');
+  assert.match(fnBody('filmClear'), /clearTimeout\(film\.retryTimer\);/);
+  assert.ok(!/retried/.test(STAGE.slice(STAGE.indexOf('// ---------- 左邊的影片（'))), '不再只試一次');
+  const reload = fnBody('filmReload');
+  assert.match(reload, /v\.addEventListener\('loadedmetadata', \(\) => \{\s*if \(film\.url !== url\) return;\s*film\.loading = false;\s*try \{ v\.currentTime = t; \}/);
+  assert.match(reload, /v\.src = url;/);
+  assert.match(reload, /filmAspect\(v\.videoWidth, v\.videoHeight\);\s*film\.box\.classList\.add\('on'\);\s*filmSync\(\);/, '出錯回到全黑的，讀好了再亮出來');
+  // 全黑那一次重新載入 20 秒還讀不好：看門狗看不到（沒有 'on'），記成出錯、隔 SV.RETRY_GAP_MS 再試（不會一直黑著、後台也看得到）
+  assert.match(reload, /if \(!film\.box\.classList\.contains\('on'\)\) \{\s*film\.error = 'decode';\s*clearTimeout\(film\.retryTimer\);\s*film\.retryTimer = setTimeout\(\(\) => \{\s*if \(film\.url !== url \|\| film\.error !== 'decode'\) return;\s*film\.retryAt = Date\.now\(\);\s*film\.error = null;\s*filmReload\(t\);\s*\}, SV\.RETRY_GAP_MS\);/);
+  assert.match(fnBody('filmUse'), /retryAt: 0, nudged: false,/);
+  // 開始不了（'play'）之後再試成功：錯誤收掉
+  assert.equal((fnBody('filmPlay').match(/if \(film\.error === 'play'\) film\.error = null;/g) || []).length, 2);
+  // 開聲音的紙條：大、不透明（工作人員在投影幕前一眼看得到）
+  const tip = STAGE.match(/\.film-tip \{ position: absolute;[^}]*\}/)[0];
+  assert.ok(!/opacity/.test(tip), tip);
+  assert.match(tip, /font-size: clamp\(16px, 3\.4vh, 44px\);/);
+});
+
 /* ---------- 歌紙分上下（大字的歌、小字的註解）、左邊留給毛筆字和葉子的位置 ---------- */
 
 test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，不畫分隔線；註解和歌一樣寬、左邊對齊；一般版面不變', () => {

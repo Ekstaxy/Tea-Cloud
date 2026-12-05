@@ -154,10 +154,17 @@ test('statusText：後台「投影幕：」那一行（沒看到投影幕、被�
   assert.equal(none.kind, 'idle');
   assert.match(none.text, /沒看到/);
   const st = (o) => Object.assign({ state: 'sound', volume: 0.8, muted: false, t: 83, at: 1000, video: { duration: 284 }, stored: true }, o);
+  // 2026-12-05：沒有聲音要紅字、放最前面說到投影幕上按一下；後台按「開聲音」不算；說怎麼不用每次按（--autoplay-policy）
   const blocked = SV.statusText(st({ state: 'blocked' }), 1000, 1);
-  assert.equal(blocked.kind, 'warn');
+  assert.equal(blocked.kind, 'err');
+  assert.match(blocked.text, /^沒有聲音！請到投影幕畫面上按一下/);
   assert.match(blocked.text, /按任一鍵/);
   assert.match(blocked.text, /F/);
+  assert.match(blocked.text, /「開聲音」不算/);
+  assert.match(blocked.text, /--autoplay-policy=no-user-gesture-required/);
+  // 最上面狀態列的一句：只有要人處理時才有
+  assert.equal(blocked.alert, '投影幕沒有聲音：請在投影幕畫面上按一下');
+  assert.equal(none.alert, '');
   const sound = SV.statusText(st(), 1000, 1);
   assert.equal(sound.kind, 'ok');
   assert.equal(sound.text, '正在放，有聲音（音量 80%）。');
@@ -168,10 +175,12 @@ test('statusText：後台「投影幕：」那一行（沒看到投影幕、被�
   const paused = SV.statusText(st({ state: 'paused' }), 1000, 1);
   assert.equal(paused.kind, 'warn');
   assert.match(paused.text, /停住了/);
+  assert.match(paused.alert, /停住了/);
   // 這個瀏覽器存不了（無痕視窗）、也沒有影片：不是「放不出影片」，左邊本來就是全黑
   const nostore = SV.statusText(st({ state: 'error', error: 'store', video: null }), 1000, 1);
   assert.equal(nostore.kind, 'warn');
   assert.ok(!/放不出/.test(nostore.text) && /全黑/.test(nostore.text), nostore.text);
+  assert.equal(nostore.alert, '', '沒有影片：不用在狀態列吵');
   assert.equal(SV.statusText(st({ state: 'error', error: 'store' }), 1000, 1).kind, 'err', '有影片卻存不了：照樣是錯');
   // 兩個投影幕視窗：說都會出聲音、要關掉多的
   const two = SV.statusText(st(), 1000, 2);
@@ -186,12 +195,14 @@ test('statusText：後台「投影幕：」那一行（沒看到投影幕、被�
   const err = SV.statusText(st({ state: 'error', error: 'codec' }), 1000, 1);
   assert.equal(err.kind, 'err');
   assert.match(err.text, /MP4/);
+  assert.match(err.alert, /放不出來/);
+  for (const s of ['sound', 'muted', 'off', 'full', 'loading', 'saving']) assert.equal(SV.statusText(st({ state: s }), 1000, 1).alert, '', s);
   assert.match(SV.statusText(st({ stored: false }), 1000, 1).text, /沒存進瀏覽器/);
   assert.match(SV.statusText(st(), 1000, 2).text, /2 個投影幕視窗/);
   for (const s of SV.STATES) {
-    const t = SV.statusText(st({ state: s, error: 'codec' }), 1000, 3).text;
-    assert.ok(t.length > 0, s);
-    assert.ok(!/\bAI\b|阿山/.test(t), s);
+    const r = SV.statusText(st({ state: s, error: 'codec' }), 1000, 3);
+    assert.ok(r.text.length > 0, s);
+    assert.ok(!/\bAI\b|阿山/.test(r.text + r.alert), s);
   }
   assert.ok(!/\bAI\b|阿山/.test(none.text));
 });
@@ -281,6 +292,81 @@ test('pauseAction：影片自己停了——本來就要停、看不到時不管
   assert.equal(SV.pauseAction({ ...base, wantPause: true }), 'ignore', '換影片、換版面中');
   assert.equal(SV.pauseAction({ ...base, hasSrc: false }), 'ignore');
   assert.equal(SV.pauseAction({ ...base, hidden: true, unlocked: false }), 'ignore', '這一頁看不到（回來再放）');
+});
+
+// 2026-12-05 使用者：「會有播一播聲音被卡掉的問題，修復下，像現在就沒有聲音」
+test('watchAction：看門狗——不該放時不管；停著就放、時間不動先跳一下再重新載入、聲音資料不進來跳一下、靜音音量改回工作人員要的', () => {
+  const base = {
+    half: true, hasSrc: true, wantPause: false, hidden: false, loading: false, error: null, paused: false,
+    stuckMs: 0, nudged: false, audioMs: 0, sinceAudioNudge: Infinity, hasAudio: true,
+    muted: false, wantMuted: false, volume: 1, wantVolume: 1, blocked: false, unlocked: true,
+  };
+  assert.equal(SV.watchAction(base), 'none', '好好的在放');
+  // 不該放的時候：什麼都不做（全螢幕版面停著、換影片、讀影片、看不到、壞掉的檔案）
+  for (const k of [{ half: false }, { hasSrc: false }, { wantPause: true }, { hidden: true }, { loading: true }, { error: 'codec' }, { error: 'decode' }]) {
+    assert.equal(SV.watchAction({ ...base, ...k, paused: true, stuckMs: 60000 }), 'none', JSON.stringify(k));
+  }
+  // 停著：再放（pauseAction 十秒五次的上限以後也一樣）；開始不了（'play'）也再試
+  assert.equal(SV.watchAction({ ...base, paused: true }), 'play');
+  assert.equal(SV.watchAction({ ...base, paused: true, error: 'play' }), 'play');
+  assert.equal(SV.watchAction({ ...base, paused: true, blocked: true, muted: true, unlocked: false }), 'play', '被擋著也照樣（靜音）放');
+  // 時間不動：先原地跳一下，跳了還不動（兩倍久）才重新載入
+  assert.equal(SV.watchAction({ ...base, stuckMs: SV.STUCK_MS - 1 }), 'none');
+  assert.equal(SV.watchAction({ ...base, stuckMs: SV.STUCK_MS }), 'nudge');
+  assert.equal(SV.watchAction({ ...base, stuckMs: SV.STUCK_MS + 2000, nudged: true }), 'none', '剛跳過，等等看');
+  assert.equal(SV.watchAction({ ...base, stuckMs: 2 * SV.STUCK_MS, nudged: true }), 'reload');
+  // Chrome 擋著聲音，但這一頁其實有人按過 → 開聲音；沒人按過 → 不動（亂開聲音 Chrome 會把影片停下來）
+  assert.equal(SV.watchAction({ ...base, blocked: true, muted: true, unlocked: true }), 'unblock');
+  assert.equal(SV.watchAction({ ...base, blocked: true, muted: true, unlocked: false }), 'none');
+  // 沒被擋，靜音、音量卻不是工作人員要的 → 改回來；工作人員要靜音的就是靜音
+  assert.equal(SV.watchAction({ ...base, muted: true }), 'sound');
+  assert.equal(SV.watchAction({ ...base, muted: true, wantMuted: true }), 'none');
+  assert.equal(SV.watchAction({ ...base, wantMuted: true }), 'sound');
+  assert.equal(SV.watchAction({ ...base, volume: 0.4, wantVolume: 0.8 }), 'sound');
+  assert.equal(SV.watchAction({ ...base, volume: 0.8000001, wantVolume: 0.8 }), 'none', '小數誤差不算');
+  // 有聲音、畫面在走，聲音的資料卻不進來 → 跳一下（一分鐘最多一次）；靜音、音量 0 時不看
+  assert.equal(SV.watchAction({ ...base, audioMs: SV.STUCK_MS - 1 }), 'none');
+  assert.equal(SV.watchAction({ ...base, audioMs: SV.STUCK_MS }), 'audio');
+  assert.equal(SV.watchAction({ ...base, audioMs: SV.STUCK_MS, sinceAudioNudge: SV.AUDIO_NUDGE_GAP_MS - 1 }), 'none');
+  assert.equal(SV.watchAction({ ...base, audioMs: SV.STUCK_MS, sinceAudioNudge: SV.AUDIO_NUDGE_GAP_MS }), 'audio');
+  assert.equal(SV.watchAction({ ...base, audioMs: 99999, muted: true, wantMuted: true }), 'none');
+  assert.equal(SV.watchAction({ ...base, audioMs: 99999, volume: 0, wantVolume: 0 }), 'none');
+  assert.equal(SV.watchAction({ ...base, audioMs: 99999, blocked: true, muted: true, unlocked: false }), 'none');
+  // 沒有聲軌的影片（從來沒解出過聲音）：聲音的資料本來就一直是 0，不跳（不然整場每分鐘畫面頓一下）
+  assert.equal(SV.watchAction({ ...base, audioMs: 99999, hasAudio: false }), 'none');
+  assert.equal(SV.watchAction({ ...base, audioMs: 99999, hasAudio: undefined }), 'none');
+  assert.equal(SV.watchAction({ ...base, hasAudio: false, stuckMs: SV.STUCK_MS }), 'nudge', '畫面卡住照樣救');
+  // 先後：停著先放；卡住先救畫面，再管聲音
+  assert.equal(SV.watchAction({ ...base, paused: true, muted: true, audioMs: 99999 }), 'play');
+  assert.equal(SV.watchAction({ ...base, stuckMs: SV.STUCK_MS, muted: true }), 'nudge');
+  assert.ok(SV.STUCK_MS >= 2 * SV.STATUS_MS, '至少看過兩次才算卡住');
+});
+
+test('retryOk：出錯時重新載入——沒試過、或上次試是 RETRY_GAP_MS 以前才再試（以前只試一次，之後再出錯就整場全黑）', () => {
+  assert.equal(SV.retryOk(1000, 0), true);
+  assert.equal(SV.retryOk(1000, null), true);
+  assert.equal(SV.retryOk(100000, 100000 - SV.RETRY_GAP_MS + 1), false, '剛試過又錯：照實說放不出來');
+  assert.equal(SV.retryOk(100000, 100000 - SV.RETRY_GAP_MS), true);
+  assert.ok(SV.RETRY_GAP_MS >= 30000);
+});
+
+test('retryIn：出錯後多久再重新載入——馬上（0）；剛試過又錯：放出來過的等到上次重試 RETRY_GAP_MS 以後，從來沒放出來過的不再試（-1）', () => {
+  assert.equal(SV.retryIn(1000, 0, false), 0, '第一次錯：馬上（不管放出來過沒有）');
+  assert.equal(SV.retryIn(1000, 0, true), 0);
+  assert.equal(SV.retryIn(100000, 100000 - SV.RETRY_GAP_MS, true), 0);
+  // 重新載入三秒後馬上又錯（例如 GPU 還在重開）：以前就整場全黑到有人重新整理
+  assert.equal(SV.retryIn(100000, 100000 - 3000, true), SV.RETRY_GAP_MS - 3000);
+  assert.equal(SV.retryIn(100000, 100000 - SV.RETRY_GAP_MS + 1, true), 1);
+  assert.equal(SV.retryIn(100000, 100000 - 3000, false), -1, '檔案本身不行：照實說放不出來');
+  // 一直錯：每 RETRY_GAP_MS 最多試一次，不會連續重新載入
+  let at = 0, now = 5000, tries = 0;
+  for (let i = 0; i < 50; i++) {
+    const w = SV.retryIn(now, at, true);
+    assert.ok(w >= 0);
+    now += w; at = now; tries++;
+    now += 3000;   // 重新載入三秒後又錯
+  }
+  assert.ok(now - 5000 >= (tries - 1) * SV.RETRY_GAP_MS, '平均一分鐘最多一次');
 });
 
 test('errorText：每一種錯誤都有一句話；空間不夠時說差多少', () => {

@@ -101,7 +101,7 @@
     {
       id: 'love_role',
       prompt: '走進茶園，你想當採茶的誰？',
-      chips: [chip('採茶阿妹', { voice: '女聲', job: '茶農', types: ['愛情'] }), chip('採茶阿哥', { voice: '男聲', job: '茶農', types: ['愛情'] })]
+      chips: [chip('採茶姑娘', { voice: '女聲', job: '茶農', types: ['愛情'] }), chip('採茶阿兄', { voice: '男聲', job: '茶農', types: ['愛情'] })]
     },
     {
       id: 'love_feel',
@@ -142,7 +142,7 @@
     short: { label: '精簡', ids: ['mood', 'identity', 'wish', 'gift', 'gender'] },
     standard: { label: '標準', ids: ['self', 'mood', 'identity', 'environment', 'wish', 'share', 'gift', 'age', 'gender'] },
     full: { label: '完整', ids: QUESTIONS.filter(function (q) { return q.id.indexOf('love_') !== 0; }).map(function (q) { return q.id; }) },
-    // 談情版（手機 ?v=love）：先選採茶阿哥或阿妹，再問三題心上人
+    // 談情版（手機 ?v=love）：先選採茶阿兄或姑娘，再問三題心上人
     love: { label: '談情', ids: ['love_role', 'love_feel', 'love_place', 'love_say'] }
   };
   const DEFAULT_SET = 'standard';
