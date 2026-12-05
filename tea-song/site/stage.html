@@ -107,6 +107,8 @@ h1, h2, p { margin: 0; }
 /* ---------- 左邊的影片：只在只放右半邊、選了影片時出現（規則在「只放右半邊」那一段）；平常、示範模式都不顯示 ---------- */
 .film { display: none; }
 .film video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* 兩支輪流（影片 1、影片 2 各一個 <video>）：只看得到正在放的那一個（.cur）；另一個停在開頭等著，畫面已經解好，換過去不會先黑一下 */
+.film video:not(.cur) { visibility: hidden; }
 /* 給工作人員的小紙條（「按一下……開聲音」、「存影片 37%」）：最深色的剪紙底、米白字，平的 */
 .film-tip, .film-note {
   margin: 0; padding: 0.35em 1em; border-radius: 999px; background: var(--ground-dark); color: var(--paper);
@@ -581,6 +583,8 @@ html.half .mark { width: min(6.2vh, calc(var(--rw) * 0.066)); height: min(6.2vh,
 html.half .head h1 { font-size: clamp(1.2rem, min(3.9vh, calc(var(--rw) * 0.042)), 5.6rem); letter-spacing: 0.1em; }
 html.half .head-art { width: min(9vh, calc(var(--rw) * 0.09)); height: min(5.2vh, calc(var(--rw) * 0.052)); }
 html.half .song-area { margin: 2.6vh calc(var(--rw) * 0.035); align-content: stretch; }
+/* 歌靠歌區左邊時，往左歪的第幾泡圖釘會被切掉一兩 px：剪的邊往外放一點點（fitSong 保證整首放得進歌區，這點邊不會露出被擠出去的字） */
+@supports (overflow-clip-margin: 1px) { html.half .song-area { overflow: clip; overflow-clip-margin: 6px; } }
 /* 歌紙分上下兩區，不畫線、不另外墊紙，只靠字的大小分：上面是大字的歌（字比全螢幕時大一點）和緊接著的翻譯（2026-12-04 起），
    下面貼著紙的下緣是小字的參考、觀眾的詞。整首歌的區塊在紙上置中、和最長的那句一樣寬，裡面全部靠左；小字區（contain: inline-size，不會把區塊撐寬）
    和歌一樣寬，左邊對齊歌的左邊。還沒有歌的時候沒有 .poem，照樣置中 */
@@ -591,6 +595,10 @@ html.half .song.poem {
   width: fit-content; max-width: 100%; min-height: 100%; margin-inline: auto; box-sizing: border-box;
   align-self: start;   /* 不被拉成歌區的高度：歌太長時量得到真的高度（fitSong 才會縮），放得下時 min-height 撐到紙的下緣 */
 }
+/* 2026-12-06 使用者：「確認主畫面的右邊註釋完全呈現，然後底下用到什麼字不要被截掉」——小字區和歌一樣寬時，歌一縮小那一欄就跟著變窄
+   （翻譯、參考的字級有下限，行數反而變多），720p、768p 怎麼縮都放不下，最下面的觀眾的詞被歌區切掉。照原本的排法放不下時 fitSong（fitHalf）
+   加 .wide：歌照樣在紙上置中（--song-pad 是歌左右各留的空，JS 量），小字區從歌的左邊一直放到歌區的右緣 */
+html.half .song.poem.wide { width: calc(100% - var(--song-pad, 0px)); max-width: none; margin-inline: var(--song-pad, 0px) 0; }
 html.half .song.poem .lines { justify-items: start; }
 html.half .song.poem .cells { justify-content: flex-start; }
 html.half .song.poem .brews { justify-content: flex-start; }
@@ -602,12 +610,27 @@ html.half .song.poem .notes {
   align-self: stretch; contain: inline-size;
 }
 /* 翻譯的字級：基本是 max(21px, --han × 0.34)；歌紙下面還有空時 fitSong（growTranslation）再把 --tr 放大（最多 1.6 倍，
-   和參考那一行之間至少留一個翻譯字高），空白不會整塊留在翻譯和參考之間。先排 4 行（歌的字優先，fitSong 不會為了長翻譯把歌縮小），下面還有空時多放幾行（--tr-lines） */
+   和參考那一行之間至少留一個翻譯字高），空白不會整塊留在翻譯和參考之間。
+   2026-12-06 起整段翻譯都排出來（不再先截成 4 行）：fitSong 量的是整段翻譯；歌縮到最小（歌的字只比翻譯大一點）、.tight 也放不下（一兩百字的翻譯）才少放幾行、
+   後面「…」（--tr-lines），參考和觀眾的詞那幾行一定看得到 */
 html.half .song.poem .translation {
   margin-top: 0; text-align: left; max-width: none; text-wrap: pretty;
-  font-size: calc(max(21px, calc(var(--han) * 0.34)) * var(--tr, 1)); line-height: 1.6; -webkit-line-clamp: var(--tr-lines, 4); color: var(--ink);
+  font-size: calc(max(var(--tr-min, 21px), calc(var(--han) * 0.34)) * var(--tr, 1)); line-height: 1.6; -webkit-line-clamp: var(--tr-lines, none); color: var(--ink);
 }
-html.half .song.poem .meta { margin-top: auto; justify-content: flex-start; font-size: max(15px, calc(var(--han) * 0.22)); gap: 0.2em 1.2em; }
+html.half .song.poem .meta { margin-top: auto; justify-content: flex-start; font-size: max(var(--meta-min, 15px), calc(var(--han) * 0.22)); gap: 0.2em 1.2em; }
+/* 歌縮到翻譯下限（21px）再大 1px 還放不下時（720p 遇上 14 個觀眾詞、五六十個字的翻譯）：翻譯、參考的字級下限降一點，先試這個，翻譯才少放幾行；
+   台羅的下限也從 10px 降到 8px（放得下的歌台羅照樣 10px；比一格寬的由 squeezeTailo 壓窄，不會疊在一起） */
+html.half .song.poem.tight { --tr-min: 18px; --meta-min: 13px; }
+html.half .song.poem.tight .cell .tl, html.half .song.poem.tight .tl-line { font-size: max(8px, calc(var(--han) * 0.25)); }
+/* 最後一步（一兩百字的翻譯，翻譯只剩一行還放不下）：翻譯、參考跟著歌縮，歌照樣是紙上最大的字 */
+html.half .song.poem.tiny { --tr-min: min(18px, calc(var(--han) * 0.9)); --meta-min: min(13px, calc(var(--han) * 0.7)); }
+/* 比一格寬的台羅要以格子為中心往兩邊超出（squeezeTailo 照這個算）：格子的欄寬固定成格子的寬，不然欄跟著台羅變寬、台羅整個往右超出 */
+html.half .cell { grid-template-columns: minmax(0, 1fr); }
+/* 歌縮得很小時，第一句的「新採的詞」「來自觀眾」（最小 14px）會碰到上面的第幾泡圖釘：歌名和第一句之間至少 26px */
+html.half .song-head { margin-bottom: max(26px, calc(var(--han) * 0.4)); }
+/* 「來自觀眾」「新採的詞」比一個字寬：行首的詞靠左、行尾的詞靠右，不伸出歌區被剪掉（同窄螢幕的規則） */
+html.half .cells > .aud:first-child .aud-tag { left: 0; --tag-x: 0px; }
+html.half .cells > .aud:last-child .aud-tag { left: auto; right: 0; --tag-x: 0px; }
 /* 有新採的詞時，參考、新採的詞、來自觀眾的詞各一行（不會變成「參考＋新採的詞」一行、「來自觀眾的詞」另一行） */
 html.half .song.poem .meta .used.fresh { flex-basis: 100%; }
 /* 右邊窄（黑色區塊 60% 以上）時，空的時候的大標題只在逗號後面換行，不會斷成「剛開／始泡」 */
@@ -747,6 +770,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
 
 <div class="film" id="film" aria-hidden="true">
   <video id="film-video" loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <video id="film-video-2" loop playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
   <p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音</p>
 </div>
 <div class="brush" id="brush" aria-hidden="true"></div>
@@ -1801,49 +1825,136 @@ html.half .qrcard.bare .qr-cap { display: none; }
   }
 
   // 投影版面的歌區高度是固定的，歌太高就把 --han 等比例縮小（有些字級有下限，所以多量幾次）。
-  // 窄螢幕時歌區跟著內容長高，量起來一定放得下，這裡就不會動。
+  // 窄螢幕時歌區跟著內容長高，量起來一定放得下，這裡就不會動。只放右半邊、有歌的時候改用 fitHalf（保證整首放得進歌區）
   function fitSong() {
     const box = $('#song'), area = box.parentElement;
-    box.style.removeProperty('--fit');
-    box.style.removeProperty('--tr');
-    box.style.removeProperty('--tr-lines');
-    let fit = 1;
-    for (let k = 0; k < 4; k++) {
-      const room = area.clientHeight, need = box.offsetHeight;
-      if (!room || need <= room) break;
-      fit = Math.max(0.6, fit * (room / need) * 0.99);
-      box.style.setProperty('--fit', fit.toFixed(3));
+    for (const p of ['--fit', '--tr', '--tr-lines', '--song-pad']) box.style.removeProperty(p);
+    box.classList.remove('wide', 'tight', 'tiny');
+    if (HALF.on && box.classList.contains('poem')) {
+      fitHalf(box, area);
+      squeezeTailo(box);
+    } else {
+      let fit = 1;
+      for (let k = 0; k < 4; k++) {
+        const room = area.clientHeight, need = box.offsetHeight;
+        if (!room || need <= room) break;
+        fit = Math.max(0.6, fit * (room / need) * 0.99);
+        box.style.setProperty('--fit', fit.toFixed(3));
+      }
     }
-    if (HALF.on) fitSongWidth(fit);
     if (HALF.on) growTranslation();
     tagsFit();
   }
+  // 只放右半邊：整首（歌名、歌、整段翻譯、參考、新採的詞、來自觀眾的詞）一定放得進歌區，寬也一樣（一句 8、9 個字可能比歌區寬）。
+  // 2026-12-06 使用者：「確認主畫面的右邊註釋完全呈現，然後底下用到什麼字不要被截掉」。原本比例算 4 次、最小 0.6 就停，
+  // 翻譯先截成 4 行：720p、768p（1080p 開 150 % 縮放也是 720p）最下面那一行觀眾的詞常被歌區切掉或整行看不到，長的翻譯後面是「…」。現在：
+  //   1. 照原本的排法（小字區和歌一樣寬）--fit 1 放得下就不動
+  //   2. 放不下：二分法找放得下的最大 --fit，原本的排法、小字區放寬到歌區右緣（.wide，見 CSS）各找一次；原本的排法縮得和放寬差不多
+  //      （NARROW_KEEP：九成以上）就用原本的排法（1080p 黑 30、50 % 縮一點就放得下，歌紙和以前一樣），差太多（720p、768p 這種矮的畫面）才放寬
+  //   3. 最小縮到歌的字比翻譯的下限（21px）大 HAN_OVER，不小於 FIT_MIN：歌永遠是紙上最大的字。還放不下：
+  //      翻譯、參考、台羅的字級下限降一點（.tight：18px、13px、8px），下限跟著降，再找一次
+  //   4. 還不行（一兩百字的翻譯）：翻譯少放幾行（--tr-lines，後面「…」），最少一行；
+  //      再不行翻譯、參考的下限跟著歌縮（.tiny，見 CSS），歌縮到 FIT_FLOOR
+  // 參考和觀眾的詞在最下面，只要整首的高不超過歌區就看得到；剪掉的只會是翻譯後面的幾行（第 4 步）。
+  // 歌區的大小變了（頁尾那行字變多行、換黑色寬度、視窗大小）：開右半邊時掛在歌區上的 ResizeObserver（fitWatch）再排一次
+  const FIT_MIN = 0.5, FIT_FLOOR = 0.3, HAN_OVER = 1, NARROW_KEEP = 0.9, TR_MIN_PX = 21;
+  function fitHalf(box, area) {
+    const tr = box.querySelector('.notes .translation');
+    const widest = () => Math.max(0, ...Array.from(box.querySelectorAll('.cells, .brews, .tl-line'), (n) => n.scrollWidth));
+    const roomH = songRoomH(area);
+    const fits = () => box.getBoundingClientRect().height <= roomH + 0.05 && widest() <= area.clientWidth + 0.5;
+    // 小字區放寬時歌照樣置中：量歌名、歌、第幾泡那幾排本來的寬，左右各留一樣的空
+    const pad = () => {
+      if (!box.classList.contains('wide')) return;
+      box.style.setProperty('--song-pad', '0px');
+      const w = Math.max(0, ...Array.from(box.querySelectorAll(':scope > .song-head, :scope > .lines, :scope > .brews'), (n) => n.offsetWidth));
+      box.style.setProperty('--song-pad', Math.max(0, Math.floor((area.clientWidth - w) / 2)) + 'px');
+    };
+    const setFit = (f) => {
+      box.style.setProperty('--fit', f.toFixed(3));
+      pad();
+    };
+    if (!area.clientHeight || fits()) return;
+    // --fit 1 時歌的字多大（--han）；歌的字至少比翻譯的下限大 HAN_OVER
+    const hanEl = box.querySelector('.cell .han');
+    const han1 = hanEl ? parseFloat(getComputedStyle(hanEl).fontSize) || 0 : 0;
+    // 翻譯的字級下限：CSS 的 --tr-min（.tight 時 18px；沒設是 var() 的預設 TR_MIN_PX）
+    const trMin = () => parseFloat(getComputedStyle(box).getPropertyValue('--tr-min')) || TR_MIN_PX;
+    const lowest = () => Math.min(1, Math.max(FIT_MIN, han1 ? (trMin() + HAN_OVER) / han1 : FIT_MIN));
+    // 二分法：lo–hi 之間放得下的最大 --fit（設好了才回），都放不下回 0（停在 lo）
+    const search = (lo, hi) => {
+      setFit(hi);
+      if (fits()) return hi;
+      setFit(lo);
+      if (!fits()) return 0;
+      for (let k = 0; k < 10; k++) {
+        const mid = (lo + hi) / 2;
+        setFit(mid);
+        if (fits()) lo = mid;
+        else hi = mid;
+      }
+      setFit(lo);
+      return lo;
+    };
+    const lo = lowest();
+    const narrow = search(lo, 1);
+    if (narrow >= NARROW_KEEP) return;
+    box.classList.add('wide');
+    const wide = search(lo, 1);
+    if (narrow && narrow >= wide * NARROW_KEEP) {
+      box.classList.remove('wide');
+      box.style.removeProperty('--song-pad');
+      setFit(narrow);
+      return;
+    }
+    if (wide) return;
+    // 翻譯、參考、台羅的字級下限降一點，整段翻譯照樣排得下就好（720p 遇上 14 個觀眾詞、五六十個字的翻譯）
+    box.classList.add('tight');
+    const loT = lowest();
+    if (search(loT, 1)) return;
+    // 翻譯少放幾行（停在 loT）：從現在排出來的行數往下減
+    if (tr) {
+      const lh = parseFloat(getComputedStyle(tr).lineHeight) || 1;
+      for (let n = Math.round(tr.scrollHeight / lh) - 1; n >= 1; n--) {
+        box.style.setProperty('--tr-lines', String(n));
+        if (fits()) return;
+      }
+    }
+    box.classList.add('tiny');
+    if (!search(FIT_FLOOR, 1)) setFit(FIT_FLOOR);
+  }
+  // 歌區裡放得下的高（量小數：offsetHeight、clientHeight 都四捨五入，會漏掉半 px 以內的超出；歌區只會 translateY，不會縮放）
+  function songRoomH(area) {
+    const cs = getComputedStyle(area);
+    return area.getBoundingClientRect().height - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  }
+  // 只放右半邊：歌縮得很小時，台羅（最小 8px）比一格寬（「tshiùnn」這種長音節），隔壁的台羅會疊在一起：
+  // 那個台羅橫向壓窄到放得進一格加上格子的間隔（用 scale，不和浮現動畫的 transform 打架；不影響排版，量到的寬是原本的寬）
+  function squeezeTailo(box) {
+    const tls = Array.from(box.querySelectorAll('.cell .tl'));
+    for (const tl of tls) tl.style.removeProperty('scale');
+    const gap = parseFloat(getComputedStyle(box.querySelector('.cells') || box).columnGap) || 0;
+    for (const tl of tls) {
+      const w = tl.scrollWidth, room = tl.parentNode.offsetWidth + gap - 2;
+      if (w > room && room > 0) tl.style.scale = `${(room / w).toFixed(3)} 1`;
+    }
+  }
   // 只放右半邊：歌紙下面還有空的時候，翻譯的字放大一點（--tr，1–TR_MAX），和參考那一行之間至少留一個翻譯的字高，翻譯也不能被截掉。
   // 2026-12-04 使用者：「翻譯可以往上一點填補空白，字體稍微大一點 目前太小了」。量的是排版的位置（offsetTop），不受浮現動畫的位移影響
-  // 翻譯太長、4 行放不下（被截掉）時：下面還有空就多放幾行（--tr-lines，最多 TR_LINES_MAX），字不放大
-  const TR_MAX = 1.6, TR_LINES_MAX = 12, TR_SHRINK_PX = 4;
+  // 翻譯被 fitHalf 截掉幾行（放不下）時不放大
+  const TR_MAX = 1.6, TR_SHRINK_PX = 4;
   function growTranslation() {
     const box = $('#song'), area = box.parentElement;
     const tr = box.querySelector('.notes .translation');
     if (!tr || !area.clientHeight) return;
     const meta = box.querySelector('.notes .meta');   // 和翻譯是兄弟節點，offsetTop 量的是同一個基準
     const clamped = () => tr.scrollHeight > tr.clientHeight + 1;
-    const room = () => box.offsetHeight <= area.clientHeight + 1
+    const roomH = songRoomH(area);
+    const room = () => box.getBoundingClientRect().height <= roomH + 0.05
       && (!meta || meta.offsetTop - (tr.offsetTop + tr.offsetHeight) >= (parseFloat(getComputedStyle(tr).fontSize) || 0));
-    if (clamped()) {
-      for (let n = 5; n <= TR_LINES_MAX && clamped(); n++) {
-        box.style.setProperty('--tr-lines', String(n));
-        if (!room()) {
-          box.style.setProperty('--tr-lines', String(n - 1));
-          break;
-        }
-      }
-      return;
-    }
     const ok = () => !clamped() && room();
     if (!ok()) return;
-    // 放大時字變多行也可以（4 行放不下的放大一樣要看有沒有空，不看行數）
-    box.style.setProperty('--tr-lines', String(TR_LINES_MAX));
+    // 放大時字變多行也可以（要看的是整首放不放得下，不看行數）
     let lo = 1, hi = TR_MAX;
     for (let k = 0; k < 6; k++) {
       const mid = (lo + hi) / 2;
@@ -1854,20 +1965,13 @@ html.half .qrcard.bare .qr-cap { display: none; }
     // 2026-12-05 使用者：「把翻譯弄小一點點 可能幾個 px」：放到最大之後再小 TR_SHRINK_PX（不會小過基本字級）
     box.style.setProperty('--tr', '1');
     const base = parseFloat(getComputedStyle(tr).fontSize) || 0;
-    const fit = base ? Math.max(1, lo - TR_SHRINK_PX / base) : lo;
+    // 歌永遠是紙上最大的字：翻譯最大到比歌的字小 HAN_OVER
+    const hanEl = box.querySelector('.cell .han');
+    const han = hanEl ? parseFloat(getComputedStyle(hanEl).fontSize) || 0 : 0;
+    let fit = base ? Math.max(1, lo - TR_SHRINK_PX / base) : lo;
+    if (base && han) fit = Math.min(fit, (han - HAN_OVER) / base);
     if (fit > 1) box.style.setProperty('--tr', fit.toFixed(3));
     else box.style.removeProperty('--tr');
-  }
-  // 只放右半邊：歌區只有半個畫面寬，一句 8、9 個字可能比歌區寬：再照寬度等比例縮
-  function fitSongWidth(fit) {
-    const box = $('#song'), area = box.parentElement;
-    for (let k = 0; k < 4; k++) {
-      const room = area.clientWidth;
-      const need = Math.max(0, ...Array.from(box.querySelectorAll('.cells, .brews'), (n) => n.scrollWidth));
-      if (!room || need <= room) break;
-      fit = Math.max(0.45, fit * (room / need) * 0.99);
-      box.style.setProperty('--fit', fit.toFixed(3));
-    }
   }
 
   // 這一壺泡過幾泡：最多列最新的 10 泡，前面的用「…」帶過；上一壺的歌（carry）前面先寫「上一壺」
@@ -2266,7 +2370,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
   //   只換黑色區塊的寬度 → 直接換（歌照寬度重新縮放，茶壺的角落由 ResizeObserver 重新量）；
   //   全螢幕 ↔ 右半邊 → 茶壺回到角落、右半邊的狀態從頭來、紙條搬到該在的地方，目前這首在新的版面上重新浮現一次。
   //   不重新整理頁面：按 F 的全螢幕重新整理就掉了，要有人在投影機前按鍵才回得來
-  let halfTicker = 0, dockWatch = null;
+  let halfTicker = 0, dockWatch = null, fitWatch = null;
   function applyDisplay() {
     const d = pendingDisplay;
     if (!d) return;
@@ -2316,6 +2420,12 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (!dockWatch && typeof ResizeObserver === 'function') {
       dockWatch = new ResizeObserver(() => { if (HALF.on) computeDock(); });
       for (const n of [$('.pot-panel'), $('.foot'), $('#pot')]) dockWatch.observe(n);
+    }
+    // 歌區變大變小（頁尾連線那行字變多行把歌區擠矮、換黑色寬度、視窗大小）：整首重新排（fitHalf 把歌區排到剛好滿，不重排最下面那行觀眾的詞會被切）。
+    // 只放右半邊時歌區的高是格子給的（minmax(0, 1fr)），不跟著歌變，重排不會再觸發這裡
+    if (!fitWatch && typeof ResizeObserver === 'function') {
+      fitWatch = new ResizeObserver(() => { if (HALF.on) refit(); });
+      fitWatch.observe($('.song-area'));
     }
   }
 
@@ -2382,7 +2492,9 @@ html.half .qrcard.bare .qr-cap { display: none; }
 
   // ---------- 左邊的影片（js/stage-video.js 管存取；示範模式不放） ----------
   // 工作人員在後台（/admin）選的影片存在這台瀏覽器的 IndexedDB（不上傳）；投影幕上按 V、或把影片檔拖進來也可以選。
-  // 只有右半邊版面、選了影片時，在左邊黑色區塊的上面循環播放（靠頂、和黑色區塊一樣寬；2026-12-04 起放大 1.085 倍、左右裁掉一點，上下不裁，最高 75vh）；全螢幕版面時停著、藏起來，換回來接著放。
+  // 2026-12-06 起可以存兩支（影片 1、影片 2）：兩支輪流播 1 → 2 → 1…，只有一支就循環（見下面 filmSlotNew 上面的說明）。
+  // 按 V、拖檔案進來時存到空的位置；兩支都有就換掉沒在放的那一支（SV.pickSlot），左下的紙條說存到哪一支。
+  // 只有右半邊版面、選了影片時，在左邊黑色區塊的上面播放（靠頂、和黑色區塊一樣寬；2026-12-04 起放大 1.085 倍、左右裁掉一點，上下不裁，最高 75vh）；全螢幕版面時停著、藏起來，換回來接著放。
   // 沒選影片就是原本的全黑。換黑色寬度只改區塊大小，影片不會重頭放（filmSync 從不換 src）。
   // 聲音：Chrome 要有人在這個視窗上按過一下才給出聲。先試有聲音的；不給就靜音放，左邊下方貼一張小紙條給工作人員，
   // 按一下或按任一鍵（按 F 全螢幕也算）就有聲音。按過一次，這一頁之後換影片、換版面都不用再按；重新整理才要再按。
@@ -2398,32 +2510,44 @@ html.half .qrcard.bare .qr-cap { display: none; }
   const SV = window.XB && window.XB.stageVideo;
   const BLACK_LOCK = displayOptions(params, null).lock.black;   // 網址有 ?black：這台不跟著後台的預覽變
   let film = null;   // 示範模式、沒有 js/stage-video.js 時一直是 null（下面每個函式都先看它）
+  /**
+   * 兩支輪流（2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」）：
+   * 影片 1、影片 2 各有自己的 <video>（#film-video、#film-video-2），一直各放各的那一支；正在放的那個有 .cur（看得到），
+   * 另一個停在開頭、看不到（visibility: hidden，畫面已經解好）。兩支都放得出來時不循環（loop = false），
+   * 放完（ended）就把另一個 .cur 換過去、從頭放（filmEnded → filmShow），剛放完的那個回到開頭等下一輪；只有一支就照以前循環。
+   * 快放完的 1.5 秒前先把下一支跳到開頭一次（filmWarm：Chrome 會把停很久的影片的解碼器收掉，跳一下讓它先準備好）。
+   * film.video 永遠是正在放（或最後放）的那一個 <video>：看門狗、暫停、聲音、M 鍵都只看它；另一個的事件（pause、play…）不理，
+   * 只有 error 兩個都接（沒在放的那一支壞了，就先跳過它，照 SV.retryIn 的規則再試）。換過去時看門狗的計時、聲音的資料重新算（不會在換的時候誤判卡住）；
+   * 音量、靜音照 film.snd，Chrome 擋著聲音（film.blocked）就靜音放（有人按過的頁面換一個 <video> 也有聲音）。--film-ar 照正在放的那一支。
+   * 每個位置的狀態在 film.slots[1]、film.slots[2]（網址、資料、讀好了沒、錯誤、重試、有沒有聲軌…），film.cur 是正在放的位置（沒有 → null）。
+   */
+  function filmSlotNew(n, el) {
+    return {
+      n, el, url: '', meta: null, stored: false, loading: false, ready: false, error: null,
+      played: false, retryAt: 0, retryTimer: 0, lastT: 0, hasAudio: false, audEndT: null,
+    };
+  }
   function filmInit() {
     if (DEMO || !SV) return;
     let snd = { volume: 1, muted: false };
     try {
       snd = SV.soundOf(localStorage.getItem(SV.SOUND_KEY));
     } catch (e) { /* 用預設 */ }
+    const els = [$('#film-video'), $('#film-video-2')];
     const f = {
-      box: $('#film'), video: $('#film-video'), tip: $('#film-tip'), note: $('#film-note'), pick: $('#film-pick'),
-      url: '', meta: null, stored: false, loading: false, saving: null, error: null,
-      blocked: false, soundOk: false, wantPause: false, retryAt: 0, retryTimer: 0, played: false, lastT: 0, loadSeq: 0, playSeq: 0,
-      // 看門狗（filmWatch）：時間上次變的時候、那時的時間、這次卡住跳過了沒；聲音的資料上次變的時候、那時的量、上次為了聲音跳一下的時候、
-      // 這支影片解出過聲音沒有（沒有聲軌的影片一直是 0，不去救它的聲音）
-      stuckAt: 0, stuckT: -1, nudged: false, audAt: 0, aud: -1, audNudgedAt: 0, hasAudio: false, audNudgeT: null, audNudgeAud: -1, audEndT: null,
+      box: $('#film'), tip: $('#film-tip'), note: $('#film-note'), pick: $('#film-pick'),
+      slots: { 1: filmSlotNew(1, els[0]), 2: filmSlotNew(2, els[1]) }, cur: null, video: els[0], warmed: 0,
+      reading: false, storeErr: null, saving: null,
+      blocked: false, soundOk: false, wantPause: false, loadSeq: 0, playSeq: 0,
+      // 看門狗（filmWatch）：時間上次變的時候、那時的時間、這次卡住跳過了沒；聲音的資料上次變的時候、那時的量、上次為了聲音跳一下的時候
+      // （這支影片解出過聲音沒有、聲軌在哪裡結束，記在各自的位置：沒有聲軌的影片一直是 0，不去救它的聲音）
+      stuckAt: 0, stuckT: -1, nudged: false, audAt: 0, aud: -1, audNudgedAt: 0, audNudgeT: null, audNudgeAud: -1,
       preview: null, previewAt: 0, shown: HALF.on ? HALF.black : null, chan: null, snd,
       id: 's-' + Math.random().toString(36).slice(2, 10), noteTimer: 0,
       gone: false, unblockedBy: null, resumes: [],
     };
-    const v = f.video;
-    v.volume = snd.volume;
-    v.muted = snd.muted;
     film = f;
-    v.addEventListener('timeupdate', () => { film.lastT = v.currentTime; });
-    v.addEventListener('playing', () => { film.played = true; });   // 這支影片放出來過（出錯時 SV.retryIn 照這個決定要不要隔一陣子再試）
-    for (const t of ['play', 'playing', 'volumechange']) v.addEventListener(t, () => filmStatus());
-    v.addEventListener('pause', filmPaused);
-    v.addEventListener('error', filmError);
+    for (const n of SV.SLOTS) filmBind(film.slots[n]);
     // 鍵盤的媒體鍵、Windows 的媒體控制：不准從外面停（投影幕上的影片一直放）；按「播放」就照版面放
     try {
       const ms = navigator.mediaSession;
@@ -2472,9 +2596,34 @@ html.half .qrcard.bare .qr-cap { display: none; }
     setInterval(() => { filmBlack(); filmWatch(); filmStatus(); }, SV.STATUS_MS);
     filmLoad();
   }
+  /** 一個位置的 <video> 的事件：只有正在放的那一個（film.cur）算數；error 兩個都接 */
+  function filmBind(s) {
+    const v = s.el;
+    const mine = () => film.cur === s.n;
+    v.volume = film.snd.volume;
+    v.muted = film.snd.muted;
+    v.addEventListener('timeupdate', () => {
+      s.lastT = v.currentTime;
+      if (mine()) filmWarm();
+    });
+    v.addEventListener('playing', () => { s.played = true; });   // 這支影片放出來過（出錯時 SV.retryIn 照這個決定要不要隔一陣子再試）
+    for (const t of ['play', 'playing', 'volumechange']) v.addEventListener(t, () => { if (mine()) filmStatus(); });
+    v.addEventListener('pause', () => { if (mine()) filmPaused(); });
+    v.addEventListener('ended', () => { if (mine()) filmEnded(); });
+    v.addEventListener('error', () => filmError(s));
+  }
   const filmIsVideo = (f) => SV.isVideoFile(f);
   // 這一頁有人按過了（或 Chrome 本來就准有聲音地放，例如用 --autoplay-policy=no-user-gesture-required 開的）
   const filmUnlocked = () => film.soundOk || Boolean(navigator.userActivation && navigator.userActivation.hasBeenActive);
+  /** 正在放的位置（沒有 → null） */
+  const filmCur = () => (film.cur ? film.slots[film.cur] : null);
+  /** 左邊現在有影片（正在放的位置有網址、區塊亮著） */
+  const filmOn = () => Boolean(film.cur && film.slots[film.cur].url && film.video.getAttribute('src')) && film.box.classList.contains('on');
+  /** 放得出來的位置（讀好了、沒有放不出來的錯；開始不了的 'play' 還算，看門狗會再試） */
+  const filmReady = () => SV.SLOTS.filter((n) => {
+    const s = film.slots[n];
+    return s.url && s.ready && !s.loading && (!s.error || s.error === 'play');
+  });
   function filmPost(msg) {
     if (!film || !film.chan || film.gone) return;
     try { film.chan.postMessage(msg); } catch (e) { /* 後台關了就算了 */ }
@@ -2483,13 +2632,14 @@ html.half .qrcard.bare .qr-cap { display: none; }
    * 影片自己停了（SV.pauseAction）：
    *   Chrome 不准沒按過的頁面出聲 → 改回靜音接著放、貼紙條；
    *   被外面停掉（媒體鍵、Windows 的媒體控制…）→ 照原本的樣子接著放（十秒內停了五次以上這裡就不馬上試，後台會看到「停住了」，
-   *   之後由看門狗 filmWatch 每兩秒再試）
+   *   之後由看門狗 filmWatch 每兩秒再試）；
+   *   放到最後（兩支輪流、不循環）→ 不管，換下一支是 filmEnded 的事
    */
   function filmPaused() {
     const v = film.video;
     const act = SV.pauseAction({
-      half: HALF.on, wantPause: film.wantPause, hasSrc: Boolean(v.getAttribute('src')) && film.box.classList.contains('on'),
-      hidden: document.hidden, muted: v.muted, unlocked: filmUnlocked(),
+      half: HALF.on, wantPause: film.wantPause, hasSrc: filmOn(),
+      hidden: document.hidden, muted: v.muted, unlocked: filmUnlocked(), ended: v.ended,
     });
     if (act === 'block') {
       v.muted = true;
@@ -2502,7 +2652,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
       if (film.resumes.length < 5) {
         film.resumes.push(now);
         setTimeout(() => {
-          if (film.video.paused && HALF.on && !film.wantPause && !document.hidden) filmPlay();
+          if (film.video.paused && !film.video.ended && HALF.on && !film.wantPause && !document.hidden) filmPlay();
         }, 250);
       }
     }
@@ -2519,24 +2669,47 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (!film) return;
     film.tip.hidden = !(film.blocked && HALF.on && film.box.classList.contains('on'));
   }
+  /** 一個位置報給後台的資料（沒選、也沒錯 → null） */
+  function filmInfo(s) {
+    const m = s.meta, v = s.el;
+    if (!m && !s.error) return null;
+    return {
+      id: (m && m.id) || null, name: (m && m.name) || '', size: (m && m.size) || 0,
+      duration: (m && m.duration) || (s.url && isFinite(v.duration) ? v.duration : 0),
+      width: (m && m.width) || v.videoWidth || 0, height: (m && m.height) || v.videoHeight || 0,
+      error: s.error, stored: s.stored || !m,
+    };
+  }
+  /** 報給後台的錯：正在放的那一支的錯；沒有在放的 → 哪一支的錯、或讀不了這個瀏覽器存的影片 */
+  function filmErr() {
+    const s = filmCur();
+    if (s && filmOn()) return s.error;
+    for (const n of SV.SLOTS) if (film.slots[n].error) return film.slots[n].error;
+    return film.storeErr;
+  }
   /** 報給後台的狀態（後台照 SV.statusText 寫成一句話） */
   function filmStatus() {
     if (!film) return;
-    const v = film.video;
-    const has = Boolean(v.getAttribute('src')) && film.box.classList.contains('on');
-    const m = film.meta;
+    const v = film.video, s = filmCur();
+    const has = filmOn();
+    const m = s && s.meta;
+    // 讀這個瀏覽器存的影片中：左邊正在放的照樣說在放（換另一支時後台不會閃「正在讀影片」）
+    const loading = (film.reading && !has) || (s ? s.loading : SV.SLOTS.some((n) => film.slots[n].loading));
     filmPost({
       type: 'status', id: film.id,
       state: SV.filmState({
-        hasVideo: has, loading: film.loading, saving: film.saving != null, error: film.error, half: HALF.on,
-        paused: v.paused, muted: v.muted, blocked: film.blocked, volume: v.volume,
+        hasVideo: has, loading, saving: film.saving != null, error: filmErr(), half: HALF.on,
+        // 放完停在最後（兩支輪流，馬上換下一支）不算「停住了」：不然每換一次，後台的狀態列就閃一下紅色
+        paused: v.paused && !(v.ended && !v.loop), muted: v.muted, blocked: film.blocked, volume: v.volume,
       }),
-      error: film.error,
+      error: filmErr(),
+      slot: has ? film.cur : null,                                    // 正在放影片幾（後台「正在放影片 1」）
+      videos: SV.SLOTS.map((n) => filmInfo(film.slots[n])),          // 兩個位置各是哪一支、多長、有沒有錯
       video: m ? {
         id: m.id || null, name: m.name || '', size: m.size || 0,
         duration: m.duration || (isFinite(v.duration) ? v.duration : 0), width: m.width || v.videoWidth, height: m.height || v.videoHeight,
       } : null,
-      stored: film.stored || !m,
+      stored: s ? s.stored || !m : true,
       volume: film.snd.volume, muted: film.snd.muted,
       half: HALF.on, black: film.shown != null ? film.shown : HALF.black, saved: HALF.black, preview: film.preview != null,
       lock: BLACK_LOCK, t: v.currentTime || 0, view: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 }, fs: Boolean(document.fullscreenElement),
@@ -2546,19 +2719,19 @@ html.half .qrcard.bare .qr-cap { display: none; }
       zoom: parseFloat(document.documentElement.style.getPropertyValue('--film-zoom')) || SV.FILM_ZOOM,   // 影片放大幾倍（網址 ?filmzoom；後台那行「影片約 W×H」照這個算）
     });
   }
-  /** 試著有聲音地放；Chrome 不准就靜音放、貼紙條（filmGesture 第一次按的時候開聲音） */
+  /** 試著有聲音地放；Chrome 不准就靜音放、貼紙條（filmGesture 第一次按的時候開聲音）。剛換過來的 <video> 也照 film.snd、film.blocked */
   function filmPlay() {
-    const v = film.video;
-    if (!v.getAttribute('src') || !HALF.on) return;
+    const v = film.video, s = filmCur();
+    if (!s || !v.getAttribute('src') || !HALF.on) return;
     film.wantPause = false;
     v.volume = film.snd.volume;
-    if (!film.blocked) v.muted = film.snd.muted;
+    v.muted = film.blocked || film.snd.muted;
     const seq = ++film.playSeq;
     const p = v.play();
     if (!p || !p.then) return;
     p.then(() => {
       if (!v.muted) film.soundOk = true;
-      if (film.error === 'play') film.error = null;   // 看門狗再試成功了
+      if (s.error === 'play') s.error = null;   // 看門狗再試成功了
       filmTip();
       filmStatus();
     }, (e) => {
@@ -2568,24 +2741,28 @@ html.half .qrcard.bare .qr-cap { display: none; }
         film.blocked = true;
         filmTip();
         v.play().then(() => {
-          if (film.error === 'play') film.error = null;
+          if (s.error === 'play') s.error = null;
           filmStatus();
         }, (e2) => {
           if (e2 && e2.name === 'AbortError') return;
-          film.error = 'play';
+          s.error = 'play';
           filmStatus();
         });
         return;
       }
-      film.error = 'play';
+      s.error = 'play';
       filmStatus();
     });
   }
-  /** 照版面放或停：右半邊 → 放；全螢幕 → 停（不換 src、不重新載入，換回右半邊從停的地方接著放） */
+  /** 照版面放或停：右半邊 → 放；全螢幕 → 停（不換 src、不重新載入，換回右半邊從停的地方接著放）。沒在放的那一個一定停著 */
   function filmSync() {
     if (!film) return;
     try {   // 在 applyDisplay 裡叫的：影片出事也不能讓版面換到一半
       const v = film.video;
+      for (const n of SV.SLOTS) {
+        const o = film.slots[n].el;
+        if (o !== v && !o.paused) o.pause();
+      }
       if (v.getAttribute('src')) {
         if (!HALF.on) {
           film.wantPause = true;
@@ -2597,6 +2774,75 @@ html.half .qrcard.bare .qr-cap { display: none; }
       filmTip();
       filmStatus();
     } catch (e) { /* 左邊照舊（全黑或停著） */ }
+  }
+  /** 兩支都放得出來才輪流（不循環，放完換另一支）；只有一支就循環 */
+  function filmLoop() {
+    const two = filmReady().length > 1;
+    for (const n of SV.SLOTS) film.slots[n].el.loop = !two;
+  }
+  /**
+   * 換成放位置 n（剛讀好、輪到它、正在放的那一支壞了）：它的 <video> 變成看得到的那一個、--film-ar 照它、看門狗重新算。
+   * 從另一支換過來的從頭放（輪流）；play：剛放完一支要接著放（這一頁看不到時也放，和以前循環一樣不停），不然照版面（filmSync）
+   */
+  function filmShow(n, play) {
+    const s = film.slots[n], old = filmCur(), now = Date.now();
+    film.cur = n;
+    film.video = s.el;
+    film.warmed = 0;
+    for (const k of SV.SLOTS) film.slots[k].el.classList.toggle('cur', k === n);
+    if (old && old !== s) {
+      if (!old.el.paused) old.el.pause();   // 不是 film.cur 了：它的 pause 事件不理
+      try { if (old.el.currentTime > 0) old.el.currentTime = 0; } catch (e) { /* 下一輪再說 */ }
+      try { if (s.el.currentTime > 0) s.el.currentTime = 0; } catch (e) { /* 照它停的地方放 */ }
+    }
+    Object.assign(film, { stuckT: -1, stuckAt: now, nudged: false, aud: -1, audAt: now, audNudgeT: null });
+    filmAspect(s.el.videoWidth, s.el.videoHeight);
+    film.box.classList.add('on');
+    filmLoop();
+    if (play && HALF.on) filmPlay();
+    else filmSync();
+    filmTip();
+  }
+  /** 正在放的那一支放完了（兩支輪流時才會有；只有一支是循環）：換下一支；下一支還沒好就這一支從頭再放一次 */
+  function filmEnded() {
+    const s = filmCur();
+    if (!s) return;
+    const next = SV.nextSlot(filmReady(), film.cur);
+    if (next && next !== film.cur) {
+      filmShow(next, true);
+    } else {
+      try { s.el.currentTime = 0; } catch (e) { /* play() 也會從頭 */ }
+      filmLoop();
+      filmPlay();
+    }
+    filmStatus();
+  }
+  /** 快放完了（剩 1.5 秒）：下一支先跳到開頭一次，換過去時馬上有畫面（每一輪一次） */
+  function filmWarm() {
+    const v = film.video;
+    if (v.loop || !(v.duration > 0) || v.duration - v.currentTime > 1.5) return;
+    const n = SV.nextSlot(filmReady(), film.cur);
+    if (!n || n === film.cur || film.warmed === n) return;
+    film.warmed = n;
+    try { film.slots[n].el.currentTime = 0; } catch (e) { /* 換的時候再說 */ }
+  }
+  /** 正在放的位置 n 沒了或壞了：換另一支（放得出來的話）；都沒有 → 回到全黑。stay：另一支也沒有時先留著（等一下就重新載入） */
+  function filmLeave(n, stay) {
+    if (film.cur === n) {
+      const next = SV.nextSlot(filmReady().filter((k) => k !== n), n);
+      if (next) return filmShow(next);
+      if (stay) return filmLoop();
+      film.cur = null;
+      film.wantPause = true;
+      film.box.classList.remove('on');
+      filmAspect(0, 0);
+      for (const k of SV.SLOTS) film.slots[k].el.classList.remove('cur');
+      filmTip();
+    }
+    filmLoop();
+    // 左邊沒有在放、另一支在旁邊等著（例如影片 1 讀不出來）：放它
+    const r = filmReady();
+    if (!filmOn() && r.length) filmShow(r[0]);
   }
   function filmGesture(e) {
     if (!film || !film.blocked) return;
@@ -2614,7 +2860,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (e.key === 'v' || e.key === 'V') film.pick.click();
     else if ((e.key === 'm' || e.key === 'M') && film.unblockedBy !== e) filmSound({ volume: film.snd.volume, muted: !film.snd.muted });
   }
-  /** 後台調的（或按 M）：記在這台，馬上照著做；沒人按過的頁面開不了聲音 → 先靜音、貼紙條 */
+  /** 後台調的（或按 M）：記在這台，馬上照著做；沒人按過的頁面開不了聲音 → 先靜音、貼紙條。沒在放的那一個換過去時 filmPlay 再照著設 */
   function filmSound(next) {
     film.snd = { volume: next.volume, muted: next.muted };
     try {
@@ -2641,47 +2887,71 @@ html.half .qrcard.bare .qr-cap { display: none; }
     filmTip();
     filmStatus();
   }
-  /** 讀出存好的影片換上去（開頁、後台換了影片） */
+  /**
+   * 讀出存好的兩支換上去（開頁、後台換了影片）：兩個位置各自比——和手上的同一支（id 一樣）就不動（正在放的不會被打斷）；
+   * 換了就換上新的；拿掉了就清掉（投影幕上按 V 存不進去、只放這次的那一支，瀏覽器裡那個位置沒有東西時留著）
+   */
   async function filmLoad() {
     const seq = ++film.loadSeq;
-    film.loading = true;
-    film.error = null;
+    film.reading = true;
+    film.storeErr = null;
     filmStatus();
-    let got = null;
+    let metas = null;
     try {
-      got = await SV.load();
+      metas = await SV.slots();
     } catch (e) {
       if (seq !== film.loadSeq) return;
-      film.loading = false;
-      filmClear();
-      film.error = (e && e.code) || 'store';
+      film.reading = false;
+      for (const n of SV.SLOTS) if (film.slots[n].stored) filmClear(n);
+      film.storeErr = (e && e.code) || 'store';
       filmStatus();
       return;
     }
     if (seq !== film.loadSeq) return;
-    if (!got) {
-      film.loading = false;
-      filmClear();
-      filmStatus();
-      return;
+    for (const n of SV.SLOTS) {
+      const s = film.slots[n], m = metas[n - 1];
+      if (!m) {
+        if (s.stored || (s.error && !s.url)) filmClear(n);
+        continue;
+      }
+      if (s.stored && s.meta && s.meta.id === m.id) continue;   // 同一支：不動
+      let got = null;
+      try {
+        got = await SV.load(n);
+      } catch (e) {
+        if (seq !== film.loadSeq) return;
+        filmClear(n);
+        s.error = (e && e.code) || 'store';
+        continue;
+      }
+      if (seq !== film.loadSeq) return;
+      if (!got) filmClear(n);
+      else filmUse(n, got.blob, got.meta, true);
     }
-    filmUse(got.blob, got.meta, true);
+    film.reading = false;
+    filmStatus();
   }
-  function filmUse(blob, meta, stored) {
-    const v = film.video;
-    const old = film.url;
+  /** 位置 n 換成這支影片：讀好了（loadeddata）以後，正在放的就是它、或左邊還沒有在放的，就換過去；不然在旁邊等著輪到它 */
+  function filmUse(n, blob, meta, stored) {
+    const s = film.slots[n], v = s.el;
+    const old = s.url;
     const url = URL.createObjectURL(blob);
-    clearTimeout(film.retryTimer);
-    Object.assign(film, { url, meta, stored, retryAt: 0, nudged: false, error: null, loading: true, wantPause: true, lastT: 0, played: false, hasAudio: false, audNudgeT: null, audEndT: null });
+    clearTimeout(s.retryTimer);
+    if (film.cur === n) film.wantPause = true;   // 正在放的這一支被換掉：換的時候停一下不算被停
+    Object.assign(s, { url, meta, stored, retryAt: 0, error: null, loading: true, ready: false, lastT: 0, played: false, hasAudio: false, audEndT: null });
     v.addEventListener('loadeddata', () => {
-      if (film.url !== url) return;
-      film.loading = false;
-      filmAspect(v.videoWidth, v.videoHeight);
-      film.box.classList.add('on');
-      filmSync();
+      if (s.url !== url) return;
+      s.loading = false;
+      s.ready = true;
+      // 開頁時兩支一起讀：影片 2 先讀好也等影片 1（從 1 開始輪）；影片 1 讀不出來時 filmLeave 會改放影片 2
+      const wait1 = n === 2 && film.slots[1].url && film.slots[1].loading;
+      if (film.cur === n || (!filmOn() && !wait1)) filmShow(n);
+      else filmLoop();
+      filmStatus();
     }, { once: true });
     v.src = url;
     if (old) URL.revokeObjectURL(old);   // 已經換成新的網址：舊的那支（可能幾百 MB）馬上放掉，新的放不出來也一樣
+    filmLoop();
   }
   /** 影片區的高度跟著影片的高寬比（CSS 的 --film-ar；沒有影片、大小不明就拿掉，照預設的 16:9） */
   function filmAspect(w, h) {
@@ -2689,81 +2959,93 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (w > 0 && h > 0) root.style.setProperty('--film-ar', (h / w).toFixed(4));
     else root.style.removeProperty('--film-ar');
   }
-  /** 沒有影片：左邊回到全黑 */
-  function filmClear() {
-    const v = film.video;
-    film.loadSeq++;
-    film.wantPause = true;
-    clearTimeout(film.retryTimer);
-    film.box.classList.remove('on');
-    filmAspect(0, 0);
+  /** 位置 n 沒有影片了：正在放的是它就換另一支，都沒有就回到全黑 */
+  function filmClear(n) {
+    const s = film.slots[n], v = s.el;
+    clearTimeout(s.retryTimer);
+    if (film.cur === n) film.wantPause = true;
     if (v.getAttribute('src')) {
       v.removeAttribute('src');
       v.load();
     }
-    if (film.url) URL.revokeObjectURL(film.url);
-    Object.assign(film, { url: '', meta: null, stored: false, loading: false, error: null, blocked: false });
+    if (s.url) URL.revokeObjectURL(s.url);
+    Object.assign(s, { url: '', meta: null, stored: false, loading: false, ready: false, error: null, played: false, hasAudio: false, audEndT: null });
+    filmLeave(n);
+    if (!film.cur) film.blocked = false;
     filmTip();
   }
-  function filmError() {
-    const v = film.video;
-    if (!v.getAttribute('src') || !film.url) return;
-    const now = Date.now(), url = film.url, t = film.lastT;
-    const wait = SV.retryIn(now, film.retryAt, film.played);
-    clearTimeout(film.retryTimer);
+  /**
+   * 位置 s 的 <video> 出錯（正在放的、旁邊等著的都一樣）：照 SV.retryIn——
+   *   馬上可以再試：3 秒後同一個網址重新載入、從壞掉的地方接著放；正在放的是它而另一支放得出來，先換過去
+   *   剛試過又錯：先跳過它（換另一支；沒有就回到全黑，觀眾看不到錯誤，後台看得到），放出來過的隔一陣子再試，從來沒放出來過的不再試
+   */
+  function filmError(s) {
+    const v = s.el;
+    if (!v.getAttribute('src') || !s.url) return;
+    const now = Date.now(), url = s.url, t = s.lastT;
+    const wait = SV.retryIn(now, s.retryAt, s.played);
+    clearTimeout(s.retryTimer);
     if (wait === 0) {   // 同一個網址重新載入，從壞掉的地方接著放（上次重試 SV.RETRY_GAP_MS 以前才馬上再試）
-      film.retryAt = now;
-      film.loading = true;                 // 等重新載入的這幾秒：看門狗不去按 play，後台看到「正在讀影片」
-      film.retryTimer = setTimeout(() => {
-        if (film.url === url) filmReload(t);
+      s.retryAt = now;
+      s.loading = true;                    // 等重新載入的這幾秒：看門狗不去按 play，後台看到「正在讀影片」
+      s.ready = false;
+      s.retryTimer = setTimeout(() => {
+        if (s.url === url) filmReload(s, t);
       }, 3000);
+      filmLeave(s.n, true);
       filmStatus();
       return;
     }
-    film.error = v.error && v.error.code === 4 ? 'codec' : 'decode';
-    film.loading = false;
-    film.box.classList.remove('on');   // 回到全黑；觀眾看不到錯誤，後台看得到
-    filmAspect(0, 0);
+    s.error = v.error && v.error.code === 4 ? 'codec' : 'decode';
+    s.loading = false;
+    s.ready = false;
+    filmLeave(s.n);   // 換另一支，或回到全黑（filmAspect(0, 0)）
     filmTip();
     filmStatus();
     // 放出來過的影片（SV.retryIn > 0）：一時的錯（例如 GPU 重開中），隔一陣子再試；從來沒放出來過的（-1）就停在這裡，等工作人員換影片
     if (wait > 0) {
-      film.retryTimer = setTimeout(() => {
-        if (film.url !== url || !film.error) return;
-        film.retryAt = Date.now();
-        film.error = null;
-        filmReload(t);
+      s.retryTimer = setTimeout(() => {
+        if (s.url !== url || !s.error) return;
+        s.retryAt = Date.now();
+        s.error = null;
+        filmReload(s, t);
       }, wait);
     }
   }
-  /** 同一個網址重新載入，從 t 接著放（出錯、卡住時；filmSync 自己從不換 src；出錯回到全黑的，讀好了再亮出來）。20 秒還沒讀好就不等了，交給看門狗 */
-  function filmReload(t) {
-    const v = film.video, url = film.url;
+  /**
+   * 位置 s 同一個網址重新載入，從 t 接著放（出錯、卡住時；filmSync 自己從不換 src）。讀好了：正在放的是它、或左邊沒有在放的就換過去（亮出來），
+   * 不然在旁邊等著輪到它（輪到時從頭放）。20 秒還沒讀好就不等了：正在放的交給看門狗，看不到的記成出錯、隔 SV.RETRY_GAP_MS 再試
+   */
+  function filmReload(s, t) {
+    const v = s.el, url = s.url;
     if (!url) return;
-    film.loading = true;
-    film.nudged = false;
+    s.loading = true;
+    s.ready = false;
+    if (film.cur === s.n) film.nudged = false;
     v.addEventListener('loadedmetadata', () => {
-      if (film.url !== url) return;
-      film.loading = false;
+      if (s.url !== url) return;
+      s.loading = false;
+      s.ready = true;
       try { v.currentTime = t; } catch (e) { /* 算了 */ }
-      filmAspect(v.videoWidth, v.videoHeight);
-      film.box.classList.add('on');
-      filmSync();
+      if (film.cur === s.n || !filmOn()) filmShow(s.n);
+      else filmLoop();
+      filmStatus();
     }, { once: true });
     v.src = url;
     setTimeout(() => {
-      if (film.url === url && film.loading && v.readyState < 1) {
-        film.loading = false;
-        // 出錯回到全黑的那一次（沒有 'on'）：看門狗看不到它，在這裡記成出錯（後台看得到）、隔 SV.RETRY_GAP_MS 再試
-        if (!film.box.classList.contains('on')) {
-          film.error = 'decode';
-          clearTimeout(film.retryTimer);
-          film.retryTimer = setTimeout(() => {
-            if (film.url !== url || film.error !== 'decode') return;
-            film.retryAt = Date.now();
-            film.error = null;
-            filmReload(t);
+      if (s.url === url && s.loading && v.readyState < 1) {
+        s.loading = false;
+        // 不在左邊亮著的（出錯回到全黑、或在旁邊等著的）：看門狗看不到它，在這裡記成出錯（後台看得到）、隔 SV.RETRY_GAP_MS 再試
+        if (film.cur !== s.n || !film.box.classList.contains('on')) {
+          s.error = 'decode';
+          clearTimeout(s.retryTimer);
+          s.retryTimer = setTimeout(() => {
+            if (s.url !== url || s.error !== 'decode') return;
+            s.retryAt = Date.now();
+            s.error = null;
+            filmReload(s, t);
           }, SV.RETRY_GAP_MS);
+          filmLeave(s.n);
         }
         filmStatus();
       }
@@ -2771,13 +3053,16 @@ html.half .qrcard.bare .qr-cap { display: none; }
     filmStatus();
   }
   /**
-   * 看門狗（每 SV.STATUS_MS 一次；該做什麼由 SV.watchAction 決定，見那裡的說明）：
+   * 看門狗（每 SV.STATUS_MS 一次；該做什麼由 SV.watchAction 決定，見那裡的說明）：只看正在放的那一個 <video>。
    * 量時間有沒有在走（stuckAt）、聲音的資料有沒有進來（只有 Chrome 有 webkitAudioDecodedByteCount；只在有聲音、時間在走的時候量；
-   * 解出過聲音（> 0）才算有聲軌——靜音時 Chrome 一樣解，所以靜音放著也認得出來；重新載入後歸零也還是同一支有聲軌的影片）
+   * 解出過聲音（> 0）才算有聲軌——靜音時 Chrome 一樣解，所以靜音放著也認得出來；重新載入後歸零也還是同一支有聲軌的影片）。
+   * 換到另一支時（filmShow）這些都重新算；放完停在最後（ended）是換下一支（'next'），不是卡住
    */
   function filmWatch() {
     if (!film) return;
     try {
+      const s = filmCur();
+      if (!s) return;
       const v = film.video, now = Date.now(), t = v.currentTime;
       const playing = !v.paused;   // 跳到一半（seeking）不動也算：一直跳不完一樣要救
       const advancing = playing && t !== film.stuckT;
@@ -2787,10 +3072,10 @@ html.half .qrcard.bare .qr-cap { display: none; }
         film.stuckAt = now;
       }
       const aud = typeof v.webkitAudioDecodedByteCount === 'number' ? v.webkitAudioDecodedByteCount : -1;
-      if (aud > 0) film.hasAudio = true;
+      if (aud > 0) s.hasAudio = true;
       // 原地跳過一下（'audio'）之後聲音的資料還是沒進來：聲軌在這裡就結束了（片尾沒有聲音），這支影片從這裡以後不再為了聲音跳
       if (film.audNudgeT != null && advancing && t > film.audNudgeT + 3) {
-        if (aud === film.audNudgeAud) film.audEndT = Math.min(film.audEndT == null ? Infinity : film.audEndT, film.audNudgeT - SV.STUCK_MS / 1000 - 2);
+        if (aud === film.audNudgeAud) s.audEndT = Math.min(s.audEndT == null ? Infinity : s.audEndT, film.audNudgeT - SV.STUCK_MS / 1000 - 2);
         film.audNudgeT = null;
       }
       if (!advancing || v.muted || !(v.volume > 0) || aud < 0 || aud !== film.aud) {
@@ -2798,14 +3083,16 @@ html.half .qrcard.bare .qr-cap { display: none; }
         film.audAt = now;
       }
       const act = SV.watchAction({
-        half: HALF.on, hasSrc: Boolean(v.getAttribute('src')) && film.box.classList.contains('on'), wantPause: film.wantPause,
-        hidden: document.hidden, loading: film.loading, error: film.error, paused: v.paused,
-        stuckMs: now - film.stuckAt, nudged: film.nudged, audioMs: now - film.audAt, sinceAudioNudge: now - film.audNudgedAt, hasAudio: film.hasAudio && !(film.audEndT != null && t >= film.audEndT),
+        half: HALF.on, hasSrc: filmOn(), wantPause: film.wantPause,
+        hidden: document.hidden, loading: s.loading, error: s.error, paused: v.paused, ended: v.ended && !v.loop,
+        stuckMs: now - film.stuckAt, nudged: film.nudged, audioMs: now - film.audAt, sinceAudioNudge: now - film.audNudgedAt, hasAudio: s.hasAudio && !(s.audEndT != null && t >= s.audEndT),
         muted: v.muted, wantMuted: film.snd.muted, volume: v.volume, wantVolume: film.snd.volume,
         blocked: film.blocked, unlocked: filmUnlocked(),
       });
       if (act === 'none') return;
-      if (act === 'play') {
+      if (act === 'next') {
+        filmEnded();
+      } else if (act === 'play') {
         filmPlay();
       } else if (act === 'nudge' || act === 'audio') {
         if (act === 'nudge') film.nudged = true;   // stuckAt 不重算：跳了以後再 SV.STUCK_MS 還不動就重新載入
@@ -2813,7 +3100,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
         film.audAt = now;
         v.currentTime = t;   // 原地跳一下：讀取、解碼、聲音都從這裡重來
       } else if (act === 'reload') {
-        filmReload(t);
+        filmReload(s, t);
       } else if (act === 'unblock') {
         // 這一頁其實有人按過了（filmGesture 沒接到）：和按一下一樣開聲音
         film.blocked = false;
@@ -2828,12 +3115,22 @@ html.half .qrcard.bare .qr-cap { display: none; }
       filmTip();
     } catch (e) { /* 下一次再看 */ }
   }
-  /** 投影幕上按 V、拖進來的檔案：存進這台瀏覽器；存不了就只放到這次關掉為止 */
+  /**
+   * 投影幕上按 V、拖進來的檔案：存進這台瀏覽器；存不了就只放到這次關掉為止。
+   * 存到哪一支（SV.pickSlot，不另外問）：有空的位置就放空的（影片 1 先）；兩支都有 → 換掉現在沒在放的那一支（正在放的不被打斷）；
+   * 都沒在放 → 影片 2。紙條說存到哪一支
+   */
   async function filmSave(file) {
     if (!film || film.saving != null) return;
     if (!filmIsVideo(file)) return filmNote('這不是影片檔', 4000);
+    let have = SV.SLOTS.filter((k) => film.slots[k].stored);
+    try {
+      const metas = await SV.slots();
+      have = SV.SLOTS.filter((k) => metas[k - 1]);
+    } catch (e) { /* 照手上的 */ }
+    const n = SV.pickSlot(have, filmOn() ? film.cur : null);
     film.saving = 0;
-    filmNote('存影片 0%');
+    filmNote('存影片 ' + n + '：0%');
     filmStatus();
     let shownPct = 0;
     try {
@@ -2842,12 +3139,13 @@ html.half .qrcard.bare .qr-cap { display: none; }
         const pct = Math.floor(p * 100);
         if (pct === shownPct) return;
         shownPct = pct;
-        filmNote('存影片 ' + pct + '%');
+        filmNote('存影片 ' + n + '：' + pct + '%');
         filmStatus();
-      });
+      }, n);
       film.saving = null;
-      filmNote('影片存好了', 4000);
-      filmPost({ type: 'video', id: meta.id });
+      const other = film.slots[3 - n].url;
+      filmNote('影片 ' + n + ' 存好了' + (other ? (have.includes(n) ? '（換掉了原本的影片 ' + n + '）' : '：兩支輪流放') : ''), 5000);
+      filmPost({ type: 'video', id: meta.id, slot: n });
       filmLoad();
     } catch (e) {
       film.saving = null;
@@ -2855,7 +3153,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
       if (code === 'store' || code === 'quota' || code === 'blocked') {
         // .MOV 照 SV.save 的做法當 MP4 放（video/quicktime 有時候 Chrome 不認）
         const blob = /\.mov$/i.test(file.name || '') ? file.slice(0, file.size, 'video/mp4') : file;
-        filmUse(blob, { id: null, name: file.name || '', size: file.size }, false);
+        filmUse(n, blob, { id: null, name: file.name || '', size: file.size }, false);
         filmNote('影片沒存進瀏覽器，只放到這次關掉為止', 8000);
       } else {
         filmNote(SV.errorText(code, e && e.info), 8000);
@@ -2896,13 +3194,7 @@ html.half .qrcard.bare .qr-cap { display: none; }
     if (m.type === 'hello') {
       filmStatus();
     } else if (m.type === 'video') {
-      const cur = film.meta && film.stored ? film.meta.id : null;
-      if (m.id === null) {
-        filmClear();
-        filmStatus();
-      } else if (m.id !== cur) {
-        filmLoad();
-      }
+      filmLoad();   // 兩個位置各自和手上的比：沒變的不動（正在放的不會被打斷），換了、拿掉了的才換
     } else if (m.type === 'sound') {
       filmSound(m);
     } else if (m.type === 'brush') {

@@ -1,6 +1,6 @@
 /*
  * /api/admin：工作人員的後台（admin.html）。CENTRAL-SPEC.md「後台 /admin」。
- *   GET   後台要看的全部狀態（目前的歌、之前幾首、待寫、詞庫、最常出現、版面、紀錄）；也用來確認密碼
+ *   GET   後台要看的全部狀態（目前的歌、之前幾首、待寫、詞庫、最常出現、版面、紀錄、演唱者字卡的歌單 sing）；也用來確認密碼
  *   POST  { action, … }（Content-Type: application/json，最多 4 KB）：
  *           add            { words: "茶 霧" | ["茶","霧"] }  給詞（和觀眾的詞走同一條路，每個詞最多 4 個字、一次最多 10 個）
  *           remove_preview { word }                        拿掉之前先看：詞庫幾筆、待寫有沒有、哪些歌用到
@@ -21,6 +21,18 @@
  *                                                          words 清掉詞庫、累計數、次數、待寫。至少勾一個；confirm 一定要是工作人員打的「清空」，
  *                                                          不然 400。先備份（30 天）再清；全部工作人員共用，60 秒內只能清一次（429）；
  *                                                          投影幕正在寫歌 → 409（寫好再清）
+ *         演唱者字卡（/sing）的歌單（2026-12-06；lib/spirit/sing.js，CENTRAL-SPEC.md「演唱者字卡的歌單」）。每一個成功的寫入都 rev 加一、
+ *         回 { ok: true, rev, sing（同 GET 的 sing） }，後台頁面再用 BroadcastChannel 'xb-sing' 告訴同一個瀏覽器開著的 /sing：
+ *           sing_order     { keys: [...], rev? }             整個清單（唱哪幾首、什麼順序，最多 40 首）。重複的 → 400
+ *                                                          （格式不對 400；找不到 409 附最新的 sing）；帶 rev 而且不是目前的 → 409（別人剛改過，回最新的 sing）。從清單拿掉的自己的歌、
+ *                                                          投影幕的抄本內容留著（可以再加回來）
+ *           sing_add_stage { at, role? }                    把投影幕的一首（目前的、輪流的、archive 裡的）抄進歌單、加在最後面；
+ *                                                          已經抄過就直接加回清單（有帶 role 就照新的改誰唱，null＝不指定；沒帶照舊）；
+ *                                                          已經在清單裡 → 200 already（不改）；找不到 404。後台從「以往的歌」（songs）挑一首、選誰唱再送
+ *           sing_custom    { id?, song }                    新增（沒有 id，加在最後面）或修改（有 id）我們自己的歌；檢查不過 → 422
+ *                                                          { error（第一個原因）, problems: [{ field, line?, reason }], warnings }
+ *           sing_remove    { key }                          刪掉：從清單拿掉，自己的歌、投影幕的抄本連內容一起刪（書上的歌可以再加回來）
+ *         改歌單要拿 xb:sing:lock（5 秒）：別的工作人員正在改 → 409，再按一次就好
  * 密碼：環境變數 SPIRIT_ADMIN_KEY（8 個字以上、只用英文字母數字和符號；沒設定、太短或有中文等字，後台一律 503，不會變成不用密碼）。
  *   只收 X-Admin-Key 標頭（不收網址、不收 body），先各自 SHA-256 再 timingSafeEqual 比對。
  *   擋猜密碼（同一個 IP；計數放在 Redis，key 是 IP 的 HMAC，另外這個執行個體的記憶體也算一份）：
@@ -40,6 +52,7 @@ const { createLimiter, clientIp, ipBucket, hashId } = require('../lib/spirit/gat
 const { isJson, readJson, sendJson } = require('../lib/spirit/http.js');
 const { createStore, defaultStore } = require('../lib/spirit/store.js');
 const central = require('../lib/spirit/central.js');
+const sing = require('../lib/spirit/sing.js');
 
 const { KEY } = central;
 const MAX_BODY = 4096;
@@ -98,6 +111,26 @@ const MSG = {
   resetBusy: '投影幕正在寫歌，寫好再清',
   displayMode: '版面只能是全螢幕或右半邊',
   displayNum: '黑色區塊和茶壺時間要是數字',
+  // 演唱者字卡的歌單
+  sing: {
+    keys: '清單的格式不對',
+    many: `清單最多 ${sing.LIMITS.order} 首`,
+    dup: '清單裡有重複的歌',
+    unknown: '清單裡有找不到的歌（可能剛被別人刪掉了），已經重新整理，請再排一次',
+    stale: '別的工作人員剛改過清單，已經換成最新的，請再按一次',
+    busy: '別的工作人員正在改字卡清單，請再按一次',
+    at: '請選一首投影幕的歌',
+    role: '誰唱只能選採茶姑娘、採茶阿兄或不指定',
+    gone: '找不到這首投影幕的歌（可能已經清空了）',
+    full: `清單最多 ${sing.LIMITS.order} 首，先拿掉幾首`,
+    stageFull: `投影幕的歌最多存 ${sing.LIMITS.stage} 首，先刪掉幾首不用的`,
+    customFull: `我們自己的歌最多存 ${sing.LIMITS.custom} 首，先刪掉幾首不用的`,
+    invalid: '這首投影幕的歌放不進字卡',
+    song: '請把歌填好',
+    id: '找不到這首歌（可能剛被別人刪掉了）',
+    key: '請選一首歌',
+    notFound: '清單裡沒有這首歌（可能剛被別人拿掉了）',
+  },
 };
 const PROBLEM = {
   empty: '空的',
@@ -430,6 +463,104 @@ function createHandler(opts) {
     return sendJson(res, 200, { ok: true, songs: r.songs, words: r.words, n: r.n, backup: r.backup, rev: r.rev, at: r.at });
   }
 
+  /* ---------- 演唱者字卡的歌單（lib/spirit/sing.js） ---------- */
+
+  const singLog = (entry) => central.adminLogCommands(entry);
+  const singOk = (res, out, extra) => sendJson(res, 200, Object.assign({ ok: true }, extra || {}, { rev: out.state.rev, sing: sing.adminSing(out.state) }));
+  const singBusy = (res) => sendJson(res, 409, { error: MSG.sing.busy });
+
+  async function singOrder(res, v) {
+    if (!Array.isArray(v.keys) || !v.keys.every((k) => typeof k === 'string' && sing.kindOf(k))) return sendJson(res, 400, { error: MSG.sing.keys });
+    if (v.keys.length > sing.LIMITS.order) return sendJson(res, 400, { error: MSG.sing.many });
+    if (v.rev !== undefined && (!Number.isInteger(v.rev) || v.rev < 0)) return sendJson(res, 400, { error: MSG.bad });
+    let out;
+    try {
+      out = await sing.updateSing(store, now(), (state) => {
+        if (v.rev !== undefined && v.rev !== state.rev) return { error: 'stale' };
+        const r = sing.setOrder(state, v.keys);
+        return r.error ? r : Object.assign(r, { log: { act: 'sing_order', n: v.keys.length } });
+      }, { logCommands: singLog });
+    } catch (err) {
+      return down(res, 'sing_order', err);
+    }
+    if (out.busy) return singBusy(res);
+    if (out.error === 'stale' || out.error === 'unknown') {
+      return sendJson(res, 409, Object.assign({ error: MSG.sing[out.error], sing: sing.adminSing(out.state) }, out.key ? { key: out.key } : {}));
+    }
+    if (out.error) return sendJson(res, 400, { error: MSG.sing[out.error] || MSG.bad });
+    act('sing_order', { n: out.state.order.length });
+    return singOk(res, out);
+  }
+
+  async function singAddStage(res, v) {
+    if (typeof v.at !== 'number' || !Number.isInteger(v.at) || v.at <= 0 || !sing.kindOf('stage:' + v.at)) return sendJson(res, 400, { error: MSG.sing.at });
+    if (v.role !== undefined && v.role !== null && !sing.ROLES.includes(v.role)) return sendJson(res, 400, { error: MSG.sing.role });
+    const key = 'stage:' + v.at;
+    let out;
+    try {
+      // 還沒抄過才去找投影幕的那一首（鎖外面讀；抄本的內容只看那一首，不看歌單）
+      const before = await sing.readSing(store);
+      const entry = Object.prototype.hasOwnProperty.call(before.stage, String(v.at)) ? null : await sing.findStageSong(store, v.at, KEY);
+      if (!entry && !Object.prototype.hasOwnProperty.call(before.stage, String(v.at))) return sendJson(res, 404, { error: MSG.sing.gone });
+      out = await sing.updateSing(store, now(), (state) => {
+        const r = sing.addStage(state, v.at, entry, v.role);
+        return r.next ? Object.assign(r, { log: { act: 'sing_add_stage', n: r.next.order.length } }) : r;
+      }, { logCommands: singLog });
+    } catch (err) {
+      return down(res, 'sing_add_stage', err);
+    }
+    if (out.busy) return singBusy(res);
+    if (out.error === 'gone') return sendJson(res, 404, { error: MSG.sing.gone });
+    if (out.error === 'invalid') {
+      const first = out.problems && out.problems[0];
+      return sendJson(res, 422, { error: MSG.sing.invalid + (first ? '：' + first.reason : ''), problems: out.problems || [] });
+    }
+    if (out.error) return sendJson(res, 409, { error: MSG.sing[out.error] || MSG.bad });
+    act('sing_add_stage', { n: out.state.order.length, copied: out.copied === true, already: out.already === true });
+    return singOk(res, out, { key, already: out.already === true });
+  }
+
+  async function singCustom(res, v) {
+    if (v.id !== undefined && v.id !== null && (typeof v.id !== 'string' || !/^[a-z0-9]{1,12}$/.test(v.id))) return sendJson(res, 400, { error: MSG.sing.id });
+    if (!v.song || typeof v.song !== 'object' || Array.isArray(v.song)) return sendJson(res, 400, { error: MSG.sing.song });
+    const checked = sing.validateSong(v.song, { kind: 'custom' });
+    if (checked.problems.length) {
+      return sendJson(res, 422, { error: checked.problems[0].reason, problems: checked.problems, warnings: checked.warnings });
+    }
+    let out;
+    try {
+      out = await sing.updateSing(store, now(), (state) => {
+        const r = sing.upsertCustom(state, v.id === null ? undefined : v.id, checked.song);
+        return r.next ? Object.assign(r, { log: { act: 'sing_custom', created: r.created, n: r.next.order.length } }) : r;
+      }, { logCommands: singLog });
+    } catch (err) {
+      return down(res, 'sing_custom', err);
+    }
+    if (out.busy) return singBusy(res);
+    if (out.error === 'notFound') return sendJson(res, 404, { error: MSG.sing.id });
+    if (out.error) return sendJson(res, 409, { error: MSG.sing[out.error] || MSG.bad });
+    act('sing_custom', { created: out.created, n: out.state.order.length });
+    return singOk(res, out, { id: out.id, key: out.key, created: out.created, warnings: checked.warnings });
+  }
+
+  async function singRemove(res, v) {
+    if (!sing.kindOf(v.key)) return sendJson(res, 400, { error: MSG.sing.key });
+    let out;
+    try {
+      out = await sing.updateSing(store, now(), (state) => {
+        const r = sing.removeKey(state, v.key);
+        return r.next ? Object.assign(r, { log: { act: 'sing_remove', kind: r.kind, n: r.next.order.length } }) : r;
+      }, { logCommands: singLog });
+    } catch (err) {
+      return down(res, 'sing_remove', err);
+    }
+    if (out.busy) return singBusy(res);
+    if (out.error === 'notFound') return sendJson(res, 404, { error: MSG.sing.notFound });
+    if (out.error) return sendJson(res, 400, { error: MSG.sing.key });
+    act('sing_remove', { kind: out.kind, n: out.state.order.length });
+    return singOk(res, out, { key: v.key });
+  }
+
   const ACTIONS = {
     add: (req, res, v) => add(res, v),
     remove_preview: (req, res, v) => removePreview(res, v),
@@ -442,6 +573,10 @@ function createHandler(opts) {
     display: (req, res, v) => display(res, v),
     songs: (req, res, v) => songs(res, v),
     reset: (req, res, v) => reset(res, v),
+    sing_order: (req, res, v) => singOrder(res, v),
+    sing_add_stage: (req, res, v) => singAddStage(res, v),
+    sing_custom: (req, res, v) => singCustom(res, v),
+    sing_remove: (req, res, v) => singRemove(res, v),
   };
 
   return async function admin(req, res) {
@@ -471,7 +606,9 @@ function createHandler(opts) {
     if (req.method === 'GET') {
       if (!limits.get('ip:' + ip, t)) return sendJson(res, 429, { error: MSG.tired });
       try {
-        return sendJson(res, 200, await central.readAdmin(store, now(), { gapMs: central.centralGapOf(env) }));
+        // 演唱者字卡的歌單另外 1 個 GET（xb:sing）：狀態 5＋歌單 1
+        const [st, singState] = await Promise.all([central.readAdmin(store, now(), { gapMs: central.centralGapOf(env) }), sing.readSing(store)]);
+        return sendJson(res, 200, Object.assign(st, { sing: sing.adminSing(singState) }));
       } catch (err) {
         return down(res, 'get', err);
       }

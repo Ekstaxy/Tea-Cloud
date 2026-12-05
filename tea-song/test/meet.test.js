@@ -2313,6 +2313,115 @@ test('meet.html 開場：先說相褒歌是什麼，再說怎麼玩', () => {
   assert.match(PAGE, /\.lead \.nb \{ display: inline-block; \}/, '「你一葩、我一葩」不從中間斷開');
 });
 
+test('meet.html 開場：「走進茶園」下面一顆「相褒歌是甚麼？」，按了跳出六點說明；點旁邊、Esc、「關閉」收起來，只在開場', () => {
+  const intro = PAGE.slice(PAGE.indexOf('<section class="screen intro" id="intro"'), PAGE.indexOf('<!-- 選角色'));
+  // 主按鈕還是「走進茶園」：說明的那顆在它下面，是米白的藥丸（和「他唱了什麼？」同一種）
+  assert.match(intro, /<button class="btn gold big" id="start" type="button">走進茶園<\/button>\s*(?:<!--[^]*?-->\s*)?<button class="btn line intro-about" id="about-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="about">相褒歌是甚麼？<\/button>\s*<\/div>\s*<\/section>/);
+  assert.equal((intro.match(/<button /g) || []).length, 2, '開場只有這兩顆按鈕');
+  assert.equal(intro.split('相褒歌是茶山上兩人即興對褒的歌謠').length - 1, 1, '原本那一句留著、只有一次');
+  // 對話框：在 main 外面（main 會被設成 inert），和 #peek 同一組 class
+  const at = PAGE.indexOf('<div class="peek about" id="about"');
+  assert.ok(PAGE.indexOf('</main>') < at && PAGE.indexOf('<div class="peek" id="peek"') < at);
+  const dlg = PAGE.slice(at, PAGE.indexOf('<!-- 字卡的圖：預覽'));
+  assert.match(dlg, /^<div class="peek about" id="about" role="dialog" aria-modal="true" aria-labelledby="about-h" hidden>\s*<div class="peek-pane">\s*<div class="peek-bar">\s*<h2 class="peek-h" id="about-h" tabindex="-1">相褒歌是甚麼？<\/h2>\s*<button class="peek-close" id="about-close" type="button">關閉<\/button>\s*<\/div>\s*<div class="about-card" id="about-card">/);
+  // 六點（使用者給的內容），台羅標 lang；最下面小字的資料來源
+  const items = [...dlg.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  const plain = items.map((s) => s.replace(/<[^>]+>/g, ''));
+  assert.deepEqual(plain, [
+    '相褒歌，臺語念作 sio-po-kua，用台語演唱。',
+    '沒有樂器伴奏，是即興的歌謠。',
+    '源自採茶時的即興對唱。',
+    '歌詞多半七個字一句、四句一葩（一段）。',
+    '通常是男女互相打情罵俏的歌。',
+    '題材取自日常生活與自然環境，唱出當時青春男女的情意，也互相調侃。',
+  ]);
+  assert.match(items[0], /<span class="about-tl" lang="nan-Latn-TW">sio-po-kua<\/span>/, '台羅標成台語的拉丁字母');
+  for (const tl of dlg.replace(/<[^>]+>/g, '').match(/[a-z]+(?:-[a-z]+)+/g) || []) assert.ok(new RegExp(`lang="nan-Latn-TW">${tl}<`).test(dlg), `台羅「${tl}」都標了 lang`);
+  assert.match(dlg, /<\/ul>\s*<p class="about-src">資料來源：新北市政府 112 年 10 月 26 日新北府文資字第 11220834872 號公告<\/p>\s*<\/div>\s*<\/div>\s*<\/div>/);
+  // 跑一次：打開、Tab、Esc、點旁邊；換畫面收起來；剛按「從頭開始」的那一小段不收
+  const els = new Map();
+  const cls = new Set();
+  const doc = { activeElement: null, body: { style: {} }, documentElement: { clientWidth: 375, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c), has: (c) => cls.has(c) } } };
+  const el = (sel) => {
+    if (!els.has(sel)) {
+      const attrs = {};
+      els.set(sel, {
+        sel, hidden: sel === '#about', inert: false, scrollTop: 0,
+        focus() { doc.activeElement = this; },
+        setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return k in attrs ? attrs[k] : null; },
+      });
+    }
+    return els.get(sel);
+  };
+  const state = { phase: 'intro', role: null };
+  const env = { $: el, state, document: doc, window: { innerWidth: 375 }, tapLock: 0 };
+  const api = new Function('env', `'use strict';
+    const { $, state, document, window } = env;
+    let tapLock = env.tapLock;
+    let aboutGate = null;
+    ${PAGE_SCRIPT.match(/\naboutGate = [^\n]+/)[0]}
+    ${['openAbout', 'hideAbout', 'closeAbout', 'aboutKeys'].map(pageFn).join('\n')}
+    return { openAbout, hideAbout, closeAbout, aboutKeys, lock: (t) => { tapLock = t; } };`)(env);
+  el('#intro').hidden = false;
+  api.openAbout();
+  assert.equal(el('#about').hidden, false);
+  assert.equal(el('#app').inert, true, '後面的頁面不能操作');
+  assert.ok(cls.has('peek-open'), '後面的頁面不能捲（和 #peek 同一個 class）');
+  assert.equal(el('#about-open').getAttribute('aria-expanded'), 'true');
+  assert.equal(doc.activeElement, el('#about-h'), '焦點移進來');
+  const key = (k) => { const e = { key: k, prevented: false, preventDefault() { this.prevented = true; } }; api.aboutKeys(e); return e; };
+  assert.ok(key('Tab').prevented);
+  assert.equal(doc.activeElement, el('#about-close'), 'Tab 停在「關閉」');
+  assert.ok(key('Escape').prevented);
+  assert.equal(el('#about').hidden, true);
+  assert.equal(el('#app').inert, false);
+  assert.ok(!cls.has('peek-open'));
+  assert.equal(el('#about-open').getAttribute('aria-expanded'), 'false');
+  assert.equal(doc.activeElement, el('#about-open'), '焦點回到按鈕');
+  assert.ok(!key('Escape').prevented, '收著的時候不管鍵盤');
+  api.openAbout();
+  api.closeAbout();
+  assert.equal(el('#about').hidden, true);
+  assert.equal(doc.activeElement, el('#about-open'));
+  assert.deepEqual(state, { phase: 'intro', role: null }, '不動狀態（不會走進茶園）');
+  api.lock(Date.now() + 10000);
+  api.openAbout();
+  assert.equal(el('#about').hidden, true, '剛按了「從頭開始」的那一小段不收');
+  api.lock(0);
+  state.phase = 'role';
+  api.openAbout();
+  assert.equal(el('#about').hidden, true, '只在開場');
+  state.phase = 'intro';
+  api.openAbout();
+  el('#intro').hidden = true;   // render 換畫面：收起來，焦點不搶回開場的按鈕
+  doc.activeElement = null;
+  assert.equal(api.hideAbout(), true);
+  assert.equal(api.hideAbout(), false, '本來就收著');
+  assert.equal(doc.activeElement, null);
+  // 接線：按鈕、「關閉」、點紙與標題以外的地方、鍵盤；換畫面就收起來
+  assert.match(PAGE_SCRIPT, /\$\('#about-open'\)\.addEventListener\('click', openAbout\);/);
+  assert.match(PAGE_SCRIPT, /\$\('#about-close'\)\.addEventListener\('click', closeAbout\);/);
+  assert.match(PAGE_SCRIPT, /\$\('#about'\)\.addEventListener\('click', \(e\) => \{ if \(!e\.target\.closest\('#about-card, #about-h'\)\) closeAbout\(\); \}\);/);
+  assert.match(PAGE_SCRIPT, /document\.addEventListener\('keydown', aboutKeys\);/);
+  assert.match(pageFn('render'), /if \(p !== 'intro'\) hideAbout\(\);/);
+  // 題目載不到（開場那個 return）也打得開：接線在 return 前面；能不能打開先只看開場在不在，狀態好了才換成只在開場＋tapLock
+  const guard = PAGE_SCRIPT.indexOf('if (!MEET || !MEET.OPENERS');
+  assert.ok(guard > 0);
+  for (const wire of ["$('#about-open').addEventListener('click', openAbout);", "document.addEventListener('keydown', aboutKeys);"]) {
+    const at = PAGE_SCRIPT.indexOf(wire);
+    assert.ok(at > 0 && at < guard, `${wire} 接在題目載不到的 return 前面`);
+  }
+  assert.match(PAGE_SCRIPT.slice(0, guard), /let aboutGate = \(\) => !\$\('#intro'\)\.hidden;/);
+  assert.match(pageFn('openAbout'), /if \(!aboutGate\(\) \|\| !dlg\.hidden\) return;/);
+  // CSS：藥丸前面一個 ♪（不念）；矮的畫面藥丸矮一點、貼近一點；說明的紙是平的
+  const style = PAGE.slice(PAGE.indexOf('<style>'), PAGE.indexOf('</style>'));
+  assert.match(style, /\.intro-about::before \{ content: "♪ "; content: "♪ " \/ ""; \}/);
+  assert.match(style, /@media \(max-height: 720px\) \{ \.hero \.intro-about \{ margin-top: -10px; min-height: 44px;/);
+  const css = style.slice(style.indexOf('/* 開場的「相褒歌是甚麼？」'), style.indexOf('/* ---------- 唱歌：'));
+  assert.match(css, /\.about-card \{[^}]*background: var\(--paper\);/);
+  assert.ok(!/box-shadow|gradient|filter:/.test(css));
+});
+
 test('meet.html：茶葉的標題換行換在逗號後面；念「誰唱」的那一行晚一拍才寫、換成字卡就清掉；「從頭開始」連點兩下不會跳過開場', () => {
   // 320px 寬的手機上標題放不下一行：兩段各自不斷開，「茶葉」不會被拆成兩行
   assert.match(PAGE, /<h2 id="leaf-h" tabindex="-1"><span class="nb">寫一片茶葉，<\/span><span class="nb">送進茶壺<\/span><\/h2>/);

@@ -1,7 +1,8 @@
 /*
  * 投影幕左邊的影片 js/stage-video.js（XB.stageVideo）的純計算：影片在左邊多大、後台和投影幕之間的訊息、音量、
  * 預覽什麼時候算數、狀態與給工作人員看的字、檔案切塊、空間夠不夠；另外檢查這支檔案不碰網路（影片不離開這台電腦）。
- * IndexedDB 的存取（save／load／remove）要在瀏覽器裡跑，不在這裡測。
+ * 兩支輪流（2026-12-06）：v1 的那一支搬進影片 1、放完換哪一支、投影幕上按 V 存到哪一支、清塊時留哪幾支、兩支時的空間與狀態的字。
+ * IndexedDB 的存取（save／load／remove）要在瀏覽器裡跑，不在這裡測（在瀏覽器裡實際試過兩支輪流，見 CENTRAL-SPEC.md）。
  * 執行：node --test test/stage-video.test.js
  */
 'use strict';
@@ -57,6 +58,11 @@ test('parseMsg：每一種訊息都整理好；數字夾在範圍裡；不認得
   assert.equal(SV.parseMsg({ type: 'video', id: 'v'.repeat(41) }), null);
   assert.equal(SV.parseMsg({ type: 'video' }), null);
   assert.equal(SV.parseMsg({ type: 'video', id: 5 }), null);
+  // 兩支輪流：哪一個位置（1、2；其他的不收，舊的頁面沒帶也收）
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: 'v1', slot: 2 }), { type: 'video', id: 'v1', slot: 2 });
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: null, slot: 1 }), { type: 'video', id: null, slot: 1 });
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: 'v1', slot: 3 }), { type: 'video', id: 'v1' });
+  assert.deepEqual(SV.parseMsg({ type: 'video', id: 'v1', slot: '1' }), { type: 'video', id: 'v1' });
   // 預覽的黑色寬度：30–70 的整數
   assert.deepEqual(SV.parseMsg({ type: 'preview', black: 65 }), { type: 'preview', black: 65 });
   assert.equal(SV.parseMsg({ type: 'preview', black: 29 }).black, 30);
@@ -94,6 +100,16 @@ test('parseMsg：每一種訊息都整理好；數字夾在範圍裡；不認得
   assert.deepEqual(st.video, { id: 'v1', name: 'a.mov', size: 10, duration: 284, width: 1920, height: 1080 });
   assert.deepEqual(st.view, { w: 1920, h: 1080, dpr: 1 });
   assert.equal(st.stored, true);
+  assert.equal(st.slot, null, '舊的投影幕沒報正在放哪一支');
+  assert.equal(st.videos, null);
+  // 兩支輪流：正在放的位置、兩個位置各是哪一支、各自的錯
+  const two = SV.parseMsg({ type: 'status', id: 's-1', state: 'sound', slot: 2,
+    videos: [{ id: 'v1', name: 'a.mov', size: 10, duration: 60, width: 1920, height: 1080, error: 'codec', stored: true, junk: 1 }, { id: 'v2', name: 'b.mp4', duration: 30, error: 'nope', stored: false }] });
+  assert.equal(two.slot, 2);
+  assert.deepEqual(two.videos[0], { id: 'v1', name: 'a.mov', size: 10, duration: 60, width: 1920, height: 1080, error: 'codec', stored: true });
+  assert.deepEqual(two.videos[1], { id: 'v2', name: 'b.mp4', size: 0, duration: 30, width: 0, height: 0, error: null, stored: false });
+  assert.deepEqual(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', videos: [null] }).videos, [null, null]);
+  assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'off', slot: 3 }).slot, null);
   assert.equal(SV.parseMsg({ type: 'status', state: 'sound' }), null, '沒有 id');
   assert.equal(SV.parseMsg({ type: 'status', id: 's-1', state: 'dancing' }), null);
   assert.deepEqual(SV.parseMsg({ type: 'bye', id: 's-1' }), { type: 'bye', id: 's-1' });
@@ -153,7 +169,17 @@ test('statusText：後台「投影幕：」那一行（沒看到投影幕、被�
   const none = SV.statusText(null, 0, 0);
   assert.equal(none.kind, 'idle');
   assert.match(none.text, /沒看到/);
-  const st = (o) => Object.assign({ state: 'sound', volume: 0.8, muted: false, t: 83, at: 1000, video: { duration: 284 }, stored: true }, o);
+  const st = (o) => Object.assign({ state: 'sound', volume: 0.8, muted: false, t: 83, at: 1000, video: { duration: 284 }, stored: true,
+    slot: null, videos: [{ name: 'a.mov', duration: 284, error: null }, null] }, o);
+  // 網站更新以前開的舊版投影幕（沒報 videos）：資料庫升到 v2 它打不開，照它報的「存不了影片」會誤導——請工作人員重新整理投影幕
+  for (const old of [st({ videos: undefined }), st({ videos: null, state: 'error', error: 'store', video: null })]) {
+    const r = SV.statusText(old, 1000, 1);
+    assert.equal(r.kind, 'err');
+    assert.match(r.text, /舊版/);
+    assert.match(r.text, /F5 重新整理/);
+    assert.ok(!/無痕|存不了/.test(r.text), r.text);
+    assert.equal(r.alert, '投影幕要重新整理（F5）');
+  }
   // 2026-12-05：沒有聲音要紅字、放最前面說到投影幕上按一下；後台按「開聲音」不算；說怎麼不用每次按（--autoplay-policy）
   const blocked = SV.statusText(st({ state: 'blocked' }), 1000, 1);
   assert.equal(blocked.kind, 'err');
@@ -199,6 +225,32 @@ test('statusText：後台「投影幕：」那一行（沒看到投影幕、被�
   for (const s of ['sound', 'muted', 'off', 'full', 'loading', 'saving']) assert.equal(SV.statusText(st({ state: s }), 1000, 1).alert, '', s);
   assert.match(SV.statusText(st({ stored: false }), 1000, 1).text, /沒存進瀏覽器/);
   assert.match(SV.statusText(st(), 1000, 2).text, /2 個投影幕視窗/);
+  // 兩支輪流（2026-12-06）：說正在放影片幾、兩支輪流；播到哪裡不繞回開頭（放完就換另一支）
+  const v1 = { name: 'a.mov', duration: 60, error: null }, v2 = { name: 'b.mp4', duration: 284, error: null };
+  const turn = SV.statusText(st({ slot: 2, videos: [v1, v2] }), 1000, 1);
+  assert.equal(turn.text, '正在放影片 2（兩支輪流播），有聲音（音量 80%）。');
+  assert.equal(turn.kind, 'ok');
+  assert.equal(turn.alert, '');
+  assert.equal(SV.statusText(st({ slot: 2, videos: [v1, v2], t: 283 }), 6000, 1).time, '播到 4:44 / 4:44', '兩支輪流：到尾就停在尾（投影幕會換）');
+  assert.equal(SV.statusText(st({ t: 283 }), 6000, 1).time, '播到 0:04 / 4:44', '只有一支：循環');
+  assert.equal(SV.statusText(st({ state: 'muted', slot: 1, videos: [v1, v2] }), 1000, 1).text, '正在放影片 1（兩支輪流播），靜音。');
+  assert.equal(SV.statusText(st({ slot: 1, videos: [v1, null] }), 1000, 1).text, '正在放影片 1，有聲音（音量 80%）。', '只有一支：不說輪流');
+  // 沒在放的那一支放不出來：另一支照放，說哪一支、為什麼，狀態列也提醒
+  const skip = SV.statusText(st({ slot: 1, videos: [v1, { ...v2, error: 'codec' }] }), 1000, 1);
+  assert.equal(skip.kind, 'warn');
+  assert.match(skip.text, /^正在放影片 1，有聲音（音量 80%）。影片 2 放不出來，先跳過它：.*MP4/);
+  assert.equal(skip.alert, '投影幕的影片 2 放不出來');
+  assert.equal(SV.statusText(st({ state: 'blocked', slot: 1, videos: [v1, { ...v2, error: 'codec' }] }), 1000, 1).kind, 'err', '沒聲音照樣是紅字');
+  // 兩支都（或唯一的那支）放不出來：放不出影片幾
+  const both = SV.statusText(st({ state: 'error', error: 'decode', slot: null, videos: [{ ...v1, error: 'decode' }, null] }), 1000, 1);
+  assert.equal(both.kind, 'err');
+  assert.match(both.text, /^放不出影片 1：/);
+  assert.ok(!/先跳過/.test(both.text), '已經說了，不重複');
+  for (const s of SV.STATES) {
+    const r = SV.statusText(st({ state: s, error: 'codec', slot: 1, videos: [v1, { ...v2, error: 'decode' }] }), 1000, 3);
+    assert.ok(r.text.length > 0, s);
+    assert.ok(!/\bAI\b|阿山/.test(r.text + r.alert), s);
+  }
   for (const s of SV.STATES) {
     const r = SV.statusText(st({ state: s, error: 'codec' }), 1000, 3);
     assert.ok(r.text.length > 0, s);
@@ -230,18 +282,92 @@ test('chunkRanges：345 MB 切成 44 塊 8 MiB，連續、最後一塊到檔尾'
   assert.equal(SV.CHUNK_BYTES, 8 * MIB);
 });
 
-test('spaceCheck：空間不夠先說；換影片時舊的存好新的才刪，所以不算空出來；量不到就交給寫入時的錯誤', () => {
+test('spaceCheck：空間不夠先說；換影片時舊的存好新的才刪，所以不算空出來；兩支都算在用掉的裡面；量不到就交給寫入時的錯誤', () => {
   const size = 361811662;
   const est = { quota: 400 * MIB, usage: 200 * MIB };
-  assert.deepEqual(SV.spaceCheck(est, size), { ok: false, free: 200 * MIB });
-  assert.deepEqual(SV.spaceCheck(est, size, size), { ok: false, free: 200 * MIB }, '舊的那支一樣大也不算（存的時候兩支都在）');
+  assert.deepEqual(SV.spaceCheck(est, size), { ok: false, free: 200 * MIB, fits: false });
+  assert.deepEqual(SV.spaceCheck(est, size, { old: 100 * MIB }), { ok: false, free: 200 * MIB, fits: false }, '舊的那支不算空出來（存的時候都在）');
   assert.equal(SV.spaceCheck({ quota: size + 16 * MIB, usage: 0 }, size).ok, true);
   assert.equal(SV.spaceCheck({ quota: size + 16 * MIB - 1, usage: 0 }, size).ok, false, '至少多留 16 MB');
-  assert.deepEqual(SV.spaceCheck(null, size), { ok: true, free: null });
-  assert.deepEqual(SV.spaceCheck({}, size), { ok: true, free: null });
-  // 換影片時空間不夠：說要放得下兩支、可以先拿掉
+  assert.deepEqual(SV.spaceCheck(null, size), { ok: true, free: null, fits: true });
+  assert.deepEqual(SV.spaceCheck({}, size), { ok: true, free: null, fits: true });
+  // 兩支輪流：另一個位置那一支照樣留著、照樣佔空間；estimate 還沒算到剛存好的那一支時，至少算兩支加起來
+  const q = 1000 * MIB;
+  assert.equal(SV.spaceCheck({ quota: q, usage: 100 * MIB }, 300 * MIB, { old: 0, other: 400 * MIB }).free, 600 * MIB, '用掉的至少是存著的兩支');
+  assert.equal(SV.spaceCheck({ quota: q, usage: 100 * MIB }, 300 * MIB, { old: 400 * MIB, other: 400 * MIB }).ok, false, '換影片 1（400 MB）、影片 2 也 400 MB：放不下第三支');
+  assert.equal(SV.spaceCheck({ quota: q, usage: 100 * MIB }, 300 * MIB, { old: 400 * MIB, other: 400 * MIB }).fits, true, '先拿掉影片 1 就放得下');
+  assert.equal(SV.spaceCheck({ quota: q, usage: 900 * MIB }, 300 * MIB, { old: 400 * MIB, other: 400 * MIB }).ok, false);
+  assert.equal(SV.spaceCheck({ quota: q, usage: 900 * MIB }, 50 * MIB, { old: 0, other: 400 * MIB }).ok, true, '影片 2 空著、另一支在：照樣放得下就存');
+  assert.deepEqual(SV.spaceCheck(est, size, 'x'), SV.spaceCheck(est, size));
+  // 換影片時空間不夠：說要放得下兩支、可以先拿掉那一支；另一個位置也有一支時說它也佔著
   assert.match(SV.errorText('quota', { size, free: 120 * MIB, old: true }), /放得下兩支/);
   assert.ok(!/放得下兩支/.test(SV.errorText('quota', { size, free: 120 * MIB, old: false })));
+  const t2 = SV.errorText('quota', { size, free: 120 * MIB, old: 300 * MIB, other: 200 * MIB, slot: 1, fits: true });
+  assert.match(t2, /先按影片 1 的「拿掉」再選就放得下/);
+  assert.match(t2, /另一支（影片 2，200 MB）也存在這台瀏覽器裡/);
+  assert.match(SV.errorText('quota', { size, free: 120 * MIB, old: 300 * MIB, slot: 2, fits: false }), /也可以先按影片 2 的「拿掉」再選/);
+});
+
+// 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」
+test('migrateMeta：以前只有一支（current）→ 搬進影片 1，塊不動；已經搬過、壞掉的不亂動', () => {
+  const a = { id: 'v100', name: '坪林投影片.MOV', size: 361811662, chunks: 44 };
+  const b = { id: 'v200', name: 'b.mp4', size: 10, chunks: 1 };
+  assert.deepEqual(SV.migrateMeta({ current: a }), { slot1: a, slot2: null, changed: true });
+  assert.equal(SV.migrateMeta({ current: a }).slot1, a, '同一筆資料（id、塊數都一樣，不用重選）');
+  assert.deepEqual(SV.migrateMeta({ current: null, slot1: a }), { slot1: a, slot2: null, changed: false }, '已經搬過');
+  assert.deepEqual(SV.migrateMeta({}), { slot1: null, slot2: null, changed: false });
+  assert.deepEqual(SV.migrateMeta(null), { slot1: null, slot2: null, changed: false });
+  assert.deepEqual(SV.migrateMeta({ current: a, slot1: a }), { slot1: a, slot2: null, changed: true }, '同一支不重複放');
+  assert.deepEqual(SV.migrateMeta({ current: a, slot1: b }), { slot1: b, slot2: a, changed: true }, '影片 1 已經有別支：放影片 2');
+  assert.deepEqual(SV.migrateMeta({ current: a, slot2: b }), { slot1: a, slot2: b, changed: true });
+  assert.deepEqual(SV.migrateMeta({ current: { name: 'x' } }), { slot1: null, slot2: null, changed: true }, '壞掉的（沒有 id）當作沒有');
+  assert.equal(SV.DB_VERSION, 2, '升版本：舊版的頁面打不開（不會把影片 2 的塊當成沒人用的刪掉）');
+  assert.deepEqual(SV.SLOTS, [1, 2]);
+  assert.equal(SV.slotKey(1), 'slot1');
+  assert.equal(SV.META_KEY, 'current');
+  assert.ok(SRC.includes('if (e && e.oldVersion >= 1) migrate(req.transaction.objectStore(STORE_META));'), '在升版本的交易裡搬');
+});
+
+test('nextSlot：兩支 1 → 2 → 1…；只有一支就是它自己（重複播）；沒有 → null', () => {
+  assert.equal(SV.nextSlot([1, 2], 1), 2);
+  assert.equal(SV.nextSlot([1, 2], 2), 1);
+  assert.equal(SV.nextSlot([2, 1], 1), 2, '順序照位置');
+  assert.equal(SV.nextSlot([1], 1), 1);
+  assert.equal(SV.nextSlot([2], 2), 2);
+  assert.equal(SV.nextSlot([2], 1), 2, '影片 1 剛壞掉：換影片 2');
+  assert.equal(SV.nextSlot([1, 2], null), 1, '還沒在放：從影片 1 開始');
+  assert.equal(SV.nextSlot([], 1), null);
+  assert.equal(SV.nextSlot(null, 1), null);
+  assert.equal(SV.nextSlot([3, 1], 1), 1, '不認得的位置不算');
+  // 一直輪：1 2 1 2…
+  let cur = null;
+  const seen = [];
+  for (let i = 0; i < 5; i++) { cur = SV.nextSlot([1, 2], cur); seen.push(cur); }
+  assert.deepEqual(seen, [1, 2, 1, 2, 1]);
+});
+
+test('pickSlot：投影幕上按 V、拖檔案進來——先放空的（影片 1 先）；兩支都有就換掉沒在放的那一支；都沒在放換影片 2', () => {
+  assert.equal(SV.pickSlot([], null), 1);
+  assert.equal(SV.pickSlot([1], 1), 2);
+  assert.equal(SV.pickSlot([2], 2), 1);
+  assert.equal(SV.pickSlot([1, 2], 1), 2, '正在放影片 1：換影片 2（不打斷）');
+  assert.equal(SV.pickSlot([1, 2], 2), 1);
+  assert.equal(SV.pickSlot([1, 2], null), 2, '都沒在放：影片 1 留著');
+  assert.equal(SV.pickSlot(null, null), 1);
+});
+
+test('keepGaps：清沒人用的塊時，留下兩個位置的那兩支，其他的全部清掉', () => {
+  assert.deepEqual(SV.keepGaps([]), [[null, null]], '沒有要留的：全部');
+  assert.deepEqual(SV.keepGaps(['v5']), [[null, ['v5', 0]], [['v5', Infinity], null]]);
+  assert.deepEqual(SV.keepGaps(['v9', 'v1', 'v9', null]), [[null, ['v1', 0]], [['v1', Infinity], ['v9', 0]], [['v9', Infinity], null]], '排好、去掉重複和空的');
+  // 照 IndexedDB 的比法檢查：留下的塊不在任何一段裡，其他的都在
+  const cmpKey = (x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+  const inGap = (k, [lo, hi]) => (!lo || cmpKey(k, lo) > 0) && (!hi || cmpKey(k, hi) < 0);
+  const gaps = SV.keepGaps(['v1765000000001', 'v1765000000002b']);
+  for (const k of [['v1765000000001', 0], ['v1765000000001', 43], ['v1765000000002b', 7]]) assert.ok(!gaps.some((g) => inGap(k, g)), JSON.stringify(k));
+  for (const k of [['v1765000000000', 3], ['v1765000000002', 0], ['v1765000000003', 0], ['v1765000000001b', 0], ['a', 1], ['z', 0]]) {
+    assert.equal(gaps.filter((g) => inGap(k, g)).length, 1, JSON.stringify(k));
+  }
 });
 
 test('displayOf：後台剛套用的版面要和伺服器存的同一個格式、數字在範圍裡、時間不能在一天以後', () => {
@@ -292,6 +418,8 @@ test('pauseAction：影片自己停了——本來就要停、看不到時不管
   assert.equal(SV.pauseAction({ ...base, wantPause: true }), 'ignore', '換影片、換版面中');
   assert.equal(SV.pauseAction({ ...base, hasSrc: false }), 'ignore');
   assert.equal(SV.pauseAction({ ...base, hidden: true, unlocked: false }), 'ignore', '這一頁看不到（回來再放）');
+  assert.equal(SV.pauseAction({ ...base, ended: true }), 'ignore', '兩支輪流：放到最後停下來，換下一支是 ended 的事（不從頭再放同一支）');
+  assert.equal(SV.pauseAction({ ...base, ended: true, unlocked: false }), 'ignore');
 });
 
 // 2026-12-05 使用者：「會有播一播聲音被卡掉的問題，修復下，像現在就沒有聲音」
@@ -340,6 +468,11 @@ test('watchAction：看門狗——不該放時不管；停著就放、時間不
   assert.equal(SV.watchAction({ ...base, paused: true, muted: true, audioMs: 99999 }), 'play');
   assert.equal(SV.watchAction({ ...base, stuckMs: SV.STUCK_MS, muted: true }), 'nudge');
   assert.ok(SV.STUCK_MS >= 2 * SV.STATUS_MS, '至少看過兩次才算卡住');
+  // 兩支輪流：放完停在最後（ended 事件漏掉）→ 換下一支，不是「停著」再放同一支、也不是卡住
+  assert.equal(SV.watchAction({ ...base, paused: true, ended: true }), 'next');
+  assert.equal(SV.watchAction({ ...base, paused: true, ended: true, stuckMs: 60000 }), 'next');
+  assert.equal(SV.watchAction({ ...base, paused: true, ended: true, half: false }), 'none', '全螢幕版面不管');
+  assert.equal(SV.watchAction({ ...base, paused: true, ended: true, hidden: true }), 'none');
 });
 
 test('retryOk：出錯時重新載入——沒試過、或上次試是 RETRY_GAP_MS 以前才再試（以前只試一次，之後再出錯就整場全黑）', () => {
@@ -390,7 +523,7 @@ test('影片不離開這台電腦：js/stage-video.js 不碰網路、不碰 loca
   const root = {};
   new Function('module', SRC.replace(/\}\)\(typeof globalThis[^\n]*\n?$/, '})(this);')).call(root, undefined);
   assert.equal(typeof root.XB.stageVideo.filmBox, 'function');
-  for (const f of ['open', 'info', 'probe', 'save', 'load', 'remove', 'persisted']) assert.equal(typeof SV[f], 'function', f);
+  for (const f of ['open', 'slots', 'info', 'probe', 'save', 'load', 'remove', 'persisted']) assert.equal(typeof SV[f], 'function', f);
 });
 
 // 投影幕網址用 ?filmzoom 改了放大倍數：status 帶 zoom，後台那行「影片約 W×H」照它算

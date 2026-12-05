@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '..');
 const SITE = path.join(ROOT, 'site');
 const PORT = Number(process.argv[2] || 5183);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml' };
-const PAGES = { '/stage': 'stage.html', '/meet': 'meet.html', '/admin': 'admin.html' };
+const PAGES = { '/stage': 'stage.html', '/meet': 'meet.html', '/admin': 'admin.html', '/sing': 'sing.html' };
 
 function freshRequire(file) {
   for (const k of Object.keys(require.cache)) {
@@ -71,7 +71,7 @@ async function handle(req, res) {
 // 直接執行才開伺服器；測試 require 它，只拿 handle（test/site-pages.test.js）
 if (require.main === module) {
   http.createServer(handle).listen(PORT, '127.0.0.1', () => {
-    console.log(`手機遊戲：http://localhost:${PORT}/meet   投影端：http://localhost:${PORT}/stage   後台：http://localhost:${PORT}/admin   精靈實驗室：http://localhost:${PORT}/lab`);
+    console.log(`手機遊戲：http://localhost:${PORT}/meet   投影端：http://localhost:${PORT}/stage   後台：http://localhost:${PORT}/admin   演唱者字卡：http://localhost:${PORT}/sing   精靈實驗室：http://localhost:${PORT}/lab`);
     console.log(process.env.ANTHROPIC_API_KEY ? '金鑰：已從 .env.local 讀到' : '金鑰：沒有讀到（請用 node --env-file=.env.local 啟動）');
   });
 }

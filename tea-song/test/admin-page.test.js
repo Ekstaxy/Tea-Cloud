@@ -24,7 +24,8 @@ function helpers() {
     return { fmtClock, fmtWhen, fmtMinSec, splitWords, cooldownLeft, dueLeft, statusOf, displayText, displayShort, marksFor, usedList, logText,
       refreshResult, previewText, roomText, songKey, giveCheck, refreshNote, leftText, heldText, pollMs, heldUntilOf,
       resetWhat, resetReady, resetLabel, resetDone, resetLastText, resetSongsNext,
-      REMOVE_MANY_MAX, pickState, prunePicked, manyLabel, manyCount, manyPreviewText, manyDoneText, ARM_GAP_MS };`)();
+      REMOVE_MANY_MAX, pickState, prunePicked, manyLabel, manyCount, manyPreviewText, manyDoneText, ARM_GAP_MS,
+      singCells, singSyllables, singLineCheck, singBody, singBytes, singMove, singKindText, singRoleText, singCountText, singPickRows, singPickMatch, singPickCountText, singSavedText, SING_BODY_MAX };`)();
 }
 
 test('後台頁面：Artifact 格式（沒有 doctype）、標題、noindex 在 <style> 前面（build-site 搬進 head）', () => {
@@ -233,14 +234,48 @@ test('後台頁面：左邊的影片——js/stage-video.js 在主程式前面�
   const input = (PAGE.match(/<input type="file" id="film-input"[^>]*>/) || [''])[0];
   assert.match(input, /accept="[^"]*video\/\*[^"]*"/);
   assert.match(input, /accept="[^"]*\.mov[^"]*"/);
-  for (const id of ['film-now', 'film-file', 'film-choose', 'film-remove', 'film-progress', 'film-msg', 'film-vol', 'film-mute', 'film-persist']) {
+  for (const id of ['film-now', 'film-progress', 'film-msg', 'film-vol', 'film-mute', 'film-persist']) {
     assert.ok(PAGE.includes('id="' + id + '"'), id);
   }
-  assert.match(PAGE, /#sec-display \{ order: 5; \} #sec-film \{ order: 6; \} #sec-log \{ order: 7; \}/);
+  // 兩支輪流（2026-12-06）：影片 1、影片 2 各一排，各自選、換、拿掉
+  for (const n of [1, 2]) {
+    for (const id of ['film-slot-', 'film-file-', 'film-choose-', 'film-remove-', 'film-playing-', 'film-bad-']) assert.ok(PAGE.includes('id="' + id + n + '"'), id + n);
+  }
+  assert.match(PAGE, /#sec-display \{ order: 6; \} #sec-film \{ order: 7; \} #sec-log \{ order: 8; \}/, '演唱者字卡（2026-12-06）排在以往的歌後面');
   assert.match(PAGE, /new BroadcastChannel\(SV\.CHANNEL\)/);
   assert.ok(!/FormData|sendBeacon|XMLHttpRequest|WebSocket/.test(PAGE), '影片不經過網路');
   assert.match(PAGE, /'再按一次拿掉'/);
   assert.match(PAGE, /影片只存在這台電腦的瀏覽器裡，不會上傳。/);
+});
+
+// 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」
+test('後台頁面：左邊的影片——兩排（影片 1、影片 2）：選影片…／換一支…／拿掉（按兩次）、存到哪一支、輪流的說明、正在放哪一支、哪一支放不出來', () => {
+  const card = PAGE.slice(PAGE.indexOf('id="sec-film"'), PAGE.indexOf('</section>', PAGE.indexOf('id="sec-film"')));
+  assert.match(card, /<p class="hint" id="film-turns">兩支會輪流播：1 → 2 → 1…；只有一支就重複播。/);
+  assert.ok(card.indexOf('id="film-turns"') < card.indexOf('id="film-slot-1"') && card.indexOf('id="film-slot-1"') < card.indexOf('id="film-slot-2"'));
+  for (const n of [1, 2]) {
+    assert.match(card, new RegExp('<b>影片 ' + n + '</b><span class="tag green" id="film-playing-' + n + '" hidden>正在放</span>'));
+    assert.match(card, new RegExp('<button class="btn" id="film-choose-' + n + '" type="button" aria-describedby="film-file-' + n + '">選影片…</button>'));
+    assert.match(card, new RegExp('<button class="pill-btn small danger" id="film-remove-' + n + '" type="button" aria-describedby="film-file-' + n + '" hidden>拿掉</button>'));
+  }
+  assert.equal((card.match(/<input type="file" id="film-input"/g) || []).length, 1, '一個選檔案的框，記著是哪一支（filmFor）');
+  const file = PAGE.slice(PAGE.indexOf('async function renderFilmFile()'), PAGE.indexOf('function filmButtons('));
+  assert.match(file, /filmMetas = await SV\.slots\(\);/);
+  assert.match(file, /\$\('#film-choose-' \+ n\)\.textContent = m \? '換一支…' : '選影片…';/);
+  assert.match(file, /'已存：' \+ m\.name/, '開展前看「已存」');
+  assert.match(PAGE, /\$\('#film-choose-' \+ n\)\.addEventListener\('click', \(\) => \{\s*if \(filmBusy\) return;\s*filmFor = n;\s*\$\('#film-input'\)\.click\(\);/);
+  assert.match(PAGE, /const meta = await SV\.save\(file, \(p, done, total\) => \{[\s\S]*?\}, n\);/, '存到選的那一支');
+  assert.match(PAGE, /tell\(\{ type: 'video', id: meta\.id, slot: n \}\);/);
+  const rm = PAGE.slice(PAGE.indexOf('async function filmRemove(n)'), PAGE.indexOf('function renderFilmSound()'));
+  assert.match(rm, /await SV\.remove\(n\);\s*tell\(\{ type: 'video', id: null, slot: n \}\);/);
+  assert.match(rm, /btn\.textContent = '再按一次拿掉';/);
+  // 投影幕報的：正在放哪一支、哪一支放不出來；「影片約 W×H」照正在放的那一支
+  const slots = PAGE.slice(PAGE.indexOf('function renderFilmSlots()'), PAGE.indexOf('async function renderFilmFile()'));
+  assert.match(slots, /row\.classList\.toggle\('playing', on === n\);/);
+  assert.match(slots, /'投影幕放不出這一支，先跳過它：' \+ SV\.errorText\(v\.error\)/);
+  assert.match(PAGE, /filmMeta = \(st && st\.slot && filmMetas\[st\.slot - 1\]\) \|\| filmMetas\[0\] \|\| filmMetas\[1\] \|\| null;/);
+  assert.match(PAGE, /function renderFilmLive\(\) \{[^}]*renderFilmSlots\(\);/);
+  assert.ok(!/\bAI\b|阿山/.test(card));
 });
 
 test('後台頁面：build-site 把 js/stage-video.js 放進 site/js/（/admin 和 /stage 都從 js/ 載入）', () => {
@@ -352,7 +387,7 @@ test('後台頁面：清空重新開始——放在最下面的紅邊卡片；�
   assert.match(card, /在框裡打「清空」/);
   assert.match(card, /備份，留 30 天，要救回來請找開發的人/);
   assert.match(card, /新的一壺茶/, '說投影幕會變成什麼樣子');
-  assert.match(PAGE, /#sec-log \{ order: 7; \} #sec-reset \{ order: 8; \}/, '手機上排在最後');
+  assert.match(PAGE, /#sec-log \{ order: 8; \} #sec-reset \{ order: 9; \}/, '手機上排在最後');
   assert.ok(PAGE.indexOf('id="sec-reset"') > PAGE.indexOf('id="sec-log"'), '在紀錄下面');
   assert.match(PAGE, /\.btn\.red \{ background: var\(--rose\); color: var\(--paper\); \}/);
   assert.match(PAGE, /resetBtn\.disabled = resetting \|\| !resetReady\(resetConfirm\.value, resetSongs\.checked, resetWords\.checked\);/);
@@ -467,4 +502,225 @@ test('後台頁面：詞庫一次勾好幾個拿掉——詞庫分頁才有勾�
   assert.match(PAGE, /\.pick-bar \{ display: flex; flex-wrap: wrap;/);
   assert.match(PAGE, /#sec-reset \{ scroll-margin-top: 72px; \}/, '點連結跳過去時標題不會被上面的狀態列蓋住');
   assert.ok(!/\bAI\b|阿山/.test(bar + dlg));
+});
+
+/* ------------------------------------------------------------------ */
+/* 演唱者字卡（/sing）的歌單（2026-12-06）                                */
+/* ------------------------------------------------------------------ */
+
+test('後台小工具（演唱者字卡）：一格一音和伺服器（lib/spirit/sing.js）同一套——書上的六首、各種寫法算出來的格數、音節數、襯字都一樣', () => {
+  const h = helpers();
+  const sing = require(path.join(ROOT, 'lib', 'spirit', 'sing.js'));
+  const BOOK = require(path.join(ROOT, 'js', 'sing-songs.js'));
+  const hans = BOOK.SONGS.flatMap((x) => x.lines.map((l) => l.han)).concat(['茶山，（是）好！', '茶(是)山 好', '（是好）', '好）', '茶a', '', '（，）', '茶。。山']);
+  for (const han of hans) {
+    const a = h.singCells(han), b = sing.cellsOf(han);
+    assert.deepEqual([a.n, a.pads, a.bad, Boolean(a.badPad)], [b.cells.length, b.cells.map((c) => c.pad), b.bad, Boolean(b.badPad)], han);
+  }
+  const tls = BOOK.SONGS.flatMap((x) => x.lines.map((l) => l.tailo)).concat(['Tê-suann, (sī) hó--ah!', '（sī） tê', '(sī', '((sī))', 'tê)', '', 'a ( b', 'tê – suann']);
+  for (const tl of tls) {
+    const a = h.singSyllables(tl), b = sing.syllablesOf(tl);
+    if (b.bad) continue;   // 拼法只有伺服器看
+    assert.deepEqual([a.n, a.pads, Boolean(a.badPad)], [b.syllables.length, b.syllables.map((x) => x.pad), Boolean(b.badPad)], tl);
+  }
+});
+
+test('後台小工具（演唱者字卡）：打字時每一句下面的小字；表單 → sing_custom 的請求（空的句子、空行的注釋不送）；4 KB；上移下移；標籤與數量', () => {
+  const h = helpers();
+  assert.deepEqual(h.singLineCheck('', ''), { kind: 'empty', text: '' });
+  assert.deepEqual(h.singLineCheck('透早挽茶', ''), { kind: 'info', text: '4 個字，還沒寫台羅' });
+  assert.deepEqual(h.singLineCheck('透早挽茶', 'Thàu-tsá bán tê'), { kind: 'ok', text: '4 個字・4 個音節' });
+  assert.deepEqual(h.singLineCheck('透早挽茶', 'Thàu-tsá bán'), { kind: 'err', text: '4 個字、3 個音節：要一樣多' });
+  assert.deepEqual(h.singLineCheck('茶（是）山', 'tê sī suann'), { kind: 'err', text: '襯字要對齊：漢字（是）的地方台羅也要 (sī)' });
+  assert.deepEqual(h.singLineCheck('茶(是)山', 'tê (sī) suann'), { kind: 'ok', text: '3 個字・3 個音節' });
+  assert.deepEqual(h.singLineCheck('今仔日', 'Kiann-ji̍t', 1), { kind: 'ok', text: '3 個字・2 個音節' });
+  assert.equal(h.singLineCheck('茶ab', 'tê').text, '只能寫漢字和標點（看到「a」）');
+  assert.equal(h.singLineCheck('茶（山山）', 'tê').kind, 'err');
+  assert.equal(h.singLineCheck('茶山', 'tê (suann').text, '台羅的括號沒配好：襯字的音寫成 (sī)');
+
+  const body = h.singBody({ id: 'abc', title: ' 茶山 ', role: '妹', notes: '挽茶：採茶。\n\n  予：給。 \r\n',
+    translation: ' 一早採茶 ', lines: [{ han: '透早', tailo: 'thàu-tsá' }, { han: ' ', tailo: '' }, { han: '今仔日', tailo: 'Kiann-ji̍t', join: [0] }] });
+  assert.deepEqual(body, { action: 'sing_custom', id: 'abc', song: { title: '茶山', role: '妹', translation: '一早採茶', notes: ['挽茶：採茶。', '予：給。'],
+    lines: [{ han: '透早', tailo: 'thàu-tsá' }, { han: '今仔日', tailo: 'Kiann-ji̍t', join: [0] }] } });
+  assert.equal(h.singBody({ role: '' , lines: [] }).song.role, null);
+  assert.equal('id' in h.singBody({ lines: [] }), false, '新增不帶 id');
+  assert.equal(h.SING_BODY_MAX, 4096);
+  assert.equal(h.singBytes({ a: '茶' }), Buffer.byteLength(JSON.stringify({ a: '茶' })));
+
+  assert.deepEqual(h.singMove(['a', 'b', 'c'], 1, -1), ['b', 'a', 'c']);
+  assert.deepEqual(h.singMove(['a', 'b', 'c'], 1, 1), ['a', 'c', 'b']);
+  assert.equal(h.singMove(['a', 'b'], 0, -1), null);
+  assert.equal(h.singMove(['a', 'b'], 1, 1), null);
+  assert.deepEqual(['book:B03', 'custom:x1', 'stage:123', 'x'].map(h.singKindText), ['書上 B03', '我們的歌', '投影幕寫的', '']);
+  assert.deepEqual(['妹', '哥', null].map(h.singRoleText), ['採茶姑娘', '採茶阿兄', '']);
+  assert.equal(h.singCountText(6, 40), '共 6 首');
+  assert.equal(h.singCountText(40, 40), '共 40 首（滿了，最多 40 首）');
+});
+
+test('後台小工具（演唱者字卡）：從以往的相褒歌挑那幾行（目前的、輪流的、讀進來的以往的歌；新的在前、同一首只列一次、撤下的不列；在清單第幾首、抄過沒、抄本的誰唱、用到的詞）；找歌；存好的話；紀錄', () => {
+  const h = helpers();
+  const song = (at, title, extra) => Object.assign({ at, song: { title, lines: [{ han: title + '第一句', tailo: 'thàu-tsá' }, { han: '雲霧' }], translation: '一早' } }, extra || {});
+  const st = { song: song(3, '三', { wordsUsed: [{ han: '茶' }, '茶', '霧'] }), recent: [song(2, '二'), song(9, '撤')], dropped: [9] };
+  const rows = h.singPickRows(st, [song(2, '二'), song(5, '五'), song(1, '一'), { at: 7, song: null }], { order: ['stage:2'], stage: { 2: { role: '妹' }, 1: { role: null } } }, ['book:B01', 'stage:2']);
+  assert.deepEqual(rows.map((r) => [r.at, r.title, r.first, r.where, r.pos, r.copied, r.role, r.words]), [
+    [5, '五', '五第一句', '', 0, false, null, []],
+    [3, '三', '三第一句', 'current', 0, false, null, ['茶', '霧']],
+    [2, '二', '二第一句', 'recent', 2, true, '妹', []],
+    [1, '一', '一第一句', '', 0, true, null, []],
+  ], '新的在前（at 大的先），撤下的、壞掉的不列；第幾首照現在的清單（可能是還沒存的）');
+  assert.equal(rows[1].entry, st.song, '畫四句用原本那一首');
+  assert.deepEqual(h.singPickRows({ song: null, recent: [] }, [], null), []);
+  // 找歌：歌名、四句（漢字、台羅：調號、連字號、大小寫不管）、翻譯、用到的詞；空白分開的每一段都要有；沒打字都算
+  const three = rows[1];
+  for (const q of ['', '  ', '三', '雲霧', 'THAU TSA', 'thàu-tsá', '一早', '霧', '三 茶']) assert.equal(h.singPickMatch(three, q), true, q);
+  for (const q of ['四', '三 四', 'suann']) assert.equal(h.singPickMatch(three, q), false, q);
+  assert.equal(h.singPickCountText(3, 3, 3, ''), '列出 3 首');
+  assert.equal(h.singPickCountText(20, 21, 57, ''), '列出 21 首（以往的歌一共 57 首）');
+  assert.equal(h.singPickCountText(2, 21, 57, ' 茶 '), '找到 2 首（在讀進來的 21 首裡找）');
+  assert.equal(h.singSavedText({ key: 'custom:a', sing: { order: ['book:B01', 'custom:a'] }, warnings: [] }, false), '加進清單了（第 2 首）。');
+  assert.equal(h.singSavedText({ key: 'custom:a', sing: { order: ['custom:a'] }, warnings: ['「𫝛」可能顯示不出來'] }, true), '存好了。「𫝛」可能顯示不出來。');
+  assert.equal(h.logText({ act: 'sing_order', n: 7 }), '演唱者字卡：排了清單（共 7 首）');
+  assert.equal(h.logText({ act: 'sing_add_stage', n: 8 }), '演唱者字卡：加進一首投影幕寫的歌（共 8 首）');
+  assert.equal(h.logText({ act: 'sing_custom', created: true, n: 9 }), '演唱者字卡：加了一首我們自己的歌（共 9 首）');
+  assert.equal(h.logText({ act: 'sing_custom', created: false, n: 9 }), '演唱者字卡：改了一首我們自己的歌（共 9 首）');
+  assert.equal(h.logText({ act: 'sing_remove', kind: 'stage', n: 5 }), '演唱者字卡：刪掉一首投影幕寫的歌（剩 5 首）');
+});
+
+test('後台頁面（演唱者字卡）：卡片、清單的上移／下移／移除、「共 N 首」、加入、投影幕寫的歌、我們自己的歌的表單（誰唱、加一句、注釋、翻譯）、打開 /sing（新分頁）', () => {
+  const card = PAGE.slice(PAGE.indexOf('<section class="card cut" id="sec-sing"'), PAGE.indexOf('</section>', PAGE.indexOf('id="sec-sing"')));
+  assert.ok(card.length > 500, '有演唱者字卡的卡片');
+  assert.match(card, /<h2 id="h-sing">演唱者字卡（\/sing）<\/h2>/);
+  assert.match(card, /<a class="pill-btn small sing-open" id="sing-open" href="\/sing" target="_blank" rel="noopener">打開演唱者字卡<\/a>/);
+  for (const id of ['sing-count', 'sing-list', 'sing-msg', 'sing-pool', 'sing-stage', 'sing-form', 'sing-title', 'sing-lines', 'sing-add-line', 'sing-notes', 'sing-translation', 'sing-save', 'sing-cancel', 'sing-form-msg']) {
+    assert.ok(card.includes('id="' + id + '"'), id);
+  }
+  for (const [id, text] of [['sing-title', '歌名'], ['sing-notes', '注釋（一行一條）'], ['sing-translation', '華語翻譯']]) {
+    assert.ok(card.includes('<label for="' + id + '">' + text + '</label>'), id + ' 有 label');
+  }
+  assert.match(card, /<legend>誰唱<\/legend>/);
+  assert.match(card, /value="妹">採茶姑娘<\/label>[\s\S]*value="哥">採茶阿兄<\/label>[\s\S]*value="" checked>不指定<\/label>/);
+  assert.match(card, /（是）、台羅寫 \(sī\)/, '說襯字怎麼寫');
+  assert.ok(PAGE.indexOf('id="sec-sing"') > PAGE.indexOf('id="sec-words"') && PAGE.indexOf('id="sec-sing"') < PAGE.indexOf('id="sec-log"'), '左欄、字詞下面');
+  assert.match(PAGE, /#sec-past \{ order: 4; \} #sec-sing \{ order: 5; \}/);
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 演唱者字卡（/sing）的歌單 ----------'), PAGE.indexOf('// ---------- 紀錄 ----------'));
+  for (const t of ["'上移'", "'下移'", "'移除'", "'加入'", "'編輯'", "'刪除'", "'再按一次刪掉'", "'加一句'", "'加進字卡'", "'拿掉'", "'已在字卡第 '", "'再看 '", "'投影幕現在這首'", "'投影幕輪流中'", "'用到的詞：'"]) assert.ok(js.includes(t), t);
+  assert.match(js, /\$\('#sing-count'\)\.textContent = singCountText\(order\.length, max\);/);
+  assert.match(js, /singLineMax = \(\) => \(singState && singState\.limits && singState\.limits\.lines\) \|\| 8/, '最多 8 句（伺服器給的上限）');
+  assert.ok(!/innerHTML/.test(js));
+});
+
+test('後台頁面（演唱者字卡）：從以往的相褒歌挑——自己讀以往的歌（songs 一次 20 首、再看 20 首）、找歌、每首選誰唱再加進字卡、在清單裡的說第幾首；清空重新開始後重讀；自己打一首收起來當備用', () => {
+  const card = PAGE.slice(PAGE.indexOf('<section class="card cut" id="sec-sing"'), PAGE.indexOf('</section>', PAGE.indexOf('id="sec-sing"')));
+  assert.match(card, /<h3 class="sing-h" id="h-sing-stage" tabindex="-1">從以往的相褒歌挑<\/h3>/);
+  assert.match(card, /<label for="sing-find">找歌<\/label>\s*<input class="field" id="sing-find" type="search"[^>]*aria-describedby="sing-pick-count">/);
+  assert.match(card, /<p class="count-line" id="sing-pick-count" aria-live="polite"><\/p>/);
+  assert.match(card, /<ul class="sing-pool sing-pick" id="sing-stage" aria-labelledby="h-sing-stage" data-sing-box="stage"><\/ul>/);
+  assert.match(card, /<button class="pill-btn" id="sing-pick-more" type="button">再看 20 首<\/button>/);
+  assert.match(card, /<span class="msg" id="sing-pick-msg" role="status" aria-live="polite"><\/span>/);
+  // 自己打一首：收起來（沒有 open），表單在裡面；挑歌在它前面
+  assert.match(card, /<details class="sing-custom" id="sing-custom">\s*<summary><h3 class="sing-h" id="h-sing-form">自己打一首（備用）<\/h3><\/summary>\s*<form class="sing-form" id="sing-form"/);
+  assert.ok(card.indexOf('id="sing-stage"') < card.indexOf('id="sing-custom"'));
+  assert.ok(card.indexOf('</form>') < card.indexOf('</details>'));
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 演唱者字卡（/sing）的歌單 ----------'), PAGE.indexOf('// ---------- 紀錄 ----------'));
+  assert.match(js, /const SING_PAGE = 20;/);
+  assert.match(js, /post\('songs', \{ offset: singArcOffset, limit: SING_PAGE \}\)/, '用原本的 songs 一頁一頁讀');
+  assert.match(js, /if \(Array\.isArray\(r\.body\.history\)\) singArcDone = true;/, '最後一頁收起「再看 20 首」');
+  assert.match(js, /if \(!singArcAsked\) singArcLoad\(\);/, '第一次畫就讀第一頁');
+  assert.match(js, /const resetAt = \(state\.reset && state\.reset\.songsAt\) \|\| 0;\s*if \(singArcReset !== undefined && resetAt !== singArcReset\) singArcClear\(\);/, '任何一台清空重新開始都重讀');
+  assert.ok(PAGE.includes("st.dropped, st.reset && st.reset.songsAt])) renderSingStage();"), '清空重新開始（reset.songsAt 變了）也重畫');
+  assert.match(js, /\$\('#sing-find'\)\.addEventListener\('input', renderSingStage\);/);
+  assert.match(js, /\[\['', '不指定'\], \['妹', '採茶姑娘'\], \['哥', '採茶阿兄'\]\]/, '誰唱：不指定、採茶姑娘、採茶阿兄');
+  assert.match(js, /lab\.htmlFor = sel\.id;/, '誰唱的下拉選單有 label');
+  assert.match(js, /singBtn\('拿掉', key, 'out'/, '在清單裡的可以拿掉');
+  assert.match(js, /if \(sig === singPickSig\) return;/, '一樣就不重畫（選單不會被關掉）');
+  assert.match(js, /\$\('#sing-custom'\)\.open = true;/, '編輯我們的歌時打開備用的表單');
+  assert.ok(!/innerHTML/.test(js));
+  // 讀進來以後投影幕又寫的新歌：GET 的目前這首不在讀進來的歌裡 → 從第一頁補讀到碰到讀過的那首，offset 往後挪幾首；第一頁全是新的就整個重讀
+  assert.match(js, /if \(singArcOffset && headAt !== null && headAt !== singArcHeadAt && !singArc\.some\(\(c\) => c\.at === headAt\)\) singArcHead\(headAt\);/);
+  const head = js.slice(js.indexOf('async function singArcHead('), js.indexOf('\n  }\n', js.indexOf('async function singArcHead(')));
+  assert.match(head, /post\('songs', \{ offset: 0, limit: SING_PAGE \}\)/);
+  assert.match(head, /const hit = page\.findIndex\(\(c\) => known\.has\(c\.at\)\);\s*if \(hit < 0 && !Array\.isArray\(r\.body\.history\)\) \{\s*singArcClear\(\);/);
+  assert.match(head, /singArc = fresh\.concat\(singArc\);\s*singArcOffset \+= fresh\.length;\s*singArcTotal = Number\(r\.body\.archiveTotal\) \|\| singArcTotal;/, '一共幾首也照最新的');
+  // 重畫只換變了的那幾首（沒變的節點不動：點開、讀到一半、焦點都留著）；焦點在誰唱的選單上先不畫
+  assert.match(js, /const singPickLis = new Map\(\);/);
+  assert.match(js, /if \(old && old\.sig === rs\) return old\.li;/);
+  assert.match(js, /if \(a && a\.tagName === 'SELECT' && ul\.contains\(a\)\) \{/);
+  assert.match(js, /a\.addEventListener\('blur', \(\) => \{ singPickWait = false; setTimeout\(renderSingStage, 0\); \}, \{ once: true \}\);/);
+  // 鍵盤：點開一首的那一行（summary）重畫後放回去；清單按移除 → 下面「可以加進來的歌」的加入，不跳到別的段落
+  assert.match(js, /if \(a\.tagName === 'SUMMARY' && box && box\.dataset\.singBox === 'stage'\) \{/);
+  assert.match(js, /const SING_NEXT_BOX = \{ list: 'pool', pool: 'list' \};/);
+  assert.match(js, /const SING_BOX_ALT = \{ list: 'in', pool: 'out' \};/);
+  assert.ok(!/all\.find\(\(x\) => x\.dataset\.singAct === f\.act\)/.test(js), '不再到整張卡找同名的按鈕（會跳到從以往的相褒歌挑）');
+  assert.match(card, /<h3 class="sing-h" id="h-sing-pool" tabindex="-1">可以加進來的歌<\/h3>/);
+});
+
+test('後台頁面（演唱者字卡）：送出的請求（sing_order 帶 rev、先在這裡改停 0.8 秒才送；sing_add_stage；sing_custom；sing_remove 要按兩下）；存好在 BroadcastChannel xb-sing 說 { type: sing, rev }；GET 的 sing 變了才重畫', () => {
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 演唱者字卡（/sing）的歌單 ----------'), PAGE.indexOf('// ---------- 紀錄 ----------'));
+  assert.match(js, /const SING_CHANNEL = 'xb-sing';/);
+  assert.match(js, /singChan = new BroadcastChannel\(SING_CHANNEL\);\s*singChan\.postMessage\(\{ type: 'sing', rev \}\);/);
+  assert.match(js, /singTell\(body\.rev\);/);
+  assert.match(js, /post\('sing_order', \{ keys, rev: singDraftRev \}\)/);
+  assert.match(js, /const SING_SAVE_MS = 800;/);
+  assert.match(js, /post\('sing_add_stage', \{ at, role: role === '妹' \|\| role === '哥' \? role : null \}\)/, '加以往的歌帶誰唱（不指定送 null）');
+  assert.match(js, /post\('sing_custom', Object\.assign\(\{ song: body\.song \}, body\.id \? \{ id: body\.id \} : \{\}\)\)/);
+  assert.match(js, /post\('sing_remove', \{ key \}\)/);
+  assert.match(js, /if \(Date\.now\(\) - t < ARM_GAP_MS\) return;/, '刪除連點兩下的第二下不算');
+  assert.match(js, /singBytes\(body\) > SING_BODY_MAX\) return say\(msg, '這首歌太長了，請把注釋或翻譯寫短一點', 'err'\)/);
+  assert.match(js, /r\.status === 413\) return say\(msg, '這首歌太長了/);
+  assert.match(js, /singShowProblems\(r\.body\.problems, sent\)/, '伺服器說的原因放在那一欄底下');
+  assert.match(PAGE, /const singChanged = Boolean\(st\.sing\) && changed\('sing', st\.sing\);/);
+  const urls = PAGE.match(/fetch\(([^,]+),/g) || [];
+  assert.deepEqual(urls, ["fetch('/api/admin',"], '後台不另外打 /api/sing');
+});
+
+test('後台頁面（演唱者字卡）：排清單的草稿帶「從哪一版改的」rev；沒存好（429、斷線…）丟掉草稿並照伺服器的清單重畫', async () => {
+  const js = PAGE.slice(PAGE.indexOf('// ---------- 演唱者字卡（/sing）的歌單 ----------'), PAGE.indexOf('// ---------- 紀錄 ----------'));
+  const fn = (name) => {
+    const m = js.match(new RegExp(`\\n  (?:async )?function ${name}\\([^)]*\\) \\{\\n[\\s\\S]*?\\n  \\}\\n`));
+    assert.ok(m, `function ${name}`);
+    return m[0];
+  };
+  const order = (js.match(/\n  const singOrderNow = [^\n]+/) || [])[0];
+  assert.ok(order);
+  const log = { posts: [], renders: 0, said: [] };
+  let reply = null;
+  const env = {
+    post: async (act, body) => { log.posts.push({ act, body: JSON.parse(JSON.stringify(body)) }); return reply(body); },
+    renderSing: () => { log.renders++; }, renderSingStage: () => {},
+    say: (node, text, kind) => log.said.push({ text, kind }),
+    singAccepted: () => {}, singQueue: () => {}, singCountText: (n) => `共 ${n} 首`, sigs: {}, $: () => ({}),
+  };
+  const api = new Function('env', `'use strict';
+    const { post, renderSing, renderSingStage, say, singAccepted, singQueue, singCountText, sigs, $ } = env;
+    let singState = null, singDraft = null, singDraftRev = 0, singTimer = 0, singSaving = null;
+    ${order}
+    ${['singSetDraft', 'singFail', 'singFlush'].map(fn).join('\n')}
+    return {
+      singSetDraft, singFlush, singOrderNow,
+      set: (s) => { singState = s; }, draft: () => singDraft,
+    };`)(env);
+  // 從第 5 版改；等著送的時候輪詢換上別人改過的第 6 版：送出去還是說「從第 5 版改的」→ 伺服器回 409，不會把別人加的歌蓋掉
+  api.set({ rev: 5, order: ['book:B01', 'book:B02', 'book:B03'] });
+  api.singSetDraft(['book:B02', 'book:B01', 'book:B03']);
+  api.set({ rev: 6, order: ['book:B01', 'book:B02', 'book:B03', 'stage:9'] });
+  api.singSetDraft(['book:B02', 'book:B03', 'book:B01']);   // 接著改：還是從第 5 版改的
+  reply = () => ({ status: 409, body: { error: '別人剛改過清單', sing: { rev: 6, order: ['book:B01', 'book:B02', 'book:B03', 'stage:9'] } } });
+  assert.equal(await api.singFlush(), false);
+  assert.equal(log.posts[0].body.rev, 5);
+  assert.equal(api.draft(), null);
+  assert.deepEqual(api.singOrderNow(), ['book:B01', 'book:B02', 'book:B03', 'stage:9']);
+  // 429／斷線（沒有帶 sing）：草稿丟掉，畫面一定重畫成伺服器的清單（按鈕的第幾首和畫面一樣），話說清單回到上次存好的樣子
+  for (const r of [{ status: 429, body: { error: '太多了，等一下' } }, { status: 0, body: null }]) {
+    api.singSetDraft(['book:B02', 'book:B01', 'book:B03', 'stage:9']);
+    const before = log.renders;
+    reply = () => r;
+    assert.equal(await api.singFlush(), false);
+    assert.equal(api.draft(), null);
+    assert.ok(log.renders > before, `${r.status}：重畫`);
+    assert.deepEqual(api.singOrderNow(), ['book:B01', 'book:B02', 'book:B03', 'stage:9']);
+    const last = log.said[log.said.length - 1];
+    assert.equal(last.kind, 'err');
+    assert.match(last.text, /清單回到上次存好的樣子/);
+  }
+  assert.equal(log.posts.at(-1).body.rev, 6, '新的草稿從現在這一版（6）改');
 });

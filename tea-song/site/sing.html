@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="演唱者用的相褒歌字卡：歌詞、台羅與注釋。">
+<meta property="og:title" content="演唱者字卡">
+<meta property="og:description" content="演唱者用的相褒歌字卡：歌詞、台羅與注釋。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21c0-9 6-16 18-18-1 12-8 18-18 18z' fill='%2358893F'/%3E%3Cpath d='M3 21 19 5' stroke='%233B5C2D' stroke-width='1.2' fill='none'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>演唱者字卡</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=Noto+Sans:wght@400;600&display=swap">
+</head>
+<body>
+<style>
+/* 演唱者字卡（/sing，給第三組唱相褒歌的人看；工作人員用，noindex，哪一頁都不連過來）。規格見 SING-SPEC.md。
+   一次一首佔滿整個螢幕（不捲動）：上面一行標頭（第幾首的圖釘、歌名、誰唱、B01／自己的歌／舞台生成、「3 / 8」、下一首），
+   中間一張剪紙字卡放四句（每個字下面寫台羅，一個音節一格；合音一格跨兩個字；襯字小一號、茶褐色，台羅加括號），
+   譯文與注釋：很寬的螢幕（寬 ≥ 高的 1.5 倍）放右邊一欄，其他放在下面。字級由 XB.singCard.fitScreen 算，再實際量一次、放不下就整體縮小。
+   歌單：GET /api/sing（工作人員在 /admin 排：內建的六首、自己的歌、舞台生成的歌，順序與數量）；每 10 秒、回到這一頁、
+   後台同一個瀏覽器存檔時（BroadcastChannel 'xb-sing'）重新讀。換了歌單還停在同一首（key）；那一首被拿掉就停在同一個位置。
+   ?demo（或用 file:、靜態伺服器開，/api/sing 不在）：只放 js/sing-songs.js 的六首，不連伺服器。
+   鍵盤：← → （PageUp／PageDown）換歌、Home／End 第一首／最後一首、F 全螢幕、S 這一首存成圖、A 全部存成圖；
+   點畫面左邊三分之一上一首、右邊三分之一下一首、中間叫出工具列（滑鼠一動也會出現，2.6 秒沒動就收起來，連游標一起藏）。
+   存成圖：XB.singCard.picture（和手機遊戲的字卡同一個樣子，1080px 寬）；電腦直接下載，手機、平板開分享選單。
+   美術：ART-DIRECTION.md「演唱者字卡」。姑娘＝蜜桃粉、阿兄＝茶菁綠、沒有角色＝米白；底是投影端那種深一階的茶褐。畫面上不出現「AI」。 */
+:root {
+  --ground: #695B3F;
+  --ground-deep: #4A4029;
+  --ground-dark: #332C1B;
+  --paper: #F4F1EA;
+  --paper-2: #E8E2D3;
+  --green: #A8BA56;
+  --green-2: #C6D283;
+  --green-deep: #55632A;
+  --ink: #3B3220;
+  --ink-2: #695B3F;
+  --ochre: #BF9A52;
+  --ochre-light: #EBD9AC;
+  --peach: #F0B49E;
+  --rose: #A84A35;
+  --grey: #C2BCB9;
+  --font-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-song: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-latin: "Noto Sans", "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+  --cut-a: polygon(14px 0, calc(100% - 24px) 0, 100% 18px, 100% calc(100% - 12px), calc(100% - 16px) 100%, 10px 100%, 0 calc(100% - 22px), 0 12px);
+  --cut-b: polygon(22px 0, calc(100% - 12px) 0, 100% 14px, 100% calc(100% - 20px), calc(100% - 26px) 100%, 14px 100%, 0 calc(100% - 10px), 0 20px);
+  --cut-c: polygon(10px 0, calc(100% - 18px) 0, 100% 10px, 100% calc(100% - 16px), calc(100% - 12px) 100%, 20px 100%, 0 calc(100% - 14px), 0 16px);
+  --cut-s: polygon(8px 0, calc(100% - 12px) 0, 100% 9px, 100% calc(100% - 7px), calc(100% - 9px) 100%, 6px 100%, 0 calc(100% - 11px), 0 7px);
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: var(--ground-deep); color: var(--paper); font-family: var(--font-sans); font-size: 16px; line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 紙紋與十字摺痕：蓋在最上面，不擋點擊（同 meet.html） */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 9; pointer-events: none; mix-blend-mode: multiply; opacity: 0.5;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.10) 50%, transparent calc(50% + 1px)),
+    linear-gradient(0deg, transparent calc(50% - 1px), rgba(59, 50, 32, 0.08) 50%, transparent calc(50% + 1px)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.23  0 0 0 0 0.2  0 0 0 0 0.13  0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+}
+h1, h2 { margin: 0; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- 整個畫面：一個格線。'below'：標頭／字卡／譯文與注釋；'side'（.side）：標頭在上，字卡在左、譯文與注釋在右 ---------- */
+.sing {
+  position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; user-select: none; -webkit-user-select: none;
+  padding: var(--side, 24px); display: grid; gap: var(--gap-y, 12px) var(--col-gap, 24px);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "top" "card" "foot";
+}
+.sing.side { grid-template-columns: minmax(0, 1fr) var(--foot-w, 30%); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "card foot"; }
+body:not(.bar-on) .sing { cursor: none; }
+
+/* 標頭：一行，放不下時歌名與下一首用「…」 */
+.top {
+  grid-area: top; height: var(--head-h, 56px); min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 0.7em;
+  font-size: var(--head, 20px); line-height: 1.3; white-space: nowrap;
+}
+.pin {
+  flex: none; display: inline-grid; place-items: center; width: 2em; height: 2em; border-radius: 50% 50% 50% 8%;
+  background: var(--ochre); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 0.95em; line-height: 1;
+}
+.title {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0.12em 0.8em 0.16em;
+  background: var(--paper); color: var(--ink-2); clip-path: var(--cut-s); transform: rotate(-2deg);
+  font-family: var(--font-display); font-weight: 900; font-size: 1.2em; letter-spacing: 0.1em;
+}
+.who { flex: none; font-family: var(--font-display); font-weight: 900; letter-spacing: 0.08em; }
+.r-妹 .who { color: var(--peach); }
+.r-哥 .who { color: var(--green); }
+.tag { flex: none; padding: 0.1em 0.8em; border-radius: 999px; background: var(--paper); color: var(--ink-2); font-weight: 700; font-size: 0.8em; letter-spacing: 0.08em; }
+.spacer { flex: 1 1 0; min-width: 0.5em; }
+.pos { flex: none; font-family: var(--font-display); font-weight: 900; letter-spacing: 0.06em; color: var(--ochre-light); }
+.next { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; font-size: 0.8em; color: var(--ochre-light); }
+
+/* 字卡：一張剪紙（姑娘蜜桃粉、阿兄茶菁綠、沒有角色米白），四句在紙的正中間 */
+.card {
+  grid-area: card; min-width: 0; min-height: 0; overflow: hidden; box-sizing: border-box; padding: var(--card-y, 24px) var(--card-x, 32px);
+  display: flex; align-items: center; justify-content: center; color: var(--ink); background: var(--paper); clip-path: var(--cut-b);
+  --pad-ink: var(--ink-2);
+}
+.r-妹 .card { background: var(--peach); clip-path: var(--cut-a); }
+.r-哥 .card { background: var(--green); clip-path: var(--cut-c); }
+/* 一格一個音節（--cw）；合音的格子（.j2）跨兩欄，兩個字各在自己那一欄；台羅置中在格子下面，可以往兩邊超出去（字級算過不會碰到） */
+.lines { flex: none; list-style: none; margin: 0; padding: 0; display: grid; row-gap: var(--row-gap, 12px); justify-items: start; }
+.lines li { display: grid; justify-items: start; }
+.cells { display: flex; gap: var(--gap, 4px); align-items: flex-start; }
+.cell { flex: none; width: var(--cw, 60px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; }
+.cell.j2 { width: calc(var(--cw, 60px) * 2 + var(--gap, 4px)); }
+.cell .h {
+  display: flex; align-items: center; justify-content: center; height: var(--han-lh, 72px);
+  font-family: var(--font-song); font-weight: 900; font-size: var(--han, 50px); line-height: 1;
+}
+.cell.j2 .h { gap: var(--gap, 4px); }
+.cell .hc { width: var(--cw, 60px); text-align: center; }
+/* 襯字：小一號、茶褐色（只在大字用 --ink-2，蜜桃粉上 3.7、茶菁綠上 3.1）；它的台羅加括號、小一點，顏色照樣是墨色 */
+.cell.pad .h { font-size: var(--pad-han, 30px); font-weight: 700; color: var(--pad-ink); }
+.cell .t {
+  height: var(--tl-lh, 24px); font-family: var(--font-latin); font-size: var(--tl, 18px); line-height: var(--tl-lh, 24px);
+  white-space: nowrap; letter-spacing: -0.01em;
+}
+.cell.spad .t { font-size: var(--pad-tl, 15px); }
+/* 上下兩排交錯（.stagger）：第 2、4、6…個音節往下一排 */
+.lines.stagger .cell:nth-child(even) .t { margin-top: var(--tl-lh, 24px); }
+/* 整行台羅：這一句的音節數和格子數對不上（li.whole），或連兩排都擠（.lines.whole）時，整句寫在字的下面 */
+.tl-line {
+  display: none; box-sizing: border-box; width: var(--row-w, 100%); font-family: var(--font-latin); font-size: var(--tl, 18px);
+  line-height: var(--whole-lh, 26px); letter-spacing: -0.01em;
+}
+.lines li.whole .tl-line, .lines.whole .tl-line { display: block; }
+.lines li.whole .cell .t, .lines.whole .cell .t { display: none; }
+/* 換歌：往換的方向滑一點、淡入 */
+.lines.turn { animation: turn 0.22s ease-out both; }
+@keyframes turn { from { opacity: 0; transform: translateX(var(--dx, 0)); } }
+@media (prefers-reduced-motion: reduce) { .lines.turn { animation: none; } }
+
+/* 譯文與注釋：茶褐底上的米白字（9.0）；小標是字距寬的赭金淡色 */
+.foot {
+  grid-area: foot; min-width: 0; min-height: 0; overflow: hidden; display: grid; align-content: start;
+  gap: var(--foot-gap, 14px) var(--col-gap, 24px); font-size: var(--body, 18px); line-height: 1.6; color: var(--paper);
+}
+.foot.cols2 { grid-template-columns: var(--trans-w, 40%) minmax(0, 1fr); }
+.sing.side .foot { align-content: center; }
+.foot h2 { font-size: var(--label, 14px); line-height: 1.7; font-weight: 500; letter-spacing: 0.22em; color: var(--ochre-light); }
+.notes ol { margin: 0; padding: 0; list-style: none; counter-reset: note; }
+.notes ol.two { columns: 2; column-gap: var(--col-gap, 24px); }
+.notes li {
+  display: grid; grid-template-columns: var(--indent, 1.7em) minmax(0, 1fr); break-inside: avoid;
+  margin-bottom: var(--item-gap, 3px); counter-increment: note;
+}
+.notes li::before { content: counter(note) "."; font-weight: 700; color: var(--ochre-light); }
+.notes b { font-weight: 700; color: var(--peach); }
+.r-哥 .notes b { color: var(--green-2); }
+.r-none .notes b { color: var(--paper); }
+
+.empty { grid-area: card; align-self: center; justify-self: center; font-size: 28px; color: var(--ochre-light); }
+
+/* ---------- 工具列：滑鼠一動、點畫面中間、Tab 到它時出現，沒動 2.6 秒收起來 ---------- */
+.bar {
+  position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 10; transform: translate(-50%, 0);
+  display: flex; align-items: center; gap: 8px; padding: 8px; max-width: calc(100% - 24px); box-sizing: border-box;
+  background: var(--ground-dark); transition: opacity 0.2s, transform 0.2s;
+}
+body:not(.bar-on) .bar { opacity: 0; pointer-events: none; transform: translate(-50%, 12px); }
+.bar button {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 16px; border: 0; background: var(--paper); color: var(--ink);
+  font-weight: 700; font-size: 15px; white-space: nowrap; clip-path: var(--cut-s);
+}
+.bar button.go { font-size: 26px; line-height: 1; padding: 0 12px; }
+.bar button.main { background: var(--green); }
+.bar button:disabled { background: var(--grey); cursor: default; }
+.bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: -5px; }
+.bar .msg { flex: 0 1 auto; min-width: 8em; max-width: 26em; color: var(--paper); font-size: 14px; line-height: 1.4; }
+.bar .msg:empty { display: none; }
+.bar .keys { color: var(--ochre-light); font-size: 13px; white-space: nowrap; }
+@media (max-width: 900px) { .bar .keys { display: none; } }
+@media (max-width: 640px) { .bar { flex-wrap: wrap; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+</style>
+
+<main class="sing r-none" id="sing" aria-labelledby="song-title">
+  <header class="top" id="top">
+    <span class="pin" id="pos-pin" aria-hidden="true">1</span>
+    <h1 class="title" id="song-title" lang="nan-Hant-TW"></h1>
+    <span class="who" id="who"></span>
+    <span class="tag" id="kind"></span>
+    <span class="spacer"></span>
+    <span class="pos" id="pos"></span>
+    <span class="next" id="next"></span>
+  </header>
+  <section class="card" id="card" aria-label="歌詞">
+    <ol class="lines" id="lines" lang="nan-Hant-TW"></ol>
+  </section>
+  <section class="foot" id="foot">
+    <div class="trans" id="trans-box"><h2>華語譯文</h2><p id="trans"></p></div>
+    <div class="notes" id="notes-box"><h2>注釋</h2><ol id="notes"></ol></div>
+  </section>
+  <p class="empty" id="empty" hidden>後台還沒有排歌。</p>
+</main>
+<p class="sr-only" id="sr" role="status" aria-live="polite"></p>
+<nav class="bar" id="bar" aria-label="字卡工具列">
+  <button type="button" class="go" id="b-prev" aria-label="上一首">‹</button>
+  <button type="button" class="go" id="b-next" aria-label="下一首">›</button>
+  <button type="button" id="b-save">存成圖片</button>
+  <button type="button" id="b-all">全部存成圖片</button>
+  <button type="button" class="main" id="b-share" hidden>分享</button>
+  <button type="button" id="b-full">全螢幕</button>
+  <span class="msg" id="msg" role="status"></span>
+  <span class="keys" aria-hidden="true">← → 換歌・F 全螢幕・S 存圖・A 全部存</span>
+</nav>
+
+<script src="js/meet-card.js"></script>
+<script src="js/sing-songs.js"></script>
+<script src="js/sing-card.js"></script>
+<script>
+'use strict';
+const CARD = window.XB && window.XB.singCard;
+const MCARD = window.XB && window.XB.meetCard;
+const HAN = 'nan-Hant-TW';
+const TL = 'nan-Latn-TW';
+const API = '/api/sing';
+const POLL_MS = 10000;
+const FETCH_TIMEOUT_MS = 8000;
+const STORE_KEY = 'xb-sing-current';
+const CHANNEL = 'xb-sing';
+const BAR_MS = 2600;
+const WARM_MS = 1500;
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo') || location.protocol === 'file:';
+const $ = (s) => document.querySelector(s);
+// items：現在的歌單；index：現在唱哪一首；want：打開頁面時 localStorage 記的那一首（第一次讀到伺服器的歌單時用）；
+// sig：歌單的指紋（沒變就不重畫）；server：讀到過伺服器的歌單；noApi：這裡沒有 /api/sing（靜態伺服器），不再問
+const state = { items: CARD ? CARD.bookItems() : [], index: 0, rev: -1, sig: '', server: false, noApi: false, want: readKey(), song: null, shown: '', failed: false };
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function readKey() {
+  try { return localStorage.getItem(STORE_KEY) || ''; } catch (e) { return ''; }
+}
+function saveKey(key) {
+  try { localStorage.setItem(STORE_KEY, key); } catch (e) { /* 私密視窗：不記也能用 */ }
+}
+/** 工具列上的一行字（給工作人員看）；有字的時候把工具列叫出來 */
+function note(text) {
+  $('#msg').textContent = text || '';
+  if (text) showBar();
+}
+
+// ---------- 歌單 ----------
+let loading = false;
+let again = false;
+async function load() {
+  if (DEMO || state.noApi) return;
+  if (loading) { again = true; return; }
+  loading = true;
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(API, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (res.status === 404 && !state.server) {
+      // 靜態伺服器（沒有 /api/sing）：只放內建的六首，不再問
+      state.noApi = true;
+      note('這裡沒有伺服器，先放內建的六首。');
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const got = CARD.normaliseList(await res.json());
+    if (!got) throw new Error('格式不對');
+    state.failed = false;
+    apply(got);
+  } catch (e) {
+    // 伺服器掛了（503）、斷線、逾時：畫面照舊，第一次失敗時說一聲
+    if (!state.failed) note(state.server ? '暫時連不上伺服器，先照現在的歌單。' : '連不上伺服器，先放內建的六首。');
+    state.failed = true;
+  } finally {
+    clearTimeout(timer);
+    loading = false;
+    if (again) { again = false; load(); }
+  }
+}
+/** 套用新的歌單：還停在同一首（key）；那一首被拿掉了就停在同一個位置（超過就是最後一首） */
+function apply(got) {
+  const sig = JSON.stringify(got.items);
+  const first = !state.server;
+  state.server = true;
+  state.rev = got.rev;
+  if (sig === state.sig) return;
+  // 第一次讀到伺服器的歌單：回到上次停的那一首（自己的歌、舞台的歌不在內建的六首裡，打開頁面時還找不到）
+  const cur = state.items[state.index];
+  const wanted = first && state.want && got.items.some((x) => x.key === state.want);
+  state.index = CARD.mergeIndex(got.items, wanted ? state.want : cur ? cur.key : '', state.index);
+  state.items = got.items;
+  state.sig = sig;
+  pics.clear();
+  render(0);
+}
+
+// ---------- 畫面 ----------
+function render(dir) {
+  const it = state.items[state.index];
+  $('#empty').hidden = !!it;
+  for (const n of [$('#top'), $('#card'), $('#foot')]) n.hidden = !it;
+  if (!it) {
+    state.song = null;
+    state.shown = '';
+    return;
+  }
+  const song = CARD.parseSong(it.song);
+  state.song = song;
+  const main = $('#sing');
+  main.classList.remove('r-妹', 'r-哥', 'r-none');
+  main.classList.add(song.role ? 'r-' + song.role : 'r-none');
+  const n = state.items.length;
+  const i = state.index;
+  $('#pos-pin').textContent = String(i + 1);
+  $('#song-title').textContent = song.title;
+  $('#who').textContent = song.role ? CARD.NAME[song.role] + '唱' : '';
+  $('#who').hidden = !song.role;
+  $('#kind').textContent = CARD.kindLabel(it);
+  $('#kind').hidden = !CARD.kindLabel(it);
+  $('#pos').textContent = `${i + 1} / ${n}`;
+  const next = $('#next');
+  next.textContent = '';
+  if (i < n - 1) {
+    const t = el('span', null, CARD.parseSong(state.items[i + 1].song).title);
+    t.lang = HAN;
+    next.append('下一首：', t);
+  } else next.textContent = '最後一首';
+  renderLines(song);
+  renderFoot(song);
+  fitNow();
+  if (dir) {
+    const lines = $('#lines');
+    lines.style.setProperty('--dx', (dir > 0 ? 24 : -24) + 'px');
+    lines.classList.remove('turn');
+    void lines.offsetWidth;
+    lines.classList.add('turn');
+  }
+  if (state.shown !== it.key) {
+    announce(i, n, song);
+    state.shown = it.key;
+  }
+  saveKey(it.key);
+  warm();
+  loadFonts(song);
+}
+/** 四句：一格一個音節；螢幕報讀念整句的漢字與台羅（格子本身不念） */
+function renderLines(song) {
+  const ol = $('#lines');
+  ol.textContent = '';
+  for (const l of song.lines) {
+    const li = el('li');
+    const srHan = el('span', 'sr-only', l.text);
+    srHan.lang = HAN;
+    const srTl = el('span', 'sr-only', l.tailo ? `（${l.tailo}）` : '');
+    srTl.lang = TL;
+    const row = el('span', 'cells');
+    row.setAttribute('aria-hidden', 'true');
+    for (const c of l.cells) {
+      const cell = el('span', 'cell');
+      if (c.span > 1) cell.classList.add('j2');
+      if (c.pad) cell.classList.add('pad');
+      if (c.sylPad) cell.classList.add('spad');
+      const h = el('span', 'h');
+      if (c.span > 1) for (const ch of c.chars) h.append(el('span', 'hc', ch));
+      else h.textContent = c.chars[0];
+      const t = el('span', 't', l.aligned ? (c.sylPad ? `(${c.syl})` : c.syl) : '');
+      t.lang = TL;
+      cell.append(h, t);
+      row.append(cell);
+    }
+    li.append(srHan, srTl, row);
+    if (l.tailo) {
+      const whole = el('span', 'tl-line', l.tailo);
+      whole.lang = TL;
+      whole.setAttribute('aria-hidden', 'true');
+      li.append(whole);
+    }
+    if (!l.aligned) li.classList.add('whole');
+    ol.append(li);
+  }
+}
+/** 華語譯文與注釋（注釋「詞：解釋」的詞用粗體） */
+function renderFoot(song) {
+  $('#trans').textContent = song.translation;
+  $('#trans-box').hidden = !song.translation;
+  const ol = $('#notes');
+  ol.textContent = '';
+  for (const text of song.notes) {
+    const li = el('li');
+    const body = el('span');
+    const cut = text.indexOf('：');
+    if (cut > 0 && cut <= 12) {
+      const term = el('b', null, text.slice(0, cut));
+      term.lang = HAN;
+      body.append(term, text.slice(cut));
+    } else body.textContent = text;
+    li.append(body);
+    ol.append(li);
+  }
+  $('#notes-box').hidden = !song.notes.length;
+  $('#foot').hidden = !song.translation && !song.notes.length;
+}
+function announce(i, n, song) {
+  $('#sr').textContent = `第 ${i + 1} 首，共 ${n} 首：${song.title}${song.role ? '，' + CARD.NAME[song.role] + '唱' : ''}`;
+}
+
+// ---------- 字級：fitScreen 先算，再實際量；放不下就整體縮小，還有空就放大歌詞（二分法找最大的） ----------
+const measureCache = new Map();
+let measureCtx = null;
+function measureText(text, font) {
+  const key = font.family + '|' + font.weight + '|' + font.size + '|' + text;
+  let w = measureCache.get(key);
+  if (w != null) return w;
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  if (!measureCtx) return MCARD.estimate(text, font);
+  measureCtx.font = MCARD.fontCss(font);
+  w = measureCtx.measureText(text).width;
+  measureCache.set(key, w);
+  return w;
+}
+function applyFit(f) {
+  const px = (x) => Math.round(x) + 'px';
+  const main = $('#sing');
+  const L = f.lyr;
+  const F = f.foot;
+  const song = state.song;
+  for (const [k, v] of [['--side', f.side], ['--head', f.head], ['--head-h', f.headH], ['--gap-y', f.gapY], ['--card-x', f.cardX], ['--card-y', f.cardY], ['--foot-w', f.footW], ['--col-gap', f.colGap]]) {
+    main.style.setProperty(k, px(v));
+  }
+  main.classList.toggle('side', f.arrange === 'side');
+  const lines = $('#lines');
+  for (const [k, v] of [['--cw', L.cw], ['--gap', L.gap], ['--han', L.han], ['--han-lh', L.hanLh], ['--pad-han', L.padHan], ['--tl', L.tl], ['--pad-tl', L.padTl], ['--tl-lh', L.tlLh], ['--whole-lh', L.wholeLh], ['--row-gap', L.rowGap], ['--row-w', L.width]]) {
+    lines.style.setProperty(k, px(v));
+  }
+  lines.classList.toggle('stagger', L.mode === 'stagger');
+  lines.classList.toggle('whole', L.mode === 'whole');
+  const foot = $('#foot');
+  for (const [k, v] of [['--body', F.body], ['--label', F.label], ['--indent', F.indent], ['--item-gap', F.itemGap], ['--trans-w', F.transW], ['--foot-gap', Math.round(F.body * 0.9)]]) {
+    foot.style.setProperty(k, px(v));
+  }
+  foot.classList.toggle('cols2', f.arrange === 'below' && F.land && !!song.translation && song.notes.length > 0);
+  $('#notes').classList.toggle('two', F.notesCols === 2);
+}
+function overflowing() {
+  const main = $('#sing');
+  const card = $('#card');
+  const foot = $('#foot');
+  return main.scrollHeight > main.clientHeight + 1 || main.scrollWidth > main.clientWidth + 1
+    || card.scrollHeight > card.clientHeight + 1 || card.scrollWidth > card.clientWidth + 1
+    || (!foot.hidden && foot.scrollHeight > foot.clientHeight + 1);
+}
+function fitNow() {
+  if (!state.song) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  let grow = 1.35;
+  const ok = (s) => {
+    applyFit(CARD.fitScreen({ w, h, song: state.song, scale: s, grow, measure: measureText }));
+    return !overflowing();
+  };
+  // 先看譯文與注釋放大多少還放得下（量到的字比估的寬時調小），都不行才縮歌詞
+  for (const g of [1.35, 1.2, 1.1, 1]) {
+    grow = g;
+    if (ok(1)) break;
+  }
+  let lo = 0.3;
+  let hi = 1.5;
+  if (ok(1)) lo = 1; else hi = 1;
+  for (let k = 0; k < 6; k++) {
+    const mid = (lo + hi) / 2;
+    if (ok(mid)) lo = mid; else hi = mid;
+  }
+  ok(lo);
+}
+let fitQueued = false;
+function scheduleFit() {
+  if (fitQueued) return;
+  fitQueued = true;
+  requestAnimationFrame(() => { fitQueued = false; fitNow(); });
+}
+/** 台羅與歌詞的字型載到之後重新量一次（一開始量到的可能是備用字型） */
+function loadFonts(song) {
+  if (!document.fonts || typeof document.fonts.load !== 'function') return;
+  const tl = song.lines.map((l) => l.tailo).join(' ');
+  const han = song.lines.map((l) => l.text).join('');
+  try {
+    Promise.all([document.fonts.load('400 40px "Noto Sans"', tl), document.fonts.load('900 40px "Noto Serif TC"', han)])
+      .then(() => { measureCache.clear(); scheduleFit(); }, () => {});
+  } catch (e) { /* 照現在量的 */ }
+}
+
+// ---------- 換歌 ----------
+function go(action) {
+  const i = CARD.step(state.index, state.items.length, action);
+  if (i === state.index) return;
+  const dir = i > state.index ? 1 : -1;
+  state.index = i;
+  // 自己換過歌了：開頁面時記的那一首作廢（不然伺服器晚一點才第一次讀到時，會把畫面拉回那一首）
+  state.want = '';
+  render(dir);
+}
+function onKey(e) {
+  const a = CARD.keyAction(e);
+  if (!a) return;
+  const t = e.target;
+  if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault();
+  if (a === 'fullscreen') { if (!e.repeat) toggleFull(); } else if (a === 'save') { if (!e.repeat) saveOne(); } else if (a === 'saveAll') { if (!e.repeat) saveAll(); } else go(a);
+}
+/** 點畫面：左邊三分之一上一首、右邊三分之一下一首、中間叫出工具列 */
+function onTap(e) {
+  const w = window.innerWidth;
+  if (e.clientX < w / 3) go('prev');
+  else if (e.clientX > (w * 2) / 3) go('next');
+  else showBar();
+}
+
+// ---------- 工具列 ----------
+let barTimer = 0;
+function showBar() {
+  document.body.classList.add('bar-on');
+  clearTimeout(barTimer);
+  barTimer = setTimeout(hideBar, BAR_MS);
+}
+/** 焦點是鍵盤帶進來的（:focus-visible）才算「在用工具列」；滑鼠點按鈕留下的焦點不算，不然工具列與游標整場都收不起來 */
+function keyboardFocus(el) {
+  try { return el.matches(':focus-visible'); } catch (e) { return true; }
+}
+function hideBar() {
+  const bar = $('#bar');
+  const a = document.activeElement;
+  if (bar.matches(':hover') || (a && bar.contains(a) && keyboardFocus(a))) {
+    barTimer = setTimeout(hideBar, BAR_MS);
+    return;
+  }
+  document.body.classList.remove('bar-on');
+}
+function fullEl() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function toggleFull() {
+  const d = document;
+  try {
+    if (fullEl()) {
+      (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      return;
+    }
+    const root = d.documentElement;
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!req) { note('這個瀏覽器不能從網頁切全螢幕，請按 F11。'); return; }
+    Promise.resolve(req.call(root)).catch(() => note('沒辦法切全螢幕，請按 F11。'));
+  } catch (e) {
+    note('沒辦法切全螢幕，請按 F11。');
+  }
+}
+function syncFull() {
+  $('#b-full').textContent = fullEl() ? '離開全螢幕' : '全螢幕';
+  scheduleFit();
+}
+
+// ---------- 存成圖片（XB.singCard.picture；先在背景畫好現在這一首，按 S 時手機的分享選單才開得起來） ----------
+const pics = new Map();
+let saving = false;
+let pendingFiles = null;
+let warmTimer = 0;
+function entryAt(i) {
+  const it = state.items[i];
+  return it ? { key: it.key, kind: it.kind, song: it.song, pos: i + 1, total: state.items.length } : null;
+}
+function picFor(i) {
+  const e = entryAt(i);
+  if (!e) return Promise.reject(new Error('沒有這一首'));
+  const sig = JSON.stringify(e);
+  let p = pics.get(sig);
+  if (!p) {
+    p = CARD.picture(e).then((x) => Object.assign({ name: CARD.filename(e) }, x));
+    p.catch(() => pics.delete(sig));
+    pics.set(sig, p);
+  }
+  return p;
+}
+function warm() {
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(() => { if (!document.hidden && !saving) picFor(state.index).catch(() => {}); }, WARM_MS);
+}
+function setBusy(on) {
+  $('#b-save').disabled = on;
+  $('#b-all').disabled = on;
+}
+function resultText(r, n, name) {
+  if (r === 'shared') return n > 1 ? `${n} 張字卡分享出去了。` : '字卡分享出去了。';
+  if (r === 'downloaded') return n > 1 ? `${n} 張字卡下載好了（在「下載」資料夾）。` : `存好了：${name}`;
+  if (r === 'cancelled') return '';
+  return '這個瀏覽器不能存圖片，請換 Chrome 或 Safari。';
+}
+async function saveOne() {
+  if (saving || !state.items[state.index]) return;
+  saving = true;
+  setBusy(true);
+  note('正在畫這一首的字卡…');
+  try {
+    const p = await picFor(state.index);
+    note(resultText(await CARD.deliver([{ blob: p.blob, name: p.name }]), 1, p.name));
+  } catch (e) {
+    note('字卡畫不出來，請再按一次。');
+  } finally {
+    saving = false;
+    setBusy(false);
+  }
+}
+async function saveAll() {
+  const n = state.items.length;
+  if (saving || !n) return;
+  saving = true;
+  setBusy(true);
+  $('#b-share').hidden = true;
+  const files = [];
+  try {
+    for (let i = 0; i < n; i++) {
+      note(`正在畫第 ${i + 1} / ${n} 張…`);
+      const p = await picFor(i);
+      files.push({ blob: p.blob, name: p.name });
+    }
+    // 手機、平板：畫完的時候「剛按下去」的那一下多半已經過了，分享選單開不起來 → 再按一次「分享」
+    const active = !navigator.userActivation || navigator.userActivation.isActive;
+    if (CARD.preferShare() && !active) {
+      pendingFiles = files;
+      $('#b-share').textContent = `分享 ${n} 張`;
+      $('#b-share').hidden = false;
+      note(`${n} 張都畫好了，請按「分享 ${n} 張」。`);
+      return;
+    }
+    note(resultText(await CARD.deliver(files), n));
+  } catch (e) {
+    note('有一張字卡畫不出來，請再按一次。');
+  } finally {
+    saving = false;
+    setBusy(false);
+  }
+}
+async function sharePending() {
+  const files = pendingFiles;
+  if (!files) return;
+  pendingFiles = null;
+  $('#b-share').hidden = true;
+  note(resultText(await CARD.deliver(files), files.length));
+}
+
+// ---------- 螢幕不要睡著（唱的時候沒人碰電腦） ----------
+let wake = null;
+async function keepAwake() {
+  try {
+    if (!wake && !document.hidden && navigator.wakeLock) {
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    }
+  } catch (e) { wake = null; }
+}
+
+function init() {
+  state.index = CARD.startIndex(state.items, state.want);
+  render(0);
+  document.addEventListener('keydown', onKey);
+  $('#sing').addEventListener('click', onTap);
+  for (const type of ['mousemove', 'pointerdown']) document.addEventListener(type, showBar, { passive: true });
+  $('#bar').addEventListener('focusin', showBar);
+  $('#b-prev').addEventListener('click', () => go('prev'));
+  $('#b-next').addEventListener('click', () => go('next'));
+  $('#b-save').addEventListener('click', saveOne);
+  $('#b-all').addEventListener('click', saveAll);
+  $('#b-share').addEventListener('click', sharePending);
+  $('#b-full').addEventListener('click', toggleFull);
+  // 滑鼠、手指按的（detail > 0）：按完把焦點放掉，工具列才會收、空白鍵也不會再按到同一顆（鍵盤按的 detail 是 0，焦點留著）
+  $('#bar').addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && e.detail > 0) b.blur();
+  });
+  document.addEventListener('fullscreenchange', syncFull);
+  document.addEventListener('webkitfullscreenchange', syncFull);
+  window.addEventListener('resize', scheduleFit);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measureCache.clear(); scheduleFit(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    load();
+    keepAwake();
+  });
+  keepAwake();
+  showBar();
+  if (DEMO) return;
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, POLL_MS);
+  // 後台（同一個瀏覽器）存了歌單：馬上重新讀
+  try {
+    const bc = new BroadcastChannel(CHANNEL);
+    bc.onmessage = (e) => { if (e.data && e.data.type === 'sing') load(); };
+  } catch (e) { /* 舊瀏覽器：等 10 秒一次的輪詢 */ }
+}
+if (CARD && MCARD) init();
+else document.body.textContent = '字卡的程式沒有載到，請重新整理。';
+</script>
+</body>
+</html>

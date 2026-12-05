@@ -110,7 +110,7 @@ test('歌紙：只有最新的一泡算新採的詞；蜜桃粉只給 .fresh（�
   assert.match(fit, /for \(const group of box\.querySelectorAll\('\.aud:not\(\.fresh\)'\)\)/);
   assert.match(fit, /tag\.classList\.add\('clash'\);/);
   assert.ok(!/freshTag\.classList\.add/.test(fit), '新採的詞的標籤不藏');
-  assert.match(fn('fitSong'), /if \(HALF\.on\) fitSongWidth\(fit\);\s*if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
+  assert.match(fn('fitSong'), /if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
   // 給觀眾看的字：「新採的詞」（歌紙上的標籤、下面那一行、螢幕閱讀器），不說 AI
   assert.match(render, /el\('em', 'aud-tag fresh-tag', '新採的詞'\)/);
   assert.match(render, /'新採的詞：' \+ fresh\.join\('、'\)/);

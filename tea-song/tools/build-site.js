@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /*
  * 把 Artifact 格式的頁面（給 Claude Artifact 用，刻意沒有 doctype／head／body）包成一般網頁。
- * 頁面列在 PAGES（三個頁面互不連結）：
+ * 頁面列在 PAGES（四個頁面互不連結）：
  *   stage.html  → site/stage.html ＋ dev-stage.html    前台：投影端（/stage）
  *   meet.html   → site/meet.html  ＋ dev-meet.html     手機遊戲：茶園相褒（/meet，版本 E：先聽一首老歌，答三題，精靈替你褒回去）
  *   admin.html  → site/admin.html ＋ dev-admin.html    工作人員的後台（/admin；要密碼、noindex，哪一頁都不連過去）
+ *   sing.html   → site/sing.html  ＋ dev-sing.html     演唱者字卡（/sing；一次一首佔滿螢幕、存成圖；noindex，哪一頁都不連過去，見 SING-SPEC.md）
  *   site/        公開版：上面的頁面 ＋ 它們用 <script src="js/…"> 載入的 site/js/*.js，整個資料夾直接放上 Vercel
  *                （js/dict.js、js/tailo.js、js/songs.js 只給 Node 端讀，2026-12-04 起不再複製到 site/js）
  *   dev-*.html   本機測試用的同一份頁面（放在專案根目錄、直接讀 js/，改了 js 不用重跑）
@@ -40,6 +41,12 @@ const PAGES = [
     out: 'admin.html',
     dev: 'dev-admin.html',
     description: '工作人員用。',
+  },
+  {
+    src: 'sing.html',
+    out: 'sing.html',
+    dev: 'dev-sing.html',
+    description: '演唱者用的相褒歌字卡：歌詞、台羅與注釋。',
   },
 ];
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E" +

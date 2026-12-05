@@ -1038,7 +1038,7 @@ test('saveCentral：archive 最多 500 首（LPUSH＋LTRIM 0 499，和存歌同�
   assert.equal(JSON.parse(arch[0]).startedAt, 8);
 });
 
-test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來（次數、投影端那 40 個、工作人員給的）；8 個 Redis 指令', async () => {
+test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來（次數、投影端那 40 個、工作人員給的）；9 個 Redis 指令（演唱者字卡的歌單多 1 個）', async () => {
   const c = clock();
   const store = createMemoryStore({ now: c.now });
   for (let i = 0; i < 45; i++) await central.addWord(store, { han: '詞' + cjk(i), tailo: 'sû', mandarin: '詞' }, c.t - 100000 + i);
@@ -1051,11 +1051,12 @@ test('GET /api/admin：狀態的形狀；next 照 solo；詞庫照詞合起來�
     assert.equal((await post(url, { action: 'add', words: '茶 平安' })).status, 200);
     const before = store.stats.commands;
     const r = await get(url);
-    assert.equal(store.stats.commands - before, 8, '擋猜密碼 3（SET NX、INCR、MGET）＋狀態 5');
+    assert.equal(store.stats.commands - before, 9, '擋猜密碼 3（SET NX、INCR、MGET）＋狀態 5＋演唱者字卡的歌單 1（GET xb:sing）');
     assert.equal(r.headers.get('cache-control'), 'no-store');
     const s = await r.json();
     assert.deepEqual(Object.keys(s).sort(), ['display', 'dropped', 'due', 'dueAt', 'fail', 'fewWords', 'generating', 'held', 'log', 'next', 'now', 'pending', 'pendingMax',
-      'recent', 'reset', 'rev', 'room', 'roomReserve', 'song', 'top', 'total', 'wordMax', 'words'].sort());
+      'recent', 'reset', 'rev', 'room', 'roomReserve', 'sing', 'song', 'top', 'total', 'wordMax', 'words'].sort());
+    assert.deepEqual([s.sing.rev, s.sing.order.length], [0, 6], '歌單還沒存過：書上的六首（細節見 test/sing-api.test.js）');
     assert.equal(s.reset, null, '還沒清空重新開始過');
     assert.equal(s.now, c.t);
     assert.equal(s.song, null);

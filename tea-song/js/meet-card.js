@@ -15,6 +15,8 @@
  *                          觀眾自己關掉分享選單是 'cancelled'，不是錯誤；分享選單還開著又呼叫一次也是 'cancelled'（不會另外下載）。
  *                          要在觀眾按下按鈕的那一下直接呼叫（見下面 share 的說明）。
  *   fromStanza(s, opener?) → 把頁面上的字卡資料（meet.html 的 mineStanza()）和對面那首老歌（state.opener）接成 data
+ *   parts                → 給演唱者字卡（js/sing-card.js）借用的尺寸、剪角與畫法（cutPoly、fontNeeds、loadFonts、thicken、paint）；
+ *                          2026-12-06 加的出口，手機字卡本身的排法與畫法沒有改
  *
  * data：
  *   { role: '哥' | '妹',                      這一葩是誰唱的（紙的顏色：阿兄茶菁綠、姑娘蜜桃粉）
@@ -1041,7 +1043,14 @@
     wrap: wrap,
     wrapBalanced: wrapBalanced,
     wrapSaid: wrapSaid,
-    fontCss: fontCss
+    fontCss: fontCss,
+    clip: clip,
+    // 演唱者字卡（js/sing-card.js，/sing）借用的畫法：同一套圖形（poly、rect、pill、pin、line、path、text）、尺寸、剪角、茶芽、
+    // 等字型、備用字型補粗、整張的底與紙紋。只是多開一個出口，手機字卡的排法與畫法完全沒變
+    parts: {
+      W: W, M: M, TOP: TOP, BOTTOM: BOTTOM, MIN_H: MIN_H, PAD: PAD, K: K, CUT: CUT, CUT_TITLE: CUT_TITLE, SPROUT: SPROUT, RISE: RISE,
+      cutPoly: cutPoly, fontNeeds: fontNeeds, loadFonts: loadFonts, thicken: thicken, paint: paint
+    }
   };
 
   root.XB = root.XB || {};

@@ -4,9 +4,14 @@
  * 影片只存在這台電腦的瀏覽器裡（IndexedDB），不上傳、不經過伺服器：後台（/admin）和投影幕（/stage）是同一個網址、
  * 同一個 Chrome，讀得到同一份。這支檔案裡不碰網路（test/stage-video.test.js 檢查）。
  *
- * 存放：IndexedDB 'xb-stage-video' v1
- *   meta   一筆 'current' = { id, name, size, type, savedAt, duration, width, height, chunks, chunkBytes, persisted }
- *   chunks 影片切成 8 MiB 一塊（Blob），鍵是 [id, 第幾塊]；切塊才看得到「存到幾 %」
+ * 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」——兩個位置（影片 1、影片 2），各自選、換、拿掉；
+ * 投影幕放完影片 1 放影片 2、再回到影片 1……；只有一支就重複播（輪流的做法見 stage.html 的 filmEnded）。
+ *
+ * 存放：IndexedDB 'xb-stage-video' v2
+ *   meta   'slot1'、'slot2' 各一筆 = { id, name, size, type, savedAt, duration, width, height, chunks, chunkBytes, persisted }（沒有就是沒選）
+ *   chunks 影片切成 8 MiB 一塊（Blob），鍵是 [id, 第幾塊]；切塊才看得到「存到幾 %」。兩支的 id 不一樣，塊放在同一個 store
+ *   v1 → v2（第一次用新版打開時，onupgradeneeded 裡）：以前那一支（meta 'current'）原封不動搬到 'slot1'（migrateMeta），塊不動、不用重選。
+ *   升版本也讓還開著的舊版頁面打不開這個資料庫（舊版存影片時會把「不是它那一支」的塊全刪掉，影片 2 會被清掉）。
  *
  * 兩個頁面之間的即時連動：BroadcastChannel 'xb-stage'（CHANNEL；同一個瀏覽器才收得到，訊息格式見 parseMsg）
  *   後台 → 投影幕：hello、video、sound、brush（左上毛筆字的大小）、qr（右下 QR code 的大小、要不要顯示）、preview、preview-end、display
@@ -24,7 +29,11 @@
  *   previewWanted(s)                → 後台現在要不要送即時預覽
  *   filmState(s)                    → 'off' | 'loading' | 'saving' | 'full' | 'sound' | 'muted' | 'blocked' | 'paused' | 'error'
  *   pauseAction(s)                  → 'ignore' | 'resume' | 'block'：影片自己停下來時投影幕該怎麼辦
- *   watchAction(s)                  → 'none' | 'play' | 'nudge' | 'reload' | 'audio' | 'unblock' | 'sound'：投影幕的看門狗（每 STATUS_MS 一次）該做什麼
+ *   watchAction(s)                  → 'none' | 'play' | 'nudge' | 'reload' | 'audio' | 'unblock' | 'sound' | 'next'：投影幕的看門狗（每 STATUS_MS 一次）該做什麼
+ *   migrateMeta({ current, slot1, slot2 }) → { slot1, slot2, changed }：v1 的那一支搬進影片 1（影片 1 已經有就放影片 2；兩個都有就不搬）
+ *   nextSlot(ready, cur)            → 現在這支放完換哪一個位置（ready：放得出來的位置；兩支 1 → 2 → 1…，一支就是它自己，沒有 → null）
+ *   pickSlot(have, playing)         → 投影幕上按 V、拖檔案進來時存到哪一個位置：先放空的（1 再 2）；兩個都有 → 換掉沒在放的那一支（都沒在放 → 2）
+ *   keepGaps(ids)                   → 塊的鍵裡「不是這幾支」的範圍 [[下界, 上界], …]（null = 沒有界；都是開區間），清沒人用的塊時用
  *   retryOk(now, lastRetryAt)       → 影片出錯時要不要馬上重新載入一次（上次重試 RETRY_GAP_MS 以前才再試）
  *   retryIn(now, lastRetryAt, played) → 出錯後幾毫秒再重新載入：0 馬上、-1 不再試（這支影片從來沒放出來過＝檔案本身不行）
  *   isVideoFile(file)               → 看起來是不是影片檔（type 或副檔名）
@@ -34,10 +43,12 @@
  *   errorText(code, info)           → 出錯時給工作人員看的一句話
  *   fmtBytes(n) / fmtDur(s)         → '345 MB' / '4:44'
  *   chunkRanges(size, chunk)        → [[0, 8M], [8M, 16M], …]
- *   spaceCheck(estimate, size)      → { ok, free }（換影片時新的存好才刪舊的，所以舊的不算空出來的空間）
+ *   spaceCheck(estimate, size, held) → { ok, free, fits }（held = { old, other }：要換掉的那一支、另一個位置那一支的大小；
+ *                                     換影片時新的存好才刪舊的，所以舊的不算空出來的空間；兩支都算在用掉的裡面；fits：先拿掉要換的那一支就放得下）
  *
- * 瀏覽器裡才有的（都回 Promise；失敗時 reject 一個 { code, info? }，code 見 errorText）：
- *   open() / info() / probe(blob) / save(file, onProgress) / load() / remove() / persisted()
+ * 瀏覽器裡才有的（都回 Promise；失敗時 reject 一個 { code, info? }，code 見 errorText；slot 是 1 或 2）：
+ *   open() / slots() → [影片 1 的 meta | null, 影片 2 的 meta | null] / info(slot) / probe(blob) / save(file, onProgress, slot) /
+ *   load(slot) → { meta, blob } | null / remove(slot)（不給 slot：兩支都拿掉）/ persisted()
  *
  * 純 ES2020、無 import/export；瀏覽器以 <script> 載入（root.XB.stageVideo），Node 以 require 載入。
  */
@@ -48,10 +59,13 @@
 
   const CHANNEL = 'xb-stage';
   const DB_NAME = 'xb-stage-video';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_META = 'meta';
   const STORE_CHUNKS = 'chunks';
-  const META_KEY = 'current';
+  const META_KEY = 'current';            // v1 只有一支時的鍵（v2 開的時候搬到 'slot1'）
+  const SLOTS = [1, 2];                  // 兩個位置：影片 1、影片 2（輪流放）
+  const slotKey = (n) => 'slot' + n;
+  const isSlot = (n) => n === 1 || n === 2;
   const MIB = 1024 * 1024;
   const CHUNK_BYTES = 8 * MIB;
   const SPARE_BYTES = 16 * MIB;          // 存之前至少要多留這麼多空間
@@ -154,10 +168,11 @@
    *   'ignore'：本來就要停（全螢幕版面、換影片中、沒影片），或這一頁看不到（Chrome 會停背景的影片，回來再放）
    *   'block' ：有聲音、這一頁沒人按過 → 多半是 Chrome 不准出聲：改成靜音接著放、貼紙條
    *   'resume'：其他（鍵盤的媒體鍵、Windows 的媒體控制、靜音時被停）→ 照原本的樣子接著放
-   * s = { half, wantPause, hasSrc, hidden, muted, unlocked }
+   * s = { half, wantPause, hasSrc, hidden, muted, unlocked, ended }
+   *   ended：放到最後了（兩支輪流時不循環，Chrome 放完會先停、再發 ended；換下一支是 ended 那邊的事）→ 'ignore'
    */
   function pauseAction(s) {
-    if (!s.half || s.wantPause || !s.hasSrc || s.hidden) return 'ignore';
+    if (!s.half || s.wantPause || !s.hasSrc || s.hidden || s.ended) return 'ignore';
     if (!s.muted && !s.unlocked) return 'block';
     return 'resume';
   }
@@ -174,7 +189,8 @@
    *   'sound'  ：沒被擋，影片的靜音、音量卻和工作人員要的（film.snd）不一樣 → 改回來
    *   'audio'  ：有聲音、畫面在走，聲音的資料卻 STUCK_MS 沒進來 → 原地跳一下讓聲音重來（AUDIO_NUDGE_GAP_MS 內最多一次）；
    *              只看有聲軌的影片（hasAudio：這支影片解出過聲音）——沒有聲軌的影片聲音的資料本來就一直是 0，跳了也沒用，只會讓畫面頓一下
-   * s = { half, hasSrc, wantPause, hidden, loading, error, paused, stuckMs, nudged, audioMs, sinceAudioNudge, hasAudio,
+   *   'next'   ：這支放完了（ended：兩支輪流時不循環）卻還停在最後 → 換下一支（ended 事件漏掉時的保險；不當成「停著」再放同一支）
+   * s = { half, hasSrc, wantPause, hidden, loading, error, paused, ended, stuckMs, nudged, audioMs, sinceAudioNudge, hasAudio,
    *       muted, wantMuted, volume, wantVolume, blocked, unlocked }
    *   stuckMs：在放、時間沒動多久了；nudged：這次卡住已經跳過一下；audioMs：在放、有聲音、時間在走，聲音的資料沒進來多久了（不知道就 0）
    */
@@ -182,6 +198,7 @@
     if (!s.half || !s.hasSrc || s.wantPause || s.hidden || s.loading) return 'none';
     if (s.error && s.error !== 'play') return 'none';   // 'play'（開始不了）可以再試；檔案壞了、格式不支援的不試
     if (s.blocked && s.unlocked) return 'unblock';
+    if (s.ended) return 'next';
     if (s.paused) return 'play';
     if (numOr(s.stuckMs, 0) >= STUCK_MS) {
       if (!s.nudged) return 'nudge';
@@ -209,6 +226,53 @@
     return Math.max(0, RETRY_GAP_MS - (now - lastRetryAt));
   }
 
+  /**
+   * v1 → v2：以前只有一支（meta 'current'）→ 搬進影片 1；影片 1 已經有別支就放影片 2；兩個都有（不會發生）就不搬（它的塊之後當沒人用的清掉）。
+   * 已經在某個位置的同一支（id 一樣）不重複放。changed：有 'current' 要刪掉。壞掉的（不是物件、沒有 id）當作沒有
+   */
+  function migrateMeta(rec) {
+    const r = rec && typeof rec === 'object' ? rec : {};
+    const ok = (m) => (m && typeof m === 'object' && typeof m.id === 'string' && m.id ? m : null);
+    let slot1 = ok(r.slot1), slot2 = ok(r.slot2);
+    const cur = ok(r.current);
+    if (cur && !(slot1 && slot1.id === cur.id) && !(slot2 && slot2.id === cur.id)) {
+      if (!slot1) slot1 = cur;
+      else if (!slot2) slot2 = cur;
+    }
+    return { slot1, slot2, changed: r.current != null };
+  }
+
+  /** 現在這支（cur）放完換哪一個位置：ready 是放得出來的位置；兩支照 1 → 2 → 1…，只有一支就是它自己（重複播），沒有 → null；cur 不在裡面 → 第一個 */
+  function nextSlot(ready, cur) {
+    const r = SLOTS.filter((n) => Array.isArray(ready) && ready.indexOf(n) >= 0);
+    if (!r.length) return null;
+    const i = r.indexOf(cur);
+    return i < 0 ? r[0] : r[(i + 1) % r.length];
+  }
+
+  /**
+   * 投影幕上按 V、把檔案拖進來時存到哪一個位置（不另外問，投影幕上說存到哪一支）：
+   * 有空的就放空的（影片 1 先）；兩個都有 → 換掉沒在放的那一支（正在放的不被打斷）；都沒在放 → 影片 2（影片 1 留著）
+   */
+  function pickSlot(have, playing) {
+    const h = Array.isArray(have) ? have : [];
+    for (const n of SLOTS) if (h.indexOf(n) < 0) return n;
+    return playing === 2 ? 1 : 2;
+  }
+
+  /**
+   * 塊的鍵是 [id, 第幾塊]：除了 ids 這幾支以外的所有鍵，切成幾段開區間 [[下界, 上界], …]（null = 那一邊沒有界）。
+   * 沒有要留的 → [[null, null]]（全部）。字串比大小和 IndexedDB 一樣（UTF-16 一個一個比）
+   */
+  function keepGaps(ids) {
+    const keep = Array.from(new Set((ids || []).filter((x) => typeof x === 'string' && x))).sort();
+    if (!keep.length) return [[null, null]];
+    const out = [[null, [keep[0], 0]]];
+    for (let i = 1; i < keep.length; i++) out.push([[keep[i - 1], Infinity], [keep[i], 0]]);
+    out.push([[keep[keep.length - 1], Infinity], null]);
+    return out;
+  }
+
   /** 投影幕報的影片資料（只留看得懂的欄位） */
   function videoInfoOf(v) {
     if (!v || typeof v !== 'object') return null;
@@ -222,10 +286,19 @@
     };
   }
 
+  /** 投影幕報的兩個位置（status 的 videos[0]、[1]）：影片資料＋這一支的錯誤、存進瀏覽器了沒；沒有 → null */
+  function slotInfoOf(v) {
+    const i = videoInfoOf(v);
+    if (!i) return null;
+    i.error = ERRORS.indexOf(v.error) >= 0 ? v.error : null;
+    i.stored = v.stored !== false;
+    return i;
+  }
+
   /**
    * BroadcastChannel 收到的東西 → 整理好的訊息，不認得或壞掉的 → null。
    *   { type: 'hello' }
-   *   { type: 'video', id: string(≤40) | null }               換了影片（null = 拿掉了）
+   *   { type: 'video', id: string(≤40) | null, slot?: 1 | 2 }  換了影片（null = 拿掉了；slot：哪一個位置，舊的頁面沒帶）
    *   { type: 'sound', volume: 0–1（0.05 一格）, muted: bool }
  *   { type: 'brush', size: 0.5–1.5（0.05 一格）}             左上毛筆字的大小（投影幕自己記著）
    *   { type: 'qr', size?: 0.5–2（0.05 一格）, show?: bool }  右下 QR code 的大小、要不要顯示（至少一個；投影幕自己記著）
@@ -242,9 +315,13 @@
       case 'preview-end':
         return { type: data.type };
       case 'video': {
-        if (data.id === null) return { type: 'video', id: null };
-        const id = strOf(data.id, 40);
-        return id ? { type: 'video', id } : null;
+        const out = { type: 'video', id: null };
+        if (data.id !== null) {
+          out.id = strOf(data.id, 40);
+          if (!out.id) return null;
+        }
+        if (isSlot(data.slot)) out.slot = data.slot;
+        return out;
       }
       case 'sound': {
         const volume = volumeOf(data.volume);
@@ -300,6 +377,8 @@
           qr: qrOf(data.qr),                                                   // 右下 QR code 的大小（後台的滑桿照這個）
           qrShow: typeof data.qrShow === 'boolean' ? data.qrShow : null,       // 要不要顯示（後台的勾勾照這個）
           zoom: isNum(data.zoom) ? clamp(data.zoom, FILM_ZOOM_MIN, FILM_ZOOM_MAX) : null,   // 影片放大幾倍（網址 ?filmzoom，沒改就是 FILM_ZOOM）
+          slot: isSlot(data.slot) ? data.slot : null,                           // 正在放哪一個位置（舊的投影幕沒報）
+          videos: Array.isArray(data.videos) ? SLOTS.map((n) => slotInfoOf(data.videos[n - 1])) : null,   // 兩個位置各是哪一支、有沒有錯
         };
       }
       default:
@@ -358,7 +437,10 @@
     return (mb < 10 ? Math.round(mb * 10) / 10 : Math.round(mb)) + ' MB';
   }
 
-  /** 出錯的代碼 → 給工作人員看的一句話（info：{ size, free }，空間不夠時用） */
+  /**
+   * 出錯的代碼 → 給工作人員看的一句話。info（空間不夠時用）：{ size, free, old, other, slot, fits }
+   *   old：要換掉的那一支多大（0 / false = 那個位置本來是空的）；other：另一個位置那一支多大；slot：存到影片幾；fits：先拿掉要換的那一支就放得下
+   */
   function errorText(code, info) {
     const i = info || {};
     switch (code) {
@@ -369,8 +451,12 @@
       case 'quota': {
         const sizes = isNum(i.size) && isNum(i.free)
           ? '這支影片 ' + fmtBytes(i.size) + '，這台瀏覽器只能再存約 ' + fmtBytes(Math.max(0, i.free)) + '。' : '';
-        const both = i.old ? '換影片時，新的存好才刪舊的，所以要放得下兩支；也可以先按「拿掉影片」再選。' : '';
-        return '空間不夠：' + sizes + both + '請清出硬碟空間；如果是無痕視窗，請改用一般視窗（無痕視窗存不了大檔，關掉也會清掉）。';
+        const which = isSlot(i.slot) ? '影片 ' + i.slot + ' ' : '這一支';
+        const both = i.old ? '換影片時，新的存好才刪舊的，所以要放得下兩支' +
+          (i.fits ? '；先按' + which + '的「拿掉」再選就放得下。' : '；也可以先按' + which + '的「拿掉」再選。') : '';
+        const other = isNum(i.other) && i.other > 0 && isSlot(i.slot)
+          ? '另一支（影片 ' + (3 - i.slot) + '，' + fmtBytes(i.other) + '）也存在這台瀏覽器裡。' : '';
+        return '空間不夠：' + sizes + both + other + '請清出硬碟空間；如果是無痕視窗，請改用一般視窗（無痕視窗存不了大檔，關掉也會清掉）。';
       }
       case 'store': return '這個瀏覽器不能存影片（可能是無痕視窗，或關掉了網站資料）。';
       case 'blocked': return '另一個舊的投影幕或後台分頁擋住了，請關掉其他分頁再試。';
@@ -382,6 +468,8 @@
 
   /**
    * 後台「左邊的影片」那一行（前面接「投影幕：」）→ { text, kind: ok | warn | err | idle, time }
+   * 兩支輪流（2026-12-06）：status.slot 是正在放的位置（「正在放影片 1」），status.videos 是兩個位置；
+   * 沒在放的那一支放不出來時照樣說（warn、狀態列也有），另一支照放
    * status 是最近收到的投影幕狀態（parseMsg 整理過，另外帶 at：收到的時間），沒有投影幕時是 null；count：同一個瀏覽器開著幾個投影幕。
    * text 只在狀態變了才變（後台放在會唸出來的 role=status 裡）；time 是「播到 1:23 / 4:44」，每秒都在變，另外放；
    * alert 是後台最上面狀態列（一直看得到）的一句短話：投影幕沒有聲音、影片停住了、放不出來時才有，其他是 ''
@@ -391,7 +479,20 @@
       return { kind: 'idle', time: '', alert: '', text: '這個瀏覽器裡沒看到開著的投影幕視窗。投影幕要用同一個 Chrome 開 /stage，這裡才看得到、調得到；影片已經存好的話，投影幕一打開就會放。' };
     }
     const s = status;
+    // 網站更新以前就開著的舊版投影幕（2026-12-06 以前沒報 videos）：資料庫升到 v2 以後它打不開了，
+    // 後台一換影片、拿掉影片它就讀不到、左邊變黑，還會說「存不了影片」——不照它報的說，直接請工作人員重新整理投影幕
+    if (!Array.isArray(s.videos)) {
+      return {
+        kind: 'err', time: '', alert: '投影幕要重新整理（F5）',
+        text: '投影幕那個分頁是網站更新以前開的舊版，讀不到新的影片存法（換影片、拿掉影片時左邊會變黑）。' +
+          '請到投影幕視窗按 F5 重新整理（影片不用重選），再在投影幕畫面上按一下開聲音。',
+      };
+    }
     let text, kind = 'idle', time = '', alert = '';
+    const vids = s.videos;
+    const which = isSlot(s.slot) ? '影片 ' + s.slot : '';
+    const turns = Boolean(vids && vids[0] && vids[1] && !vids[0].error && !vids[1].error);   // 兩支都放得出來：輪流
+    const playing = which + (turns ? '（兩支輪流播）' : '');
     switch (s.state) {
       case 'off': text = '沒有影片，右半邊版面時左邊是全黑的。'; break;
       case 'loading': text = '正在讀影片…'; break;
@@ -401,13 +502,13 @@
         const dur = s.video && s.video.duration;
         let t = s.t || 0;
         if (isNum(s.at) && isNum(now)) t += Math.max(0, now - s.at) / 1000;
-        if (dur > 0) t %= dur;
-        text = '正在放，有聲音（音量 ' + Math.round((s.volume == null ? 1 : s.volume) * 100) + '%）。';
+        if (dur > 0) t = turns ? Math.min(t, dur) : t % dur;   // 兩支輪流：放完就換下一支，不會從頭再來
+        text = '正在放' + playing + '，有聲音（音量 ' + Math.round((s.volume == null ? 1 : s.volume) * 100) + '%）。';
         time = '播到 ' + fmtDur(t) + (dur > 0 ? ' / ' + fmtDur(dur) : '');
         kind = 'ok';
         break;
       }
-      case 'muted': text = '正在放，靜音。'; kind = 'ok'; break;
+      case 'muted': text = '正在放' + playing + '，靜音。'; kind = 'ok'; break;
       case 'blocked':
         // 2026-12-05：工作人員在筆電上看不到投影幕上的小紙條，一直沒發現沒聲音 → 紅字、放最前面說要做什麼
         text = '沒有聲音！請到投影幕畫面上按一下滑鼠（或按任一鍵，按 F 全螢幕也算），影片正在靜音放。' +
@@ -426,12 +527,23 @@
           text = '這個瀏覽器存不了影片（可能是無痕視窗，或關掉了網站資料），左邊是全黑的。';
           kind = 'warn';
         } else {
-          text = '放不出影片：' + errorText(s.error);
+          const bad = vids ? SLOTS.filter((n) => vids[n - 1] && vids[n - 1].error) : [];
+          text = '放不出' + (bad.length === 1 ? '影片 ' + bad[0] : '影片') + '：' + errorText(s.error);
           kind = 'err';
           alert = '投影幕的影片放不出來';
         }
         break;
       default: text = '';
+    }
+    // 沒在放的那一支放不出來（另一支照放）：說哪一支、為什麼，狀態列也提醒
+    if (vids && s.state !== 'error') {
+      for (const n of SLOTS) {
+        const v = vids[n - 1];
+        if (!v || !v.error) continue;
+        text += '影片 ' + n + ' 放不出來，先跳過它：' + errorText(v.error);
+        if (kind !== 'err') kind = 'warn';
+        if (!alert) alert = '投影幕的影片 ' + n + ' 放不出來';
+      }
     }
     if (s.stored === false && s.video) text += '（這支影片沒存進瀏覽器，只放到投影幕這次關掉為止）';
     if (count > 1) {
@@ -450,13 +562,19 @@
   }
 
   /**
-   * 夠不夠存：estimate = navigator.storage.estimate() 的結果。
-   * 換影片時新的整支存好才刪舊的（存到一半失敗，舊的還能放），所以舊的那支不算空出來的空間。
+   * 夠不夠存：estimate = navigator.storage.estimate() 的結果；held = { old, other }（位元組）：
+   *   old：要換掉的那一支（同一個位置原本的）；other：另一個位置的那一支（換這一支時照樣留著）。
+   * 換影片時新的整支存好才刪舊的（存到一半失敗，舊的還能放），所以舊的那支不算空出來的空間；兩支都已經存著，
+   * 用掉的至少是兩支加起來（estimate 有時候還沒算到剛存好的那一支）。fits：先拿掉要換的那一支就放得下（後台照這個建議）
    */
-  function spaceCheck(estimate, size) {
-    if (!estimate || !isNum(estimate.quota) || !isNum(estimate.usage)) return { ok: true, free: null };
-    const free = estimate.quota - estimate.usage;
-    return { ok: free >= size + SPARE_BYTES, free };
+  function spaceCheck(estimate, size, held) {
+    const h = held && typeof held === 'object' ? held : {};
+    const old = isNum(h.old) && h.old > 0 ? h.old : 0;
+    const other = isNum(h.other) && h.other > 0 ? h.other : 0;
+    if (!estimate || !isNum(estimate.quota) || !isNum(estimate.usage)) return { ok: true, free: null, fits: true };
+    const free = estimate.quota - Math.max(estimate.usage, old + other);
+    const need = size + SPARE_BYTES;
+    return { ok: free >= need, free, fits: free + old >= need };
   }
 
   /* ---------- 瀏覽器裡：IndexedDB ---------- */
@@ -483,10 +601,11 @@
         no('store');
         return;
       }
-      req.onupgradeneeded = () => {
+      req.onupgradeneeded = (e) => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META);
         if (!db.objectStoreNames.contains(STORE_CHUNKS)) db.createObjectStore(STORE_CHUNKS);
+        if (e && e.oldVersion >= 1) migrate(req.transaction.objectStore(STORE_META));
       };
       req.onblocked = () => no('blocked');
       req.onerror = () => no('store');
@@ -503,15 +622,47 @@
     return dbPromise;
   }
 
-  /** 存好的影片資料（不讀影片本身），沒有 → null */
-  async function info() {
+  /** v1 → v2（升版本的交易裡）：'current' 搬到 'slot1'（見 migrateMeta）；塊的鍵是 [id, 第幾塊]，不用動 */
+  function migrate(meta) {
+    const rec = {};
+    const keys = [META_KEY, slotKey(1), slotKey(2)];
+    let left = keys.length;
+    for (const k of keys) {
+      const g = meta.get(k);
+      g.onsuccess = () => {
+        rec[k] = g.result || null;
+        if (--left) return;
+        const m = migrateMeta({ current: rec[META_KEY], slot1: rec[slotKey(1)], slot2: rec[slotKey(2)] });
+        if (!m.changed) return;
+        for (const n of SLOTS) if (m[slotKey(n)]) meta.put(m[slotKey(n)], slotKey(n));
+        meta.delete(META_KEY);
+      };
+    }
+  }
+
+  const slotOf = (slot) => {
+    if (!isSlot(slot)) throw fail('store');
+    return slot;
+  };
+  /** 同一個交易裡讀兩個位置 → [影片 1, 影片 2]（沒有的是 null） */
+  async function slotsIn(store) {
+    const out = [];
+    for (const n of SLOTS) out.push((await done(store.get(slotKey(n)))) || null);
+    return out;
+  }
+  /** 兩個位置存好的影片資料（不讀影片本身）→ [影片 1 | null, 影片 2 | null] */
+  async function slots() {
     const db = await open();
     try {
-      const r = await done(db.transaction(STORE_META).objectStore(STORE_META).get(META_KEY));
-      return r || null;
+      return await slotsIn(db.transaction(STORE_META).objectStore(STORE_META));
     } catch (e) {
       throw fail('store');
     }
+  }
+  /** 一個位置存好的影片資料，沒有 → null */
+  async function info(slot) {
+    const n = slotOf(slot);
+    return (await slots())[n - 1];
   }
 
   /** 這台的 Chrome 放不放得出來：只讀開頭的資料 → { duration, width, height } */
@@ -561,10 +712,14 @@
     tx.objectStore(STORE_CHUNKS).delete(range(id));
     await finished(tx);
   }
-  /** 刪掉不是 id 那一支的所有塊（鍵是 [id, 第幾塊]：比 [id, 0] 小的、比 [id, ∞] 大的） */
-  function dropOthers(store, id) {
-    store.delete(IDBKeyRange.upperBound([id, 0], true));
-    store.delete(IDBKeyRange.lowerBound([id, Infinity], true));
+  /** 刪掉不是 ids 這幾支的所有塊（keepGaps 算出來的開區間） */
+  function dropOthers(store, ids) {
+    for (const [lo, hi] of keepGaps(ids)) {
+      if (!lo && !hi) store.clear();
+      else if (!lo) store.delete(IDBKeyRange.upperBound(hi, true));
+      else if (!hi) store.delete(IDBKeyRange.lowerBound(lo, true));
+      else store.delete(IDBKeyRange.bound(lo, hi, true, true));
+    }
   }
   /**
    * 同一個瀏覽器裡同時只讓一個頁面存或拿掉影片（後台選影片、投影幕按 V 剛好同時）：
@@ -580,10 +735,11 @@
     : 'store');
 
   /**
-   * 把選的檔案存進這台瀏覽器 → meta。onProgress(比例 0–1, 存了幾個位元組, 全部幾個位元組)。
-   * 先確認放得出來、空間夠，才開始寫；寫到一半失敗就把寫了的塊清掉，原本存的影片不動。
+   * 把選的檔案存進這台瀏覽器的影片 slot（1 或 2）→ meta。onProgress(比例 0–1, 存了幾個位元組, 全部幾個位元組)。
+   * 先確認放得出來、空間夠，才開始寫；寫到一半失敗就把寫了的塊清掉，原本存的影片（兩個位置）都不動。換這一支時另一支照樣留著
    */
-  async function save(file, onProgress) {
+  async function save(file, onProgress, slot) {
+    const n = slotOf(slot);
     if (!file || !(file.size > 0)) throw fail('empty');
     let type = file.type || 'video/mp4';
     let meta0 = null;
@@ -600,30 +756,33 @@
     }
     const db = await open();
     const kept = await persist();
-    return exclusive((locked) => write(db, file, type, meta0, kept, locked, onProgress));
+    return exclusive((locked) => write(db, file, type, meta0, kept, locked, onProgress, n));
   }
-  async function write(db, file, type, meta0, kept, locked, onProgress) {
-    const old = await info();
-    // 以前沒存完的塊（不是目前這支）：拿到鎖時沒有別的頁面在存，全部清掉；沒有鎖時只清放了十分鐘以上的
+  async function write(db, file, type, meta0, kept, locked, onProgress, n) {
+    const both = await slots();
+    const old = both[n - 1], other = both[2 - n];
+    const ids = both.filter(Boolean).map((m) => m.id);
+    // 以前沒存完的塊（不是兩個位置裡的）：拿到鎖時沒有別的頁面在存，全部清掉；沒有鎖時只清放了十分鐘以上的
     try {
       const keys = await done(db.transaction(STORE_CHUNKS).objectStore(STORE_CHUNKS).getAllKeys());
-      const ids = new Set();
+      const drop = new Set();
       for (const k of keys) {
         const id = Array.isArray(k) ? k[0] : null;
         const at = Number(String(id).slice(1));
-        if (id && (!old || id !== old.id) && (locked || (isFinite(at) && Date.now() - at > ORPHAN_MS))) ids.add(id);
+        if (id && ids.indexOf(id) < 0 && (locked || (isFinite(at) && Date.now() - at > ORPHAN_MS))) drop.add(id);
       }
-      for (const id of ids) await dropChunks(db, id);
+      for (const id of drop) await dropChunks(db, id);
     } catch (e) { /* 清不掉就算了 */ }
 
     let estimate = null;
     try { estimate = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) { estimate = null; }
-    const space = spaceCheck(estimate, file.size);
-    const quotaInfo = { size: file.size, free: space.free, old: Boolean(old) };
+    const held = { old: old ? old.size : 0, other: other ? other.size : 0 };
+    const space = spaceCheck(estimate, file.size, held);
+    const quotaInfo = { size: file.size, free: space.free, old: held.old, other: held.other, slot: n, fits: space.fits };
     if (!space.ok) throw fail('quota', quotaInfo);
 
     let id = 'v' + Date.now();
-    if (old && old.id === id) id += 'b';
+    while (ids.indexOf(id) >= 0) id += 'b';
     const parts = chunkRanges(file.size, CHUNK_BYTES);
     try {
       for (let i = 0; i < parts.length; i++) {
@@ -647,9 +806,10 @@
         chunks: parts.length, chunkBytes: CHUNK_BYTES, persisted: kept,
       };
       const tx = db.transaction([STORE_META, STORE_CHUNKS], 'readwrite');
-      tx.objectStore(STORE_META).put(meta, META_KEY);
-      if (locked) dropOthers(tx.objectStore(STORE_CHUNKS), id);   // 舊的那支、以及任何沒人用的塊
-      else if (old && old.id && old.id !== id) tx.objectStore(STORE_CHUNKS).delete(range(old.id));
+      tx.objectStore(STORE_META).put(meta, slotKey(n));
+      // 拿到鎖：除了新的這支和另一個位置那一支，其他的塊（換掉的舊的、沒人用的）都刪掉；沒有鎖：只刪換掉的那一支
+      if (locked) dropOthers(tx.objectStore(STORE_CHUNKS), [id].concat(other ? [other.id] : []));
+      else if (old && old.id && old.id !== id && !(other && other.id === old.id)) tx.objectStore(STORE_CHUNKS).delete(range(old.id));
       await finished(tx);
       return meta;
     } catch (e) {
@@ -659,32 +819,37 @@
     }
   }
 
-  /** 讀出存好的影片 → { meta, blob }，沒有 → null；塊數或大小對不上 → reject 'broken' */
-  async function load() {
+  /** 讀出一個位置存好的影片 → { meta, blob }，沒有 → null；塊數或大小對不上 → reject 'broken' */
+  async function load(slot) {
+    const n = slotOf(slot);
     const db = await open();
     let meta, chunks;
     try {
       const tx = db.transaction([STORE_META, STORE_CHUNKS]);
-      meta = await done(tx.objectStore(STORE_META).get(META_KEY));
+      meta = await done(tx.objectStore(STORE_META).get(slotKey(n)));
       if (!meta) return null;
       chunks = await done(tx.objectStore(STORE_CHUNKS).getAll(range(meta.id)));
     } catch (e) {
       throw fail('store');
     }
-    const total = chunks.reduce((n, b) => n + (b && b.size ? b.size : 0), 0);
+    const total = chunks.reduce((k, b) => k + (b && b.size ? b.size : 0), 0);
     if (chunks.length !== meta.chunks || total !== meta.size) throw fail('broken');
     return { meta, blob: new Blob(chunks, { type: meta.type || 'video/mp4' }) };
   }
 
-  /** 拿掉存好的影片（原本的檔案還在電腦裡） */
-  async function remove() {
+  /** 拿掉一個位置存好的影片（另一支留著；原本的檔案還在電腦裡）；不給 slot → 兩支都拿掉 */
+  async function remove(slot) {
+    const all = slot === undefined;
+    const n = all ? 0 : slotOf(slot);
     const db = await open();
-    // 排在正在存的後面（不然會把別的頁面存到一半的塊一起清掉）；拿到鎖時沒有人在存，全部清掉
+    // 排在正在存的後面（不然會把別的頁面存到一半的塊一起清掉）；拿到鎖時沒有人在存：除了留下的那一支，其他的塊全部清掉
     return exclusive(async () => {
       try {
         const tx = db.transaction([STORE_META, STORE_CHUNKS], 'readwrite');
-        tx.objectStore(STORE_META).delete(META_KEY);
-        tx.objectStore(STORE_CHUNKS).clear();
+        const meta = tx.objectStore(STORE_META);
+        const keep = all ? null : await done(meta.get(slotKey(3 - n)));
+        for (const k of SLOTS) if (all || k === n) meta.delete(slotKey(k));
+        dropOthers(tx.objectStore(STORE_CHUNKS), keep ? [keep.id] : []);
         await finished(tx);
       } catch (e) {
         throw fail('store');
@@ -693,12 +858,12 @@
   }
 
   const api = {
-    CHANNEL, DB_NAME, DB_VERSION, STORE_META, STORE_CHUNKS, META_KEY, CHUNK_BYTES, SOUND_KEY,
+    CHANNEL, DB_NAME, DB_VERSION, STORE_META, STORE_CHUNKS, META_KEY, SLOTS, slotKey, CHUNK_BYTES, SOUND_KEY,
     STATUS_MS, LOST_MS, PREVIEW_TTL_MS, PREVIEW_KEEP_MS, PREVIEW_IDLE_MS, PROBE_TIMEOUT_MS, STATES, ERRORS,
     STUCK_MS, AUDIO_NUDGE_GAP_MS, RETRY_GAP_MS,
     FILM_MAX_H, FILM_SOFT_H, FILM_ZOOM, filmBox, sizeLine, parseMsg, displayOf, viewPx, isVideoFile, pauseAction, watchAction, retryOk, retryIn, soundOf, brushOf, BRUSH_MIN, BRUSH_MAX, qrOf, QR_MIN, QR_MAX, shownBlack, previewWanted, filmState, statusText, errorText,
-    fmtBytes, fmtDur, chunkRanges, spaceCheck,
-    open, info, probe, save, load, remove, persisted,
+    fmtBytes, fmtDur, chunkRanges, spaceCheck, migrateMeta, nextSlot, pickSlot, keepGaps,
+    open, slots, info, probe, save, load, remove, persisted,
   };
 
   root.XB = root.XB || {};

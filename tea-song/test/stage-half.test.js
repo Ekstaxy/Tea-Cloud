@@ -250,7 +250,7 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
     /if \(HALF\.on && half\.held\) return;/,
     /if \(HALF\.on && !half\.up\) return;/,
     /const unpoured = HALF\.on && halfUnpoured\(\) && Boolean\(view\.central\) && potStartOf\(view\.central\.at\) === cyc\.start;/,
-    /if \(HALF\.on\) fitSongWidth\(fit\);/,
+    /if \(HALF\.on && box\.classList\.contains\('poem'\)\) \{\s*fitHalf\(box, area\);/,
     /if \(HALF\.on\) setupHalf\(\);/,
   ];
   for (const re of guarded) assert.match(STAGE, re);
@@ -267,7 +267,8 @@ test('只放右半邊：JS 的每個入口都先看 HALF.on（沒有 ?half=right
   assert.equal(calls('halfHoldSong'), 1);
   assert.equal(calls('computeDock'), 0, '只在 setupHalf 和它的 ResizeObserver 裡叫');
   assert.equal(calls('setupHalf'), 1);
-  assert.equal(calls('fitSongWidth'), 2, '一個入口＋定義');
+  assert.equal((outside.match(/\bfitHalf\(/g) || []).length, 2, '一個入口＋定義');
+  assert.ok(!STAGE.includes('fitSongWidth'), '2026-12-06 起寬度也在 fitHalf 裡一起找');
   // 寫歌中的紙條只有右半邊才搬到最外層
   assert.match(STAGE, /function setupHalf\(\) \{[\s\S]*?\$\('#stage'\)\.append\(\$\('#conjure'\)\);/);
   // 茶壺的角落：開右半邊時量一次，大小變了再量（ResizeObserver 裡也先看 HALF.on）
@@ -406,10 +407,18 @@ test('左邊的影片：標記在樣式表後面那一小段 script 和山的中
   const { end } = earlyScript();
   const a = STAGE.indexOf('<div class="film" id="film"');
   assert.ok(a > end && a < STAGE.indexOf('<div class="sky"'), '在樣式表後面那一小段 script 和山的中間');
-  const tag = STAGE.slice(STAGE.indexOf('<video', a), STAGE.indexOf('>', STAGE.indexOf('<video', a)) + 1);
-  assert.match(tag, /\bloop\b/);
-  assert.match(tag, /\bplaysinline\b/);
-  assert.ok(!/\bautoplay\b|\bcontrols\b|\bsrc=/.test(tag), tag);
+  const box = STAGE.slice(a, STAGE.indexOf('</div>', a));
+  // 兩支輪流（2026-12-06）：影片 1、影片 2 各一個 <video>，都一樣（JS 照有幾支設 loop）
+  const tags = box.match(/<video[^>]*>/g);
+  assert.equal(tags.length, 2);
+  assert.match(tags[0], /id="film-video"/);
+  assert.match(tags[1], /id="film-video-2"/);
+  for (const tag of tags) {
+    assert.match(tag, /\bloop\b/);
+    assert.match(tag, /\bplaysinline\b/);
+    assert.match(tag, /\bpreload="auto"/);
+    assert.ok(!/\bautoplay\b|\bcontrols\b|\bsrc=/.test(tag), tag);
+  }
   assert.match(STAGE, /<input type="file" id="film-pick" accept="video\/\*,\.mov,\.mp4,\.m4v,\.webm" hidden>/);
   // 給工作人員的紙條：說按一下就有聲音（觀眾看到也看得懂，不提版面）
   assert.match(STAGE, /<p class="film-tip" id="film-tip" hidden>按一下這裡或任一鍵開聲音<\/p>/);
@@ -443,11 +452,15 @@ test('左邊的影片：CSS——平常不顯示；只放右半邊、有影片�
   assert.equal(zoomOf('filmzoom=1.1'), '1.1', '開頁以後才由後台換成右半邊也照這個');
   assert.match(fnBody('filmAspect'), /setProperty\('--film-ar', \(h \/ w\)\.toFixed\(4\)\)/);
   assert.match(fnBody('filmAspect'), /removeProperty\('--film-ar'\)/);
-  assert.match(fnBody('filmUse'), /filmAspect\(v\.videoWidth, v\.videoHeight\);/);
-  assert.match(fnBody('filmClear'), /filmAspect\(0, 0\);/);
-  assert.match(fnBody('filmError'), /filmAspect\(0, 0\);/);
+  // 比例照正在放的那一支（兩支輪流時換過去就跟著換）；沒有在放的 → 預設 16:9
+  assert.match(fnBody('filmShow'), /filmAspect\(s\.el\.videoWidth, s\.el\.videoHeight\);/);
+  assert.match(fnBody('filmLeave'), /film\.box\.classList\.remove\('on'\);\s*filmAspect\(0, 0\);/);
+  assert.match(fnBody('filmClear'), /filmLeave\(n\);/);
+  assert.match(fnBody('filmError'), /filmLeave\(s\.n\);/);
   const outside = (STAGE.slice(0, a) + STAGE.slice(b, STAGE.indexOf('</style>'))).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(outside, /\.film \{ display: none; \}/);
+  assert.match(outside, /\.film video:not\(\.cur\) \{ visibility: hidden; \}/, '只看得到正在放的那一個（另一個停在開頭、畫面解好了）');
+  assert.ok(!/display: none/.test((css.match(/html\.half \.film video \{[^}]*\}/) || [''])[0]), '等著的那一個不能 display: none（換過去會先黑一下）');
   assert.match(outside, /\.film video \{[^}]*object-fit: contain;/);
   assert.ok(!/object-fit: cover/.test(outside), '一般版面不裁切');
 });
@@ -518,7 +531,14 @@ test('左邊的影片：自己停下來時照 SV.pauseAction 決定（Chrome 不
   assert.match(paused, /act === 'block'\) \{\s*v\.muted = true;\s*film\.blocked = !film\.snd\.muted;/);
   assert.match(paused, /act === 'resume'\)/);
   assert.match(paused, /film\.resumes\.length < 5/);
-  assert.match(STAGE, /v\.addEventListener\('pause', filmPaused\);/);
+  // 兩支輪流：只有正在放的那一個（film.cur）的事件算數；error 兩個都接
+  const bind = fnBody('filmBind');
+  assert.match(bind, /const mine = \(\) => film\.cur === s\.n;/);
+  assert.match(bind, /v\.addEventListener\('pause', \(\) => \{ if \(mine\(\)\) filmPaused\(\); \}\);/);
+  assert.match(bind, /v\.addEventListener\('ended', \(\) => \{ if \(mine\(\)\) filmEnded\(\); \}\);/);
+  assert.match(bind, /v\.addEventListener\('error', \(\) => filmError\(s\)\);/);
+  assert.match(fnBody('filmInit'), /for \(const n of SV\.SLOTS\) filmBind\(film\.slots\[n\]\);/);
+  assert.match(paused, /hidden: document\.hidden, muted: v\.muted, unlocked: filmUnlocked\(\), ended: v\.ended,/, '放到最後停下來不是被停');
   // 媒體鍵、Windows 的媒體控制不能停投影幕上的影片
   assert.match(STAGE, /for \(const a of \['pause', 'stop'\]\) ms\.setActionHandler\(a, \(\) => \{\}\);/);
   // 關掉時：先 bye，之後 filmPost 什麼都不送（關的時候影片停一下發的狀態不會讓後台以為還開著）
@@ -540,39 +560,90 @@ test('左邊的影片：看門狗——每 SV.STATUS_MS 照 SV.watchAction 救�
   assert.match(watch, /webkitAudioDecodedByteCount/);
   assert.match(watch, /act === 'play'\) \{\s*filmPlay\(\);/);
   assert.match(watch, /v\.currentTime = t;/, '原地跳一下');
-  assert.match(watch, /act === 'reload'\) \{\s*filmReload\(t\);/);
+  assert.match(watch, /act === 'reload'\) \{\s*filmReload\(s, t\);/);
   assert.match(watch, /act === 'unblock'\) \{[\s\S]*?film\.blocked = false;\s*v\.muted = film\.snd\.muted;/);
   assert.match(watch, /act === 'sound'\) \{[\s\S]*?v\.volume = film\.snd\.volume;\s*v\.muted = film\.snd\.muted;/);
-  // 聲音的資料只看解出過聲音的影片（沒有聲軌的不會每分鐘被跳一下）
-  assert.match(watch, /if \(aud > 0\) film\.hasAudio = true;/);
-  assert.match(watch, /hasAudio: film\.hasAudio && !\(film\.audEndT != null && t >= film\.audEndT\),/);
-  assert.match(fnBody('filmUse'), /played: false, hasAudio: false, audNudgeT: null, audEndT: null \}\);/);
+  // 兩支輪流：只看正在放的那一個；放完停在最後是換下一支（'next'），不是卡住、不是停著
+  assert.match(watch, /const s = filmCur\(\);\s*if \(!s\) return;\s*const v = film\.video,/);
+  assert.match(watch, /ended: v\.ended && !v\.loop,/);
+  assert.match(watch, /if \(act === 'next'\) \{\s*filmEnded\(\);/);
+  // 聲音的資料只看解出過聲音的影片（沒有聲軌的不會每分鐘被跳一下）；有沒有聲軌、聲軌在哪裡結束記在各自的位置
+  assert.match(watch, /if \(aud > 0\) s\.hasAudio = true;/);
+  assert.match(watch, /hasAudio: s\.hasAudio && !\(s\.audEndT != null && t >= s\.audEndT\),/);
+  assert.match(fnBody('filmUse'), /played: false, hasAudio: false, audEndT: null \}\);/);
   // 聲軌比畫面早結束（片尾沒有聲音）：跳過一下聲音還是沒進來，就記下聲軌在哪裡結束，之後每一圈都不再為了聲音跳（不會每一圈片尾頓一下）
   assert.match(watch, /else Object\.assign\(film, \{ audNudgedAt: now, audNudgeT: t, audNudgeAud: aud \}\);/);
-  assert.match(watch, /if \(film\.audNudgeT != null && advancing && t > film\.audNudgeT \+ 3\) \{\s*if \(aud === film\.audNudgeAud\) film\.audEndT = Math\.min\(/);
-  // 出錯：照 SV.retryIn（以前只試一次、馬上又錯就整場全黑）；重新載入共用 filmReload，從壞掉的地方接著放
+  assert.match(watch, /if \(film\.audNudgeT != null && advancing && t > film\.audNudgeT \+ 3\) \{\s*if \(aud === film\.audNudgeAud\) s\.audEndT = Math\.min\(/);
+  // 換到另一支：看門狗的計時、聲音的資料重新算（換的時候不會誤判卡住）
+  assert.match(fnBody('filmShow'), /Object\.assign\(film, \{ stuckT: -1, stuckAt: now, nudged: false, aud: -1, audAt: now, audNudgeT: null \}\);/);
+  // 出錯：照 SV.retryIn（以前只試一次、馬上又錯就整場全黑）；每一支各自算；重新載入共用 filmReload，從壞掉的地方接著放
   const err = fnBody('filmError');
-  assert.match(err, /const wait = SV\.retryIn\(now, film\.retryAt, film\.played\);/);
-  assert.match(err, /if \(wait === 0\) \{[^\n]*\n\s*film\.retryAt = now;/);
-  assert.match(err, /if \(wait > 0\) \{\s*film\.retryTimer = setTimeout\(\(\) => \{\s*if \(film\.url !== url \|\| !film\.error\) return;\s*film\.retryAt = Date\.now\(\);\s*film\.error = null;\s*filmReload\(t\);\s*\}, wait\);/, '放出來過的：隔一陣子再試');
-  assert.equal((err.match(/filmReload\(t\)/g) || []).length, 2);
-  assert.match(STAGE, /v\.addEventListener\('playing', \(\) => \{ film\.played = true; \}\);/);
-  assert.match(fnBody('filmUse'), /clearTimeout\(film\.retryTimer\);/, '換影片：舊的重試不再跑');
-  assert.match(fnBody('filmClear'), /clearTimeout\(film\.retryTimer\);/);
+  assert.match(err, /const wait = SV\.retryIn\(now, s\.retryAt, s\.played\);/);
+  assert.match(err, /if \(wait === 0\) \{[^\n]*\n\s*s\.retryAt = now;/);
+  assert.match(err, /filmLeave\(s\.n, true\);/, '正在放的壞了：另一支放得出來就先換過去（沒有就留著等重新載入）');
+  assert.match(err, /if \(wait > 0\) \{\s*s\.retryTimer = setTimeout\(\(\) => \{\s*if \(s\.url !== url \|\| !s\.error\) return;\s*s\.retryAt = Date\.now\(\);\s*s\.error = null;\s*filmReload\(s, t\);\s*\}, wait\);/, '放出來過的：隔一陣子再試');
+  assert.equal((err.match(/filmReload\(s, t\)/g) || []).length, 2);
+  assert.match(fnBody('filmBind'), /v\.addEventListener\('playing', \(\) => \{ s\.played = true; \}\);/);
+  assert.match(fnBody('filmUse'), /clearTimeout\(s\.retryTimer\);/, '換影片：舊的重試不再跑');
+  assert.match(fnBody('filmClear'), /clearTimeout\(s\.retryTimer\);/);
   assert.ok(!/retried/.test(STAGE.slice(STAGE.indexOf('// ---------- 左邊的影片（'))), '不再只試一次');
   const reload = fnBody('filmReload');
-  assert.match(reload, /v\.addEventListener\('loadedmetadata', \(\) => \{\s*if \(film\.url !== url\) return;\s*film\.loading = false;\s*try \{ v\.currentTime = t; \}/);
+  assert.match(reload, /v\.addEventListener\('loadedmetadata', \(\) => \{\s*if \(s\.url !== url\) return;\s*s\.loading = false;\s*s\.ready = true;\s*try \{ v\.currentTime = t; \}/);
   assert.match(reload, /v\.src = url;/);
-  assert.match(reload, /filmAspect\(v\.videoWidth, v\.videoHeight\);\s*film\.box\.classList\.add\('on'\);\s*filmSync\(\);/, '出錯回到全黑的，讀好了再亮出來');
-  // 全黑那一次重新載入 20 秒還讀不好：看門狗看不到（沒有 'on'），記成出錯、隔 SV.RETRY_GAP_MS 再試（不會一直黑著、後台也看得到）
-  assert.match(reload, /if \(!film\.box\.classList\.contains\('on'\)\) \{\s*film\.error = 'decode';\s*clearTimeout\(film\.retryTimer\);\s*film\.retryTimer = setTimeout\(\(\) => \{\s*if \(film\.url !== url \|\| film\.error !== 'decode'\) return;\s*film\.retryAt = Date\.now\(\);\s*film\.error = null;\s*filmReload\(t\);\s*\}, SV\.RETRY_GAP_MS\);/);
-  assert.match(fnBody('filmUse'), /retryAt: 0, nudged: false,/);
+  assert.match(reload, /if \(film\.cur === s\.n \|\| !filmOn\(\)\) filmShow\(s\.n\);/, '出錯回到全黑的，讀好了再亮出來（filmShow 設比例、加 on、照版面放）');
+  // 全黑那一次（或在旁邊等著的那一支）重新載入 20 秒還讀不好：看門狗看不到，記成出錯、隔 SV.RETRY_GAP_MS 再試（不會一直黑著、後台也看得到）
+  assert.match(reload, /if \(film\.cur !== s\.n \|\| !film\.box\.classList\.contains\('on'\)\) \{\s*s\.error = 'decode';\s*clearTimeout\(s\.retryTimer\);\s*s\.retryTimer = setTimeout\(\(\) => \{\s*if \(s\.url !== url \|\| s\.error !== 'decode'\) return;\s*s\.retryAt = Date\.now\(\);\s*s\.error = null;\s*filmReload\(s, t\);\s*\}, SV\.RETRY_GAP_MS\);/);
+  assert.match(fnBody('filmUse'), /retryAt: 0, error: null,/);
   // 開始不了（'play'）之後再試成功：錯誤收掉
-  assert.equal((fnBody('filmPlay').match(/if \(film\.error === 'play'\) film\.error = null;/g) || []).length, 2);
+  assert.equal((fnBody('filmPlay').match(/if \(s\.error === 'play'\) s\.error = null;/g) || []).length, 2);
   // 開聲音的紙條：大、不透明（工作人員在投影幕前一眼看得到）
   const tip = STAGE.match(/\.film-tip \{ position: absolute;[^}]*\}/)[0];
   assert.ok(!/opacity/.test(tip), tip);
   assert.match(tip, /font-size: clamp\(16px, 3\.4vh, 44px\);/);
+});
+
+// 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」
+test('左邊的影片：兩支輪流——放完（ended）換另一個 <video> 從頭放、剛放完的回到開頭；只有一支就循環；聲音照 film.snd、被擋就靜音', () => {
+  // 兩支都放得出來才不循環
+  assert.match(fnBody('filmLoop'), /const two = filmReady\(\)\.length > 1;\s*for \(const n of SV\.SLOTS\) film\.slots\[n\]\.el\.loop = !two;/);
+  const ended = fnBody('filmEnded');
+  assert.match(ended, /const next = SV\.nextSlot\(filmReady\(\), film\.cur\);/);
+  assert.match(ended, /if \(next && next !== film\.cur\) \{\s*filmShow\(next, true\);/);
+  assert.match(ended, /else \{\s*try \{ s\.el\.currentTime = 0; \}[^\n]*\n\s*filmLoop\(\);\s*filmPlay\(\);/, '下一支還沒好：這一支從頭再放');
+  const show = fnBody('filmShow');
+  assert.match(show, /film\.cur = n;\s*film\.video = s\.el;/);
+  assert.match(show, /for \(const k of SV\.SLOTS\) film\.slots\[k\]\.el\.classList\.toggle\('cur', k === n\);/);
+  assert.match(show, /if \(old && old !== s\) \{\s*if \(!old\.el\.paused\) old\.el\.pause\(\);/);
+  assert.match(show, /old\.el\.currentTime = 0;/, '剛放完的回到開頭等下一輪');
+  assert.match(show, /s\.el\.currentTime = 0;/, '換過來的從頭放');
+  assert.match(show, /if \(play && HALF\.on\) filmPlay\(\);\s*else filmSync\(\);/, '放完接著放（這一頁看不到時也放，和以前循環一樣）');
+  assert.ok(!/\.src\s*=[^=]|\.load\(/.test(show) && !/\.src\s*=[^=]|\.load\(/.test(ended), '換支不重新載入（另一個 <video> 早就讀好了）');
+  // 快放完時先把下一支跳到開頭一次（解碼器先準備好）
+  assert.match(fnBody('filmWarm'), /if \(v\.loop \|\| !\(v\.duration > 0\) \|\| v\.duration - v\.currentTime > 1\.5\) return;/);
+  assert.match(fnBody('filmBind'), /if \(mine\(\)\) filmWarm\(\);/);
+  // 新換過來的 <video>：音量、靜音照工作人員要的；Chrome 擋著聲音就靜音放（不准的話照以前改靜音、貼紙條、後台紅字）
+  assert.match(fnBody('filmPlay'), /v\.volume = film\.snd\.volume;\s*v\.muted = film\.blocked \|\| film\.snd\.muted;/);
+  // 沒在放的那一個一定停著
+  assert.match(fnBody('filmSync'), /if \(o !== v && !o\.paused\) o\.pause\(\);/);
+  // 讀影片：兩個位置各自比，同一支不動（換另一支時正在放的不會被打斷）；開頁時從影片 1 開始
+  const load = fnBody('filmLoad');
+  assert.match(load, /metas = await SV\.slots\(\);/);
+  assert.match(load, /if \(s\.stored && s\.meta && s\.meta\.id === m\.id\) continue;/);
+  assert.match(load, /got = await SV\.load\(n\);/);
+  assert.match(fnBody('filmUse'), /const wait1 = n === 2 && film\.slots\[1\]\.url && film\.slots\[1\]\.loading;/);
+  assert.match(fnBody('filmMsg'), /m\.type === 'video'\) \{\s*filmLoad\(\);/);
+  // 投影幕上按 V、拖檔案：SV.pickSlot 決定存到哪一支，紙條說是哪一支；告訴後台哪一個位置
+  const save = fnBody('filmSave');
+  assert.match(save, /const n = SV\.pickSlot\(have, filmOn\(\) \? film\.cur : null\);/);
+  assert.match(save, /filmNote\('存影片 ' \+ n \+ '：' \+ pct \+ '%'\);/);
+  assert.match(save, /\}, n\);/, 'SV.save 帶位置');
+  assert.match(save, /filmPost\(\{ type: 'video', id: meta\.id, slot: n \}\);/);
+  // 報給後台：正在放影片幾、兩個位置各是哪一支、各自的錯
+  const st = fnBody('filmStatus');
+  assert.match(st, /slot: has \? film\.cur : null,/);
+  // 放完停在最後、馬上換下一支的那一下不報「停住了」（實測：沒有這個，每換一次後台狀態列閃一下紅色）
+  assert.match(st, /paused: v\.paused && !\(v\.ended && !v\.loop\),/);
+  assert.match(st, /videos: SV\.SLOTS\.map\(\(n\) => filmInfo\(film\.slots\[n\]\)\),/);
 });
 
 /* ---------- 歌紙分上下（大字的歌、小字的註解）、左邊留給毛筆字和葉子的位置 ---------- */
@@ -604,9 +675,9 @@ test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，�
   const tr = css.match(/html\.half \.song\.poem \.translation \{[^}]*\}/)[0];
   assert.match(tr, /text-align: left;/);
   // 基本比原本的 max(16px, han × 0.24) 大；下面還有空時 fitSong（growTranslation）把 --tr 放大到最多 1.6 倍
-  assert.match(tr, /font-size: calc\(max\(21px, calc\(var\(--han\) \* 0\.34\)\) \* var\(--tr, 1\)\);/, '比原本的 max(16px, han × 0.24) 大');
-  // 先排 4 行（歌的字優先）；太長被截掉、下面還有空時 growTranslation 用 --tr-lines 多放幾行（最多 12）
-  assert.match(tr, /-webkit-line-clamp: var\(--tr-lines, 4\); color: var\(--ink\);/);
+  assert.match(tr, /font-size: calc\(max\(var\(--tr-min, 21px\), calc\(var\(--han\) \* 0\.34\)\) \* var\(--tr, 1\)\);/, '比原本的 max(16px, han × 0.24) 大');
+  // 2026-12-06 起整段翻譯都排出來；fitHalf 縮到 FIT_MIN 還放不下才用 --tr-lines 少放幾行
+  assert.match(tr, /-webkit-line-clamp: var\(--tr-lines, none\); color: var\(--ink\);/);
   // 有新採的詞時：參考、新採的詞、來自觀眾的詞各一行
   assert.match(css, /html\.half \.song\.poem \.meta \.used\.fresh \{ flex-basis: 100%; \}/);
   const fn = (name) => {
@@ -614,18 +685,49 @@ test('歌紙：只放右半邊時上面大字的歌、下面小字的註解，�
     assert.ok(a > 0, name);
     return STAGE.slice(a, STAGE.indexOf('\n  }\n', a));
   };
-  assert.match(fn('fitSong'), /box\.style\.removeProperty\('--tr'\);\s*box\.style\.removeProperty\('--tr-lines'\);[\s\S]*if \(HALF\.on\) fitSongWidth\(fit\);\s*if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
+  assert.match(fn('fitSong'), /for \(const p of \['--fit', '--tr', '--tr-lines', '--song-pad'\]\) box\.style\.removeProperty\(p\);\s*box\.classList\.remove\('wide', 'tight', 'tiny'\);[\s\S]*if \(HALF\.on\) growTranslation\(\);\s*tagsFit\(\);/);
   const grow = fn('growTranslation');
-  assert.match(STAGE, /const TR_MAX = 1\.6, TR_LINES_MAX = 12, TR_SHRINK_PX = 4;/);
+  assert.match(STAGE, /const TR_MAX = 1\.6, TR_SHRINK_PX = 4;/);
   // 2026-12-05 使用者：翻譯小幾個 px：放到最大之後再小 4px，不小過基本字級
   assert.match(grow, /Math\.max\(1, lo - TR_SHRINK_PX \/ base\)/);
+  // 歌永遠是紙上最大的字：翻譯放大也不大過歌的字（小 HAN_OVER）
+  assert.match(grow, /if \(base && han\) fit = Math\.min\(fit, \(han - HAN_OVER\) \/ base\);/);
   // 放大的條件：整首不超出歌區、翻譯沒被截掉、和參考那一行之間至少一個翻譯的字高（量 offsetTop，不受浮現動畫影響）
   assert.match(grow, /const clamped = \(\) => tr\.scrollHeight > tr\.clientHeight \+ 1;/);
-  assert.match(grow, /box\.offsetHeight <= area\.clientHeight \+ 1\s*&& \(!meta \|\| meta\.offsetTop - \(tr\.offsetTop \+ tr\.offsetHeight\) >= \(parseFloat\(getComputedStyle\(tr\)\.fontSize\) \|\| 0\)\)/);
-  assert.match(grow, /const ok = \(\) => !clamped\(\) && room\(\);\s*if \(!ok\(\)\) return;[^\n]*\n[^\n]*\n\s*box\.style\.setProperty\('--tr-lines', String\(TR_LINES_MAX\)\);/);
-  // 被截掉：多放幾行，放不下就退回上一個行數
-  assert.match(grow, /for \(let n = 5; n <= TR_LINES_MAX && clamped\(\); n\+\+\) \{\s*box\.style\.setProperty\('--tr-lines', String\(n\)\);\s*if \(!room\(\)\) \{\s*box\.style\.setProperty\('--tr-lines', String\(n - 1\)\);/);
-  assert.match(css, /html\.half \.song\.poem \.meta \{ margin-top: auto; justify-content: flex-start; font-size: max\(15px, calc\(var\(--han\) \* 0\.22\)\);/);
+  assert.match(grow, /box\.getBoundingClientRect\(\)\.height <= roomH \+ 0\.05\s*&& \(!meta \|\| meta\.offsetTop - \(tr\.offsetTop \+ tr\.offsetHeight\) >= \(parseFloat\(getComputedStyle\(tr\)\.fontSize\) \|\| 0\)\)/);
+  assert.match(grow, /const ok = \(\) => !clamped\(\) && room\(\);\s*if \(!ok\(\)\) return;/);
+  assert.ok(!/--tr-lines/.test(grow), '翻譯的行數只有 fitHalf 管');
+  assert.match(css, /html\.half \.song\.poem \.meta \{ margin-top: auto; justify-content: flex-start; font-size: max\(var\(--meta-min, 15px\), calc\(var\(--han\) \* 0\.22\)\);/);
+  // 2026-12-06 使用者：「確認主畫面的右邊註釋完全呈現，然後底下用到什麼字不要被截掉」——fitHalf 保證整首放得進歌區
+  const half = fn('fitHalf');
+  assert.match(STAGE, /const FIT_MIN = 0\.5, FIT_FLOOR = 0\.3, HAN_OVER = 1, NARROW_KEEP = 0\.9, TR_MIN_PX = 21;/);
+  assert.match(half, /const roomH = songRoomH\(area\);\s*const fits = \(\) => box\.getBoundingClientRect\(\)\.height <= roomH \+ 0\.05 && widest\(\) <= area\.clientWidth \+ 0\.5;/);
+  assert.match(fn('songRoomH'), /area\.getBoundingClientRect\(\)\.height - \(parseFloat\(cs\.paddingTop\) \|\| 0\) - \(parseFloat\(cs\.paddingBottom\) \|\| 0\)/, '量小數，不漏掉半 px 的超出');
+  assert.match(half, /if \(!area\.clientHeight \|\| fits\(\)\) return;/, '照原本的排法放得下就不動');
+  // 最小縮到歌的字比翻譯的下限大 HAN_OVER（不小於 FIT_MIN）：歌永遠是紙上最大的字
+  assert.match(half, /const trMin = \(\) => parseFloat\(getComputedStyle\(box\)\.getPropertyValue\('--tr-min'\)\) \|\| TR_MIN_PX;/);
+  assert.match(half, /const lowest = \(\) => Math\.min\(1, Math\.max\(FIT_MIN, han1 \? \(trMin\(\) \+ HAN_OVER\) \/ han1 : FIT_MIN\)\);/);
+  // 原本的排法、放寬各找一次；原本的排法縮得和放寬差不多（九成以上）就照原本的（1080p 黑 30、50 % 和以前一樣）
+  assert.match(half, /const lo = lowest\(\);\s*const narrow = search\(lo, 1\);\s*if \(narrow >= NARROW_KEEP\) return;\s*box\.classList\.add\('wide'\);\s*const wide = search\(lo, 1\);\s*if \(narrow && narrow >= wide \* NARROW_KEEP\) \{\s*box\.classList\.remove\('wide'\);\s*box\.style\.removeProperty\('--song-pad'\);\s*setFit\(narrow\);\s*return;\s*\}\s*if \(wide\) return;/);
+  assert.match(half, /if \(wide\) return;\s*\/\/[^\n]*\n\s*box\.classList\.add\('tight'\);\s*const loT = lowest\(\);\s*if \(search\(loT, 1\)\) return;/, '先降字級下限，翻譯才少放幾行');
+  assert.match(half, /box\.style\.setProperty\('--tr-lines', String\(n\)\);\s*if \(fits\(\)\) return;/);
+  assert.match(half, /if \(fits\(\)\) return;\s*\}\s*\}\s*box\.classList\.add\('tiny'\);\s*if \(!search\(FIT_FLOOR, 1\)\) setFit\(FIT_FLOOR\);/);
+  // 歌區變大變小（頁尾那行變多行）也重排：歌區上的 ResizeObserver
+  assert.match(fn('setupHalf'), /fitWatch = new ResizeObserver\(\(\) => \{ if \(HALF\.on\) refit\(\); \}\);\s*fitWatch\.observe\(\$\('\.song-area'\)\);/);
+  // 台羅比一格寬：橫向壓窄（scale，不和浮現動畫的 transform 打架）
+  assert.match(fn('fitSong'), /fitHalf\(box, area\);\s*squeezeTailo\(box\);/);
+  assert.match(fn('squeezeTailo'), /tl\.style\.scale = `\$\{\(room \/ w\)\.toFixed\(3\)\} 1`;/);
+  // 放寬的小字區：歌照樣置中，小字區從歌的左邊放到歌區右緣
+  assert.match(css, /html\.half \.song\.poem\.wide \{ width: calc\(100% - var\(--song-pad, 0px\)\); max-width: none; margin-inline: var\(--song-pad, 0px\) 0; \}/);
+  assert.match(css, /html\.half \.song\.poem\.tight \{ --tr-min: 18px; --meta-min: 13px; \}/);
+  assert.match(css, /html\.half \.song\.poem\.tiny \{ --tr-min: min\(18px, calc\(var\(--han\) \* 0\.9\)\); --meta-min: min\(13px, calc\(var\(--han\) \* 0\.7\)\); \}/);
+  // 行首、行尾的標籤靠邊；台羅的下限平常照樣 10px，只有 .tight（放不下）才降到 8px（比一格寬的由 squeezeTailo 壓窄，不疊在一起）
+  assert.match(css, /html\.half \.cells > \.aud:first-child \.aud-tag \{ left: 0; --tag-x: 0px; \}/);
+  assert.match(css, /html\.half \.cells > \.aud:last-child \.aud-tag \{ left: auto; right: 0; --tag-x: 0px; \}/);
+  assert.match(css, /html\.half \.song\.poem\.tight \.cell \.tl, html\.half \.song\.poem\.tight \.tl-line \{ font-size: max\(8px, calc\(var\(--han\) \* 0\.25\)\); \}/);
+  assert.ok(!/html\.half \.cell \.tl, html\.half \.tl-line \{/.test(css), '放得下的歌台羅照樣 10px');
+  assert.match(css, /html\.half \.cell \{ grid-template-columns: minmax\(0, 1fr\); \}/, '長的台羅以格子為中心往兩邊超出');
+  assert.match(css, /html\.half \.song-head \{ margin-bottom: max\(26px, calc\(var\(--han\) \* 0\.4\)\); \}/);
   assert.match(css, /html\.half \.song \{ --han: calc\(min\(8\.2vh, 9\.9cqi\) \* var\(--fit\)\); \}/, '歌的字比以前大一點');
   // 不畫線：註解那一塊沒有邊框、底色
   const notesRule = css.match(/html\.half \.song\.poem \.notes \{[^}]*\}/)[0];

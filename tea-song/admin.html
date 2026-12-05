@@ -7,8 +7,11 @@
 <style>
 /* 茶山後台（/admin）：現場工作人員用的工具頁，不連到任何觀眾的頁面。
    給字／拿掉字、看投影幕上最新的歌與以往的歌、看詞庫、選投影幕版面、馬上寫一首新歌。API 是 /api/admin（CENTRAL-SPEC.md「後台 /admin」）。
-   「左邊的影片」：右半邊版面時投影幕左邊放的影片，只存在這台電腦的瀏覽器裡（js/stage-video.js，不上傳、不經過 API）；
+   「左邊的影片」：右半邊版面時投影幕左邊放的影片（影片 1、影片 2 兩支輪流，2026-12-06），只存在這台電腦的瀏覽器裡（js/stage-video.js，不上傳、不經過 API）；
    同一個 Chrome 開著的投影幕用 BroadcastChannel 即時連動（音量、靜音、左上毛筆字的大小、黑色寬度的即時預覽、投影幕的狀態）。
+   「演唱者字卡（/sing）」（2026-12-06）：演唱者看的字卡頁要唱哪幾首、什麼順序；歌從投影幕寫過的以往的相褒歌挑（自己讀 songs，一次 20 首、可以找歌、
+   每首選誰唱再加；2026-12-06 使用者：「那兩首我必須要能從生成的以往相褒歌中給」），自己打一首只是備用（POST /api/admin 的 sing_*，
+   lib/spirit/sing.js）；存好就在 BroadcastChannel 'xb-sing' 說一聲，同一個瀏覽器開著的 /sing 馬上重讀。
    美術照 ART-DIRECTION.md（茶褐底、米白的剪紙、茶菁綠的主要按鈕、赭金圖釘、藥丸標籤），但這是工具：清楚、好按優先，裝飾很少。 */
 :root {
   --ground: #695B3F;
@@ -125,7 +128,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 /* ---------- 版面：手機一欄；寬螢幕兩欄（左：給字、字詞、紀錄；右：目前的歌、版面、以往的歌） ---------- */
 .main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
 .col { display: contents; }
-#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-display { order: 5; } #sec-film { order: 6; } #sec-log { order: 7; } #sec-reset { order: 8; }
+#sec-give { order: 1; } #sec-song { order: 2; } #sec-words { order: 3; } #sec-past { order: 4; } #sec-sing { order: 5; } #sec-display { order: 6; } #sec-film { order: 7; } #sec-log { order: 8; } #sec-reset { order: 9; }
 @media (min-width: 900px) {
   .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: 24px; padding: 24px 24px 72px; }
   .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
@@ -268,6 +271,16 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 .film-time { display: block; font-weight: 400; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .film-time:empty { display: none; }
 .film-file { overflow-wrap: anywhere; }
+/* 兩支輪流（2026-12-06）：影片 1、影片 2 各一排，正在放的那一排左邊一條綠線、掛「正在放」 */
+.film-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.film-slot { display: grid; gap: 6px; padding: 10px 14px; background: var(--paper-2); box-shadow: inset 5px 0 0 transparent; }
+.film-slot.playing { box-shadow: inset 5px 0 0 var(--green-deep); }
+.film-slot.bad { box-shadow: inset 5px 0 0 var(--rose); }
+.film-slot-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.film-slot-head b { font-size: 1.05rem; }
+.film-slot .film-file { margin: 0; }
+.film-slot .film-bad { margin: 0; color: var(--rose); font-weight: 700; }
+.film-slot .film-bad:empty { display: none; }
 #film-progress-row { flex-wrap: nowrap; }
 #film-progress { flex: 1; min-width: 0; height: 14px; accent-color: var(--green-deep); }
 #film-pct { flex: none; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 0.9rem; }
@@ -276,6 +289,69 @@ textarea.field::placeholder { font-family: var(--font-sans); font-weight: 400; f
 /* 聲音、毛筆字大小兩排的按鈕一樣寬：兩條滑桿和右邊的 % 對齊 */
 .film-sound-row .pill-btn { min-width: 7.5em; justify-content: center; text-align: center; }
 .off-note { font-weight: 700; }
+
+/* ---------- 演唱者字卡（/sing）的歌單 ---------- */
+.sing-open, .sing-open:visited { margin-left: auto; text-decoration: none; }
+.sing-h { font-family: var(--font-display); font-weight: 900; font-size: 1rem; letter-spacing: 0.12em; color: var(--ink-2); padding-top: 8px; border-top: 2px dashed var(--paper-2); }
+.sing-h:focus { outline: none; }
+.sing-list, .sing-pool { margin: 0; padding: 0; list-style: none; display: grid; }
+.sing-list > li, .sing-pool > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--paper-2); min-height: 56px; }
+.sing-list > li:first-child, .sing-pool > li:first-child { border-top: 0; }
+.sing-list > li.empty, .sing-pool > li.empty { display: block; min-height: 0; border-top: 0; }
+.sing-item { flex: 1; min-width: 11em; display: grid; gap: 2px; }
+.sing-item .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.sing-item .song-title { font-size: 1rem; }
+.sing-item .first { font-family: var(--font-song); font-weight: 700; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sing-item .song-time { font-size: 0.82rem; }
+.sing-btns { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.sing-form { display: grid; gap: 10px; }
+.sing-form > label, .sing-role legend { font-weight: 700; color: var(--ink-2); letter-spacing: 0.06em; }
+.sing-role { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.sing-role legend { padding: 0; margin-bottom: 6px; }
+.seg.three { grid-template-columns: repeat(3, 1fr); width: min(100%, 440px); }
+.sing-lines { display: grid; }
+.sing-line { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--paper-2); }
+.sing-line:first-child { border-top: 0; padding-top: 0; }
+.sing-line-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 40px; }
+.sing-line-head .n { font-weight: 700; color: var(--ink-2); letter-spacing: 0.06em; }
+.sing-line-head .pill-btn { margin-left: auto; }
+.sing-line .field.han { font-family: var(--font-song); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.06em; }
+.sing-line .field.tl { font-family: var(--font-latin); }
+.sing-check { font-size: 0.85rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sing-check.ok { color: var(--green-deep); font-weight: 700; }
+.sing-check.err { color: var(--rose); font-weight: 700; }
+.sing-form .field[aria-invalid="true"] { border-color: var(--rose); box-shadow: inset 4px 0 0 var(--rose); }
+textarea.field.plain { font-family: var(--font-sans); font-weight: 400; font-size: 1rem; min-height: 76px; }
+.field-err { color: var(--rose); font-weight: 700; font-size: 0.9rem; line-height: 1.5; }
+.field-err:empty { display: none; }
+#sing-editing { font-weight: 700; }
+/* 從以往的相褒歌挑（2026-12-06）：一首一列；收起來看題目、時間、第一句、用到的詞（點開看四句），下面選誰唱、加進字卡 */
+.sing-find { display: grid; gap: 6px; }
+.sing-find label { font-weight: 700; color: var(--ink-2); letter-spacing: 0.06em; }
+.sing-find .field { font-family: var(--font-song); font-weight: 700; }
+.sing-find .field::placeholder { font-family: var(--font-sans); font-weight: 400; color: #A9A196; opacity: 1; }
+.sing-pick > li { display: grid; gap: 4px; align-items: stretch; }
+.sing-pick .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.sing-pick .used { font-size: 0.85rem; color: var(--ink-2); line-height: 1.7; }
+.sing-pick .used b { background: var(--green); color: var(--ink); padding: 0 4px; font-weight: 700; }
+.sing-pick .lines { gap: 4px; }
+.sing-pick .lines .h { font-size: 1.1rem; }
+.sing-pick-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sing-who-l { font-weight: 700; color: var(--ink-2); font-size: 0.92rem; letter-spacing: 0.06em; }
+.sing-who { min-height: 40px; padding: 4px 10px; border: 2px solid var(--ink-2); border-radius: 0; background: #fff; color: var(--ink); max-width: 100%; font-weight: 700; }
+.sing-who:focus-visible { outline: 3px solid var(--green-deep); outline-offset: 1px; }
+.sing-pick-act .pill-btn[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.sing-pick-act .was { color: var(--ink-2); font-size: 0.85rem; }
+/* 自己打一首（備用）：先收起來 */
+.sing-custom { border-top: 2px dashed var(--paper-2); }
+.sing-custom > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px 10px; min-height: 48px; padding-top: 8px; }
+.sing-custom > summary::-webkit-details-marker { display: none; }
+.sing-custom > summary::after { content: "打開"; margin-left: auto; flex: none; font-size: 0.85rem; font-weight: 700; color: var(--ink-2);
+  border: 1.5px solid var(--ink-2); border-radius: 999px; padding: 0 10px; line-height: 1.7; }
+.sing-custom[open] > summary::after { content: "收起來"; }
+.sing-custom > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sing-custom > summary .sing-h { border-top: 0; padding-top: 0; }
+.sing-custom > .sing-form { padding-top: 10px; }
 
 /* ---------- 紀錄 ---------- */
 .log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.92rem; }
@@ -383,6 +459,71 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         <p class="msg" id="words-msg" role="status" aria-live="polite"></p>
       </section>
 
+      <!-- 演唱者字卡（2026-12-06 使用者：「在後台能編排順序以及數量」）：/sing 要唱哪幾首、什麼順序；從以往的相褒歌挑；自己打一首（備用） -->
+      <section class="card cut" id="sec-sing" aria-labelledby="h-sing">
+        <div class="card-head">
+          <h2 id="h-sing">演唱者字卡（/sing）</h2>
+          <span class="sub" id="sing-count"></span>
+          <a class="pill-btn small sing-open" id="sing-open" href="/sing" target="_blank" rel="noopener">打開演唱者字卡</a>
+        </div>
+        <p class="hint">給演唱者看的字卡：一次一首、占滿整個螢幕，用左右鍵換歌，每一首都可以存成手機的字卡圖片。這裡排要唱哪幾首、什麼順序；存好以後，同一個瀏覽器開著的字卡馬上換，別台 10 秒內換。</p>
+
+        <h3 class="sing-h" id="h-sing-list" tabindex="-1">要唱的歌（照順序）</h3>
+        <ol class="sing-list" id="sing-list" aria-labelledby="h-sing-list" data-sing-box="list"></ol>
+        <p class="msg" id="sing-msg" role="status" aria-live="polite"></p>
+
+        <h3 class="sing-h" id="h-sing-pool" tabindex="-1">可以加進來的歌</h3>
+        <ul class="sing-pool" id="sing-pool" aria-labelledby="h-sing-pool" data-sing-box="pool"></ul>
+
+        <!-- 2026-12-06 使用者：「那兩首我必須要能從生成的以往相褒歌中給」：要唱的歌從投影幕寫過的歌裡挑，自己打的只是備用 -->
+        <h3 class="sing-h" id="h-sing-stage" tabindex="-1">從以往的相褒歌挑</h3>
+        <p class="hint" id="sing-pick-hint">投影幕寫過的歌，新的在前（現在這首、輪流的也在裡面；撤下的不列）。點一首看四句；選誰唱，按「加進字卡」就加在清單最後面。加進來時抄一份，之後投影幕換歌、撤歌、清空重新開始都不會讓字卡少一首。</p>
+        <div class="sing-find">
+          <label for="sing-find">找歌</label>
+          <input class="field" id="sing-find" type="search" autocomplete="off" spellcheck="false" lang="zh-Hant-TW" placeholder="歌名、歌詞、台羅或用到的詞" aria-describedby="sing-pick-count">
+        </div>
+        <p class="count-line" id="sing-pick-count" aria-live="polite"></p>
+        <ul class="sing-pool sing-pick" id="sing-stage" aria-labelledby="h-sing-stage" data-sing-box="stage"></ul>
+        <div class="row">
+          <button class="pill-btn" id="sing-pick-more" type="button">再看 20 首</button>
+          <span class="msg" id="sing-pick-msg" role="status" aria-live="polite"></span>
+        </div>
+
+        <details class="sing-custom" id="sing-custom">
+          <summary><h3 class="sing-h" id="h-sing-form">自己打一首（備用）</h3></summary>
+          <form class="sing-form" id="sing-form" novalidate aria-labelledby="h-sing-form">
+            <p class="now-display" id="sing-editing" hidden></p>
+            <label for="sing-title">歌名</label>
+            <input class="field" id="sing-title" type="text" autocomplete="off" spellcheck="false" lang="zh-Hant-TW" aria-describedby="sing-title-err">
+            <p class="field-err" id="sing-title-err"></p>
+            <fieldset class="sing-role" aria-describedby="sing-role-err">
+              <legend>誰唱</legend>
+              <div class="seg three">
+                <label><input type="radio" name="sing-role" value="妹">採茶姑娘</label>
+                <label><input type="radio" name="sing-role" value="哥">採茶阿兄</label>
+                <label><input type="radio" name="sing-role" value="" checked>不指定</label>
+              </div>
+              <p class="field-err" id="sing-role-err"></p>
+            </fieldset>
+            <p class="hint" id="sing-lines-hint">每一句寫漢字和台羅：一個字配一個台羅音節（連字號、空白分開都可以）。唱的時候加上去的襯字用括號：漢字寫（是）、台羅寫 (sī)。</p>
+            <div class="sing-lines" id="sing-lines"></div>
+            <p class="field-err" id="sing-lines-err"></p>
+            <div class="row"><button class="pill-btn small" id="sing-add-line" type="button">加一句</button></div>
+            <label for="sing-notes">注釋（一行一條）</label>
+            <textarea class="field plain" id="sing-notes" rows="3" placeholder="挽茶：採茶。" aria-describedby="sing-notes-err"></textarea>
+            <p class="field-err" id="sing-notes-err"></p>
+            <label for="sing-translation">華語翻譯</label>
+            <textarea class="field plain" id="sing-translation" rows="2" aria-describedby="sing-translation-err"></textarea>
+            <p class="field-err" id="sing-translation-err"></p>
+            <div class="row">
+              <button class="btn" id="sing-save" type="submit">加進清單</button>
+              <button class="pill-btn small" id="sing-cancel" type="button" hidden>不改了</button>
+            </div>
+            <p class="msg" id="sing-form-msg" role="status" aria-live="polite"></p>
+          </form>
+        </details>
+      </section>
+
       <section class="card cut-b" id="sec-log" aria-labelledby="h-log">
         <h2 id="h-log">紀錄</h2>
         <ol class="log" id="log"></ol>
@@ -461,17 +602,34 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       <section class="card cut-b" id="sec-film" aria-labelledby="h-film">
         <div class="card-head"><h2 id="h-film">左邊的影片</h2></div>
         <div class="now-display" id="film-now-box"><p id="film-now" role="status">讀取中…</p><span class="film-time" id="film-time"></span></div>
-        <p class="film-file" id="film-file">還沒選影片：右半邊版面時左邊是全黑的。</p>
-        <div class="row">
-          <button class="btn" id="film-choose" type="button">選影片…</button>
-          <button class="pill-btn small danger" id="film-remove" type="button" hidden>拿掉影片</button>
-          <input type="file" id="film-input" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
-        </div>
+        <!-- 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」 -->
+        <p class="hint" id="film-turns">兩支會輪流播：1 → 2 → 1…；只有一支就重複播。兩支都沒選，右半邊版面時左邊是全黑的。</p>
+        <ul class="film-slots" aria-label="投影幕左邊的影片">
+          <li class="film-slot" id="film-slot-1">
+            <div class="film-slot-head"><b>影片 1</b><span class="tag green" id="film-playing-1" hidden>正在放</span></div>
+            <p class="film-file" id="film-file-1">還沒選</p>
+            <p class="film-bad" id="film-bad-1"></p>
+            <div class="row">
+              <button class="btn" id="film-choose-1" type="button" aria-describedby="film-file-1">選影片…</button>
+              <button class="pill-btn small danger" id="film-remove-1" type="button" aria-describedby="film-file-1" hidden>拿掉</button>
+            </div>
+          </li>
+          <li class="film-slot" id="film-slot-2">
+            <div class="film-slot-head"><b>影片 2</b><span class="tag green" id="film-playing-2" hidden>正在放</span></div>
+            <p class="film-file" id="film-file-2">還沒選</p>
+            <p class="film-bad" id="film-bad-2"></p>
+            <div class="row">
+              <button class="btn" id="film-choose-2" type="button" aria-describedby="film-file-2">選影片…</button>
+              <button class="pill-btn small danger" id="film-remove-2" type="button" aria-describedby="film-file-2" hidden>拿掉</button>
+            </div>
+          </li>
+        </ul>
+        <input type="file" id="film-input" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
         <div class="row" id="film-progress-row" hidden>
           <progress id="film-progress" max="1" value="0" aria-label="存影片進度"></progress><span id="film-pct"></span>
         </div>
         <p class="msg" id="film-msg" role="status" aria-live="polite"></p>
-        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放，循環播放；和黑色區塊一樣寬、再放大一點（左右會裁掉一點點，上下不裁）。</p>
+        <p class="hint">影片只存在這台電腦的瀏覽器裡，不會上傳。投影幕要用同一個 Chrome 開 /stage 才放得出來；只有「右半邊」版面時在左邊放；和黑色區塊一樣寬、再放大一點（左右會裁掉一點點，上下不裁）。</p>
         <p class="hint" id="film-persist" hidden></p>
         <!-- 聲音、毛筆字大小、QR code 都要有投影幕才能調：沒有投影幕時只說一次，放在這些控制的上面 -->
         <p class="hint off-note" id="film-sound-hint" hidden>投影幕開著才調得到下面的聲音、毛筆字大小和 QR code</p>
@@ -704,6 +862,10 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       case 'refresh': return '馬上寫一首新歌：' + (e.ok ? '寫好了' : '沒寫成');
       case 'display': return '換版面：' + displayText(e);
       case 'reset': return '清空重新開始：' + resetWhat(e.songs, e.words) + (e.backup ? '（有備份）' : '');
+      case 'sing_order': return '演唱者字卡：排了清單（共 ' + (e.n || 0) + ' 首）';
+      case 'sing_add_stage': return '演唱者字卡：加進一首投影幕寫的歌（共 ' + (e.n || 0) + ' 首）';
+      case 'sing_custom': return '演唱者字卡：' + (e.created ? '加了' : '改了') + '一首我們自己的歌（共 ' + (e.n || 0) + ' 首）';
+      case 'sing_remove': return '演唱者字卡：刪掉一首' + (e.kind === 'book' ? '書上的歌' : e.kind === 'custom' ? '我們自己的歌' : '投影幕寫的歌') + '（剩 ' + (e.n || 0) + ' 首）';
       default: return String(e.act || '');
     }
   }
@@ -838,6 +1000,160 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   function resetLastText(r, now) {
     if (!r || !r.at) return '';
     return '上次清空：' + fmtWhen(r.at, now) + '（' + resetWhat(r.songsAt === r.at, r.wordsAt === r.at) + '）';
+  }
+  /* 演唱者字卡（/sing）的歌單（2026-12-06）。一格一音的規則照 lib/spirit/sing.js 的 cellsOf／syllablesOf（伺服器另外檢查拼法、不雅詞）：
+     漢字只算漢字，（是）是襯字、也算一格，標點不算；台羅用空白、連字號分開，(sī) 是襯字的音；字數＝音節數（合音 join 每組少一個），襯字對括號 */
+  const SING_HAN_RE = /^\p{Script=Han}$/u;
+  const SING_PUNCT_RE = /^[，。、！？；：「」『』…—～·．,.!?;:~\-]$/u;
+  const SING_EDGE_RE = /^[,.!?;:，。！？；：、「」"']+|[,.!?;:，。！？；：、「」"']+$/gu;
+  const SING_BODY_MAX = 4096;   // 同 api/admin.js 的 MAX_BODY
+  const SING_ROLE = { 妹: '採茶姑娘', 哥: '採茶阿兄' };
+  /** 漢字 → { n（幾格）, pads（每格是不是襯字）, bad?（不能用的字）, badPad?（括號沒包好一個字） } */
+  function singCells(han) {
+    const chars = Array.from(String(han || '').normalize('NFC').replace(/\s+/gu, '').replace(/\(/g, '（').replace(/\)/g, '）'));
+    const pads = [];
+    for (let i = 0; i < chars.length; i++) {
+      const c = chars[i];
+      if (c === '（') {
+        if (!SING_HAN_RE.test(chars[i + 1] || '') || chars[i + 2] !== '）') return { n: pads.length, pads, badPad: true };
+        pads.push(true);
+        i += 2;
+      } else if (c === '）') {
+        return { n: pads.length, pads, badPad: true };
+      } else if (SING_HAN_RE.test(c)) {
+        pads.push(false);
+      } else if (!SING_PUNCT_RE.test(c)) {
+        return { n: pads.length, pads, bad: c };
+      }
+    }
+    return { n: pads.length, pads };
+  }
+  /** 台羅 → { n（幾個音節）, pads（每個音節是不是括號裡的）, badPad? }（拼法對不對伺服器才看） */
+  function singSyllables(tailo) {
+    const pads = [];
+    let depth = 0;
+    const text = String(tailo || '').normalize('NFC').replace(/（/g, '(').replace(/）/g, ')').trim();
+    for (const raw of text ? text.split(/[\s\-\u2010-\u2015]+/) : []) {
+      let t = raw.replace(SING_EDGE_RE, '');
+      if (!t) continue;
+      let open = 0, close = 0;
+      while (t.startsWith('(')) { open++; t = t.slice(1); }
+      while (t.endsWith(')')) { close++; t = t.slice(0, -1); }
+      t = t.replace(SING_EDGE_RE, '');
+      depth += open;
+      if (!t || /[()]/.test(t) || open > 1 || close > 1 || depth > 1) return { n: pads.length, pads, badPad: true };
+      pads.push(depth > 0);
+      depth -= close;
+      if (depth < 0) return { n: pads.length, pads, badPad: true };
+    }
+    return depth ? { n: pads.length, pads, badPad: true } : { n: pads.length, pads };
+  }
+  /** 表單裡的一句 → { kind: empty | info | ok | err, text }（打字時那一句下面的小字；join：合音幾組，只有用 API 存的歌才有） */
+  function singLineCheck(han, tailo, join) {
+    const j = join || 0;
+    if (!String(han || '').trim() && !String(tailo || '').trim()) return { kind: 'empty', text: '' };
+    const c = singCells(han);
+    if (c.bad) return { kind: 'err', text: '只能寫漢字和標點（看到「' + c.bad + '」）' };
+    if (c.badPad) return { kind: 'err', text: '襯字寫成（是）：一個括號一個字' };
+    if (!String(tailo || '').trim()) return { kind: 'info', text: c.n + ' 個字，還沒寫台羅' };
+    if (!c.n) return { kind: 'info', text: '還沒寫漢字' };
+    const s = singSyllables(tailo);
+    if (s.badPad) return { kind: 'err', text: '台羅的括號沒配好：襯字的音寫成 (sī)' };
+    if (s.n !== c.n - j) return { kind: 'err', text: c.n + ' 個字、' + s.n + ' 個音節：要一樣多' + (j ? '（合音 ' + j + ' 組）' : '') };
+    if (!j && c.pads.some((p, i) => p !== s.pads[i])) return { kind: 'err', text: '襯字要對齊：漢字（是）的地方台羅也要 (sī)' };
+    return { kind: 'ok', text: c.n + ' 個字・' + s.n + ' 個音節' };
+  }
+  /**
+   * 表單的值 → sing_custom 的請求（含 action）：兩欄都空的句子不送；注釋一行一條（空行不算）。
+   * f：{ id?, title, role（'妹'|'哥'|''）, lines: [{ han, tailo, join? }], notes（文字）, translation }
+   */
+  function singBody(f) {
+    const lines = (f.lines || []).filter((l) => String(l.han || '').trim() || String(l.tailo || '').trim())
+      .map((l) => Object.assign({ han: String(l.han || '').trim(), tailo: String(l.tailo || '').trim() }, l.join && l.join.length ? { join: l.join } : {}));
+    const body = { action: 'sing_custom', song: {
+      title: String(f.title || '').trim(), role: f.role === '妹' || f.role === '哥' ? f.role : null, lines,
+      translation: String(f.translation || '').trim(),
+      notes: String(f.notes || '').split(/\r?\n/).map((n) => n.trim()).filter(Boolean),
+    } };
+    if (f.id) body.id = f.id;
+    return body;
+  }
+  /** 請求送出去有幾個位元組（UTF-8；後台最多 4 KB） */
+  function singBytes(body) {
+    return new TextEncoder().encode(JSON.stringify(body)).length;
+  }
+  /** 清單裡第 i 首往上（d = −1）或往下（+1）→ 新的清單；動不了 → null */
+  function singMove(order, i, d) {
+    const j = i + d;
+    if (!Array.isArray(order) || i < 0 || i >= order.length || j < 0 || j >= order.length) return null;
+    const next = order.slice();
+    next[i] = order[j];
+    next[j] = order[i];
+    return next;
+  }
+  /** key → 標籤的字 */
+  function singKindText(key) {
+    const k = String(key || '');
+    if (k.startsWith('book:')) return '書上 ' + k.slice(5);
+    if (k.startsWith('custom:')) return '我們的歌';
+    if (k.startsWith('stage:')) return '投影幕寫的';
+    return '';
+  }
+  function singRoleText(role) {
+    return SING_ROLE[role] || '';
+  }
+  /** 「共 N 首」（滿了另外說） */
+  function singCountText(n, max) {
+    return '共 ' + n + ' 首' + (max && n >= max ? '（滿了，最多 ' + max + ' 首）' : '');
+  }
+  /**
+   * 「從以往的相褒歌挑」那幾行（2026-12-06 使用者：「那兩首我必須要能從生成的以往相褒歌中給」）：
+   * 目前的歌、輪流的、讀進來的以往的歌（songs 讀的 archive，一次 20 首），新的在前（at 大的先）、同一首（at）只列一次；撤下的不列。
+   * st：GET /api/admin；archive：讀進來的以往的歌；sing：st.sing；order：現在的清單（可能是還沒存的）
+   * → [{ at, entry（那一首，畫四句用）, title, first（第一句）, words（用到的詞）, where（'current' 投影幕現在這首｜'recent' 輪流中｜''）,
+   *      pos（在清單第幾首，不在是 0）, copied（抄過了）, role（抄本的誰唱：'妹'｜'哥'｜null） }]
+   */
+  function singPickRows(st, archive, sing, order) {
+    const byAt = new Map();
+    const dropped = (st && st.dropped) || [];
+    const list = order || (sing && sing.order) || [];
+    const stage = (sing && sing.stage) || {};
+    const add = (c, where) => {
+      if (!c || !c.song || !Array.isArray(c.song.lines) || !Number.isFinite(c.at) || byAt.has(c.at) || dropped.includes(c.at)) return;
+      const first = c.song.lines[0];
+      const copy = Object.prototype.hasOwnProperty.call(stage, String(c.at)) ? stage[String(c.at)] : null;
+      byAt.set(c.at, { at: c.at, entry: c, title: c.song.title || '', first: (first && first.han) || '', words: usedList(c.wordsUsed),
+        where, pos: list.indexOf('stage:' + c.at) + 1, copied: Boolean(copy), role: (copy && SING_ROLE[copy.role] ? copy.role : null) });
+    };
+    add(st && st.song, 'current');
+    for (const c of (st && st.recent) || []) add(c, 'recent');
+    for (const c of archive || []) add(c, '');
+    return Array.from(byAt.values()).sort((a, b) => b.at - a.at);
+  }
+  /** 找歌比對用的字：大小寫、台羅的調號、連字號都不管 */
+  function singFold(s) {
+    return String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[-‐-―]/g, ' ').toLowerCase();
+  }
+  /** 「找歌」框的字對不對得上這一首（歌名、四句的漢字和台羅、翻譯、用到的詞；空白分開的每一段都要有）；沒打字 → 都算 */
+  function singPickMatch(row, q) {
+    const terms = singFold(q).split(/\s+/u).filter(Boolean);
+    if (!terms.length) return true;
+    const s = (row && row.entry && row.entry.song) || {};
+    const hay = singFold([row.title, (row.words || []).join(' '), s.translation]
+      .concat((s.lines || []).map((l) => ((l && l.han) || '') + ' ' + ((l && l.tailo) || ''))).join('\n'));
+    return terms.every((t) => hay.includes(t));
+  }
+  /** 列表上面那一行：找歌時「找到 N 首」；平常「列出 N 首」（以往的歌比讀進來的多時說一共幾首） */
+  function singPickCountText(shown, loaded, total, q) {
+    if (String(q || '').trim()) return '找到 ' + shown + ' 首（在讀進來的 ' + loaded + ' 首裡找）';
+    return '列出 ' + loaded + ' 首' + (total > loaded ? '（以往的歌一共 ' + total + ' 首）' : '');
+  }
+  /** sing_custom 存好了 → 一句話（warnings：字型畫不出來的提醒） */
+  function singSavedText(b, editing) {
+    const r = b || {};
+    const n = r.sing && Array.isArray(r.sing.order) ? r.sing.order.indexOf(r.key) + 1 : 0;
+    const head = editing ? '存好了。' : '加進清單了' + (n > 0 ? '（第 ' + n + ' 首）' : '') + '。';
+    return head + ((r.warnings || []).length ? r.warnings.join('；') + '。' : '');
   }
   // ---------- 小工具到這裡
 
@@ -1038,6 +1354,12 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       if (listHeld) listLate = true; else renderWords();   // 正按著清單上的勾：放開再重畫
     }
     if (changed('past', [st.recent, st.dropped])) renderPast();
+    const singChanged = Boolean(st.sing) && changed('sing', st.sing);
+    if (singChanged) {
+      singState = st.sing;
+      renderSing();
+    }
+    if (singChanged || changed('singStage', [st.song && st.song.at, (st.recent || []).map((c) => c.at), st.dropped, st.reset && st.reset.songsAt])) renderSingStage();
     renderDisplayNow();
     if (changed('log', st.log)) renderLog();
     renderReset();
@@ -1331,6 +1653,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     }
     // 輪流的不到 9 首就沒有更早的歌（除了撤下過的）；翻到底了也收起來
     $('#more-btn').hidden = archiveDone || (!archive.length && ((state && state.recent) || []).length < RECENT_FULL);
+    // 演唱者字卡的「從以往的相褒歌挑」自己讀以往的歌（singArc），不用跟著這裡重畫
   }
   $('#more-btn').addEventListener('click', async () => {
     const btn = $('#more-btn'), msg = $('#more-msg');
@@ -1852,10 +2175,17 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
   // 選的檔案切成一塊一塊存進 IndexedDB（看得到存到幾 %），存好了用 BroadcastChannel 告訴同一個瀏覽器的投影幕換上去。
   // 投影幕每 2 秒報一次狀態（在放、有沒有聲音、被 Chrome 擋住要有人按鍵…），這裡照著寫在「投影幕：」那一行；
   // 音量、靜音也從這裡送過去（投影幕自己記著，重新整理也照舊）。
+  // 2026-12-06 使用者：「我的影片要改兩個影片輪流播，幫我能新增上傳兩個影片輪流播」——兩個位置（影片 1、影片 2）各一排：
+  // 選影片…／換一支…／拿掉（按兩次），存的進度、空間檢查和以前一樣（換一支時另一支留著）；投影幕報正在放哪一支（那一排掛「正在放」）、
+  // 哪一支放不出來（那一排紅字）。兩支輪流 1 → 2 → 1…，只有一支就重複播（投影幕那邊的事，js/stage-video.js 的 nextSlot）。
   const SV = window.XB && window.XB.stageVideo;
   let chan = null;
   const stages = new Map();   // 投影幕的 id → 最近一次的狀態（at：收到的時間）
-  let filmMeta = null, filmBusy = false, filmArmed = false, filmArmTimer = 0;
+  const FILM_SLOTS = [1, 2];
+  let filmMetas = [null, null];   // 這個瀏覽器存的兩支（IndexedDB 的 meta）
+  let filmMeta = null;            // 「影片約 W×H」照的那一支：投影幕正在放的，不然影片 1、影片 2
+  let filmBusy = false, filmFor = 1;
+  const filmArmed = { 1: false, 2: false }, filmArmTimer = { 1: 0, 2: 0 };
   let soundWish = null, soundTouchedAt = 0, soundSentAt = 0, soundTimer = 0;
   let brushWish = null, brushTouchedAt = 0, brushSentAt = 0, brushTimer = 0;   // 左上毛筆字的大小（0.5–1.5）
   let qrWish = null, qrShowWish = null, qrTouchedAt = 0, qrSentAt = 0, qrTimer = 0;   // 右下 QR code 的大小（0.5–2）、要不要顯示
@@ -1894,12 +2224,13 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     };
     tell({ type: 'hello' });
   }
-  /** 投影幕的狀態變了：那一行、聲音的控制、預覽的說明、影片大小 */
+  /** 投影幕的狀態變了：那一行、兩排影片（正在放、放不出來）、聲音的控制、預覽的說明、影片大小 */
   function renderFilmLive() {
     renderFilmNow();
     renderFilmSound();
     renderBrushSize();
     renderQr();
+    renderFilmSlots();
     renderPreviewMsg();
     renderFilmSize();
   }
@@ -1919,6 +2250,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       time = r.time;
       alert = r.alert || '';
     }
+    if (SV) filmMetaNow();
     const box = $('#film-now-box'), node = $('#film-now'), t = $('#film-time');
     const cls = 'now-display' + (kind ? ' ' + kind : '');
     if (box.className !== cls) box.className = cls;
@@ -1929,44 +2261,80 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     if (bar.textContent !== alert) bar.textContent = alert;
     bar.hidden = !alert;
   }
-  /** 存好的影片（讀 IndexedDB 的 meta，不讀影片本身） */
+  /** 「影片約 W×H」照的那一支：投影幕正在放的，不然影片 1、影片 2（兩支比例不一樣時，投影幕換過去那一行跟著變） */
+  function filmMetaNow() {
+    const st = stageNow();
+    filmMeta = (st && st.slot && filmMetas[st.slot - 1]) || filmMetas[0] || filmMetas[1] || null;
+  }
+  /** 兩排影片照投影幕報的：正在放的那一排掛「正在放」、放不出來的那一排紅字 */
+  function renderFilmSlots() {
+    if (!SV) return;
+    const st = stageNow();
+    const on = st && ['sound', 'muted', 'blocked', 'paused'].includes(st.state) ? st.slot : null;
+    for (const n of FILM_SLOTS) {
+      const v = st && st.videos ? st.videos[n - 1] : null;
+      const bad = v && v.error ? '投影幕放不出這一支，先跳過它：' + SV.errorText(v.error) : '';
+      const row = $('#film-slot-' + n), tag = $('#film-playing-' + n), b = $('#film-bad-' + n);
+      row.classList.toggle('playing', on === n);
+      row.classList.toggle('bad', Boolean(bad));
+      tag.hidden = on !== n;
+      if (b.textContent !== bad) b.textContent = bad;
+    }
+  }
+  /** 存好的兩支（讀 IndexedDB 的 meta，不讀影片本身） */
   async function renderFilmFile() {
     if (!SV) {
-      for (const id of ['#film-choose', '#film-vol', '#film-mute', '#brush-size', '#brush-size-reset', '#qr-size', '#qr-size-reset', '#qr-show']) $(id).disabled = true;
+      for (const id of ['#film-choose-1', '#film-choose-2', '#film-vol', '#film-mute', '#brush-size', '#brush-size-reset', '#qr-size', '#qr-size-reset', '#qr-show']) $(id).disabled = true;
       renderFilmNow();
       return;
     }
     try {
-      filmMeta = await SV.info();
+      filmMetas = await SV.slots();
     } catch (e) {
-      filmMeta = null;
+      filmMetas = [null, null];
       if (!filmBusy) say($('#film-msg'), SV.errorText(e && e.code), 'err');
     }
-    const m = filmMeta;
-    $('#film-file').textContent = m
-      ? '已存：' + m.name + '・' + SV.fmtBytes(m.size) + '・' + SV.fmtDur(m.duration) + (m.width ? '・' + m.width + '×' + m.height : '') +
-        '（' + fmtWhen(m.savedAt, Date.now()) + ' 存進這台電腦的瀏覽器）'
-      : '還沒選影片：右半邊版面時左邊是全黑的。';
-    if (!filmArmed) $('#film-remove').hidden = !m;
+    for (const n of FILM_SLOTS) {
+      const m = filmMetas[n - 1];
+      $('#film-file-' + n).textContent = m
+        ? '已存：' + m.name + '・' + SV.fmtBytes(m.size) + '・' + SV.fmtDur(m.duration) + (m.width ? '・' + m.width + '×' + m.height : '') +
+          '（' + fmtWhen(m.savedAt, Date.now()) + ' 存進這台電腦的瀏覽器）'
+        : '還沒選';
+      $('#film-choose-' + n).textContent = m ? '換一支…' : '選影片…';
+      if (!filmArmed[n]) $('#film-remove-' + n).hidden = !m;
+    }
     const p = $('#film-persist');
-    p.hidden = !m;
-    if (m) {
-      const kept = m.persisted || await SV.persisted();
+    const any = filmMetas.find(Boolean);
+    p.hidden = !any;
+    if (any) {
+      const kept = filmMetas.every((m) => !m || m.persisted) || await SV.persisted();
       // Chrome 多半不會答應（要常來、加書籤或安裝成 App 才比較會），沒答應也照樣存著：只有硬碟快滿時才可能被清掉
-      p.textContent = kept ? '瀏覽器答應長期保存這支影片。'
+      p.textContent = kept ? '瀏覽器答應長期保存這裡的影片。'
         : '影片存著了。Chrome 沒有答應「長期保存」（多半不會答應，沒關係）：只有硬碟快滿時才可能被清掉。每天開展前看一下上面還寫著「已存」就好；把這個網站加到書籤，Chrome 比較會答應。';
     }
+    filmMetaNow();
+    renderFilmSlots();
     renderFilmSize();
   }
   function filmButtons(busy) {
-    $('#film-choose').disabled = busy;
-    $('#film-remove').disabled = busy;
+    for (const n of FILM_SLOTS) {
+      $('#film-choose-' + n).disabled = busy;
+      $('#film-remove-' + n).disabled = busy;
+    }
   }
   const leaveGuard = (e) => { e.preventDefault(); e.returnValue = ''; };
-  $('#film-choose').addEventListener('click', () => { if (!filmBusy) $('#film-input').click(); });
+  for (const n of FILM_SLOTS) {
+    $('#film-choose-' + n).addEventListener('click', () => {
+      if (filmBusy) return;
+      filmFor = n;
+      $('#film-input').click();
+    });
+    $('#film-remove-' + n).addEventListener('click', () => filmRemove(n));
+  }
   $('#film-input').addEventListener('change', async () => {
     const input = $('#film-input');
     const file = input.files && input.files[0];
+    const n = filmFor;
     input.value = '';
     if (!file || filmBusy || !SV) return;
     if (!SV.isVideoFile(file)) {
@@ -1979,7 +2347,7 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     bar.value = 0;
     pct.textContent = '';
     $('#film-progress-row').hidden = false;
-    say(msg, '先看看這台的 Chrome 放不放得出來…', 'info');
+    say(msg, '影片 ' + n + '：先看看這台的 Chrome 放不放得出來…', 'info');
     window.addEventListener('beforeunload', leaveGuard);
     try {
       let told = false;
@@ -1987,14 +2355,16 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
         bar.value = p;
         // 進度只寫在進度條旁邊（不會唸出來的地方）；上面那一行只說一次
         pct.textContent = Math.floor(p * 100) + '%（' + Math.round(done / 1048576) + ' / ' + SV.fmtBytes(total) + '）';
-        if (!told) { told = true; say(msg, '存進這台電腦的瀏覽器…（存好以前別關這一頁）', 'info'); }
-      });
-      tell({ type: 'video', id: meta.id });
-      say(msg, '存好了：' + meta.name + '（' + SV.fmtBytes(meta.size) + '，' + SV.fmtDur(meta.duration) + '）。' +
+        if (!told) { told = true; say(msg, '影片 ' + n + '：存進這台電腦的瀏覽器…（存好以前別關這一頁）', 'info'); }
+      }, n);
+      tell({ type: 'video', id: meta.id, slot: n });
+      const other = filmMetas[2 - n];
+      say(msg, '影片 ' + n + ' 存好了：' + meta.name + '（' + SV.fmtBytes(meta.size) + '，' + SV.fmtDur(meta.duration) + '）。' +
+        (other ? '兩支會輪流播。' : '') +
         (stageNow() ? '投影幕在右半邊版面時左邊會放。'
           : '影片只存在這個瀏覽器裡：投影幕要用這個瀏覽器（同一個 Chrome）開 /stage 才放得出來，別台電腦、別的瀏覽器看不到。'), 'ok');
     } catch (e) {
-      say(msg, SV.errorText(e && e.code, e && e.info), 'err');
+      say(msg, '影片 ' + n + '：' + SV.errorText(e && e.code, e && e.info), 'err');
     } finally {
       window.removeEventListener('beforeunload', leaveGuard);
       filmBusy = false;
@@ -2003,30 +2373,31 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
       renderFilmFile();
     }
   });
-  // 拿掉要按兩次（第一次只換字，5 秒內再按才拿掉）
-  $('#film-remove').addEventListener('click', async () => {
-    const btn = $('#film-remove');
-    if (!filmArmed) {
-      filmArmed = true;
+  // 拿掉要按兩次（第一次只換字，5 秒內再按才拿掉）；另一支留著
+  async function filmRemove(n) {
+    const btn = $('#film-remove-' + n);
+    if (!filmArmed[n]) {
+      filmArmed[n] = true;
       btn.textContent = '再按一次拿掉';
-      clearTimeout(filmArmTimer);
-      filmArmTimer = setTimeout(() => { filmArmed = false; btn.textContent = '拿掉影片'; }, 5000);
+      clearTimeout(filmArmTimer[n]);
+      filmArmTimer[n] = setTimeout(() => { filmArmed[n] = false; btn.textContent = '拿掉'; }, 5000);
       return;
     }
-    clearTimeout(filmArmTimer);
-    filmArmed = false;
-    btn.textContent = '拿掉影片';
+    clearTimeout(filmArmTimer[n]);
+    filmArmed[n] = false;
+    btn.textContent = '拿掉';
     filmButtons(true);
     try {
-      await SV.remove();
-      tell({ type: 'video', id: null });
-      say($('#film-msg'), '拿掉了。投影幕左邊回到全黑（原本的檔案還在你的電腦裡）。', 'ok');
+      await SV.remove(n);
+      tell({ type: 'video', id: null, slot: n });
+      const other = filmMetas[2 - n];
+      say($('#film-msg'), '拿掉影片 ' + n + ' 了。' + (other ? '投影幕只放影片 ' + (3 - n) + '，重複播。' : '投影幕左邊回到全黑。') + '（原本的檔案還在你的電腦裡）', 'ok');
     } catch (e) {
       say($('#film-msg'), SV.errorText(e && e.code), 'err');
     }
     filmButtons(false);
     renderFilmFile();
-  });
+  }
   /** 聲音的控制：照投影幕報的（剛拉過滑桿 1.5 秒內、滑桿正被拉著時不蓋掉）；沒有投影幕就不能調 */
   function renderFilmSound() {
     if (!SV) return;
@@ -2172,6 +2543,684 @@ dialog::backdrop { background: rgba(51, 44, 27, 0.78); }
     renderFilmFile();
     renderFilmLive();
   }
+
+  // ---------- 演唱者字卡（/sing）的歌單 ----------
+  // 伺服器：POST /api/admin 的 sing_order／sing_add_stage／sing_custom／sing_remove（lib/spirit/sing.js）；GET 帶 sing（書上的六首也在裡面）。
+  // 上移、下移、移除、加入（書上的、清單外的）先在這裡改，停 0.8 秒才送一次 sing_order（點很多下也只算一個請求：後台 POST 每分鐘 30 次），
+  // 帶著草稿「從哪一版改的」rev（singDraftRev）：別人剛好也改了 → 409，換成最新的再排一次；沒存好一律丟掉草稿、照伺服器的清單重畫。其他的寫入（加投影幕的歌、存我們的歌、刪除）先把還沒送的清單送出去。
+  // 每次存好都在 BroadcastChannel 'xb-sing' 說 { type: 'sing', rev }，同一個瀏覽器開著的 /sing 馬上重讀（別台 10 秒內）。
+  const SING_CHANNEL = 'xb-sing';
+  const SING_SAVE_MS = 800;
+  const SING_ARM_MS = 5000;     // 「刪除」按第一下以後，這麼久內再按一次才刪
+  let singState = null;         // 伺服器的 sing（GET 或寫入的回應）
+  let singDraft = null;         // 還沒送出去的清單
+  let singDraftRev = 0;         // 這份草稿是從哪一版（rev）改出來的：送出去帶這個，不是送出去那一刻的 rev
+                                // （等 0.8 秒的時候 GET 輪詢可能換上別人改過的新版；帶新版的 rev 會把別人加的歌蓋掉）
+  let singTimer = 0, singSaving = null, singChan = null;
+  let singEditing = null;       // 正在改的我們的歌（id）
+  let singFormBusy = false;
+  const singArmed = new Map();  // key → 「刪除」按第一下的時間
+
+  function singTell(rev) {
+    try {
+      if (!singChan) singChan = new BroadcastChannel(SING_CHANNEL);
+      singChan.postMessage({ type: 'sing', rev });
+    } catch (e) { /* 沒有 BroadcastChannel：/sing 10 秒內自己會讀到 */ }
+  }
+  const singOrderNow = () => singDraft || (singState && singState.order) || [];
+  /** 換上新的草稿；第一次改（本來沒有草稿）時記下是從哪一版改的 */
+  function singSetDraft(next) {
+    if (!singDraft) singDraftRev = singState ? singState.rev : 0;
+    singDraft = next;
+  }
+  const singMax = () => (singState && singState.limits && singState.limits.order) || 40;
+  function singSongOf(key) {
+    const s = singState;
+    if (!s) return null;
+    const id = key.slice(key.indexOf(':') + 1);
+    if (key.startsWith('book:')) { const b = (s.book || []).find((x) => x.key === key); return b ? b.song : null; }
+    if (key.startsWith('custom:')) return (s.custom || {})[id] || null;
+    if (key.startsWith('stage:')) return (s.stage || {})[id] || null;
+    return null;
+  }
+  const singTitle = (key) => { const s = singSongOf(key); return s && s.title ? '〈' + s.title + '〉' : '這首'; };
+  /** 寫入成功：換上伺服器回來的 sing，告訴同一個瀏覽器的 /sing */
+  function singAccepted(body, text) {
+    singState = body.sing;
+    sigs.sing = JSON.stringify(body.sing);   // 下一次 GET 一樣就不重畫
+    singTell(body.rev);
+    renderSing();
+    renderSingStage();
+    if (text) say($('#sing-msg'), text, 'ok');
+  }
+  /** 寫入失敗：409 帶著最新的 sing 就換上；不管有沒有帶，都照現在的（草稿可能剛丟掉）重畫，畫面和按鈕用的清單才一樣。
+      話說在 node（預設清單下面）；reverted：丟掉了還沒存的排法，跟工作人員說清單回到上次存好的樣子 */
+  function singFail(r, node, reverted) {
+    if (r.body && r.body.sing) {
+      singState = r.body.sing;
+      sigs.sing = JSON.stringify(r.body.sing);
+    }
+    renderSing();
+    renderSingStage();
+    const why = (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器，等一下再試' : '沒存好（' + r.status + '）');
+    say(node || $('#sing-msg'), reverted ? why + '（清單回到上次存好的樣子，請再排一次）' : why, 'err');
+  }
+  function singQueue() {
+    clearTimeout(singTimer);
+    singTimer = setTimeout(singFlush, SING_SAVE_MS);
+    say($('#sing-msg'), '改好了，馬上存…', 'info');
+  }
+  /** 把還沒送的清單送出去（sing_order）→ true（沒有要送的、或存好了） */
+  async function singFlush() {
+    clearTimeout(singTimer);
+    singTimer = 0;
+    while (singSaving) await singSaving;
+    if (!singDraft || !singState) return true;
+    const keys = singDraft.slice();
+    const p = post('sing_order', { keys, rev: singDraftRev });
+    singSaving = p;
+    const r = await p;
+    singSaving = null;
+    if (r.status === 401) return false;
+    if (r.status === 200 && r.body) {
+      const again = singDraft && singDraft.join('\n') !== keys.join('\n');   // 送出去以後又改了：再送一次
+      if (!again) singDraft = null;
+      else singDraftRev = r.body.sing.rev;   // 又改的那一份是接著剛存好的這一版改的
+      singAccepted(r.body, again ? '' : '存好了：' + singCountText(r.body.sing.order.length) + '。');
+      if (again) singQueue();
+      return true;
+    }
+    // 沒存好（409、429、503、400、斷線）：丟掉草稿、畫回伺服器的清單（不然畫面還是草稿，按鈕的第幾首卻是伺服器的清單）
+    singDraft = null;
+    singFail(r, null, true);
+    return false;
+  }
+  /** 鍵盤：重畫以前誰有焦點（哪一首、哪個按鈕、在哪一塊；「從以往的相褒歌挑」點開一首的那一行（summary）也算，act 是 'open'） */
+  function singFocusOf() {
+    const a = document.activeElement;
+    if (!a || !a.closest) return null;
+    const box = a.closest('[data-sing-box]');
+    if (a.tagName === 'SUMMARY' && box && box.dataset.singBox === 'stage') {
+      const d = a.closest('details[data-at]');
+      return d ? { key: 'stage:' + d.dataset.at, act: 'open', box: 'stage' } : null;
+    }
+    if (!a.dataset || !a.dataset.singAct) return null;
+    return { key: a.dataset.singKey, act: a.dataset.singAct, box: box ? box.dataset.singBox : '' };
+  }
+  /** 重畫以後把焦點放回同一首的同一個按鈕（按不了就放同一首的對應按鈕：加進字卡 ↔ 拿掉、加入 ↔ 移除，再來別的按鈕）。
+      先找同一塊；同一塊沒有這首了就找緊鄰的那一塊（清單移除 → 下面「可以加進來的歌」的加入；加入 → 清單的移除），
+      不跳到別的段落去（以前清單按移除，焦點會跑到很下面「從以往的相褒歌挑」）；都沒有就放這一塊的標題 */
+  const SING_ALT_ACT = { 'stage-in': 'out', role: 'out', out: 'stage-in', in: 'out', open: 'stage-in' };
+  const SING_NEXT_BOX = { list: 'pool', pool: 'list' };
+  const SING_BOX_HEAD = { list: '#h-sing-list', pool: '#h-sing-pool', stage: '#h-sing-stage' };
+  const SING_BOX_ALT = { list: 'in', pool: 'out' };   // 換到緊鄰那一塊時，先找的按鈕
+  function singRefocus(f) {
+    if (!f) return;
+    if (f.act === 'open') {
+      const sum = $('#sing-stage').querySelector('details[data-at="' + f.key.slice(6) + '"] > summary');
+      if (sum) { if (document.activeElement !== sum) sum.focus(); return; }
+    }
+    const all = Array.from($('#sec-sing').querySelectorAll('button[data-sing-act], select[data-sing-act]')).filter((b) => b.dataset.singKey === f.key && !b.disabled);
+    const inBox = (name) => all.filter((b) => { const x = b.closest('[data-sing-box]'); return x && x.dataset.singBox === name; });
+    const here = inBox(f.box), next = SING_NEXT_BOX[f.box] ? inBox(SING_NEXT_BOX[f.box]) : [];
+    const b = here.find((x) => x.dataset.singAct === f.act) || here.find((x) => x.dataset.singAct === SING_ALT_ACT[f.act]) || here[0] ||
+      next.find((x) => x.dataset.singAct === SING_BOX_ALT[f.box]) || next[0];
+    const to = b || $(SING_BOX_HEAD[f.box] || '#h-sing-list');
+    if (to && document.activeElement !== to) to.focus();
+  }
+  function singBtn(text, key, act, label, fn, cls) {
+    const b = el('button', 'pill-btn small' + (cls ? ' ' + cls : ''), text);
+    b.type = 'button';
+    b.dataset.singKey = key;
+    b.dataset.singAct = act;
+    if (label) b.setAttribute('aria-label', label);
+    b.addEventListener('click', fn);
+    return b;
+  }
+  /** 一首的題目、標籤（書上 B01／我們的歌／投影幕寫的、誰唱）、第一句 */
+  function singInfo(key, song, when) {
+    const box = el('div', 'sing-item');
+    const top = el('div', 'top');
+    top.append(el('span', 'song-title', song && song.title ? '〈' + song.title + '〉' : '（沒有題目）'), el('span', 'tag line', singKindText(key)));
+    const role = singRoleText(song && song.role);
+    if (role) top.append(el('span', 'tag ' + (song.role === '妹' ? 'peach' : 'green'), role));
+    if (when) top.append(el('span', 'song-time', when));
+    box.append(top);
+    const first = song && song.lines && song.lines[0];
+    if (first) box.append(el('span', 'first', first.han));
+    return box;
+  }
+  function singDeleteBtn(key) {
+    const t = singArmed.get(key);
+    const armed = t && Date.now() - t < SING_ARM_MS;
+    return singBtn(armed ? '再按一次刪掉' : '刪除', key, 'delete', (armed ? '再按一次刪掉' : '刪除') + singTitle(key), (e) => singDelete(key, e.currentTarget), 'danger');
+  }
+  function renderSing() {
+    const s = singState;
+    if (!s) return;
+    const focus = singFocusOf();
+    const order = singOrderNow();
+    const max = singMax();
+    $('#sing-count').textContent = singCountText(order.length, max);
+    const ol = $('#sing-list');
+    ol.replaceChildren();
+    if (!order.length) ol.append(el('li', 'empty', '清單是空的：演唱者字卡會說還沒有歌。從下面加幾首進來。'));
+    order.forEach((key, i) => {
+      const li = el('li');
+      const btns = el('span', 'sing-btns');
+      const up = singBtn('上移', key, 'up', '上移' + singTitle(key), () => singMoveAt(i, -1));
+      const down = singBtn('下移', key, 'down', '下移' + singTitle(key), () => singMoveAt(i, 1));
+      up.disabled = i === 0;
+      down.disabled = i === order.length - 1;
+      btns.append(up, down);
+      if (key.startsWith('custom:')) btns.append(singBtn('編輯', key, 'edit', '編輯' + singTitle(key), () => singEdit(key)));
+      btns.append(singBtn('移除', key, 'out', '從清單移除' + singTitle(key), () => singOut(key), 'danger'));
+      li.append(el('span', 'pin', String(i + 1)), singInfo(key, singSongOf(key)), btns);
+      ol.append(li);
+    });
+    // 不在清單裡的：書上的、我們的歌、抄過的投影幕的歌
+    const pool = $('#sing-pool');
+    pool.replaceChildren();
+    const rest = (s.book || []).map((b) => b.key).concat(Object.keys(s.custom || {}).map((id) => 'custom:' + id), Object.keys(s.stage || {}).map((at) => 'stage:' + at))
+      .filter((k) => !order.includes(k));
+    if (!rest.length) pool.append(el('li', 'empty', '全部的歌都在清單裡了。'));
+    for (const key of rest) {
+      const li = el('li');
+      const btns = el('span', 'sing-btns');
+      const add = singBtn('加入', key, 'in', '加入' + singTitle(key), () => singIn(key));
+      add.disabled = order.length >= max;
+      btns.append(add);
+      if (key.startsWith('custom:')) btns.append(singBtn('編輯', key, 'edit', '編輯' + singTitle(key), () => singEdit(key)));
+      if (!key.startsWith('book:')) btns.append(singDeleteBtn(key));
+      li.append(singInfo(key, singSongOf(key)), btns);
+      pool.append(li);
+    }
+    singRefocus(focus);
+  }
+  // 從以往的相褒歌挑（2026-12-06 使用者：「那兩首我必須要能從生成的以往相褒歌中給」）：這張卡自己讀以往的歌（POST songs，一次 20 首，
+  // 新的在前；第一次畫的時候自動讀第一頁，「再看 20 首」讀下一頁），加上 GET 的目前這首、輪流的。「找歌」只找讀進來的。
+  // 任何一台按了清空重新開始（GET 的 reset.songsAt 變了）：讀進來的都不算了，從第一頁重讀。讀進來以後投影幕又寫的新歌由 singArcHead 補讀。
+  // 每首選誰唱（不指定／採茶姑娘／採茶阿兄），按「加進字卡」送 sing_add_stage { at, role }；在清單裡的說「已在字卡第 N 首」、可以「拿掉」（跟清單的移除一樣，先在這裡改）。
+  const SING_PAGE = 20;
+  let singArc = [], singArcOffset = 0, singArcTotal = 0, singArcDone = false, singArcBusy = false, singArcAsked = false;
+  let singArcGen = 0;                  // 清空重新開始時加一：清空之前送出去的讀取，回來也不收
+  let singArcReset;                    // 上次看到的 reset.songsAt
+  let singArcHeadAt = null;            // 補讀最新的時候看到的 GET 目前這首（at）：同一首只補讀一次
+  let singPickSig = '';                // 上次畫的列表（一樣就不重畫：正在選誰唱的下拉選單才不會被關掉）
+  const singPickLis = new Map();       // at → { sig, li }：那一首沒變就留著原本的節點（焦點、點開的、選到一半的誰唱都不動）
+  let singPickWait = false;            // 焦點在誰唱的下拉選單上時先不重畫，離開選單再畫
+  const singPickRole = new Map();      // at → 選了誰唱（重畫也留著）
+  const singPickBusy = new Set();      // 正在加的 at（按鈕不 disabled，焦點才不會掉）
+  function singArcClear() {
+    singArc = []; singArcOffset = 0; singArcTotal = 0; singArcDone = false; singArcAsked = false; singArcBusy = false;
+    singArcGen++;
+    singArcHeadAt = null;
+    singPickSig = '';
+    say($('#sing-pick-msg'), '');
+  }
+  async function singArcLoad() {
+    if (singArcBusy || singArcDone) return;
+    singArcBusy = true;
+    singArcAsked = true;
+    const gen = singArcGen;
+    const btn = $('#sing-pick-more'), msg = $('#sing-pick-msg');
+    say(msg, '讀取中…', 'info');
+    const r = await post('songs', { offset: singArcOffset, limit: SING_PAGE });
+    if (gen !== singArcGen) return;    // 讀的時候清空重新開始了
+    singArcBusy = false;
+    if (r.status === 401) { singArcAsked = false; return; }
+    const had = document.activeElement === btn;
+    if (r.status !== 200 || !r.body) {
+      say(msg, (r.body && r.body.error) || (r.status === 0 ? '連不上伺服器，等一下再按「再看 20 首」' : '讀不到（' + r.status + '），等一下再按「再看 20 首」'), 'err');
+      renderSingStage();
+      return;
+    }
+    singArc = singArc.concat(r.body.archive || []);
+    singArcOffset += SING_PAGE;        // 伺服器一頁就是這麼多首（壞掉的那幾首不給，但位置照算）
+    singArcTotal = Number(r.body.archiveTotal) || 0;
+    if (Array.isArray(r.body.history)) singArcDone = true;   // 最後一頁才有 history
+    say(msg, singArcDone && singArcOffset > SING_PAGE ? '以往的歌都列出來了。' : '');
+    renderSingStage();
+    if (had && btn.hidden) $('#h-sing-stage').focus();   // 按鈕收起來了：焦點放在這一塊的標題
+  }
+  // 讀進來以後投影幕又寫了新歌：archive 是新的在前，用位置（offset）翻頁，新歌會把位置往後推。
+  // 只靠 GET 的目前這首＋輪流的 9 首，第 11 首以前的新歌就會從列表消失（讀到最後一頁時「再看 20 首」也收起來了，補不回來），
+  // 「再看 20 首」也會從錯的位置讀、漏掉中間那幾首。所以 GET 的目前這首不在讀進來的歌裡時，從第一頁補讀：
+  // 補到碰到讀過的那一首為止，新歌有幾首就把 offset 往後挪幾首（壞掉不給的不算，只會少挪、重讀到讀過的，不會漏）；
+  // 第一頁全是新的（離開很久，超過 20 首）就整個從第一頁重讀。一共幾首（singArcTotal）也照最新的
+  async function singArcHead(at) {
+    if (singArcBusy) return;
+    singArcBusy = true;
+    singArcHeadAt = at;
+    const gen = singArcGen;
+    const r = await post('songs', { offset: 0, limit: SING_PAGE });
+    if (gen !== singArcGen) return;
+    singArcBusy = false;
+    if (r.status !== 200 || !r.body) { singArcHeadAt = null; return; }   // 下次重畫再試（話不說：列表照舊能用）
+    const page = r.body.archive || [];
+    const known = new Set(singArc.map((c) => c.at));
+    const hit = page.findIndex((c) => known.has(c.at));
+    if (hit < 0 && !Array.isArray(r.body.history)) {
+      singArcClear();
+      renderSingStage();
+      return;
+    }
+    const fresh = (hit < 0 ? page : page.slice(0, hit)).filter((c) => c && Number.isFinite(c.at) && !known.has(c.at));
+    singArc = fresh.concat(singArc);
+    singArcOffset += fresh.length;
+    singArcTotal = Number(r.body.archiveTotal) || singArcTotal;
+    renderSingStage();
+  }
+  /** 一首以往的歌：收起來看題目、時間、第一句、用到的詞，點開看四句；下面選誰唱、加進字卡（在清單裡的說第幾首、可以拿掉） */
+  function singPickItem(r, full, isOpen) {
+    const key = 'stage:' + r.at;
+    const title = r.title ? '〈' + r.title + '〉' : '這首';
+    const li = el('li');
+    const d = el('details', 'fold');
+    d.dataset.at = String(r.at);
+    const sum = el('summary');
+    const t = el('span', 'sum');
+    const top = el('span', 'top');
+    if (r.where) top.append(el('span', 'tag ' + (r.where === 'current' ? 'green' : 'line'), r.where === 'current' ? '投影幕現在這首' : '投影幕輪流中'));
+    top.append(el('span', 'song-title', r.title ? '〈' + r.title + '〉' : '（沒有題目）'), el('span', 'song-time', fmtWhen(r.at, Date.now())));
+    t.append(top, el('span', 'first', r.first));
+    if (r.words.length) {
+      const u = el('span', 'used');
+      u.append(document.createTextNode('用到的詞：'));
+      r.words.forEach((w, i) => {
+        if (i) u.append(document.createTextNode('、'));
+        u.append(el('b', null, w));
+      });
+      t.append(u);
+    }
+    sum.append(t);
+    d.append(sum);
+    const fill = () => {
+      if (!d.open || d.childNodes.length > 1) return;
+      const body = el('div', 'song');
+      body.append(songLines(r.entry));
+      if (r.entry.song.translation) body.append(el('p', 'translation', r.entry.song.translation));
+      d.append(body);
+    };
+    d.addEventListener('toggle', fill);
+    if (isOpen) { d.open = true; fill(); }
+    const act = el('div', 'sing-pick-act');
+    if (r.pos) {
+      act.append(el('span', 'tag green', '已在字卡第 ' + r.pos + ' 首'),
+        singBtn('拿掉', key, 'out', '從字卡拿掉' + title + '（第 ' + r.pos + ' 首）', () => {
+          say($('#sing-pick-msg'), '從字卡拿掉' + title + '，清單馬上存。', 'info');
+          singOut(key);
+        }, 'danger'));
+    } else {
+      const lab = el('label', 'sing-who-l', '誰唱');
+      const sel = el('select', 'sing-who');
+      sel.id = 'sing-who-' + r.at;
+      lab.htmlFor = sel.id;
+      sel.dataset.singKey = key;
+      sel.dataset.singAct = 'role';
+      for (const [v, text] of [['', '不指定'], ['妹', '採茶姑娘'], ['哥', '採茶阿兄']]) {
+        const o = el('option', null, text);
+        o.value = v;
+        sel.append(o);
+      }
+      sel.value = singPickRole.has(r.at) ? singPickRole.get(r.at) : (r.role || '');
+      sel.addEventListener('change', () => singPickRole.set(r.at, sel.value));
+      const busy = singPickBusy.has(r.at);
+      const add = singBtn(busy ? '加進中…' : '加進字卡', key, 'stage-in', '加進字卡' + title, (e) => singAddStage(r.at, e.currentTarget, sel.value));
+      add.disabled = full;
+      if (busy) add.setAttribute('aria-disabled', 'true');
+      act.append(lab, sel, add);
+      if (r.copied) act.append(el('span', 'was', '之前加過'));
+    }
+    li.append(d, act);
+    return li;
+  }
+  function renderSingStage() {
+    const ul = $('#sing-stage');
+    if (!state || !singState) return;
+    // 清空重新開始（哪一台按的都算）：讀進來的以往的歌都不算了，從第一頁重讀
+    const resetAt = (state.reset && state.reset.songsAt) || 0;
+    if (singArcReset !== undefined && resetAt !== singArcReset) singArcClear();
+    singArcReset = resetAt;
+    if (!singArcAsked) singArcLoad();
+    const headAt = state.song && Number.isFinite(state.song.at) ? state.song.at : null;
+    if (singArcOffset && headAt !== null && headAt !== singArcHeadAt && !singArc.some((c) => c.at === headAt)) singArcHead(headAt);
+    const order = singOrderNow();
+    const q = $('#sing-find').value;
+    const rows = singPickRows(state, singArc, singState, order);
+    const shown = rows.filter((r) => singPickMatch(r, q));
+    const full = order.length >= singMax();
+    const count = $('#sing-pick-count');
+    const countText = rows.length ? singPickCountText(shown.length, rows.length, singArcTotal, q) : '';
+    if (count.textContent !== countText) count.textContent = countText;
+    const more = $('#sing-pick-more');
+    more.hidden = singArcDone;
+    more.textContent = '再看 ' + SING_PAGE + ' 首';
+    const sig = JSON.stringify([shown.map((r) => [r.at, r.where, r.pos, r.copied, r.role, r.title, r.first, r.words, singPickBusy.has(r.at)]),
+      full, rows.length ? '' : singArcBusy || !singArcAsked, Boolean(String(q).trim()), singArcDone]);
+    if (sig === singPickSig) return;
+    // 焦點在誰唱的下拉選單上（可能正打開著）：先不畫，離開選單再畫（重畫會關掉選單）
+    const a = document.activeElement;
+    if (a && a.tagName === 'SELECT' && ul.contains(a)) {
+      if (!singPickWait) {
+        singPickWait = true;
+        a.addEventListener('blur', () => { singPickWait = false; setTimeout(renderSingStage, 0); }, { once: true });
+      }
+      return;
+    }
+    singPickSig = sig;
+    const focus = singFocusOf();
+    const open = new Set(Array.from(ul.querySelectorAll('details[open]')).map((d) => d.dataset.at));
+    if (!shown.length) {
+      singPickLis.clear();
+      ul.replaceChildren(el('li', 'empty', rows.length ? '找不到這樣的歌。' + (singArcDone ? '換個字再找。' : '換個字，或按「再看 20 首」多讀幾首再找。')
+        : singArcBusy || !singArcAsked ? '讀取中…' : '投影幕還沒寫過歌（或剛清空重新開始）。'));
+      singRefocus(focus);
+      return;
+    }
+    // 一首一首比：沒變的留著原本的節點、不搬動（投影幕寫了新歌只多一行在最上面，讀到一半、點開的那首不會被換掉、焦點不會掉），變了的才換新的
+    const want = shown.map((r) => {
+      const rs = JSON.stringify([r.where, r.pos, r.copied, r.role, r.title, r.first, r.words, singPickBusy.has(r.at), full]);
+      const old = singPickLis.get(r.at);
+      if (old && old.sig === rs) return old.li;
+      const li = singPickItem(r, full, open.has(String(r.at)));
+      singPickLis.set(r.at, { sig: rs, li });
+      return li;
+    });
+    const keep = new Set(want);
+    for (const [at, v] of singPickLis) if (!keep.has(v.li)) singPickLis.delete(at);
+    for (const n of Array.from(ul.childNodes)) if (!keep.has(n)) n.remove();
+    let ref = ul.firstChild;
+    for (const li of want) {
+      if (li === ref) ref = ref.nextSibling;
+      else ul.insertBefore(li, ref);
+    }
+    singRefocus(focus);
+  }
+  $('#sing-find').addEventListener('input', renderSingStage);
+  $('#sing-pick-more').addEventListener('click', singArcLoad);
+  function singMoveAt(i, d) {
+    const next = singMove(singOrderNow(), i, d);
+    if (!next) return;
+    singSetDraft(next);
+    renderSing();
+    singQueue();
+  }
+  function singOut(key) {
+    singSetDraft(singOrderNow().filter((k) => k !== key));
+    renderSing();
+    renderSingStage();
+    singQueue();
+  }
+  function singIn(key) {
+    const order = singOrderNow();
+    if (order.includes(key)) return;
+    if (order.length >= singMax()) return say($('#sing-msg'), singCountText(order.length, singMax()) + '，先移除幾首。', 'err');
+    singSetDraft(order.concat(key));
+    renderSing();
+    renderSingStage();
+    singQueue();
+  }
+  /** 以往的一首加進字卡（清單最後面）；role：'妹'｜'哥'｜''（不指定，送 null）。按鈕不 disabled（焦點才不會掉），正在加的不再送 */
+  async function singAddStage(at, btn, role) {
+    if (singPickBusy.has(at)) return;
+    singPickBusy.add(at);
+    btn.textContent = '加進中…';
+    btn.setAttribute('aria-disabled', 'true');
+    const msg = $('#sing-pick-msg');
+    const done = () => { singPickBusy.delete(at); singPickSig = ''; };
+    if (!(await singFlush())) { done(); renderSingStage(); return; }
+    say(msg, '加進字卡中…', 'info');
+    const r = await post('sing_add_stage', { at, role: role === '妹' || role === '哥' ? role : null });
+    done();
+    if (r.status === 401) return;
+    if (r.status === 200 && r.body) {
+      singPickRole.delete(at);
+      const n = r.body.sing.order.indexOf('stage:' + at) + 1;
+      singAccepted(r.body, '');
+      say(msg, (r.body.already ? '這首已經在字卡裡了' : '加進字卡了') + '（第 ' + n + ' 首）。', 'ok');
+      return;
+    }
+    singFail(r, msg);
+  }
+  /** 刪除（我們的歌、抄過的投影幕的歌）：按第一下變成「再按一次刪掉」，5 秒內再按才刪（連點兩下的第二下不算） */
+  async function singDelete(key, btn) {
+    const t = singArmed.get(key);
+    if (!t || Date.now() - t >= SING_ARM_MS) {
+      const at = Date.now();
+      singArmed.set(key, at);
+      btn.textContent = '再按一次刪掉';
+      btn.setAttribute('aria-label', '再按一次刪掉' + singTitle(key));
+      // 5 秒內沒有再按：變回「刪除」
+      setTimeout(() => { if (singArmed.get(key) === at) { singArmed.delete(key); renderSing(); } }, SING_ARM_MS + 50);
+      return;
+    }
+    if (Date.now() - t < ARM_GAP_MS) return;   // 連點兩下：第二下不算
+    singArmed.delete(key);
+    btn.disabled = true;
+    if (!(await singFlush())) { btn.disabled = false; return; }
+    const title = singTitle(key);
+    const r = await post('sing_remove', { key });
+    if (r.status === 401) return;
+    if (r.status === 200 && r.body) {
+      if (singEditing && key === 'custom:' + singEditing) singResetForm();
+      singAccepted(r.body, '刪掉了' + title + '。');
+      return;
+    }
+    btn.disabled = false;
+    singFail(r);
+  }
+
+  // 我們自己的歌：表單
+  const singForm = $('#sing-form'), singLinesBox = $('#sing-lines');
+  let singLineSeq = 0;
+  const singLineMax = () => (singState && singState.limits && singState.limits.lines) || 8;
+  function singLineRow(line) {
+    const n = ++singLineSeq;
+    const row = el('div', 'sing-line');
+    const head = el('div', 'sing-line-head');
+    const name = el('span', 'n');
+    const check = el('span', 'sing-check');
+    check.id = 'sing-check-' + n;
+    const del = el('button', 'pill-btn small', '刪掉這句');
+    del.type = 'button';
+    head.append(name, check, del);
+    const han = el('input', 'field han');
+    han.type = 'text';
+    han.autocomplete = 'off';
+    han.spellcheck = false;
+    han.lang = 'zh-Hant-TW';
+    const tl = el('input', 'field tl');
+    tl.type = 'text';
+    tl.autocomplete = 'off';
+    tl.spellcheck = false;
+    tl.setAttribute('autocapitalize', 'off');
+    const err = el('p', 'field-err');
+    err.id = 'sing-line-err-' + n;
+    han.setAttribute('aria-describedby', check.id + ' ' + err.id);
+    tl.setAttribute('aria-describedby', check.id + ' ' + err.id);
+    han.value = (line && line.han) || '';
+    tl.value = (line && line.tailo) || '';
+    // 用 API 存的歌才有合音（join）：漢字沒改就照原本的送
+    if (line && Array.isArray(line.join) && line.join.length) { row.dataset.join = JSON.stringify(line.join); row.dataset.han0 = han.value; }
+    for (const input of [han, tl]) input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); err.textContent = ''; singCheckRow(row); });
+    del.addEventListener('click', () => {
+      const rows = Array.from(singLinesBox.children);
+      const i = rows.indexOf(row);
+      row.remove();
+      syncSingLines();
+      const next = singLinesBox.children[Math.min(i, singLinesBox.children.length - 1)];
+      if (next) next.querySelector('.han').focus();
+    });
+    row.append(head, han, tl, err);
+    return row;
+  }
+  function singRowJoin(row) {
+    const han = row.querySelector('.han').value;
+    return row.dataset.join && han === row.dataset.han0 ? JSON.parse(row.dataset.join) : null;
+  }
+  function singCheckRow(row) {
+    const j = singRowJoin(row);
+    const c = singLineCheck(row.querySelector('.han').value, row.querySelector('.tl').value, j ? j.length : 0);
+    const node = row.querySelector('.sing-check');
+    node.textContent = c.text;
+    node.className = 'sing-check' + (c.kind === 'ok' || c.kind === 'err' ? ' ' + c.kind : '');
+  }
+  /** 句子的編號、「刪掉這句」（只剩一句不能刪）、「加一句」（最多 8 句） */
+  function syncSingLines() {
+    const rows = Array.from(singLinesBox.children);
+    rows.forEach((row, i) => {
+      row.querySelector('.n').textContent = '第 ' + (i + 1) + ' 句';
+      row.querySelector('.han').setAttribute('aria-label', '第 ' + (i + 1) + ' 句漢字');
+      row.querySelector('.tl').setAttribute('aria-label', '第 ' + (i + 1) + ' 句台羅');
+      // 例子只放在第一句（每一句都放一樣的例子，看起來像已經填好了）
+      row.querySelector('.han').placeholder = i ? '' : '例：透早挽茶澹露水';
+      row.querySelector('.tl').placeholder = i ? '' : '例：Thàu-tsá bán tê tâm lòo-tsuí';
+      const del = row.querySelector('.sing-line-head .pill-btn');
+      del.hidden = rows.length <= 1;
+      del.setAttribute('aria-label', '刪掉第 ' + (i + 1) + ' 句');
+      singCheckRow(row);
+    });
+    const add = $('#sing-add-line');
+    add.disabled = rows.length >= singLineMax();
+    add.textContent = rows.length >= singLineMax() ? '最多 ' + singLineMax() + ' 句' : '加一句';
+  }
+  function singSetLines(lines) {
+    singLinesBox.replaceChildren(...lines.map(singLineRow));
+    syncSingLines();
+  }
+  $('#sing-add-line').addEventListener('click', () => {
+    if (singLinesBox.children.length >= singLineMax()) return;
+    const row = singLineRow(null);
+    singLinesBox.append(row);
+    syncSingLines();
+    row.querySelector('.han').focus();
+  });
+  function singFormValues() {
+    const role = singForm.querySelector('input[name="sing-role"]:checked');
+    return {
+      id: singEditing,
+      title: $('#sing-title').value,
+      role: role ? role.value : '',
+      lines: Array.from(singLinesBox.children).map((row) => {
+        const j = singRowJoin(row);
+        return Object.assign({ han: row.querySelector('.han').value, tailo: row.querySelector('.tl').value }, j ? { join: j } : {});
+      }),
+      notes: $('#sing-notes').value,
+      translation: $('#sing-translation').value,
+    };
+  }
+  const SING_FIELD = { title: ['#sing-title', '#sing-title-err'], role: [null, '#sing-role-err'], notes: ['#sing-notes', '#sing-notes-err'],
+    translation: ['#sing-translation', '#sing-translation-err'], lines: [null, '#sing-lines-err'] };
+  function singClearProblems() {
+    for (const n of singForm.querySelectorAll('.field-err')) n.textContent = '';
+    for (const n of singForm.querySelectorAll('[aria-invalid]')) n.removeAttribute('aria-invalid');
+  }
+  /**
+   * 伺服器說的問題（[{ field, line?, reason }]）放在那一欄底下、那一欄標紅，焦點放到第一個。
+   * 句子的 line 是送出去的那幾句（兩欄都空的不送）的第幾句 → sent：送出去的句子在表單裡是第幾列
+   */
+  function singShowProblems(problems, sent) {
+    singClearProblems();
+    let first = null;
+    const rows = Array.from(singLinesBox.children);
+    for (const p of problems || []) {
+      let input = null, err = null;
+      if (Number.isInteger(p.line) && rows[sent[p.line]]) {
+        const row = rows[sent[p.line]];
+        input = row.querySelector(p.field === 'tailo' || p.field === 'join' ? '.tl' : '.han');
+        err = row.querySelector('.field-err');
+      } else {
+        const f = SING_FIELD[p.field] || SING_FIELD.lines;
+        input = f[0] ? $(f[0]) : null;
+        err = $(f[1]);
+      }
+      if (err && !err.textContent) err.textContent = p.reason;
+      if (input) { input.setAttribute('aria-invalid', 'true'); if (!first) first = input; }
+      if (!first && p.field === 'role') first = singForm.querySelector('input[name="sing-role"]:checked');
+    }
+    if (first) first.focus();
+  }
+  function singResetForm() {
+    singEditing = null;
+    $('#sing-title').value = '';
+    $('#sing-notes').value = '';
+    $('#sing-translation').value = '';
+    singForm.querySelector('input[name="sing-role"][value=""]').checked = true;
+    singSetLines([null, null, null, null]);
+    singClearProblems();
+    $('#sing-editing').hidden = true;
+    $('#sing-save').textContent = '加進清單';
+    $('#sing-cancel').hidden = true;
+  }
+  function singEdit(key) {
+    const id = key.slice('custom:'.length);
+    const song = singState && singState.custom && singState.custom[id];
+    if (!song) return;
+    singEditing = id;
+    $('#sing-title').value = song.title || '';
+    const role = singForm.querySelector('input[name="sing-role"][value="' + (song.role === '妹' || song.role === '哥' ? song.role : '') + '"]');
+    if (role) role.checked = true;
+    singSetLines(song.lines && song.lines.length ? song.lines : [null]);
+    $('#sing-notes').value = (song.notes || []).join('\n');
+    $('#sing-translation').value = song.translation || '';
+    singClearProblems();
+    const ed = $('#sing-editing');
+    ed.hidden = false;
+    ed.textContent = '正在改〈' + (song.title || '') + '〉：改好按「存檔」；不改了按「不改了」。';
+    $('#sing-save').textContent = '存檔';
+    $('#sing-cancel').hidden = false;
+    say($('#sing-form-msg'), '');
+    $('#sing-custom').open = true;   // 「自己打一首（備用）」平常收起來
+    $('#h-sing-form').scrollIntoView({ block: 'start' });
+    $('#sing-title').focus();
+  }
+  $('#sing-cancel').addEventListener('click', () => {
+    singResetForm();
+    say($('#sing-form-msg'), '');
+    $('#sing-title').focus();
+  });
+  for (const id of ['#sing-title', '#sing-notes', '#sing-translation']) {
+    $(id).addEventListener('input', () => { $(id).removeAttribute('aria-invalid'); $(id + '-err').textContent = ''; });
+  }
+  singForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (singFormBusy || !singState) return;
+    const msg = $('#sing-form-msg');
+    const values = singFormValues();
+    const body = singBody(values);
+    // 送出去的句子在表單裡是第幾列（兩欄都空的不送），伺服器說「第 2 句」時才找得到那一列
+    const sent = [];
+    values.lines.forEach((l, i) => { if (String(l.han || '').trim() || String(l.tailo || '').trim()) sent.push(i); });
+    if (!body.song.lines.length) {
+      singShowProblems([{ field: 'lines', reason: '至少要寫一句歌詞' }], sent);
+      singLinesBox.querySelector('.han').focus();
+      return say(msg, '至少要寫一句歌詞', 'err');
+    }
+    if (singBytes(body) > SING_BODY_MAX) return say(msg, '這首歌太長了，請把注釋或翻譯寫短一點', 'err');
+    const editing = singEditing;
+    singFormBusy = true;
+    $('#sing-save').disabled = true;
+    say(msg, '存檔中…', 'info');
+    const ok = await singFlush();
+    const r = ok ? await post('sing_custom', Object.assign({ song: body.song }, body.id ? { id: body.id } : {})) : null;
+    singFormBusy = false;
+    $('#sing-save').disabled = false;
+    if (!r || r.status === 401) return;
+    if (r.status === 200 && r.body) {
+      singAccepted(r.body, '');
+      singResetForm();
+      say(msg, singSavedText(r.body, Boolean(editing)), (r.body.warnings || []).length ? 'info' : 'ok');
+      return;
+    }
+    if (r.status === 422 && r.body) {
+      singShowProblems(r.body.problems, sent);
+      return say(msg, '還不能存：' + (r.body.error || '請照紅字改'), 'err');
+    }
+    if (r.status === 413) return say(msg, '這首歌太長了，請把注釋或翻譯寫短一點', 'err');
+    singFail(r, msg);
+  });
+  singResetForm();
 
   // ---------- 紀錄 ----------
   function renderLog() {

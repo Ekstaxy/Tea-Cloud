@@ -45,6 +45,8 @@
  *   xb:backup:<id>       string（JSON），EX 30 天：清空前的備份目錄 { id, at, songs, words, strings: { 原本的 key → 原始字串 },
  *                        lists: { 原本的 key → 筆數 }, wordfreq（筆數）, wordfreqTruncated?（超過 1 萬個詞只備份前 1 萬個） }；
  *                        字串型的 key 直接放在 strings 裡
+ *   xb:sing、xb:sing:lock  演唱者字卡（/sing）的歌單與改歌單的短鎖：key 與讀寫都在 lib/spirit/sing.js（2026-12-06）。
+ *                        不在 RESET_KEYS 裡：「清空重新開始」不清歌單
  *   xb:backup:<id>:<原本的 key>  list，EX 30 天：清單型的 key（archive、history、words、pending）照 LRANGE 0 -1 的順序 RPUSH 的副本；
  *                        xb:backup:<id>:xb:wordfreq 是 string（JSON）[[詞, 次數], …]。怎麼還原見 CENTRAL-SPEC.md「清空重新開始」
  */

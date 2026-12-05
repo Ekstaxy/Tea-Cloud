@@ -16,7 +16,7 @@
 <body>
 <style>
 /* 手機端「茶園相褒」（版本 E，第三組「以歌相應」，見 ../CONCEPT.md）：
-   開場 → 選採茶姑娘或阿兄 → 對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
+   開場（「走進茶園」下面「相褒歌是甚麼？」跳出六點說明，#about）→ 選採茶姑娘或阿兄 →對面的人先唱一葩老情歌（純色的剪影跳出來，字一個一個從嘴巴吐出來；唱完剪影退場，只留完整的字卡）
    → 回答三個問題（題目卡下面「他唱了什麼？」可以再看一次對方的字卡）→ 等精靈 → 你的剪影從另一邊跳出來褒回去
    （一樣只留字卡；字卡正下面可以「把字卡存成圖片」，見 XB.meetCard）→ 寫一片茶葉送進茶壺（一定要送一片才往下走）
    → 另一個畫面「玩完了！」：你寫的字、葉子送出去、等一下飄上大螢幕、請觀眾把這個畫面拿給現場的工作人員看；最下面再褒一首／從頭開始。
@@ -268,6 +268,11 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
 .lead:first-child { font-size: 0.94rem; color: var(--ochre-light); }
 .lead .nb { display: inline-block; }   /* 「你一葩、我一葩」不從中間斷開 */
 .hero .btn { margin-top: 6px; }
+/* 「走進茶園」下面：「相褒歌是甚麼？」米白的藥丸（次要按鈕，和題目卡下面「他唱了什麼？」同一種），貼近一點，主按鈕還是「走進茶園」 */
+.hero .intro-about { margin-top: -8px; }
+.intro-about::before { content: "♪ "; content: "♪ " / ""; }
+/* 375×667 之類（示範模式上面還有一條標籤）：藥丸矮一點、再貼近一點，整顆都在第一個畫面裡 */
+@media (max-height: 720px) { .hero .intro-about { margin-top: -10px; min-height: 44px; padding-block: 9px; } }
 /* 矮的手機（320×568 之類）：精靈那塊小一點、上面少留一點，「走進茶園」才在第一個畫面裡 */
 @media (max-height: 620px) {
   .intro { padding-top: max(20px, env(safe-area-inset-top, 0px)); padding-bottom: 3vh; }
@@ -432,6 +437,20 @@ body.has-flag .intro { min-height: calc(100vh - 56px - var(--flag-h)); min-heigh
   background: var(--paper); color: var(--ink-2); font-weight: 700;
 }
 @media (hover: hover) { .peek-close:hover { background: var(--paper-2); } }
+/* 開場的「相褒歌是甚麼？」（#about）：外面和 #peek 一樣（同一組 class），裡面是一張米白剪紙，六點各一片茶菁綠的小葉子，最下面小字的資料來源 */
+.about-card {
+  box-sizing: border-box; padding: 20px 20px 18px; background: var(--paper); color: var(--ink); clip-path: var(--cut-a);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+}
+.about-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.about-list li { position: relative; padding-left: 22px; font-size: 1rem; line-height: 1.7; text-wrap: pretty; }
+.about-list li::before {
+  content: ""; position: absolute; left: 2px; top: 0.5em; width: 9px; height: 14px; border-radius: 0 100% 0 100%;
+  background: var(--green); transform: rotate(20deg);
+}
+.about-list .nb { display: inline-block; }   /* 「四句一葩（一段）」「也互相調侃」不從中間斷開 */
+.about-tl { font-family: var(--font-latin); font-weight: 600; color: var(--green-deep); white-space: nowrap; }
+.about-src { padding-top: 10px; border-top: 1.5px dashed var(--grey); font-size: 0.78rem; line-height: 1.6; color: var(--ink-2); }
 
 /* ---------- 唱歌：上面一行字、場景（只在唱的時候有）、唱完換成的字卡 ---------- */
 .sing { padding-top: max(18px, env(safe-area-inset-top, 0px)); gap: 14px; }
@@ -943,6 +962,8 @@ body[data-step="throw"] .scene > * { opacity: 0; }
         <p class="lead">走進茶園，扮成採茶的阿兄或姑娘。對面的人會先唱一首相褒歌給你聽；用三個問題整理你想傳達的心意，精靈協助你褒回去。</p>
       </div>
       <button class="btn gold big" id="start" type="button">走進茶園</button>
+      <!-- 「走進茶園」下面一顆米白藥丸（次要）：按了跳出「相褒歌是甚麼？」的說明（#about，在 main 後面）；點旁邊、Esc、「關閉」都收起來 -->
+      <button class="btn line intro-about" id="about-open" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="about">相褒歌是甚麼？</button>
     </div>
   </section>
 
@@ -1103,6 +1124,28 @@ body[data-step="throw"] .scene > * { opacity: 0; }
       <button class="peek-close" id="peek-close" type="button">關閉</button>
     </div>
     <div id="peek-card"></div>
+  </div>
+</div>
+
+<!-- 開場的「相褒歌是甚麼？」（#about-open 打開）：和 #peek 同一種對話框（同樣的 class、同樣的收法），裡面是一張米白的紙，六點說明＋資料來源。
+     點紙與標題以外的地方、Esc、「關閉」都收起來，焦點回到按鈕。說明的字寫在這裡（只給開場用，不必放進 js） -->
+<div class="peek about" id="about" role="dialog" aria-modal="true" aria-labelledby="about-h" hidden>
+  <div class="peek-pane">
+    <div class="peek-bar">
+      <h2 class="peek-h" id="about-h" tabindex="-1">相褒歌是甚麼？</h2>
+      <button class="peek-close" id="about-close" type="button">關閉</button>
+    </div>
+    <div class="about-card" id="about-card">
+      <ul class="about-list">
+        <li>相褒歌，臺語念作 <span class="about-tl" lang="nan-Latn-TW">sio-po-kua</span>，用台語演唱。</li>
+        <li>沒有樂器伴奏，是即興的歌謠。</li>
+        <li>源自採茶時的即興對唱。</li>
+        <li>歌詞多半<span class="nb">七個字一句、</span><span class="nb">四句一葩（一段）。</span></li>
+        <li>通常是男女互相打情罵俏的歌。</li>
+        <li>題材取自日常生活與自然環境，唱出當時青春男女的情意，<span class="nb">也互相調侃。</span></li>
+      </ul>
+      <p class="about-src">資料來源：新北市政府 112 年 10 月 26 日新北府文資字第 11220834872 號公告</p>
+    </div>
   </div>
 </div>
 
@@ -1846,6 +1889,15 @@ for (const slot of document.querySelectorAll('[data-spirit]')) {
   slot.replaceWith(node);
 }
 
+// 「相褒歌是甚麼？」的說明是寫死在頁面上的：題目載不到（下面那個 return）也要打得開，所以在這裡先接好線（不然那顆藥丸看起來能按、按了沒反應）。
+// 什麼時候能打開由 aboutGate 決定：題目載不到時開場是唯一的畫面；狀態準備好之後換成「只在開場、剛按了從頭開始的那一小段不收」（見 tapLock 下面）
+let aboutGate = () => !$('#intro').hidden;
+$('#about-open').addEventListener('click', openAbout);
+$('#about-close').addEventListener('click', closeAbout);
+// 點說明那張紙與標題以外的地方（深色的底、標題旁邊的空白）都收起來
+$('#about').addEventListener('click', (e) => { if (!e.target.closest('#about-card, #about-h')) closeAbout(); });
+document.addEventListener('keydown', aboutKeys);
+
 if (!MEET || !MEET.OPENERS || !MEET.OPENERS.length) {
   $('#intro').insertAdjacentHTML('afterbegin', '<p class="banner" role="alert">題目載入失敗：請確認 js/spirit-questions.js、js/meet-openers.js、js/meet.js 有一起放上去，再重新整理頁面。</p>');
   $('#start').disabled = true;
@@ -1887,6 +1939,7 @@ let singTimers = [];
 let peekFrom = null;  // 「他唱了什麼？」的字卡是哪一顆按鈕打開的（#peek-open 或 #q-recall）
 let game = null;      // 填字（見「填字」那一段）：這一次唱有填字才有
 let tapLock = 0;     // 換題、「從頭開始」之後的一小段時間不收點擊（連點兩下不會連答兩題、不會跳過開場）
+aboutGate = () => state.phase === 'intro' && Date.now() >= tapLock;   // 「相褒歌是甚麼？」只在開場；剛按了「從頭開始」的那一小段不收
 let forcedOpener = String(params.get('opener') || '').replace(/^song:/, '');   // ?opener=：用過一次就清掉
 
 const questions = () => state.picked.map((id) => MEET.question(id, state.role));
@@ -2617,6 +2670,7 @@ function render() {
   $('#leaf').hidden = p !== 'leaf';
   $('#done').hidden = p !== 'done';
   if (p !== 'q') hidePeek();   // 「他唱了什麼？」的字卡只在題目的畫面
+  if (p !== 'intro') hideAbout();   // 「相褒歌是甚麼？」只在開場
   if (p !== 'reply' && p !== 'leaf') $('#app').style.minHeight = ''; // 你褒回去時撐高的那一段（見 renderSing）
   const entering = was !== p;
   if (p === 'intro') renderIntro(entering && !!was);
@@ -3109,6 +3163,44 @@ function peekKeys(e) {
   if ($('#peek').hidden) return;
   if (e.key === 'Escape') { e.preventDefault(); closePeek(); return; }
   if (e.key === 'Tab') { e.preventDefault(); $('#peek-close').focus(); }
+}
+
+// ----- 開場的「相褒歌是甚麼？」：和「他唱了什麼？」一樣的對話框（同樣鎖住後面、同樣的收法），只在開場 -----
+/** 打開：六點說明（字寫在 #about 裡，不用畫），後面的頁面鎖住、不能操作，焦點移到標題。
+    剛按了「從頭開始」的那一小段不收（和 start 一樣：連點兩下的第二下可能落在這顆上） */
+function openAbout() {
+  const dlg = $('#about');
+  if (!aboutGate() || !dlg.hidden) return;
+  const root = document.documentElement;
+  const bar = window.innerWidth - root.clientWidth;   // 同 openPeek：鎖住頁面時補上捲軸的寬度
+  document.body.style.paddingRight = bar > 0 && bar < 40 ? bar + 'px' : '';
+  root.classList.add('peek-open');
+  $('#app').inert = true;
+  $('#about-open').setAttribute('aria-expanded', 'true');
+  dlg.hidden = false;
+  dlg.scrollTop = 0;
+  $('#about-h').focus({ preventScroll: true });
+}
+/** 收起來（換畫面的時候 render 也叫）。本來就收著 → false */
+function hideAbout() {
+  const dlg = $('#about');
+  if (dlg.hidden) return false;
+  dlg.hidden = true;
+  $('#app').inert = false;
+  document.documentElement.classList.remove('peek-open');
+  document.body.style.paddingRight = '';
+  $('#about-open').setAttribute('aria-expanded', 'false');
+  return true;
+}
+/** 收起來，焦點回到「相褒歌是甚麼？」 */
+function closeAbout() {
+  if (hideAbout() && !$('#intro').hidden) $('#about-open').focus({ preventScroll: true });
+}
+/** 開著的時候：Esc 收起來；Tab 停在「關閉」上（裡面能按的只有它） */
+function aboutKeys(e) {
+  if ($('#about').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeAbout(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); $('#about-close').focus(); }
 }
 
 // ----- 等精靈 -----
