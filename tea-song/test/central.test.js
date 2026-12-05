@@ -2313,16 +2313,16 @@ test('一首至少 10 個觀眾詞：checkCentral 預設擋下只用 3 個詞的
   assert.ok(few.errors.some((e) => e.includes('used 要填 10–14 個織進歌裡的觀眾詞，這次是 2 個')), few.errors.join('\n'));
   assert.ok(few.score.blocked.includes('觀眾的詞沒用好'));
 
-  // 十個詞都在歌裡（投影端示範的第二首）
+  // 十個詞都在歌裡，四句都押 ue 韻（前二後二會多請精靈改一次）
   const TEN = {
     title: '雲對山頂飛',
     lines: [
       L('雲對山頂慢慢飛', 'hûn tuì suann tíng bān bān pue'),
       L('茶園開滿白茶花', 'tê hn̂g khui buán pe̍h tê hue'),
-      L('阿君問我心按怎', 'a kun mn̄g guá sim án tsuánn'),
-      L('親像茶湯滿一碗', 'tshin tshiūnn tê thng muá tsi̍t uánn'),
+      L('阿君問我心內話', 'a kun mn̄g guá sim lāi uē'),
+      L('茶湯一碗來相陪', 'tê thng tsi̍t uánn lâi siong puê'),
     ],
-    translation: '雲從山頂慢慢飄過；茶園開滿白色的茶花；心上人問我心裡怎麼樣；就像一碗滿滿的茶湯。',
+    translation: '雲從山頂慢慢飄過；茶園開滿白色的茶花；心上人問我心裡的話；一碗茶湯來陪伴。',
   };
   const tenWords = ['雲', '山', '茶', '茶花', '茶湯', '心', '飛', '滿', '一碗', '慢慢'];
   const material = [...POOL24, '心', '飛', '滿', '一碗', '慢慢'].map((han) => ({ han, tailo: '', mandarin: '', count: 1 }));

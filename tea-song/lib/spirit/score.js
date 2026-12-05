@@ -95,7 +95,10 @@ function rhymeOf(report, issues) {
   const r = report && !Array.isArray(report) ? report : {};
   if (r.rhymePattern !== undefined) {
     const pattern = r.rhymePattern;
-    return { pattern, complete: COMPLETE_PATTERNS.includes(pattern), lines: pattern ? PATTERN_LINES[pattern] || null : null, unread: !pattern };
+    // 報告自己說押韻不完整（投影幕的歌只收四句同韻：check.js 的 rhyme 'four'）時照它；前二後二這時算只押兩句
+    const complete = r.rhymeComplete === false ? false : COMPLETE_PATTERNS.includes(pattern);
+    const lines = pattern ? (!complete && pattern === 'AABB' ? 2 : PATTERN_LINES[pattern] || null) : null;
+    return { pattern, complete, lines, unread: !pattern };
   }
   const lt3 = issues.find((i) => i.code === 'rhyme_lt3');
   if (lt3) return { pattern: null, complete: false, lines: Number.isInteger(lt3.detail && lt3.detail.count) ? lt3.detail.count : 2 };

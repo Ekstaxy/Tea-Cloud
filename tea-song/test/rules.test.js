@@ -536,18 +536,61 @@ test('接受條件：每次檢查後接受得了就直接交出（一個華語�
   assert.equal(score.acceptable({ issues: [Q('rhyme_3', 'quality')], rhymePattern: 'AAA' }, { requireRhyme: false }), true, '實驗室不要求押韻');
 });
 
-test('接受條件：中央模式一樣（前二後二直接交出；只押三句要修，修不好失敗；精靈的歌要有 split）', async () => {
+test('接受條件：中央模式盡量四句同韻（前二後二合格時請精靈改一次，改不成交出前二後二；只押三句要修，修不好失敗；精靈的歌要有 split）', async () => {
   const material = [{ han: '透早', tailo: 'thàu-tsá', mandarin: '清晨', count: 1 }, { han: '雲', tailo: 'hûn', mandarin: '雲', count: 1 }];
   const song = (lines) => ({ song: { title: '透早的茶山', lines: { l1: lines[0], l2: lines[1], l3: lines[2], l4: lines[3] }, translation: 't' }, used: { u1: '透早', u2: '雲', u3: '', u4: '' } });
   const lines = [L('透早上山來挽茶', 'thàu tsá tsiūnn suann lâi bán tê'), L('白雲圍山若白紗', 'pe̍h hûn uî suann ná pe̍h se'), E3, E4];
-  const ok = await composeCentral({ material, reference: central.referenceFor(0), history: [] }, { model: fakeModel([fakeResponse(song(lines))]), data });
+  const run = (model, extra) => composeCentral({ material, reference: central.referenceFor(0), history: [] }, Object.assign({ model, data }, extra));
+  const ok = await run(fakeModel([fakeResponse(song(lines))]));
   assert.equal(ok.checks.attempts, 1);
   assert.equal(ok.checks.score.max, 4);
   assert.deepEqual([ok.song.rhymePattern, ok.song.rhymingLines], ['AAAA', [1, 2, 3, 4]]);
-  const aabb = await composeCentral({ material, reference: central.referenceFor(0), history: [] }, {
-    model: fakeModel([fakeResponse(song([lines[0], lines[1], L('思念親像山頂肝', 'su liām tshin tshiūnn suann tíng kuann'), ANN4]))]), data,
-  });
-  assert.deepEqual([aabb.checks.attempts, aabb.checks.accepted, aabb.checks.score.max, aabb.song.rhymePattern], [1, false, 4, 'AABB']);
+
+  // 2026-12-05 使用者：「兩個兩個也可以…但就是盡量先 4 個」
+  const aabbLines = [lines[0], lines[1], L('思念親像山頂肝', 'su liām tshin tshiūnn suann tíng kuann'), ANN4];
+  // 前二後二合格 → 請精靈改成四句同韻一次（照第 1、2 句的韻改第 3、4 句）；改好了就交改好的
+  const events = [];
+  const up = fakeModel([fakeResponse(song(aabbLines)), fakeResponse(song(lines))]);
+  const fixed = await run(up, { onEvent: (e) => events.push(e) });
+  assert.deepEqual([fixed.checks.attempts, fixed.checks.attempt, fixed.song.rhymePattern, fixed.song.rhymingLines, fixed.checks.accepted], [2, 2, 'AAAA', [1, 2, 3, 4], false]);
+  const fix = up.calls[1].messages[2].content;
+  assert.ok(fix.includes('只是押韻是前二後二') && fix.includes('盡量四句押同一個韻') && fix.includes('前二後二也可以'), fix);
+  assert.ok(fix.includes('第 3 句韻腳是') && fix.includes('第 4 句韻腳是') && fix.includes('和第 1 句的 e 不押韻') && fix.includes('（要四句押同一個韻）'), fix);
+  assert.ok(!fix.includes('前二後二：'), '不照前二後二改');
+  assert.deepEqual(events.filter((e) => e.stage === 'check').map((e) => e.ok), [false, true], '改的那一次是 repair，最後通過');
+  assert.ok(events.some((e) => e.stage === 'repair' && e.attempt === 1));
+  // 改了還是前二後二 → 交出第一首（不算失敗，也不再修）
+  const same = fakeModel([fakeResponse(song(aabbLines))]);
+  const kept = await run(same);
+  assert.deepEqual([same.calls.length, kept.checks.attempts, kept.checks.attempt, kept.song.rhymePattern, kept.checks.accepted], [2, 2, 1, 'AABB', false]);
+  assert.deepEqual(kept.song.rhymingLines, [1, 2, 3, 4]);
+  // 改壞了（只押三句、接受不了）→ 交出第一首
+  const worse = fakeModel([fakeResponse(song(aabbLines)), fakeResponse(song([lines[0], lines[1], IK3, lines[3]]))]);
+  const kept2 = await run(worse);
+  assert.deepEqual([worse.calls.length, kept2.checks.attempt, kept2.song.rhymePattern], [2, 1, 'AABB']);
+  // 改的那一次呼叫出錯 → 交出第一首
+  let n = 0;
+  const boom = async () => { n++; if (n === 2) throw new Error('boom'); return fakeResponse(song(aabbLines)); };
+  const kept3 = await run(boom, { log: () => {} });
+  assert.deepEqual([n, kept3.checks.attempt, kept3.song.rhymePattern, kept3.checks.accepted], [2, 1, 'AABB', false]);
+  // 修正次數用完（maxRepairs 0）或剩下的時間不到 UPGRADE_MIN_MS → 直接交出前二後二，不多叫一次
+  const noRep = fakeModel([fakeResponse(song(aabbLines))]);
+  assert.equal((await run(noRep, { maxRepairs: 0 })).song.rhymePattern, 'AABB');
+  assert.equal(noRep.calls.length, 1);
+  const late = fakeModel([fakeResponse(song(aabbLines))]);
+  assert.equal((await run(late, { deadline: Date.now() + 30000 })).song.rhymePattern, 'AABB');
+  assert.equal(late.calls.length, 1);
+  const { UPGRADE_MIN_MS } = lib('compose.js');
+  assert.equal(UPGRADE_MIN_MS, 35000);
+
+  // 只檢查時前二後二算押韻完整；給 rhyme 'four' 時不算（upgradeRepairs 拿它寫修正訊息）
+  const out = song(aabbLines);
+  out.song.lines = aabbLines;
+  out.used = ['透早', '雲'];
+  const loose = check.checkCentral(out, { data, offered: ['透早', '雲'], minUsed: 2, history: [] });
+  const four = check.checkCentral(out, { data, offered: ['透早', '雲'], minUsed: 2, history: [], rhyme: 'four' });
+  assert.deepEqual([loose.rhymeComplete, loose.score.max, four.rhymeComplete, four.score.max, four.rhymePattern], [true, 4, false, 1, 'AABB']);
+  assert.deepEqual(four.rhymingLines, [1, 2]);
   const m = fakeModel([fakeResponse(song([lines[0], lines[1], IK3, lines[3]]))]);
   await assert.rejects(composeCentral({ material, reference: central.referenceFor(0), history: [] }, { model: m, data }), { code: 'still_invalid' });
   assert.equal(m.calls.length, 3);
@@ -711,7 +754,8 @@ test('押韻判定的說明（describeRules）：跟著設定變；口鼻算押�
 test('系統指示：硬規則只寫程式檢查的（2+2+3、四句同韻或前二後二、只押三句退回、華語詞扣分、照抄、不雅詞）；聲調與口鼻分開是傳統習慣', () => {
   for (const s of [prompt.systemPrompt(data), prompt.centralSystemPrompt(data)]) {
     assert.ok(s.includes('每句照 2+2+3 構句') && s.includes('透早／上山／踏茶路') && s.includes('split'));
-    assert.ok(s.includes('四句押同一個韻，或前二後二') && s.includes('只押三句也會退回'));
+    if (s === prompt.systemPrompt(data)) assert.ok(s.includes('四句押同一個韻，或前二後二') && s.includes('只押三句也會退回'));
+    else assert.ok(s.includes('盡量四句押同一個韻；真的湊不出，前二後二（第 1、2 句一個韻，第 3、4 句另一個韻）也可以；只押三句會退回') && s.includes('盡量四句都押它') && s.includes('真的湊不出四句同韻，才前二後二'), '投影幕盡量四句同韻');
     for (const t of rr.describeRules()) assert.ok(s.includes(t), t);
     // 使用者的決定改了指示：句尾聲調不寫進寫歌的指示（評審的評分 prompt 才判，見 tools/judge/judge.js）
     for (const t of rr.describeTones()) assert.ok(!s.includes(t), t);

@@ -14,7 +14,7 @@ const { conditionFrom, candidates, scoreParts, DEFAULT_LIMIT } = require('./filt
 const { checkSong, normalizeTailo } = require('./check.js');
 const { systemPrompt, userMessage, repairMessage } = require('./prompt.js');
 const { readReply, SpiritError, describeError } = require('./claude.js');
-const { nextStep, repairList, keepBest } = require('./score.js');
+const { nextStep, repairList, keepBest, better } = require('./score.js');
 const { shownPlace } = require('./glyphs.js');
 const { chipOf } = require('../../js/spirit-questions.js');
 
@@ -34,6 +34,8 @@ const CANDIDATES = DEFAULT_LIMIT;
 //（模型呼叫本身也會在 deadline 被 AbortSignal 中止，見 claude.js）。
 // 手機的個人歌整個流程最多 20 秒（原本的 api/spirit.js，2026-12-04 拿掉了），一次呼叫約 12–18 秒，所以手機實際上不修正；中央、實驗室的預算是 110 秒，照樣會修
 const REPAIR_MIN_MS = 20000;
+// 投影幕的歌合格但前二後二時，請精靈改成四句同韻一次，剩下的時間要比較多（一次呼叫常要 12–20 秒；同 duet.js）
+const UPGRADE_MIN_MS = 35000;
 
 function trim(s) {
   return String(s).trim();
@@ -234,6 +236,22 @@ function usedList(v) {
 }
 
 /**
+ * 合格但前二後二的投影幕歌 → 請精靈改成四句同韻的修正訊息：先說這首已經合格、只差押韻，
+ * 再照 checkCentral 的 rhyme 'four'（只有四句同韻算押韻完整）列出要換句尾的句子與同韻可用的字；
+ * 接受得了、但還有扣分的問題（例如一個華語詞）也照實列出，一起改
+ */
+function upgradeRepairs(out, report, ctx) {
+  const four = checkCentral(out, Object.assign({}, ctx, { rhyme: 'four' }));
+  const rhyme = four.issues.filter((i) => i.code === 'rhyme_lt3' || i.code === 'rhyme_3').map((i) => i.message);
+  const also = repairList(report);
+  const lead = (also.length ? '這首接受得了，只是押韻是前二後二' : '這首其他都合格，只是押韻是前二後二')
+    + '。投影幕的歌盡量四句押同一個韻：照下面換句尾的字，四句都押同一個韻'
+    + (also.length ? '，也把其他問題一起改' : '，其他句子不用動') + '，意思照舊；觀眾的詞照樣要原樣寫在歌裡，used 照改好的歌詞填。'
+    + '真的湊不出四句同韻，就交回原來那首（前二後二也可以）';
+  return [lead, ...rhyme, ...also];
+}
+
+/**
  * 中央模式：把觀眾上傳的詞織進一首歌。參考歌由 lib/spirit/central.js 選好，不經過篩歌。
  * input：{ material: [{ han, tailo, mandarin, count }], reference: { song, stanza }, history: [{ lines: [四句漢字] }]（新的在前）,
  *         required（選填：這次一定要寫進歌裡的詞（漢字），例如上一首之後觀眾新送來的；最多 CENTRAL_MAX_USED 個，要在 material 裡） }
@@ -243,6 +261,10 @@ function usedList(v) {
  *            checks: { attempts, attempt, warnings, score, accepted, issues } }；
  * 失敗丟錯（修不好、時間不夠、被中止、模型拒絕…）；之前已經有可以接受的嘗試時，之後的呼叫出錯改交出它（同 compose）。
  * 檢查完才失敗的（still_invalid、out_of_time）錯誤另外帶 issues：最後一版 checkCentral 的問題清單。
+ * 押韻盡量四句同韻（2026-12-05 使用者：「兩個兩個也可以…但就是盡量先 4 個」）：合格但前二後二、還有修正次數、
+ *   剩下的時間 ≥ UPGRADE_MIN_MS（沒有 deadline 不限）→ 先留著它（fallback），送一次「改成四句同韻」（upgradeRepairs；
+ *   事件照樣是 check（ok: false）→ repair）。改好的合格、四句同韻、分數不比它低才換，不然（不合格、還是前二後二、
+ *   分數比較低、呼叫出錯或逾時、被拒絕）交出 fallback，不算失敗。
  */
 async function composeCentral(input, opts) {
   const o = opts || {};
@@ -273,6 +295,8 @@ async function composeCentral(input, opts) {
   });
   const flow = { signal, onEvent, trace, log: o.log || ((line) => console.error(line)) };
   let best = null;
+  // 合格但前二後二、已經請精靈改成四句同韻時留著的那一次：{ cur, step }
+  let fallback = null;
   for (let attempt = 1; ; attempt++) {
     if (signal && signal.aborted) throw new SpiritError('aborted');
     const started = Date.now();
@@ -291,15 +315,37 @@ async function composeCentral(input, opts) {
       out = readReply(res);
     } catch (err) {
       rescue(err, best, attempt, flow);
-      return result(best, attempt, 'accept');
+      // 改成四句同韻的那一次出錯：交出先留著的前二後二（照它自己通過或接受）
+      return fallback ? result(fallback.cur, attempt, fallback.step) : result(best, attempt, 'accept');
     }
     if (out && typeof out === 'object') out.used = usedList(out.used);
     const report = checkCentral(out, ctx);
     if (trace) trace({ type: 'attempt', attempt, output: out, report });
     const { step, repairs, failCode } = decide(report, attempt, maxRepairs, o.deadline);
-    onEvent(checkEvent(step, repairs));
     const cur = { out, report, attempt };
-    if (step === 'pass' || step === 'accept') return result(cur, attempt, step);
+    const fine = step === 'pass' || step === 'accept';
+    if (fallback) {
+      // 改好的要合格、四句同韻、分數不比先留著的低才換；不然交出先留著的那一首（不再修）
+      const take = fine && report.rhymePattern === 'AAAA' && !better(fallback.cur.report, report);
+      if (trace && !take) trace({ type: 'keep', attempt, pick: fallback.cur.attempt });
+      onEvent(checkEvent(take ? step : fallback.step, []));
+      return take ? result(cur, attempt, step) : result(fallback.cur, attempt, fallback.step);
+    }
+    const left = o.deadline ? o.deadline - Date.now() : Infinity;
+    if (fine && report.rhymePattern === 'AABB' && attempt <= maxRepairs && left >= UPGRADE_MIN_MS) {
+      fallback = { cur, step };
+      best = cur;   // 改的那一次呼叫出錯時 rescue 交出它
+      const fix = upgradeRepairs(out, report, ctx);
+      onEvent(checkEvent('repair', fix));
+      messages.push({ role: 'assistant', content: res.content });
+      const msg = repairMessage(fix);
+      messages.push({ role: 'user', content: msg });
+      if (trace) trace({ type: 'repair', attempt, message: msg, upgrade: true });
+      onEvent({ stage: 'repair', attempt });
+      continue;
+    }
+    onEvent(checkEvent(step, repairs));
+    if (fine) return result(cur, attempt, step);
     best = keepBest(best, cur);
     if (step !== 'repair') {
       if (best) return result(best, attempt, 'accept');
@@ -316,5 +362,5 @@ async function composeCentral(input, opts) {
   }
 }
 
-module.exports = { compose, MAX_REPAIRS, CANDIDATES };
+module.exports = { compose, MAX_REPAIRS, CANDIDATES, UPGRADE_MIN_MS };
 module.exports.composeCentral = composeCentral;

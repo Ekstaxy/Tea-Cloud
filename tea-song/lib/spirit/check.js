@@ -333,6 +333,9 @@ function rhymeMisses(g) {
   return pairs.length < all.length ? pairs : all;
 }
 
+// rhyme 'four'（投影幕的歌合格但前二後二、請精靈改成四句同韻時）押韻不完整時加在修正訊息裡
+const FOUR_ONLY_HINT = '（要四句押同一個韻）';
+
 /** 照前二後二改時的說明（rhymeMisses 的 pair）：另一對已經押了才說「已經押」，不然兩對都要改 */
 function pairHint(g, m) {
   const other = m.line === 1 ? 2 : 0;
@@ -346,21 +349,27 @@ function pairHint(g, m) {
  *   rhymeComplete（四句同韻或前二後二）, rhymingLines（押在韻式裡的句子，1 起算）, toneOk（第 2–4 句的句尾聲調都合講義的建議；只提醒，不算分） }
  * 押韻不完整是 rhyme_3（剛好三句同韻）或 rhyme_lt3；句尾聲調只提醒（note）。
  * mode 'none'：不判押韻與聲調，只算韻式（預估分數照評分標準算）
+ * mode 'four'：只有四句同韻（AAAA）算押韻完整；前二後二也照最大的一組改成四句同韻
+ *   （投影幕的歌合格但前二後二時，compose.js 的 upgradeRepairs 拿它寫「改成四句同韻」的修正訊息）
  */
 function rhymeIssues(facts, data, mode) {
   const out = [];
   const g = facts.length === 4 ? rr.rhymeGroups(facts.map((f) => f.rhyme)) : null;
   const empty = { issues: out, rhyme: null, rhymeCount: null, rhymePattern: null, rhymeComplete: false, rhymingLines: [], toneOk: null };
   if (!g) return empty;
-  const shape = { rhymeCount: g.count, rhymePattern: g.pattern, rhymeComplete: g.complete, rhymingLines: g.rhyming.map((i) => i + 1) };
+  const four = mode === 'four';
+  const complete = four ? g.pattern === 'AAAA' : g.complete;
+  const rhyming = complete ? [0, 1, 2, 3] : (four ? g.lines : g.rhyming);
+  const shape = { rhymeCount: g.count, rhymePattern: g.pattern, rhymeComplete: complete, rhymingLines: rhyming.map((i) => i + 1) };
   if (mode === 'none') return Object.assign(empty, shape);
 
   const code = g.count >= 3 ? 'rhyme_3' : 'rhyme_lt3';
-  const misses = g.complete ? [] : rhymeMisses(g);
+  let misses = [];
+  if (!complete) misses = four ? g.off.map((i) => ({ line: i, target: g.target, anchor: g.anchor, pair: false })) : rhymeMisses(g);
   for (const m of misses) {
     const f = facts[m.line];
     const why = rr.whyNot(f.rhyme, m.target);
-    const msg = `第 ${m.line + 1} 句韻腳是 ${f.rhyme}，和第 ${m.anchor + 1} 句的 ${m.target} 不押韻${why ? `（${why}）` : ''}${m.pair ? pairHint(g, m) : ''}${rindex.hint(data, m.target, null)}`; // 句尾聲調不寫進寫歌的指示（只在評分時看），建議字不分聲調
+    const msg = `第 ${m.line + 1} 句韻腳是 ${f.rhyme}，和第 ${m.anchor + 1} 句的 ${m.target} 不押韻${why ? `（${why}）` : ''}${m.pair ? pairHint(g, m) : ''}${four ? FOUR_ONLY_HINT : ''}${rindex.hint(data, m.target, null)}`; // 句尾聲調不寫進寫歌的指示（只在評分時看），建議字不分聲調
     out.push(issue(code, msg, m.line + 1, { rhyme: f.rhyme, target: m.target, anchor: m.anchor + 1, count: g.count, pattern: g.pattern }));
   }
 
@@ -487,7 +496,7 @@ function wordIssues(words) {
  *        requireSplit（true：每句一定要有 split，沒有就是 fatal；精靈寫的歌都要給 true。沒給時沒有 split 只提醒）,
  *        padding（true：〔〕（）包起來的字是襯字，不算字數、不參與 2+2+3；實驗室「檢查」用）,
  *        paddingLoose（true：8、9 個字的句子只提醒「可能有襯字」；實驗室「襯字放寬」）,
- *        rhyme（'none'：不判押韻與聲調）,
+ *        rhyme（'none'：不判押韻與聲調；'four'：只有四句同韻算押韻完整，前二後二也要改）,
  *        env（不雅詞名單另外加的詞 SPIRIT_BLOCKED_WORDS 從這裡讀；預設 process.env） }
  * 歌詞、歌名、詞卡碰到不雅詞名單是 blocked（格式錯）。翻譯、why、reference_note、詞卡的 why 用白話的規則（blockedInProse：
  * 「想得要死」這類單字不擋，詞照擋）。任何一處有字型畫不出來的字是 glyph（格式錯）
@@ -712,7 +721,7 @@ function centralTarget(words, required, min) {
  * out：{ song: { title, lines: [{ han, tailo, split }], translation }, used: [織進歌裡的觀眾詞] }
  * ctx：{ data, offered: [這次給精靈挑的詞（漢字）], history: [{ lines: [四句漢字] }]（新的在前，只看前 20 首）,
  *        required（選填：這次一定要寫進歌裡的詞，例如觀眾剛送來的；不在 offered 裡也算可以用的詞）,
- *        minUsed（選填，預設照 centralMinOf(env)；呼叫端照 centralTarget 給）, requireSplit、env（同 checkSong） }
+ *        minUsed（選填，預設照 centralMinOf(env)；呼叫端照 centralTarget 給）, requireSplit、env、rhyme（同 checkSong） }
  * 格律、押韻、華語詞、照抄、不雅詞和個人的歌一樣（checkSong 的 lyricsOnly），另外：
  *   - used 要 minUsed–CENTRAL_MAX_USED 個不重複、都是 offered 裡的詞，而且原樣出現在某一句裡
  *   - required 的每一個詞都要原樣出現在某一句裡，也要填進 used
@@ -720,7 +729,7 @@ function centralTarget(words, required, min) {
  */
 function checkCentral(out, ctx) {
   const c = ctx || {};
-  const base = checkSong(out, { data: c.data, lyricsOnly: true, requireSplit: c.requireSplit, env: c.env });
+  const base = checkSong(out, { data: c.data, lyricsOnly: true, requireSplit: c.requireSplit, env: c.env, rhyme: c.rhyme });
   const issues = base.issues.slice();
   const o = out && typeof out === 'object' ? out : {};
   const song = o.song && typeof o.song === 'object' ? o.song : {};
