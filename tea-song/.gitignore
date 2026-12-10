@@ -3,3 +3,6 @@ node_modules
 
 .vercel
 .env*
+
+# 匯出的遊玩紀錄（tools/export-records.js）：觀眾的詞，不放進 git、不部署
+records*.json

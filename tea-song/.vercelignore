@@ -30,3 +30,6 @@ tools/dump-prompts.js
 
 # 本機的紀錄檔不上傳
 *.log
+
+# 匯出的遊玩紀錄
+records*.json
